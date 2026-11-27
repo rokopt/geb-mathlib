@@ -100,7 +100,8 @@ def sameCids (src src' : List Char) : Option (List Bool) := do
 /-- The stage-0 compiler's sources and content identity, followed by a definition. -/
 def withIdentity (main : String) : String :=
   include_manifest "bootstrap/identity.manifest" ++
-    "(import Prelude) (import Reader) (import Datatype) (import Modules) (import Identity)\n" ++
+    "(import Prelude) (import Reader) (import Datatype) (import Modules) (import Blake3)\n" ++
+    "(import Identity)\n" ++
     main
 
 /-- BLAKE3 written in Geb, applied to the bytes of its input's children. -/

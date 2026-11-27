@@ -543,13 +543,12 @@ Computation:
   Lean follow the bootstrap
   ({ref "after-the-bootstrap"}[After the bootstrap]), where the parts of
   them that are constructed are listed.
-* In progress. Accelerations ({ref "speed-and-second-host"}[Speed and a
+* Complete. Accelerations ({ref "speed-and-second-host"}[Speed and a
   second host]): native code bound to a definition by its name in the
   Lean the compiler emits, proved in Lean equal to the definition, and
-  run beside it in a shadow mode that compares the two. The binding and
-  the acceleration of the conversion checker's reduction by the
-  environment machine are complete; that of the hash written in Geb is
-  ready.
+  run beside it in a shadow mode that compares the two. The conversion
+  checker's reduction by the environment machine and the hash written in
+  Geb are accelerated.
 * Complete. The Geb serializer's list processing in constant depth:
   data accumulators for digits, preorder traversal and byte packing;
   the fold counting the nodes still follows the tree's depth.
@@ -2203,11 +2202,10 @@ section below opens with a table of the states of its parts.
     complete
 *
   * {ref "speed-and-second-host"}[Speed and a second host]
-  * In progress
+  * Complete
   * The second host and the interaction-net target: deferred until after
     the bootstrap, where they wait on the comparison of machines;
-    accelerations: in progress, the binding and the environment
-    machine's complete and the hash's ready
+    accelerations: complete, of the environment machine and of the hash
 *
   * {ref "content-identity"}[Content identity]
   * Complete
@@ -3877,9 +3875,9 @@ tag := "speed-and-second-host"
     comparison of machines
 *
   * Accelerations
-  * In progress: the binding, the shadow mode and the acceleration of
-    the conversion checker's reduction by the environment machine are
-    complete; that of the hash written in Geb is ready
+  * Complete: the binding, the shadow mode, and the accelerations of the
+    conversion checker's reduction by the environment machine and of the
+    hash written in Geb
 *
   * The compilers
   * The Lean backend is complete; the interaction-net target is
@@ -3912,7 +3910,29 @@ tag := "speed-and-second-host"
   conversion checker's reduction by the environment machine is the first,
   the machine in Lean in place of the machine written in Geb
   ({ref "conversion-continuation"}[Completing the checker with a step of
-  conversion]).
+  conversion]). The hash written in Geb is the second, the host binding
+  {name}`Geb.Blake3.hash` in its place at the leaves of a list of bytes
+  and the hash written in Geb elsewhere
+  ({name}`Geb.Blake3.Accelerate.hashRun`). The hash is a module of its
+  own, `bootstrap/blake3.geb`, whose program `bootstrap/blake3.manifest`
+  the compiler emits as `GebMirror.Blake3`, and `Identity` imports it
+  ({ref "content-identity"}[Content identity]). The emitted hash is proved
+  in Lean equal to the host binding at every list of bytes
+  (`blake3_agrees` of `GebTests/Prototypes/Kernel/Blake3Mirror.lean`):
+  the exclusive or, the rotations and the addition modulo `2^32` written
+  by arithmetic are the operations on words of 32 bits at their values,
+  a word of the state of the compression function being related to a word
+  of 32 bits where it is congruent to it modulo `2^32`, since the high
+  word of the counter is written without that reduction; the iterations
+  written in Geb are the folds over ranges and over the numbered prefixes
+  of lists that the host binding writes; and a list's pieces, written by
+  a right fold that numbers its elements from the end, are those the host
+  binding takes by position. In one run of
+  `GebBench/Prototypes/Kernel/Blake3Mirror.lean`, on a machine running
+  other processes, the hash written in Geb took 8.1 and 27.5 seconds at
+  inputs of 64 and 256 kibibytes, where the bound hash took 0.14 and
+  0.54 and the host binding 0.07 and 0.57; at a mebibyte the bound hash
+  took 4.2 seconds.
 * Geb: a compiler emitting Lean; the
   optimized compiler compiles itself. The emitted Lean is
   committed beside the image, each definition under a name derived
@@ -4017,9 +4037,10 @@ tag := "content-identity"
 * Geb: the hash, compared with known answers from the host binding. The
   kernel has no operations on the bits of a word, so the hash written in
   Geb computes BLAKE3's exclusive or, rotations and addition modulo
-  `2^32` by arithmetic on natural numbers; an acceleration bound to it
-  ({ref "speed-and-second-host"}[Speed and a second host]) makes it fast
-  later without changing what it computes.
+  `2^32` by arithmetic on natural numbers; the Lean the compiler emits
+  runs the host binding in its place at a list of bytes, proved in Lean
+  to compute what it computes
+  ({ref "speed-and-second-host"}[Speed and a second host]).
 * Geb: the migration from positions to digests, the tree of modules,
   and the re-keying of annotations.
 
@@ -4040,7 +4061,8 @@ each derived from the payloads before it, gives those payloads back,
 and `migrate_idem` that running the migration twice changes nothing;
 `GebTests/Prototypes/Kernel/Identity.lean` checks the three conditions
 of acceptance on examples and on the stage-0 compiler. In Geb,
-`bootstrap/identity.geb` computes BLAKE3 by arithmetic, a payload, its
+`bootstrap/blake3.geb` computes BLAKE3 by arithmetic, and
+`bootstrap/identity.geb` a payload, its
 canonical bytes and CID, the migration and the linker; the same tests
 compare each with Lean's, and check in Geb that migrating a linked bundle
 gives back its payloads.
@@ -7062,7 +7084,9 @@ is proved, which the row of the emitted Lean states.
     function bound, which Lean's compiler does not check and a theorem
     proves equal to the definition: for the reduction by the environment
     machine, `machineRun_accel` of
-    `GebTests/Prototypes/FreeTopos/Agreement/Conversion.lean`
+    `GebTests/Prototypes/FreeTopos/Agreement/Conversion.lean`, and for
+    the hash written in Geb, `blake3_accel` of
+    `GebTests/Prototypes/Kernel/Blake3Mirror.lean`
 *
   * The metalogic's checker, translation, prover and tactics
   * Proved: the checker's soundness
@@ -9495,11 +9519,6 @@ integrated in sequence.
   storage, with independent replay of the saved certificate
   ({ref "searches-remaining"}[The searches' remaining time]).
   Passing searches are cached by their inputs (`scripts/pre-push.sh`).
-* Accelerations ({ref "speed-and-second-host"}[Speed and a second
-  host]), in progress: the binding and the conversion checker's
-  reduction by the environment machine are complete, and the hash
-  written in Geb, which computes by arithmetic on natural numbers, is
-  ready.
 
 The work on hosts and machines other than Lean's does not proceed
 before the bootstrap ends

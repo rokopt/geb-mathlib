@@ -10,5 +10,6 @@
     modules.geb
     recognize.geb
     compile.geb
+    blake3.geb
     identity.geb)
   (entries main))

@@ -5,6 +5,7 @@ Authors: Terence Rokop
 -/
 module
 
+public import GebMirror.Blake3
 public import GebMirror.DatatypeSoundness
 public import GebMirror.Kernel
 public import GebMirror.Metalogic

@@ -4095,7 +4095,13 @@ import-direction rules above are enforced by
   expected type, context and navigable source occurrences. These services
   translate byte spans to editor positions and discard stale results.
   `Blake3.lean` computes the hash BLAKE3 [OConnorAumassonNevesWilcoxOHearn2020]
-  (`Geb.Blake3.hash`). `Identity.lean` identifies a definition by the
+  (`Geb.Blake3.hash`), and `Blake3Accelerate.lean` runs it in place of a
+  hash of lists of trees at the leaves of bytes, and the given hash
+  elsewhere (`Geb.Blake3.Accelerate.hashRun`), equal to the given hash
+  where that agrees with it at the leaves of every list of bytes
+  (`Geb.Blake3.Accelerate.hashRun_eq`), with the function that runs both
+  and compares them (`Geb.Blake3.Accelerate.hashRunShadow`).
+  `Identity.lean` identifies a definition by the
   CIDv1 [RatajBerjon2026] of its payload, the canonical encoding of its
   body with its references replaced by positions among the CIDs it
   imports (`Geb.Kernel.Identity.payloadOf`), computes the payloads of a
@@ -4214,13 +4220,22 @@ import-direction rules above are enforced by
   from its sources, and
   `GebTests/Prototypes/FreeTopos/Certified/DatatypeLoad.lean` those of the
   program of the datatype language's soundness as its image holds them.
-  `bootstrap/identity.geb` computes content identity in Geb, BLAKE3 by
-  arithmetic on natural numbers, a definition's payload, its CID, the
-  migration, the linker, the names re-keyed by identifiers and the
-  identifiers of modules, which
+  `bootstrap/blake3.geb` computes BLAKE3 in Geb by arithmetic on natural
+  numbers, and `bootstrap/identity.geb` content identity, a definition's
+  payload, its CID, the migration, the linker, the names re-keyed by
+  identifiers and the identifiers of modules, which
   `GebTests/Prototypes/Kernel/Identity.lean` compares with
   `Geb.Blake3.hash`, `Geb.Kernel.Identity.migrate`,
   `Geb.Kernel.Identity.link` and `Geb.Kernel.Identity.nameNotes`.
+  `GebTests/Prototypes/Kernel/Blake3Mirror.lean` proves the hash written
+  in Geb, in the Lean the bootstrap compiler emits from
+  `bootstrap/blake3.manifest` (`bootstrap/lean/GebMirror/Blake3.lean`),
+  equal to `Geb.Blake3.hash` at every list of bytes (`blake3_agrees`),
+  its words of 32 bits natural numbers congruent to the host binding's
+  modulo `2^32`, and so the function bound to it in that Lean, and the
+  function that runs both, equal to it at every argument
+  (`blake3_accel`, `blake3_shadow`);
+  `GebBench/Prototypes/Kernel/Blake3Mirror.lean` times the three.
   `bootstrap/modules.geb` elaborates modules in the stage-0 compiler, before
   the expansion of the datatype language, and
   `GebTests/Prototypes/Kernel/Modules.lean` compares it with
