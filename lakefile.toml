@@ -195,6 +195,11 @@ path = "bootstrap/compile.geb"
 text = true
 
 [[input_file]]
+name = "blake3Source"
+path = "bootstrap/blake3.geb"
+text = true
+
+[[input_file]]
 name = "identitySource"
 path = "bootstrap/identity.geb"
 text = true
@@ -323,7 +328,7 @@ weak.linter.hashCommand = false
 name = "GebTestsKernel"
 globs = ["GebTests.Prototypes.Kernel.Identity", "GebTests.Prototypes.Kernel.Printer",
   "GebTests.Prototypes.Kernel.Eval"]
-needs = ["@/identitySource", "@/printerSource", "@/evalSource"]
+needs = ["@/blake3Source", "@/identitySource", "@/printerSource", "@/evalSource"]
 moreLeanArgs = ["-Dweak.linter.hashCommand=false"]
 
 [lean_lib.moreServerOptions]

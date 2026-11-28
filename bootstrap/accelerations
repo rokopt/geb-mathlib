@@ -4,3 +4,4 @@
 # module declaring the two. scripts/accelerate.py binds them in the Lean the bootstrap compiler
 # emits.
 Conversion.machineRun _root_.Geb.FreeTopos.Internal.Accelerate.machineRun _root_.Geb.FreeTopos.Internal.Accelerate.machineRunShadow Geb.Prototypes.FreeTopos.Internal.Accelerate
+Blake3.blake3 _root_.Geb.Blake3.Accelerate.hashRun _root_.Geb.Blake3.Accelerate.hashRunShadow Geb.Prototypes.Kernel.Blake3Accelerate

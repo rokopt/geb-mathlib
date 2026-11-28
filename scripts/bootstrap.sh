@@ -59,7 +59,7 @@ img=$b/compiler.img
 lean=$b/lean/GebBoot.lean
 # each mirror emitted as one module: its name, then its manifest
 mirrors=("Kernel $b/kernel.manifest" "DatatypeSoundness $b/datatype-soundness.manifest"
-  "Hygiene $b/hygiene.manifest")
+  "Hygiene $b/hygiene.manifest" "Blake3 $b/blake3.manifest")
 # each program a development of the internal language is about, its image written as one
 # module: its name, then its manifest
 images=("WeakeningStatement $b/weakening-statement.manifest"

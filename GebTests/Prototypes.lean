@@ -70,6 +70,7 @@ import GebTests.Prototypes.Kernel.Durable
 import GebTests.Prototypes.Kernel.Markup
 import GebTests.Prototypes.Kernel.MarkupVerso
 import GebTests.Prototypes.Kernel.Eval
+import GebTests.Prototypes.Kernel.Blake3Mirror
 import GebTests.Prototypes.Kernel.Identity
 import GebTests.Prototypes.Kernel.Modules
 import GebTests.Prototypes.Kernel.Printer
