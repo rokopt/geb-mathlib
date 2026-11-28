@@ -475,8 +475,10 @@ datatype language's soundness, at an atom, is ported from its Lean driver,
 and its certificate replays from Geb source
 ({ref "datatype-atom"}[The soundness of the datatype language at an atom]).
 Its successor, `datatype-list.proofs.geb`, proves the eight keyword
-cases of `DatatypeList.lean`. Each further port goes in a document that
-imports its predecessor. The section on the atom gives what the first port
+cases of `DatatypeList.lean`, and `datatype-apply.proofs.geb` the
+soundness at an application of `DatatypeApply.lean`, with the equations
+of the stages at an application as hypotheses. Each further port goes in
+a document that imports its predecessor. The section on the atom gives what the first port
 found of the proof runner's costs, a companion's default normal form and
 the preparation of a script's rules among them. For the bulk port,
 {ref "searches-remaining"}[The searches' remaining time] gives the cost
@@ -6763,7 +6765,10 @@ datatype language's soundness at an atom is stated and proved under
 fundamental lemma's lemmas
 ({ref "datatype-atom"}[The soundness of the datatype language at an atom]).
 The eight keyword cases of `DatatypeList.lean` are stated and proved in
-`datatype-list.proofs.geb`, which imports the atom document. The syntax of
+`datatype-list.proofs.geb`, which imports the atom document, and the
+soundness at an application of `DatatypeApply.lean` in
+`datatype-apply.proofs.geb`, which imports the list document, with the
+equations of the stages at an application as hypotheses. The syntax of
 statements and proof scripts
 is a step of the sequence ({ref "authoring-sequence"}[The sequence and its
 acceptance]). It adds no rule to the metalogic: a script is a program for
@@ -9512,7 +9517,14 @@ integrated in sequence.
   ({ref "datatype-atom"}[The soundness of the datatype language at an
   atom]). The subsequent document, `bootstrap/proofs/datatype-list.proofs.geb`,
   proves the cases for `quote`, `nil`, `if`, `cons`, `fst`, `snd`,
-  `pair` and `let`. Proof documents state theorems over the datatype language
+  `pair` and `let`. Its successor, `bootstrap/proofs/datatype-apply.proofs.geb`,
+  proves the soundness at the application of a head that no keyword names
+  to further elements, the development of `DatatypeApply.lean`, with the
+  equations of the expansion, the typing, the erasure and the reader at
+  such a list as hypotheses. The Lean development proves them by
+  normalizing first the tests their reductions are blocked on; their
+  proof by the prover written in Geb remains. Proof documents state
+  theorems over the datatype language
   ({ref "typed-statements"}[Statements over the datatype language]), and
   the case analysis of a member of a datatype, which a proof about the
   members of a datatype with constructors of fixed numbers of fields

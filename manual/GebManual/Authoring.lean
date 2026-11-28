@@ -1390,6 +1390,13 @@ document together with its imports ({ref "the-next-phase"}[The next phase]).
 On one machine, proving the list development took 328 minutes from scratch
 and 242 minutes with the imported theorems cached. Both runs checked and
 wrote the same 18.7-megabyte certificate. A separate replay took 64 minutes.
+`bootstrap/proofs/datatype-apply.proofs.geb` proves the soundness at an
+application of `GebTests/Prototypes/FreeTopos/DatatypeApply.lean`. The
+equations computing the stages of the program at an application, its
+expansion, typing, erasure and resolution, are hypotheses of the theorem
+`apply-sound`; their proof by the prover written in Geb is outstanding. With
+the imported theorems cached, proving the document took 70 minutes and wrote
+a 21.2-megabyte certificate, whose replay took 49 minutes.
 
 # The cache of a development
 %%%
