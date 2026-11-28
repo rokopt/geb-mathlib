@@ -1365,9 +1365,18 @@ developments of `bootstrap/proofs/`. In one run on one machine with no
 cache, the development was proved in 101 minutes and its certificate, of
 14 megabytes, replayed in 18; in runs with a cache, the imported lemmas
 were proved against the program in 48 minutes, the document's lemmas in
-about 6 and the soundness at an atom in 43. The soundness's deductions at
-the forms other than an atom remain to be ported
-({ref "the-next-phase"}[The next phase]).
+about 6 and the soundness at an atom in 43. Its successor,
+`bootstrap/proofs/datatype-list.proofs.geb`, proves the eight keyword
+cases of `GebTests/Prototypes/FreeTopos/DatatypeList.lean` using the same
+`typing-sound-at`. Quotation and the empty list read their operands as a
+datum and a type. Pairing, the projections, the conditional and list
+construction assume soundness at their operands. A binding assumes
+soundness at the bound expression and the body and instantiates the latter
+in the extended context. The proof runner proves and replays the list
+document together with its imports ({ref "the-next-phase"}[The next phase]).
+On one machine, proving the list development took 328 minutes from scratch
+and 242 minutes with the imported theorems cached. Both runs checked and
+wrote the same 18.7-megabyte certificate. A separate replay took 64 minutes.
 
 # The cache of a development
 %%%
