@@ -40,7 +40,8 @@
     byRest
     byLabels
     byMemberCases
-    byMachine)
+    byMachine
+    byLiterals)
   (import Prelude)
   (import Base)
   (import Theory)
@@ -50,6 +51,7 @@
   (import Translation)
   (import Prover)
   (import Conversion as Conv)
+  (import Literals as Lit)
 
   ; the bindings of optional theorems, assignments, conditionals' parts, masked rewritings and
   ; trees, as the base binds optional trees
@@ -1037,4 +1039,34 @@
       ((step T (dNode 41 (l6 fuel bound (node 0 exc) kl kc (rulesNode rs)) (nil T)))
        (cert T (dNode 18 (nil T) (l2 step step))))
       (lam ((g Ts) (hs Ts) (t T) (u T))
-        (if ((Conv.convCheck G E (nil T) n cert) 1 g 0 hs (mEq t u)) (some cert) none)))))
+        (if ((Conv.convCheck G E (nil T) n cert) 1 g 0 hs (mEq t u)) (some cert) none))))
+
+  ; A literal step rewrites the whole arithmetic expression. Elsewhere take the congruence of
+  ; the term arguments, skipping the encoded label's data.
+  (defn literalRewrite ((j T) (t T)) NFR
+    (para NFR
+      (lam ((nd T) (rs (List NFR)))
+        (let v T (Lit.litEval nd)
+          (if (isSome v)
+            (if (equal (get v) nd) (nfr nd dRefl)
+              (nfr (get v) (mark (dNode 40 (single j) (nil T)) 1)))
+            (let cs (List NFR) (Lists.tail NFR rs)
+              (nfr (rebuild nd cs) (dCong (Map.map NFR Marked nfMarked cs)))))))
+      t))
+  ; Expose arithmetic in the translation, keeping its definitions folded, and join the sides
+  ; by evaluating with the first index the development has recorded.
+  (defn byLiterals ((G Globals) (E (List Entry)) (n T) (bound T) (R Ts)) Pv
+    (if (isEmpty R) (lam ((g Ts) (hs Ts) (t T) (u T)) none)
+      (let*
+        ((exc Ts (mapT (lam ((row T)) (child row 0)) Lit.syms))
+         (rs NRs
+           (Seq.append NormRule
+             (Few.l4 NormRule (nrRule 3 (terms (nil T))) (nrRule 4 (terms (nil T)))
+               (nrRule 5 (terms (nil T)))
+               (nrRule 11 (terms (single 0))))
+             (Few.l5 NormRule (nrRule 12 (terms (single 1))) (nrRule 13 (terms (l3 2 0 1)))
+               (nrRule 14 (terms (l2 5 3)))
+               (nrRule 15 (terms (l2 5 4)))
+               (nrBelow bound (terms exc))))))
+        (byNF G E n rs 3
+          (joinBy (lam ((g Ts) (hs Ts) (t T)) (Option.just NFR (literalRewrite (at R 0) t)))))))))

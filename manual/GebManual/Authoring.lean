@@ -90,7 +90,7 @@ program after it by `transport`
 
 # The proof-source profile
 
-A proof document is `(proofs V THEOREM…)`, its version `V` a numeral from `0` through `9`,
+A proof document is `(proofs V THEOREM…)`, its version `V` a numeral from `0` through `10`,
 with one or more theorems of distinct names, each
 `(theorem NAME STATEMENT (by SCRIPT))`.
 Version `9` adds `(machine FUEL RULE…)` for equations. The environment machine reduces both
@@ -100,6 +100,11 @@ the translation library and the program's definitions. An optional first rule
 roots of normal forms, including hypotheses and earlier theorems. The certificate joins the
 two machine steps when their results agree. For example,
 `(theorem product (equal (mul 127 127) 16129) (by (machine 256)))` proves a closed computation.
+Version `10` adds `(literals)`. For example,
+`(theorem product (equal (mul 127 127) 16129) (by (literals)))`
+evaluates the labels of the two leaves and proves their product by a literal step.
+The certificate contains the proofs of the arithmetic equations and their readiness declaration
+after the connectives' rules. Replay checks that prefix before the first user theorem.
 Version `1` reads:
 
 ```
@@ -163,7 +168,7 @@ cites no theorem, so its certificate saves no companion and has the format
 writes `geb-proof/v2`, version `2` `geb-proof/v3`, version `3`
 `geb-proof/v4`, version `4` `geb-proof/v5`, version `5` `geb-proof/v6`,
 version `6` `geb-proof/v7`, version `7` `geb-proof/v8`, version `8`
-`geb-proof/v9` and version `9` `geb-proof/v10`. An unknown or unbound
+`geb-proof/v9`, version `9` `geb-proof/v10` and version `10` `geb-proof/v11`. An unknown or unbound
 name, a name declared twice,
 a malformed form, an unsupported version, a false equation or an
 unsuccessful search is rejected. Failure of a bounded search does not establish that the

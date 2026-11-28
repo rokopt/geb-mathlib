@@ -42,12 +42,12 @@
 ; (member-cases h x LEMMA (FIELD ...) SCRIPT ...), by the tactic {geb}`Tactics.byMemberCases`
 ; ({geb}`Authoring.scriptMembers`). Version 9 adds (machine FUEL RULE ...), a join by two
 ; environment-machine steps. An optional first (folded NAME ...) keeps those definitions opaque.
-; Statements and scripts are read before any proof is searched; a proof is a certificate of the
-; checker with a step of conversion, a reduction whose derivation is past the prover's bound
-; named by the step that computes it, and every certificate is checked by {geb}`Conversion.certStep`, the step of the check of developments
-; with certificates, as it is found, and replay checks a saved development by
-; {geb}`Conversion.checkCertDev`. A theorem whose script leaves a hole open, or does not prove
-; it, is reported with the goals of its holes and
+; Version 10 adds (literals), evaluated with the arithmetic prefix proved and recorded as ready.
+; Statements and scripts are read before proof search. Each proof is checked as it is found
+; by {geb}`Conversion.convDeclStep`. A reduction whose derivation exceeds the prover's bound is
+; named by the step that computes it. Replay checks the saved development and its recorded
+; indices by {geb}`Authoring.checkRecorded`. A theorem whose script leaves a hole open, or does
+; not prove it, is reported with the goals of its holes and
 ; of its steps that fail, and the theorems after it are proved under it; such a development has
 ; no certificate. A development is resumed from the cache of an earlier run
 ; ({geb}`Authoring.resume`): a theorem whose statement and script the cache has, proved, is not
@@ -64,6 +64,7 @@
   (import Translation)
   (import Prover)
   (import Conversion as Conv)
+  (import Literals as Lit)
   (import Tactics)
   (import Logic)
   (import Formula as F)
@@ -141,7 +142,13 @@
       (Seq.append LDefn ds (connectivesOf v (add (Seq.length LDefn lib) (Seq.length LDefn ds))))))
   (def ruleCount (Seq.length Decl (connectiveRules 0 0)))
   (def ruleCountAll (Seq.length Decl (connectiveRulesAll 0 0)))
-  (defn entryBase ((v T)) T (cond ((lt 3 v) ruleCountAll) ((lt 2 v) ruleCount) (else 0)))
+  (def rebuildings (l5 D.add D.succ D.lcase D.dbl D.pred))
+  (def literalFirst (add ruleCountAll (length rebuildings)))
+  (defn literalIndices ((v T)) Ts (if (lt 9 v) (single literalFirst) (nil T)))
+  (defn entryBase ((v T)) T
+    (cond ((lt 9 v) (add literalFirst (Seq.length Thm Lit.lemmas))) ((lt 3 v) ruleCountAll)
+      ((lt 2 v) ruleCount)
+      (else 0)))
   ; The index of the first definition a development declares, after the connectives': a
   ; development that declares one is of version 4, whose connectives are all of them.
   (defn declaredAt ((defs Ts)) T (add (connectivesAt defs) (Seq.length LDefn (connectivesAll 0))))
@@ -166,6 +173,53 @@
                   (cons (nrRule 13 (terms (l3 2 0 1)))
                     (cons (nrRule 14 (terms (l2 5 3)))
                       (cons (nrRule 15 (terms (l2 5 4))) (cons nrUnit unfold))))))))))))
+
+  ; The first list recursion in a definition, in preorder among its term arguments.
+  (defn firstListFold ((t T)) T
+    (para T
+      (lam ((nd T) (rs Ts))
+        (if (mIs 9 3 nd) (some nd)
+          (foldr T T (lam ((r T) (next T)) (if (isSome r) r next)) none (tail rs))))
+      t))
+  ; The first component of each of these folds rebuilds the input list. The fold of list
+  ; case analysis is applied to its two branches and works at any element and result types.
+  (defn rebuilding ((k T) (rs NRs) (ind T)) Decl
+    (let*
+      ((poly T (eq k D.lcase)) (n T (if poly 2 0)) (a T (if poly (x 0) bitTy))
+       (g Ts
+         (if poly (l2 (list a) (prod (exp one (x 1)) (exp a (exp (list a) (x 1)))))
+           (single bitsTy)))
+       (body T (ldBody (Seq.atOr LDefn (ldefn 0 (objs (nil T)) one mStar) lib k)))
+       (f T (get (firstListFold body)))
+       (recursion T (mListRec (mArg f 0) (mArg f 1) (var 0)))
+       (lhs T (mFst (if poly (app recursion (var 1)) recursion)))
+       (normal T
+         (case (eval (globalsOf 2 (nil LDefn)) (nil Entry) n rs 4096 3 g (nil T) lhs)
+           ((Option.just NFR nf) (nfTerm nf))
+           ((Option.nothing NFR) lhs)))
+       (step T (mArr 1 (single a) (mPair (var 1) (var 0)))))
+      (declLang (mkThm n (objs g) (terms (nil T)) (mEq normal (var 0)))
+        (dNode 20 (l3 0 1 step) (l3 ind ind ind)))))
+  ; A closed prefix for profile 10. Each induction premise is a join of normalizations.
+  ; The arithmetic equations then normalize with the five rebuilding theorems as rules.
+  (def literalPrelude
+    (let*
+      ((rs NRs (rulesOf 2 (Seq.length LDefn lib)))
+       (norm T (dNode 37 (l2 (rulesNode rs) 256) (nil T)))
+       (ind T (dNode 18 (nil T) (l2 norm norm)))
+       (r (Arrow T (Arrow Ts NormRule))
+         (lam ((i T) (th Ts)) (nrThm (add ruleCountAll i) (objs th))))
+       (rules NRs
+         (Seq.append NormRule
+           (Few.l6 NormRule (r 0 (nil T)) (r 1 (nil T)) (r 2 (l2 bitTy bitsTy))
+             (r 2 (l2 bitTy ordTy))
+             (r 3 (nil T))
+             (r 4 (nil T)))
+           rs))
+       (red T (dNode 38 (l3 (rulesNode rules) 1024 3) (nil T)))
+       (proof T (dNode 18 (nil T) (l2 red red))))
+      (Seq.append Decl (Map.map T Decl (lam ((k T)) (rebuilding k rs ind)) rebuildings)
+        (Map.map Thm Decl (lam ((a Thm)) (declLang a proof)) Lit.lemmas))))
 
   ; The names of version 4. In the forms of a document of version 4, an atom that names a
   ; definition the development declares before the form, and the atom Nat, are read as nodes
@@ -1873,6 +1927,10 @@
              (pair (and (lt 1 k) (and (isSome (depthOf at1)) (rulesOkAt 2)))
                (lam ((G Globals) (E (List Entry)) (base NRs))
                  (byMode (getD (depthOf at1) 0) G E n (rulesIn E (rulesAt 2) base)))))
+            ((and (lt 9 v) (form nd (quote (0 literals)) 1))
+             (pair 1
+               (lam ((G Globals) (E (List Entry)) (base NRs))
+                 (byLiterals G E n (Seq.length Definition (gDefs G)) (literalIndices v)))))
             ((and (lt 8 v) (headed nd (quote (0 machine))))
              (let*
                ((mask T (at es 2)) (folded T (isFolded v mask)) (start T (if folded 3 2))
@@ -2396,7 +2454,7 @@
         (and (isSome parsed)
           (and (eq (length (children (get parsed))) 1)
             (and (Source.isList root)
-              (and (word (child root 0) (quote (0 proofs))) (and (isSome v) (lt (get v) 10))))))
+              (and (word (child root 0) (quote (0 proofs))) (and (isSome v) (lt (get v) 11))))))
         (let fs Ts
           (expandForms (get v)
             (foldr T Ts
@@ -2661,10 +2719,28 @@
   ; the certificate is written ({geb}`Authoring.certified`).
   (data Progress (proving Results EntryList T T T T) (stuck T T T T T))
 
+  ; The literal prefix proves the bit equations before recording readiness. Replay checks the
+  ; same declaration at the same boundary before checking any user theorem.
+  (defn checkRecorded ((v T) (G Globals) (ds (List Decl))) (Option.Maybe DevState)
+    (if (lt v 10) (Conv.checkCertDev G (nil Entry) ds)
+      (let*
+        ((eb T (entryBase v))
+         (before (List Conv.ConvDecl)
+           (Map.map Decl Conv.ConvDecl Conv.asConv (Each.take Decl eb ds)))
+         (after (List Conv.ConvDecl)
+           (Map.map Decl Conv.ConvDecl Conv.asConv (Seq.drop Decl eb ds))))
+        (case
+          (Conv.checkConvDev G (nil Entry)
+            (Seq.append Conv.ConvDecl before (cons (Conv.cdReady literalFirst) after)))
+          ((Option.nothing Conv.ConvState) (Option.nothing DevState))
+          ((Option.just Conv.ConvState s)
+           (case s ((Conv.convState G1 el indices) (Option.just DevState (devState G1 el)))))))))
   ; The entries after a declaration, where the checker of developments admits it.
-  (defn admit ((G Globals) (E (List Entry)) (d Decl)) (Option.Maybe EntryList)
-    (case (Conv.certStep G E d) ((Option.nothing DevState) (Option.nothing EntryList))
-      ((Option.just DevState st) (case st ((devState G2 es) (Option.just EntryList es))))))
+  (defn admit ((v T) (G Globals) (E (List Entry)) (d Decl)) (Option.Maybe EntryList)
+    (case (Conv.convDeclStep G E (literalIndices v) (Conv.asConv d))
+      ((Option.nothing Conv.ConvState) (Option.nothing EntryList))
+      ((Option.just Conv.ConvState st)
+       (case st ((Conv.convState G2 es indices) (Option.just EntryList es))))))
   (defn derive
     ((manner T) (G Globals) (E (List Entry)) (rs NRs) (eb T) (gt Ts) (defs Ts) (thms Ts)
      (q Request))
@@ -2803,7 +2879,7 @@
               (tail rs)))))
       d))
   ; The entry of the present development that an entry cited in a cache's denotes: an entry
-  ; before the theorems', one of the connectives' rules, is the same; a theorem's or its
+  ; in the fixed prefix keeps its index, including that of the literal equations. A theorem's or its
   ; companion's is that of the theorem of its name among the present theorems so far; and the
   ; entry of a theorem not among them is left as it is cited, which no check then admits.
   (defn entryMap ((v T) (oldNames Ts) (thms Ts) (j T)) T
@@ -3047,8 +3123,9 @@
   ; The development before its first theorem: in version 3 the connectives' rules, checked. It
   ; is aligned with the empty prefix of any cache. Each item separately checks its dependencies.
   (defn begin ((G Globals) (v T) (o T) (same T)) Progress
-    (let ds (List Decl) (rulesFor v o 0)
-      (case (Conv.checkCertDev G (nil Entry) ds)
+    (let ds (List Decl)
+      (if (lt 9 v) (Seq.append Decl (rulesFor v o 0) literalPrelude) (rulesFor v o 0))
+      (case (checkRecorded v G ds)
         ((Option.nothing DevState) (stuck 6 unnamed noNode noNode noNode))
         ((Option.just DevState st)
          (case st
@@ -3095,7 +3172,7 @@
                (let*
                  ((cs Ts (children (get w))) (sides T (node 0 (l2 (at cs 0) (at cs 1))))
                   (decl2 Decl (declLang (withSides (requestThm q) (at cs 0) (at cs 1)) (at cs 2))))
-                 (case (admit G E1 decl2)
+                 (case (admit v G E1 decl2)
                    ((Option.nothing EntryList) (stuck 6 (requestName q) fs items uses))
                    ((Option.just EntryList el2)
                     (proving
@@ -3156,7 +3233,7 @@
       ((d T (derive 0 G E rs (entryBase v) gt defs thms q))
        (obs Ts (if (and (isSome d) (holed (requestScript q))) (obligationsOf (get d)) (nil T))))
       (if (and (isSome d) (isEmpty obs))
-        (case (admit G E (declLang (requestThm q) (get d)))
+        (case (admit v G E (declLang (requestThm q) (get d)))
           ((Option.nothing EntryList) (stuck 6 (requestName q) fs items uses))
           ((Option.just EntryList el1)
            (accompany G rs defs v q thms ns ds (get d) el1 fs 0 here aligned items uses)))
@@ -3196,13 +3273,27 @@
                           (child (get known) 7))
                         none)))
                    (case
-                     (if (isSome known) (admit G E (declLang (requestThm q) d0))
+                     (if (isSome known) (admit v G E (declLang (requestThm q) d0))
                        (Option.nothing EntryList))
                      ((Option.just EntryList el1)
                       (accompany G rs defs v q thms ns ds d0 el1 fs 1 here aligned items uses))
                      ((Option.nothing EntryList)
                       (search G rs gt defs dn v q thms ns ds E fs here aligned items
                         uses)))))))))))))
+  ; In profile 10 the wire format stores the readiness declaration immediately after the
+  ; prefix's proofs. It introduces no entry and has no source name.
+  (defn withReady ((v T) (a T)) T
+    (if (lt v 10) a
+      (let i T (add (entryBase v) 1)
+        (node (label a)
+          (append (take i (children a))
+            (cons (rep (Conv.cdReady literalFirst)) (drop i (children a))))))))
+  (defn readReady ((v T) (a T)) T
+    (if (lt v 10) (some a)
+      (let i T (add (entryBase v) 1)
+        (if (equal (child a i) (rep (Conv.cdReady literalFirst)))
+          (some (node (label a) (append (take i (children a)) (drop (add i 1) (children a)))))
+          none))))
   ; A development resumed from a cache: the node of its certificate, the present tree, or of its
   ; failures; of the cache of this run; and of how each theorem's declaration was come by, 0 by
   ; its script, 1 by a check of the cache's derivation, 2 taken from the cache and 3 not at all.
@@ -3237,7 +3328,7 @@
               ((proving a el fs aligned items uses)
                (node 0
                  (l3
-                   (if (isEmpty (children fs)) (some (rep (certified v dd a)))
+                   (if (isEmpty (children fs)) (some (withReady v (rep (certified v dd a))))
                      (node 2 (children fs)))
                    (node 0 (l3 v items (rep G)))
                    uses))))))))))
@@ -3277,7 +3368,7 @@
               (cond
                 ((and (eq (label d) 0) (eq (arity d) 2))
                  (node 0 (l2 (transportThm f (child d 0)) (transportDeriv f (child d 1)))))
-                ((and (eq (label d) 2) (eq (arity d) 1))
+                ((and (eq (label d) 2) (and (eq (arity d) 1) (lt 0 (arity (child d 0)))))
                  (node 2 (single (transportDefinition f (child d 0)))))
                 (else d)))
             (tail (children saved)))))))
@@ -3312,23 +3403,26 @@
       ((readOk qs)
        (case qs
          ((requests v dd & xs)
-          (decode Results saved
-            (lam ((a Results))
-              (case a
-                ((results ns & decls)
-                 (let* ((eb T (entryBase v)) (dn Ts (declaredNames dd)) (d T (length dn)))
-                   (if
-                     (and (equalTs (take d (drop eb (children ns))) dn)
-                       (and
-                         (equalTs (take d (drop (add eb 1) (children saved)))
-                           (tail (children (rep dd))))
-                         (matches v xs (Seq.drop Decl (add eb d) decls)
-                           (drop (add eb d) (children ns)))))
-                     (case (Conv.checkCertDev (globalsFor v ds) (nil Entry) decls)
-                       ((Option.nothing DevState) 0)
-                       ((Option.just DevState st) 1))
-                     0)))))
-            0))))))
+          (let raw T (readReady v saved)
+            (if (isSome raw)
+              (decode Results (get raw)
+                (lam ((a Results))
+                  (case a
+                    ((results ns & decls)
+                     (let* ((eb T (entryBase v)) (dn Ts (declaredNames dd)) (d T (length dn)))
+                       (if
+                         (and (equalTs (take d (drop eb (children ns))) dn)
+                           (and
+                             (equalTs (take d (drop (add eb 1) (children (get raw))))
+                               (tail (children (rep dd))))
+                             (matches v xs (Seq.drop Decl (add eb d) decls)
+                               (drop (add eb d) (children ns)))))
+                         (case (checkRecorded v (globalsFor v ds) decls)
+                           ((Option.nothing DevState) 0)
+                           ((Option.just DevState st) 1))
+                         0)))))
+                0)
+              0)))))))
   (defn replay ((bundle T) (sources T) (saved T)) T
     (case (program (children (child bundle 0))) ((Option.nothing TrState) 0)
       ((Option.just TrState st)

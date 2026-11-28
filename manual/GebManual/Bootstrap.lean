@@ -692,9 +692,11 @@ the sections below detail:
     environment machine rewrites by hypotheses and by the development's
     theorems, as the prover's normalization does. The proof script `machine`
     joins the sides of an equation by two such steps. The reduction tactics
-    name the steps `norm` and `eval`. The checker's evaluation of
-    primitives at literals is written in Lean beside it
-    (`Geb/Prototypes/FreeTopos/Literals.lean`): a step rewrites the
+    name the steps `norm` and `eval`. The proof script `literals` evaluates closed arithmetic
+    subterms after exposing them by reduction, including beneath a translated leaf.
+    The checker evaluates primitives at literals in Lean and Geb
+    (`Geb/Prototypes/FreeTopos/Literals.lean` and `bootstrap/free-topos/literals.geb`).
+    A step rewrites the
     library's addition, truncated difference, multiplication, equality,
     less, quotient and remainder, and logarithm, the definitions they
     apply, and the components of a pair, at numerals, to the literal of
@@ -9497,9 +9499,8 @@ integrated in sequence.
   steps the reductions whose derivations have more nodes than a bound,
   the tactics written in Geb constructing exactly the certificates the
   Lean tactics construct, and the stored developments' certificates are
-  its certificates, their reductions within the bound. The evaluation of
-  primitives
-  at literals is written in Lean for addition, the truncated
+  its certificates, their reductions within the bound. The `literals` script
+  evaluates primitives at literals in Lean and Geb for addition, the truncated
   difference, multiplication, equality, less, division, remainder and
   the logarithm. The steps in their order, and what remains of them,
   are stated in {ref "conversion-continuation"}[Completing the checker
@@ -10027,7 +10028,7 @@ remains of them, and the constraints each of them carries.
    milliseconds of a check of two steps at that development, which a
    reading kept between the steps of one certificate would remove.
 3. The naming of the steps by the provers and the tactics, in Lean and
-   in Geb together: complete for the prover's reductions and the environment machine. A
+   in Geb together: complete. A
    prover or a tactic that returned the derivation a reduction computes,
    as {name}`Geb.FreeTopos.Tactics.byMode` returned those
    {name}`Geb.FreeTopos.Internal.eval` computes, returns the step that
@@ -10056,28 +10057,12 @@ remains of them, and the constraints each of them carries.
    The `machine` script of proof profile 9 selects it for an equation, with a depth
    bound, definitions to keep folded and rules for rewriting. The automatic searches
    use the prover's compiled reduction ({name}`Geb.FreeTopos.Internal.evalFast`).
-   Emitting a step of evaluation at literals remains, with these constraints:
-   * A step of evaluation rewrites the whole term at its node, and is
-     rejected unless that term is built of the evaluated definitions
-     over literals. At a subterm it stands under the base checker's
-     congruences, and a term with a variable, or with a definition not
-     evaluated, is reduced first.
-   * The reduction that precedes it does not unfold the evaluated
-     definitions, which would compute their values by their folds: its
-     rules unfold the other definitions alone
-     ({name}`Geb.FreeTopos.Internal.NormRule.deltaBelow` with those
-     definitions excepted, or the list of single unfoldings that
-     `deltasExcept` of
-     `GebTests/Prototypes/FreeTopos/TranslationProofs.lean` builds).
-   * The translation of a kernel primitive applies the library's
-     definition to the labels of its arguments and puts the result in a
-     leaf ({name}`Geb.FreeTopos.Translation.primT`), so the reduction
-     computes the labels of the arguments, the label of a leaf being its
-     numeral, before the step, which stands under the congruence of the
-     leaf.
-   * The development proves the rebuildings and the equations, and
-     records their readiness by a declaration after them, before its
-     first step of evaluation (step 4).
+   The `literals` script of proof profile 10 selects {name}`Geb.FreeTopos.Tactics.byLiterals`.
+   It reduces the two sides with the evaluated library definitions kept folded, which computes
+   the labels of a translated kernel primitive's arguments. It emits a literal step for a closed
+   arithmetic expression and lifts steps at subterms through the base checker's congruences,
+   including a step at the label of a leaf. The development proves the rebuildings and the bit
+   equations, then records readiness at the first equation before the script's certificate.
 4. The stored certificates: their encoding and their measurement
    complete, and the certificates kept at derivations.
    `GebTests/Prototypes/FreeTopos/Stored.lean` encodes terms, the rules

@@ -146,6 +146,21 @@ def bin (s : Sym) (a b : ℕ) : Term := s.call [lit a, lit b]
 #guard !proves (Term.fst (bin .divMod 17 5)) (lit 2)
 #guard !proves (Term.fst (Term.pair (lit 1) (Term.var 0))) (lit 1)
 
+/-- Whether the tactic's certificate cites the arithmetic equations, replays with the recorded
+index, and is rejected by the same checker before the readiness declaration. -/
+def emitsLiteral (t u : Term) : Bool :=
+  (byLiterals G entries 0 lib.length [first] [] [] t u).any fun d ↦
+    let a : Thm := ⟨0, [], [], Term.eq t u⟩
+    a.convChecks G entries [first] d && !a.convChecks G entries [] d
+
+#guard emitsLiteral (bin .mul 127 127) (lit 16129)
+#guard emitsLiteral (bin .add 20 1) (bin .mul 3 7)
+#guard emitsLiteral (Term.fst (bin .divMod 17 5)) (lit 3)
+#guard emitsLiteral (Term.lam bitsTy (Term.pair (Term.var 0) (bin .add 7 9)))
+  (Term.lam bitsTy (Term.pair (Term.var 0) (lit 16)))
+#guard (byLiterals G entries 0 lib.length [] [] [] (bin .add 7 9) (lit 16)).isNone
+#guard (byLiterals G entries 0 lib.length [first] [] [] (bin .add 7 9) (lit 15)).isNone
+
 /-- The value of a literal's numeral, by the library's definitions unfolded and normalized. -/
 def valueOf (v : Val) : Option Term := value v.term
 
