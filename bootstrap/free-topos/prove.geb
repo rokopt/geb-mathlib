@@ -37,6 +37,8 @@
     prepareRules
     rebuild
     marked
+    dRefl
+    dCong
     zipTs
     normalizeD
     ruleNode

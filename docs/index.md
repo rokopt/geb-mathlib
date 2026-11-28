@@ -3947,6 +3947,9 @@ import-direction rules above are enforced by
   `Tactics.byMachine` tactics check the join of two environment-machine
   steps. The script can keep definitions folded and rewrite by named
   hypotheses and theorems.
+  Version 10 adds `(literals)`. The Lean and Geb `Tactics.byLiterals`
+  tactics evaluate closed arithmetic inside a term. The certificate records
+  the proved bit equations before the first literal step.
   The executable
   `geb-author` compiles manifest programs, checks tree-valued examples,
   proves theorems about a program's definitions, in a context of variables

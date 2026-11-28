@@ -6,6 +6,7 @@ export LEAN_NUM_THREADS="${LEAN_NUM_THREADS:-4}"
 lake build geb-author geb-defs geb-compile
 python3 - <<'PY'
 import base64
+import os
 from pathlib import Path
 import shutil
 import subprocess
@@ -103,7 +104,7 @@ with tempfile.TemporaryDirectory(prefix='geb-author-test-') as directory:
         run('replay', manifest, proofs, certificate, ok=False)
 
     reject_proof(original_proofs.replace('Pair.left', 'Pair.missing'))
-    reject_proof(original_proofs.replace('(proofs 1', '(proofs 10'))
+    reject_proof(original_proofs.replace('(proofs 1', '(proofs 11'))
     reject_proof(original_proofs.replace('(by (normalize 64))', '(by (unknown 64))'))
 
     # Machine steps replay from the certificate, including after the unfolding bound,
@@ -143,6 +144,52 @@ with tempfile.TemporaryDirectory(prefix='geb-author-test-') as directory:
                      ('proofs 9', 'proofs 8')]:
         machine.write_text(machine_text.replace(old, new))
         run('prove', machine, moved, ok=False)
+
+    # Literal evaluation beneath the translated kernel leaf and inside an open pair.
+    literal = root / 'Literals.proofs.geb'
+    lit_cert = root / 'literals.cert'
+    lit_cache = root / 'literal-cache'
+    lit_text = """(proofs 10 (program pair)
+      (definition square ((x T)) T (kernel (mul x x)))
+      (theorem product (internal () (equal (square (kernel 15)) (kernel 225))) (by (literals)))
+      (theorem under-pair (forall ((x T)) (equal (pair x (mod 17 5)) (pair x 2)))
+        (by (literals)) (normal weak)))"""
+    literal.write_text(lit_text)
+    run('prove', '--cache', lit_cache, literal, lit_cert)
+    run('replay', literal, lit_cert)
+    # Keep the envelope and all user proofs, changing only the arithmetic prefix.
+    subprocess.run(['lake', 'env', 'lean', '--stdin'], check=True, timeout=60,
+                   env={**os.environ, 'GEB_TEST_CERT': str(lit_cert)}, text=True, input="""
+import Geb.Prototypes.Kernel.Image
+open Geb Geb.Kernel
+#eval show IO Unit from do
+  let some path ← IO.getEnv "GEB_TEST_CERT" | throw <| IO.userError "missing path"
+  let some saved := readImage (← IO.FS.readBinFile path) | throw <| IO.userError "bad image"
+  let some cert := saved.children[4]? | throw <| IO.userError "missing development"
+  let ds := cert.children
+  let some i := ds.findIdx? (fun d ↦ d.label == 2 && d.children.length == 1 &&
+      d.children.head?.any (·.children.isEmpty))
+    | throw <| IO.userError "missing readiness declaration"
+  let write (suffix : String) (xs : List Tree) :=
+    IO.FS.writeBinFile (path ++ suffix)
+      (writeImage (.node saved.label (saved.children.set 4 (.node cert.label xs))))
+  write ".missing" (ds.eraseIdx i)
+  write ".wrong-index" (ds.set i (.node 2 [leaf 0]))
+  let some thm := ds[i - 1]?.bind (·.children.head?) | throw <| IO.userError "missing equation"
+  write ".unproved" (ds.set (i - 1) (.node 0 [thm, leaf 0]))
+""")
+    for suffix in ['.missing', '.wrong-index', '.unproved']:
+        run('replay', literal, str(lit_cert) + suffix, ok=False)
+    cached = run('prove', '--cache', lit_cache, literal, moved)
+    assert b'0 proved,' in cached.stdout, cached.stdout
+    assert moved.read_bytes() == lit_cert.read_bytes()
+    source.write_text(original_source.replace('(export first left)', '(export first left) (def pad 0)'))
+    run('transport', literal, lit_cert, moved)
+    run('replay', literal, moved)
+    source.write_text(original_source)
+    for old, new in [('225', '224'), ('proofs 10', 'proofs 9'), ('(literals)', '(literals 0)')]:
+        literal.write_text(lit_text.replace(old, new))
+        run('prove', literal, moved, ok=False)
 
     reject_proof('(proofs 0)')
     reject_proof(original_proofs + '\n(proofs 0)')

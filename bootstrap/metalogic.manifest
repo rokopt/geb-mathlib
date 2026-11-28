@@ -81,6 +81,7 @@
     Tactics.byLabels
     Tactics.byMemberCases
     Tactics.byMachine
+    Tactics.byLiterals
     Combinator.typeTerm
     Combinator.pNormalize
     Combinator.pInst

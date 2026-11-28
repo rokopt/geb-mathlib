@@ -5531,6 +5531,197 @@ def «Tactics.byMachine» :=
                                            _root_.GebMirror.Metalogic.«Prelude.none»);
     x9
 
+def «$284c697374732e7461696c2050726f7665722e4e465229» :=
+  fun (x0 : _root_.List _root_.Geb.Kernel.Tree) =>
+    _root_.Geb.Kernel.Const.lcase
+      (α := _root_.Geb.Kernel.Tree)
+      (β := _root_.List _root_.Geb.Kernel.Tree)
+      x0
+      ([] : _root_.List _root_.Geb.Kernel.Tree)
+      (fun (_ : _root_.Geb.Kernel.Tree)
+         (x2 : _root_.List _root_.Geb.Kernel.Tree) =>
+        x2)
+
+def «Tactics.literalRewrite» :=
+  fun (x0 : _root_.Geb.Kernel.Tree) (x1 : _root_.Geb.Kernel.Tree) =>
+    let x2 : _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.para
+      (α := _root_.Geb.Kernel.Tree)
+      (fun (x2 : _root_.Geb.Kernel.Tree)
+         (x3 : _root_.List _root_.Geb.Kernel.Tree) =>
+        let x4 : _root_.Geb.Kernel.Tree := _root_.GebMirror.Metalogic.«Literals.litEval»
+          x2;
+        if (_root_.GebMirror.Metalogic.«Prelude.isSome» x4).label ≠ 0 then
+          if (_root_.Geb.Kernel.Const.equal
+            (_root_.GebMirror.Metalogic.«Prelude.get» x4)
+            x2).label ≠ 0 then
+            _root_.GebMirror.Metalogic.«Prover.nfr» x2 _root_.GebMirror.Metalogic.«Prover.dRefl»
+          else
+            _root_.GebMirror.Metalogic.«Prover.nfr»
+              (_root_.GebMirror.Metalogic.«Prelude.get» x4)
+              (_root_.GebMirror.Metalogic.«Prover.mark»
+                (_root_.GebMirror.Metalogic.«Prover.dNode»
+                  (_root_.Geb.Kernel.leaf 40)
+                  (_root_.GebMirror.Metalogic.«Prelude.single» x0)
+                  ([] : _root_.List _root_.Geb.Kernel.Tree))
+                (_root_.Geb.Kernel.leaf 1))
+        else
+          let x5 : _root_.List
+            _root_.Geb.Kernel.Tree := _root_.GebMirror.Metalogic.«$284c697374732e7461696c2050726f7665722e4e465229»
+            x3;
+          _root_.GebMirror.Metalogic.«Prover.nfr»
+            (_root_.GebMirror.Metalogic.«Prover.rebuild» x2 x5)
+            (_root_.GebMirror.Metalogic.«Prover.dCong»
+              (_root_.GebMirror.Metalogic.«$284d61702e6d61702050726f7665722e4e46522050726f7665722e4d61726b656429»
+                _root_.GebMirror.Metalogic.«Prover.nfMarked»
+                x5)))
+      x1;
+    x2
+
+def «$285365712e617070656e642050726f7665722e4e6f726d52756c6529» :=
+  fun (x0 : _root_.List _root_.Geb.Kernel.Tree)
+    (x1 : _root_.List _root_.Geb.Kernel.Tree) =>
+    let x2 : _root_.List
+      _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.foldr
+      (α := _root_.Geb.Kernel.Tree)
+      (β := _root_.List _root_.Geb.Kernel.Tree)
+      (fun (x2 : _root_.Geb.Kernel.Tree)
+         (x3 : _root_.List _root_.Geb.Kernel.Tree) =>
+        (x2 :: x3))
+      x1
+      x0;
+    x2
+
+def «$284665772e6c322050726f7665722e4e6f726d52756c6529» :=
+  fun (x0 : _root_.Geb.Kernel.Tree) (x1 : _root_.Geb.Kernel.Tree) =>
+    let x2 : _root_.List
+      _root_.Geb.Kernel.Tree := (x0 ::
+      (x1 :: ([] : _root_.List _root_.Geb.Kernel.Tree)));
+    x2
+
+def «$284665772e6c332050726f7665722e4e6f726d52756c6529» :=
+  fun (x0 : _root_.Geb.Kernel.Tree)
+    (x1 : _root_.Geb.Kernel.Tree)
+    (x2 : _root_.Geb.Kernel.Tree) =>
+    let x3 : _root_.List
+      _root_.Geb.Kernel.Tree := (x0 ::
+      (_root_.GebMirror.Metalogic.«$284665772e6c322050726f7665722e4e6f726d52756c6529»
+        x1
+        x2));
+    x3
+
+def «$284665772e6c342050726f7665722e4e6f726d52756c6529» :=
+  fun (x0 : _root_.Geb.Kernel.Tree)
+    (x1 : _root_.Geb.Kernel.Tree)
+    (x2 : _root_.Geb.Kernel.Tree)
+    (x3 : _root_.Geb.Kernel.Tree) =>
+    let x4 : _root_.List
+      _root_.Geb.Kernel.Tree := (x0 ::
+      (_root_.GebMirror.Metalogic.«$284665772e6c332050726f7665722e4e6f726d52756c6529»
+        x1
+        x2
+        x3));
+    x4
+
+def «$284665772e6c352050726f7665722e4e6f726d52756c6529» :=
+  fun (x0 : _root_.Geb.Kernel.Tree)
+    (x1 : _root_.Geb.Kernel.Tree)
+    (x2 : _root_.Geb.Kernel.Tree)
+    (x3 : _root_.Geb.Kernel.Tree)
+    (x4 : _root_.Geb.Kernel.Tree) =>
+    let x5 : _root_.List
+      _root_.Geb.Kernel.Tree := (x0 ::
+      (_root_.GebMirror.Metalogic.«$284665772e6c342050726f7665722e4e6f726d52756c6529»
+        x1
+        x2
+        x3
+        x4));
+    x5
+
+def «Tactics.byLiterals» :=
+  fun (x0 : _root_.Geb.Kernel.Tree)
+    (x1 : _root_.List _root_.Geb.Kernel.Tree)
+    (x2 : _root_.Geb.Kernel.Tree)
+    (x3 : _root_.Geb.Kernel.Tree)
+    (x4 : _root_.List _root_.Geb.Kernel.Tree) =>
+    let x5 : _root_.List _root_.Geb.Kernel.Tree →
+      _root_.List _root_.Geb.Kernel.Tree →
+        _root_.Geb.Kernel.Tree →
+          _root_.Geb.Kernel.Tree →
+            _root_.Geb.Kernel.Tree := (if (_root_.GebMirror.Metalogic.«Base.isEmpty»
+      x4).label ≠ 0 then
+      fun (_ : _root_.List _root_.Geb.Kernel.Tree)
+        (_ : _root_.List _root_.Geb.Kernel.Tree)
+        (_ : _root_.Geb.Kernel.Tree)
+        (_ : _root_.Geb.Kernel.Tree) =>
+        _root_.GebMirror.Metalogic.«Prelude.none»
+    else
+      let x5 : _root_.List
+        _root_.Geb.Kernel.Tree := _root_.GebMirror.Metalogic.«Base.mapT»
+        (fun (x5 : _root_.Geb.Kernel.Tree) =>
+          _root_.Geb.Kernel.Const.child x5 (_root_.Geb.Kernel.leaf 0))
+        _root_.GebMirror.Metalogic.«Literals.syms»;
+      let x6 : _root_.List
+        _root_.Geb.Kernel.Tree := _root_.GebMirror.Metalogic.«$285365712e617070656e642050726f7665722e4e6f726d52756c6529»
+        (_root_.GebMirror.Metalogic.«$284665772e6c342050726f7665722e4e6f726d52756c6529»
+          (_root_.GebMirror.Metalogic.«Prover.nrRule»
+            (_root_.Geb.Kernel.leaf 3)
+            (_root_.GebMirror.Metalogic.«Derivation.terms»
+              ([] : _root_.List _root_.Geb.Kernel.Tree)))
+          (_root_.GebMirror.Metalogic.«Prover.nrRule»
+            (_root_.Geb.Kernel.leaf 4)
+            (_root_.GebMirror.Metalogic.«Derivation.terms»
+              ([] : _root_.List _root_.Geb.Kernel.Tree)))
+          (_root_.GebMirror.Metalogic.«Prover.nrRule»
+            (_root_.Geb.Kernel.leaf 5)
+            (_root_.GebMirror.Metalogic.«Derivation.terms»
+              ([] : _root_.List _root_.Geb.Kernel.Tree)))
+          (_root_.GebMirror.Metalogic.«Prover.nrRule»
+            (_root_.Geb.Kernel.leaf 11)
+            (_root_.GebMirror.Metalogic.«Derivation.terms»
+              (_root_.GebMirror.Metalogic.«Prelude.single» (_root_.Geb.Kernel.leaf 0)))))
+        (_root_.GebMirror.Metalogic.«$284665772e6c352050726f7665722e4e6f726d52756c6529»
+          (_root_.GebMirror.Metalogic.«Prover.nrRule»
+            (_root_.Geb.Kernel.leaf 12)
+            (_root_.GebMirror.Metalogic.«Derivation.terms»
+              (_root_.GebMirror.Metalogic.«Prelude.single» (_root_.Geb.Kernel.leaf 1))))
+          (_root_.GebMirror.Metalogic.«Prover.nrRule»
+            (_root_.Geb.Kernel.leaf 13)
+            (_root_.GebMirror.Metalogic.«Derivation.terms»
+              (_root_.GebMirror.Metalogic.«Theory.l3»
+                (_root_.Geb.Kernel.leaf 2)
+                (_root_.Geb.Kernel.leaf 0)
+                (_root_.Geb.Kernel.leaf 1))))
+          (_root_.GebMirror.Metalogic.«Prover.nrRule»
+            (_root_.Geb.Kernel.leaf 14)
+            (_root_.GebMirror.Metalogic.«Derivation.terms»
+              (_root_.GebMirror.Metalogic.«Theory.l2»
+                (_root_.Geb.Kernel.leaf 5)
+                (_root_.Geb.Kernel.leaf 3))))
+          (_root_.GebMirror.Metalogic.«Prover.nrRule»
+            (_root_.Geb.Kernel.leaf 15)
+            (_root_.GebMirror.Metalogic.«Derivation.terms»
+              (_root_.GebMirror.Metalogic.«Theory.l2»
+                (_root_.Geb.Kernel.leaf 5)
+                (_root_.Geb.Kernel.leaf 4))))
+          (_root_.GebMirror.Metalogic.«Prover.nrBelow»
+            x3
+            (_root_.GebMirror.Metalogic.«Derivation.terms» x5)));
+      _root_.GebMirror.Metalogic.«Tactics.byNF»
+        x0
+        x1
+        x2
+        x6
+        (_root_.Geb.Kernel.leaf 3)
+        (_root_.GebMirror.Metalogic.«Prover.joinBy»
+          (fun (_ : _root_.List _root_.Geb.Kernel.Tree)
+             (_ : _root_.List _root_.Geb.Kernel.Tree)
+             (x9 : _root_.Geb.Kernel.Tree) =>
+            _root_.GebMirror.Metalogic.«$284f7074696f6e2e6a7573742050726f7665722e4e465229»
+              (_root_.GebMirror.Metalogic.«Tactics.literalRewrite»
+                (_root_.GebMirror.Metalogic.«Prelude.at» x4 (_root_.Geb.Kernel.leaf 0))
+                x9))));
+    x5
+
 end GebMirror.Metalogic
 
 end

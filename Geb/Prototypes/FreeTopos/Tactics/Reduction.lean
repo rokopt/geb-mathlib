@@ -74,6 +74,31 @@ def byNF (G : Internal.Globals) (E : Array Entry) (n : ℕ) (rs : List NormRule)
   let q ← p Γ Φ t' u'
   pure (RoseTree.node .conv [RoseTree.node .cong [dt, du], q])
 
+/-- Rewrite closed arithmetic at its outermost evaluable subterms. A node outside the literal
+language inherits its children's rewritings by congruence. -/
+def literalRewrite (j : ℕ) : Term → Term × ConvDeriv × Bool := RoseTree.para fun l cs ↦
+  let t := RoseTree.node l (cs.map Prod.fst)
+  match Literals.eval t with
+  | some v =>
+    if v.term = t then (t, Internal.cRefl) else (v.term, .node (.lit j) [], true)
+  | none => (.node l (cs.map (·.2.1)), Internal.cCong (cs.map (·.2.2)))
+
+/-- Join an equation by literal evaluation at a recorded index. The preceding reduction exposes
+the arithmetic, unfolding the translation's other definitions and computing labels of leaves. -/
+def byLiterals (G : Internal.Globals) (E : Array Entry) (n bound : ℕ) (ready : List ℕ) :
+    Internal.Prover :=
+  match ready with
+  | [] => fun _ _ _ _ ↦ none
+  | j :: _ =>
+    let rs : List NormRule := [.rule .beta, .rule .fstPair, .rule .sndPair,
+      .rule (.listNil 0), .rule (.listCons 1), .rule (.roseNode 2 0 1),
+      .rule (.caseInl 5 3), .rule (.caseInr 5 4),
+      .deltaBelow bound (Literals.Sym.all.map Literals.Sym.index)]
+    byNF G E n rs .full fun _ _ t u ↦
+      let (v, d, _) := literalRewrite j t
+      let (w, e, _) := literalRewrite j u
+      if v = w then some (.node .join [d, e]) else none
+
 /-- The proof by normalization, weak head normal forms first, with the hypotheses as rewriting
 rules before the rules given. -/
 def normH (G : Internal.Globals) (E : Array Entry) (rs : List NormRule) : Internal.Prover :=

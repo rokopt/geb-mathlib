@@ -247,6 +247,76 @@ theorem byNF_eq (G : Internal.Globals) (E : Array Internal.Entry) (n : ℕ)
   tac_simp [hp']
   rcases p Γ Φ t' u' <;> rfl
 
+/-- Congruence of marked conversion certificates uses the base prover's constructor. -/
+theorem dCong_conv (cs : List (ConvDeriv × Bool)) :
+    «Prover.dCong» (cs.map encCB) = encCB (Internal.cCong cs) := by
+  have ha : «Base.anyT» «Language.p2» (cs.map encCB) = ofBool (cs.any (·.2)) :=
+    List.rec rfl (fun c cs ih ↦ by
+      simp only [«Base.anyT», foldr_eq, List.map_cons, List.foldr_cons, List.any_cons] at ih ⊢
+      rw [ih]
+      rcases c with ⟨d, _ | _⟩ <;> rfl) cs
+  simp only [«Prover.dCong», template, ha, Internal.cCong, mapT_eq, List.map_map,
+    Function.comp_def, p1_encCB]
+  cases cs.any (·.2)
+  · rfl
+  · have h := dNode_conv .cong (cs.map Prod.fst)
+    simp only [List.map_map, Function.comp_def] at h
+    simp [ofBool, encCB, ← h]
+    rfl
+
+/-- The literal rewriting written in Geb produces the same term and marked certificate. -/
+theorem literalRewrite_eq (j : ℕ) (t : Term) :
+    «Tactics.literalRewrite» (leaf j) (encTerm t) = encTCB (Tactics.literalRewrite j t) := by
+  unfold «Tactics.literalRewrite» Tactics.literalRewrite
+  refine para_enc _ _ (fun v w ↦ v = encTCB w) _ _ (fun l v xs hx ↦ ?_) t
+  have hc : xs.map (fun x ↦ x.2.1) = (xs.map (fun x ↦ x.2.2)).map encTCB := by
+    simpa only [List.map_map, Function.comp_def] using List.map_congr_left hx
+  let nd : Term := .node l (xs.map Prod.fst)
+  change (let m := «Literals.litEval» (encTerm nd)
+    if («Prelude.isSome» m).label ≠ 0 then
+      if (Const.equal («Prelude.get» m) (encTerm nd)).label ≠ 0 then
+        «Prover.nfr» (encTerm nd) «Prover.dRefl»
+      else «Prover.nfr» («Prelude.get» m) («Prover.mark» _ (leaf 1))
+    else _) = _
+  simp only [Literals.litEval_eq, List.map_map, Function.comp_def]
+  cases he : Geb.FreeTopos.Literals.eval nd with
+  | some w =>
+    simp only [Option.map_some, isSome_eq, Option.isSome_some, ofBool_label, get_eq,
+      equal_eq, decide_eq_true_eq, encTerm_eq_iff, ↓reduceIte]
+    split <;> rfl
+  | none =>
+    simp only [Option.map_none, isSome_eq, Option.isSome_none, ofBool_label, hc]
+    let ys := xs.map fun x ↦ x.2.2
+    change «Prover.nfr» («Prover.rebuild» (encTerm nd) (ys.map encTCB))
+      («Prover.dCong» («Base.mapT» «Language.p2» (ys.map encTCB))) = _
+    have hcs : «Base.mapT» «Language.p2» (ys.map encTCB) = (ys.map Prod.snd).map encCB := by
+      simp [mapT_eq, List.map_map, Function.comp_def]
+    rw [hcs, dCong_conv]
+    simp [nd, ys, «Prover.rebuild», template, encTerm_node, encTCB, encCB, List.map_map,
+      Function.comp_def]
+
+/-- The mirror joins the same equations by literal steps at the same recorded index. -/
+theorem byLiterals_eq (G : Internal.Globals) (E : Array Internal.Entry) (n bound : ℕ)
+    (R : List ℕ) :
+    PRel («Tactics.byLiterals» (encGlobals G) (E.toList.map encEntry) (leaf n) (leaf bound)
+      (R.map leaf)) (Tactics.byLiterals G E n bound R) := by
+  cases R with
+  | nil => exact fun _ _ _ _ ↦ rfl
+  | cons j R =>
+    unfold «Tactics.byLiterals» Tactics.byLiterals
+    simp only [List.map_cons, isEmpty_eq, List.isEmpty_cons, ofBool_false, label_leaf, ne_eq,
+      not_true_eq_false, ↓reduceIte]
+    refine byNF_eq G E n _ _ ?_ .full _ _ ?_
+    · have exc : «Base.mapT» (fun row ↦ Const.child row (leaf 0)) «Literals.syms» =
+          (Geb.FreeTopos.Literals.Sym.all.map Geb.FreeTopos.Literals.Sym.index).map leaf := by
+        decide +kernel
+      rw [exc]
+      repeat' first | exact .nil | apply List.Forall₂.cons | rfl
+    · intro Γ Φ t u
+      apply joinBy_eq _ (fun _ _ x ↦ some (Tactics.literalRewrite j x))
+      intro _ _ x
+      exact congrArg (fun z ↦ encOpt (some z)) (literalRewrite_eq j x)
+
 /-- The mirror's rules of the hypotheses below a number. -/
 theorem hypRules_rel (k : ℕ) :
     List.Forall₂ RRel («Tactics.hypRules» (leaf k))
