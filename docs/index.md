@@ -4035,7 +4035,10 @@ import-direction rules above are enforced by
   language's typing at a source form, with the relation at the datatype
   language's types, and proves it at an atom, the development of
   `DatatypeBase.lean`, about the program of
-  `bootstrap/datatype-soundness.manifest`.
+  `bootstrap/datatype-soundness.manifest`. Its successor,
+  `datatype-list.proofs.geb`, proves the cases of `DatatypeList.lean`
+  for quotation, the empty list, list construction, pairing, both
+  projections, the conditional and binding.
   `scripts/proofs.sh` proves and replays them all, and
   `slow-checks.yml` runs it. Statements over the datatype language's
   datatypes remain to be exposed.
