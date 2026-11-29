@@ -428,7 +428,11 @@ theorem tactics_agree : ∃ G' : List Glob, load metalogic = some G' ∧
           (Tactics.byMachine G E n fuel bound exc kl kc rs)) ∧
     (∃ f : Ty.den literalProverTy, G'[1362]? = some ⟨literalProverTy, f⟩ ∧
       ∀ G E n bound R, PRel (f (encGlobals G) (E.toList.map encEntry) (leaf n) (leaf bound)
-        (R.map leaf)) (Tactics.byLiterals G E n bound R)) :=
+        (R.map leaf)) (Tactics.byLiterals G E n bound R)) ∧
+    (∃ f : Ty.den lazyProverTy, G'[1368]? = some ⟨lazyProverTy, f⟩ ∧
+      ∀ G E n rs' rs, List.Forall₂ RRel rs' rs → ∀ fuel,
+        PRel (f (encGlobals G) (E.toList.map encEntry) (leaf n) rs' (leaf fuel))
+          (Tactics.byLazy G E n rs fuel)) :=
   ⟨_, metalogic.load_globals, ⟨_, metalogic_byMode, byMode_eq⟩, ⟨_, metalogic_byWeak, byWeak_eq⟩,
     ⟨_, metalogic_byNF, byNF_eq⟩, ⟨_, metalogic_normH, normH_eq⟩,
     ⟨_, metalogic_funExts, funExts_eq⟩, ⟨_, metalogic_byListIndWeak, byListIndWeak_eq⟩,
@@ -460,7 +464,7 @@ theorem tactics_agree : ∃ G' : List Glob, load metalogic = some G' ∧
       byLabels_eq G _ _ hp _ _ hq d pos acc w c⟩,
     ⟨_, metalogic_byMemberCases, fun G o lb lk h i d _ _ hc _ _ hq ↦
       byMemberCases_eq G o lb lk h i d _ _ hc _ _ hq⟩, ⟨_, metalogic_byMachine, byMachine_eq⟩,
-    ⟨_, metalogic_byLiterals, byLiterals_eq⟩⟩
+    ⟨_, metalogic_byLiterals, byLiterals_eq⟩, ⟨_, metalogic_byLazy, byLazy_eq⟩⟩
 
 /-- The tactics' functions of terms written in Geb compute as Lean's: the program loads to globals
 among which are the subterms of a term outside binders and folds' starts and steps, the variable a
@@ -519,41 +523,41 @@ loads to globals among which are the prover's entry points, each a function of i
 encoded arguments and related states, gives the encoding of the Lean prover's result, and the
 library written in Geb and its rules are the encodings of the Lean library and its rules. -/
 theorem combinator_agree : ∃ G' : List Glob, load metalogic = some G' ∧
-    (∃ f : Ty.den termPMTy, G'[1532]? = some ⟨termPMTy, f⟩ ∧
+    (∃ f : Ty.den termPMTy, G'[1538]? = some ⟨termPMTy, f⟩ ∧
       ∀ t, Combinator.PMRel Combinator.encTy (f t) (Prover.typeTerm t)) ∧
-    (∃ f : Ty.den rulesPMTy, G'[1598]? = some ⟨rulesPMTy, f⟩ ∧
+    (∃ f : Ty.den rulesPMTy, G'[1604]? = some ⟨rulesPMTy, f⟩ ∧
       ∀ rules t, Combinator.PMRel encPair (f (rules.map encRw) t) (Prover.normalize rules t)) ∧
-    (∃ f : Ty.den instPMTy, G'[1608]? = some ⟨instPMTy, f⟩ ∧
+    (∃ f : Ty.den instPMTy, G'[1614]? = some ⟨instPMTy, f⟩ ∧
       ∀ s σ, Combinator.PMRel Combinator.encEqC (f (encSrc s) σ) (Prover.inst s σ)) ∧
-    (∃ f : Ty.den termPMTy, G'[1610]? = some ⟨termPMTy, f⟩ ∧
+    (∃ f : Ty.den termPMTy, G'[1616]? = some ⟨termPMTy, f⟩ ∧
       ∀ t, Combinator.PMRel encPair (f t) (Prover.etaExpand t)) ∧
-    (∃ f : Ty.den treeFnTy, G'[1613]? = some ⟨treeFnTy, f⟩ ∧
+    (∃ f : Ty.den treeFnTy, G'[1619]? = some ⟨treeFnTy, f⟩ ∧
       ∀ i, f (leaf i) = encRw (Prover.deltaRule i)) ∧
-    (∃ f : Ty.den rulesPMTy, G'[1616]? = some ⟨rulesPMTy, f⟩ ∧
+    (∃ f : Ty.den rulesPMTy, G'[1622]? = some ⟨rulesPMTy, f⟩ ∧
       ∀ rules q, Combinator.PMRel id (f (rules.map encRw) (encEqn q)) (Prover.byNorm rules q)) ∧
-    (∃ f : Ty.den proveSeqTy, G'[1622]? = some ⟨proveSeqTy, f⟩ ∧
+    (∃ f : Ty.den proveSeqTy, G'[1628]? = some ⟨proveSeqTy, f⟩ ∧
       ∀ a m' m, Combinator.PMRel id m' m → ∀ defs infer dev,
         f (encSeq a) m' (defs.map encDefn) (ofBool infer) (dev.map encDevEntry) =
           encOpt ((Prover.proveSeq a m defs infer dev).map Combinator.encIdxDev)) ∧
-    (∃ f : Ty.den normalizeThmTy, G'[1623]? = some ⟨normalizeThmTy, f⟩ ∧
+    (∃ f : Ty.den normalizeThmTy, G'[1629]? = some ⟨normalizeThmTy, f⟩ ∧
       ∀ rules j defs infer dev,
         f (rules.map encRw) (leaf j) (defs.map encDefn) (ofBool infer) (dev.map encDevEntry) =
           encOpt ((Prover.normalizeThm rules j defs infer dev).map Combinator.encIdxDev)) ∧
-    (∃ f : Ty.den instByTy, G'[1625]? = some ⟨instByTy, f⟩ ∧
+    (∃ f : Ty.den instByTy, G'[1631]? = some ⟨instByTy, f⟩ ∧
       ∀ rules s σ, Combinator.PMRel Combinator.encEqC (f (rules.map encRw) (encSrc s) σ)
         (Prover.instBy rules s σ)) ∧
-    (∃ f : Ty.den natIndPMTy, G'[1631]? = some ⟨natIndPMTy, f⟩ ∧
+    (∃ f : Ty.den natIndPMTy, G'[1637]? = some ⟨natIndPMTy, f⟩ ∧
       ∀ rules z s q, Combinator.PMRel id (f (rules.map encRw) z s (encEqn q))
         (Prover.byNatInduction rules z s q)) ∧
-    (∃ f : Ty.den listIndPMTy, G'[1632]? = some ⟨listIndPMTy, f⟩ ∧
+    (∃ f : Ty.den listIndPMTy, G'[1638]? = some ⟨listIndPMTy, f⟩ ∧
       ∀ rules a z s q, Combinator.PMRel id (f (rules.map encRw) a z s (encEqn q))
         (Prover.byListInduction rules a z s q)) ∧
-    (∃ f : Ty.den listIndPMTy, G'[1633]? = some ⟨listIndPMTy, f⟩ ∧
+    (∃ f : Ty.den listIndPMTy, G'[1639]? = some ⟨listIndPMTy, f⟩ ∧
       ∀ rules a z s q, Combinator.PMRel id (f (rules.map encRw) a z s (encEqn q))
         (Prover.byListParamInduction rules a z s q)) ∧
-    (∃ f : Ty.den treeFnTy, G'[1657]? = some ⟨treeFnTy, f⟩ ∧
+    (∃ f : Ty.den treeFnTy, G'[1663]? = some ⟨treeFnTy, f⟩ ∧
       ∀ infer, f (ofBool infer) = encLib (Prover.libraryWith infer)) ∧
-    (∃ f : Ty.den libRulesTy, G'[1661]? = some ⟨libRulesTy, f⟩ ∧
+    (∃ f : Ty.den libRulesTy, G'[1667]? = some ⟨libRulesTy, f⟩ ∧
       ∀ i, f (encIdx i) = (Prover.rules i).map encRw) :=
   ⟨_, metalogic.load_globals, ⟨_, metalogic_typeTerm, Combinator.typeTerm_rel⟩,
     ⟨_, metalogic_pNormalize, Combinator.normalize_rel⟩,
@@ -577,8 +581,8 @@ names in scope, gives the encoding of the Lean reader's resolution of every S-ex
 whatever the printer writes for a term under binders to a depth resolves, in the scope of those
 binders, to the term. -/
 theorem reader_inverse_agree : ∃ G' : List Glob, load metalogic = some G' ∧
-    ∃ pr : Ty.den printTermTy, G'[1789]? = some ⟨printTermTy, pr⟩ ∧
-    ∃ rb : Ty.den readBackTy, G'[1779]? = some ⟨readBackTy, rb⟩ ∧
+    ∃ pr : Ty.den printTermTy, G'[1795]? = some ⟨printTermTy, pr⟩ ∧
+    ∃ rb : Ty.den readBackTy, G'[1785]? = some ⟨readBackTy, rb⟩ ∧
       (∀ (defs : List (List Char)) (t : Tree) (d : ℕ),
         pr (defs.map nameTree) t (leaf d) = encOpt ((printTerm? defs t d).map sexpTree)) ∧
       (∀ (defs : List (List Char)) (e : SExp) (scope : List (List Char)),
@@ -595,7 +599,7 @@ theorem reader_inverse_agree : ∃ G' : List Glob, load metalogic = some G' ∧
 program loads to globals among which is a function of the check's type that, at a program's terms
 and a certificate, gives the encoding of what {name}`Geb.Affine.check` gives. -/
 theorem affineCheck_agree : ∃ G' : List Glob, load metalogic = some G' ∧
-    ∃ f : Ty.den affineCheckTy, G'[1857]? = some ⟨affineCheckTy, f⟩ ∧
+    ∃ f : Ty.den affineCheckTy, G'[1863]? = some ⟨affineCheckTy, f⟩ ∧
       ∀ (prog : List Tree) (cert : Tree),
         f prog cert =
           encOpt ((Geb.Affine.check prog cert).map fun E ↦
@@ -661,12 +665,12 @@ theorem proofHoles_agree {α : Type} (G : Internal.Globals) (E : Array Internal.
     (e : α → Tree) (g : α → Internal.Thm) (decl : Tree → Tree)
     (hg : ∀ h, decl (e h) = encThm (g h)) :
     ∃ gl : List Glob, load metalogic = some gl ∧
-      (∃ f : Ty.den checkSketchTy, gl[1871]? = some ⟨checkSketchTy, f⟩ ∧
+      (∃ f : Ty.den checkSketchTy, gl[1877]? = some ⟨checkSketchTy, f⟩ ∧
         ∀ a d, ProofHoles.PlainSketch d →
           f (encGlobals G) (E.toList.map encEntry) (R.map leaf) decl (encThm a)
             (ProofHoles.encSketch e d) = encOpt ((Internal.ProofHoles.check G E R g a d).map
               fun hs ↦ RoseTree.node 0 (hs.map fun (h, b) ↦ encPair (e h, encThm b)))) ∧
-      (∃ f : Ty.den certifySketchTy, gl[2020]? = some ⟨certifySketchTy, f⟩ ∧
+      (∃ f : Ty.den certifySketchTy, gl[2026]? = some ⟨certifySketchTy, f⟩ ∧
         ∀ o j a d c, Plain c →
           f (encGlobals G) (E.toList.map encEntry) (R.map leaf) (leaf o) (leaf j) decl (encThm a)
             (ProofHoles.encSketch e d) = encOpt (some (encConv c)) →

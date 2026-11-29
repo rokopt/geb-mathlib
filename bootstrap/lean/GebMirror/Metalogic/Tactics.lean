@@ -5722,6 +5722,449 @@ def «Tactics.byLiterals» :=
                 x9))));
     x5
 
+def «Tactics.blockedDatum» :=
+  fun (x0 : _root_.Geb.Kernel.Tree) =>
+    let x1 : _root_.Geb.Kernel.Tree := (_root_.Geb.Kernel.Const.iter
+      (α := _root_.Geb.Kernel.Tree × _root_.Geb.Kernel.Tree)
+      (fun (x1 : _root_.Geb.Kernel.Tree × _root_.Geb.Kernel.Tree) =>
+        if (_root_.GebMirror.Metalogic.«Prelude.isSome» (x1).2).label ≠ 0 then
+          (_root_.GebMirror.Metalogic.«Language.mStar», (x1).2)
+        else
+          let x2 : _root_.Geb.Kernel.Tree := (x1).1;
+          if (_root_.GebMirror.Metalogic.«Prelude.and»
+            (_root_.Geb.Kernel.Const.eq
+              (_root_.Geb.Kernel.Const.label x2)
+              (_root_.Geb.Kernel.leaf 6))
+            (_root_.GebMirror.Metalogic.«Base.not»
+              (_root_.GebMirror.Metalogic.«Base.isEmpty»
+                (_root_.GebMirror.Metalogic.«Language.mArgs» x2)))).label ≠ 0 then
+            (_root_.GebMirror.Metalogic.«Language.mArg» x2 (_root_.Geb.Kernel.leaf 0),
+              _root_.GebMirror.Metalogic.«Prelude.none»)
+          else
+            if (_root_.GebMirror.Metalogic.«Language.mIs»
+              (_root_.Geb.Kernel.leaf 3)
+              (_root_.Geb.Kernel.leaf 1)
+              x2).label ≠ 0 then
+              (_root_.GebMirror.Metalogic.«Language.mArg» x2 (_root_.Geb.Kernel.leaf 0),
+                _root_.GebMirror.Metalogic.«Prelude.none»)
+            else
+              if (_root_.GebMirror.Metalogic.«Language.mIs»
+                (_root_.Geb.Kernel.leaf 4)
+                (_root_.Geb.Kernel.leaf 1)
+                x2).label ≠ 0 then
+                (_root_.GebMirror.Metalogic.«Language.mArg» x2 (_root_.Geb.Kernel.leaf 0),
+                  _root_.GebMirror.Metalogic.«Prelude.none»)
+              else
+                if (_root_.GebMirror.Metalogic.«Language.mIs»
+                  (_root_.Geb.Kernel.leaf 9)
+                  (_root_.Geb.Kernel.leaf 3)
+                  x2).label ≠ 0 then
+                  (_root_.GebMirror.Metalogic.«Language.mStar»,
+                    _root_.GebMirror.Metalogic.«Prelude.some»
+                      (_root_.GebMirror.Metalogic.«Language.mArg» x2 (_root_.Geb.Kernel.leaf 2)))
+                else
+                  if (_root_.GebMirror.Metalogic.«Language.mIs»
+                    (_root_.Geb.Kernel.leaf 8)
+                    (_root_.Geb.Kernel.leaf 3)
+                    x2).label ≠ 0 then
+                    (_root_.GebMirror.Metalogic.«Language.mStar»,
+                      _root_.GebMirror.Metalogic.«Prelude.some»
+                        (_root_.GebMirror.Metalogic.«Language.mArg» x2 (_root_.Geb.Kernel.leaf 2)))
+                  else
+                    (_root_.GebMirror.Metalogic.«Language.mStar», _root_.GebMirror.Metalogic.«Prelude.none»))
+      (x0, _root_.GebMirror.Metalogic.«Prelude.none»)
+      (_root_.Geb.Kernel.leaf 64)).2;
+    x1
+
+def «Tactics.eqRules» :=
+  fun (x0 : _root_.List _root_.Geb.Kernel.Tree) =>
+    let x1 : _root_.List
+      _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.foldr
+      (α := _root_.Geb.Kernel.Tree)
+      (β := _root_.List _root_.Geb.Kernel.Tree)
+      (fun (x1 : _root_.Geb.Kernel.Tree)
+         (x2 : _root_.List _root_.Geb.Kernel.Tree) =>
+        let x3 : _root_.Geb.Kernel.Tree := _root_.GebMirror.Metalogic.«Prelude.at» x0 x1;
+        if (_root_.GebMirror.Metalogic.«Prelude.and»
+          (_root_.GebMirror.Metalogic.«Language.mIs»
+            (_root_.Geb.Kernel.leaf 12)
+            (_root_.Geb.Kernel.leaf 2)
+            x3)
+          (_root_.GebMirror.Metalogic.«Base.not»
+            (_root_.Geb.Kernel.Const.equal
+              (_root_.GebMirror.Metalogic.«Language.mArg» x3 (_root_.Geb.Kernel.leaf 0))
+              (_root_.GebMirror.Metalogic.«Language.mArg»
+                x3
+                (_root_.Geb.Kernel.leaf 1))))).label ≠ 0 then
+          ((_root_.GebMirror.Metalogic.«Tactics.hypRule» x1) :: x2)
+        else
+          x2)
+      ([] : _root_.List _root_.Geb.Kernel.Tree)
+      (_root_.GebMirror.Metalogic.«Base.range» (_root_.GebMirror.Metalogic.«Prelude.length» x0));
+    x1
+
+def «Tactics.lazyStep» :=
+  fun (x0 : _root_.Geb.Kernel.Tree)
+    (x1 : _root_.List _root_.Geb.Kernel.Tree)
+    (x2 : _root_.Geb.Kernel.Tree)
+    (x3 : _root_.List _root_.Geb.Kernel.Tree)
+    (x4 : _root_.List _root_.Geb.Kernel.Tree)
+    (x5 : _root_.List _root_.Geb.Kernel.Tree ×
+      (_root_.Geb.Kernel.Tree ×
+        (_root_.Geb.Kernel.Tree ×
+          (_root_.List _root_.Geb.Kernel.Tree × _root_.Geb.Kernel.Tree)))) =>
+    let x6 : _root_.List _root_.Geb.Kernel.Tree ×
+      (_root_.Geb.Kernel.Tree ×
+        (_root_.Geb.Kernel.Tree ×
+          (_root_.List _root_.Geb.Kernel.Tree ×
+            _root_.Geb.Kernel.Tree))) := (let x6 : _root_.List _root_.Geb.Kernel.Tree := (x5).1;
+                                          let x7 : _root_.List
+                                            _root_.Geb.Kernel.Tree := ((((x5).2).2).2).1;
+                                          let x8 : _root_.List _root_.Geb.Kernel.Tree ×
+                                            (_root_.Geb.Kernel.Tree ×
+                                              (_root_.Geb.Kernel.Tree ×
+                                                (_root_.List _root_.Geb.Kernel.Tree ×
+                                                  _root_.Geb.Kernel.Tree))) := (([] : _root_.List _root_.Geb.Kernel.Tree),
+                                            (_root_.Geb.Kernel.leaf 0,
+                                              (_root_.Geb.Kernel.leaf 0,
+                                                (([] : _root_.List _root_.Geb.Kernel.Tree),
+                                                  _root_.Geb.Kernel.leaf 2))));
+                                          let x9 : _root_.List
+                                            _root_.Geb.Kernel.Tree := _root_.GebMirror.Metalogic.«Tactics.appendNR»
+                                            x3
+                                            (_root_.GebMirror.Metalogic.«Tactics.eqRules» x6);
+                                          if (_root_.Geb.Kernel.Const.lt
+                                            (_root_.Geb.Kernel.leaf 0)
+                                            ((((x5).2).2).2).2).label ≠ 0 then
+                                            x5
+                                          else
+                                            let x10 : _root_.Geb.Kernel.Tree := _root_.GebMirror.Metalogic.«Prover.eval»
+                                              x0
+                                              x1
+                                              x2
+                                              x9
+                                              (_root_.Geb.Kernel.leaf 4096)
+                                              (_root_.Geb.Kernel.leaf 0)
+                                              x4
+                                              x6
+                                              ((x5).2).1;
+                                            if (_root_.Geb.Kernel.Const.eq
+                                              (_root_.Geb.Kernel.Const.label x10)
+                                              (_root_.Geb.Kernel.leaf 1)).label ≠ 0 then
+                                              let x11 : _root_.List
+                                                _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.children
+                                                x10;
+                                              let x12 : _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.lcase
+                                                (α := _root_.Geb.Kernel.Tree)
+                                                (β := _root_.Geb.Kernel.Tree)
+                                                x11
+                                                (_root_.Geb.Kernel.leaf 0)
+                                                (fun (x12 : _root_.Geb.Kernel.Tree)
+                                                   (_ : _root_.List _root_.Geb.Kernel.Tree) =>
+                                                  x12);
+                                              let _ : _root_.List
+                                                _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.lcase
+                                                (α := _root_.Geb.Kernel.Tree)
+                                                (β := _root_.List _root_.Geb.Kernel.Tree)
+                                                x11
+                                                ([] : _root_.List _root_.Geb.Kernel.Tree)
+                                                (fun (_ : _root_.Geb.Kernel.Tree)
+                                                   (x14 : _root_.List _root_.Geb.Kernel.Tree) =>
+                                                  x14);
+                                              let x14 : _root_.Geb.Kernel.Tree := _root_.GebMirror.Metalogic.«Prover.nfTerm»
+                                                x12;
+                                              let x15 : _root_.Geb.Kernel.Tree := _root_.GebMirror.Metalogic.«Prover.dNode»
+                                                (_root_.Geb.Kernel.leaf 1)
+                                                ([] : _root_.List _root_.Geb.Kernel.Tree)
+                                                (_root_.GebMirror.Metalogic.«Theory.l2»
+                                                  (((x5).2).2).1
+                                                  (_root_.GebMirror.Metalogic.«Prover.mDeriv»
+                                                    (_root_.GebMirror.Metalogic.«Prover.nfMarked» x12)));
+                                              let x16 : _root_.List _root_.Geb.Kernel.Tree ×
+                                                (_root_.Geb.Kernel.Tree ×
+                                                  (_root_.Geb.Kernel.Tree ×
+                                                    (_root_.List _root_.Geb.Kernel.Tree ×
+                                                      _root_.Geb.Kernel.Tree))) := (x6,
+                                                (x14, (x15, (x7, _root_.Geb.Kernel.leaf 1))));
+                                              let x17 : _root_.Geb.Kernel.Tree := _root_.GebMirror.Metalogic.«Tactics.blockedDatum»
+                                                x14;
+                                              if (_root_.GebMirror.Metalogic.«Prelude.isSome»
+                                                x17).label ≠ 0 then
+                                                let x18 : _root_.Geb.Kernel.Tree := _root_.GebMirror.Metalogic.«Prover.eval»
+                                                  x0
+                                                  x1
+                                                  x2
+                                                  x9
+                                                  (_root_.Geb.Kernel.leaf 4096)
+                                                  (_root_.Geb.Kernel.leaf 3)
+                                                  x4
+                                                  x6
+                                                  (_root_.GebMirror.Metalogic.«Prelude.get» x17);
+                                                if (_root_.Geb.Kernel.Const.eq
+                                                  (_root_.Geb.Kernel.Const.label x18)
+                                                  (_root_.Geb.Kernel.leaf 1)).label ≠ 0 then
+                                                  let x19 : _root_.List
+                                                    _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.children
+                                                    x18;
+                                                  let x20 : _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.lcase
+                                                    (α := _root_.Geb.Kernel.Tree)
+                                                    (β := _root_.Geb.Kernel.Tree)
+                                                    x19
+                                                    (_root_.Geb.Kernel.leaf 0)
+                                                    (fun (x20 : _root_.Geb.Kernel.Tree)
+                                                       (_ : _root_.List _root_.Geb.Kernel.Tree) =>
+                                                      x20);
+                                                  let _ : _root_.List
+                                                    _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.lcase
+                                                    (α := _root_.Geb.Kernel.Tree)
+                                                    (β := _root_.List _root_.Geb.Kernel.Tree)
+                                                    x19
+                                                    ([] : _root_.List _root_.Geb.Kernel.Tree)
+                                                    (fun (_ : _root_.Geb.Kernel.Tree)
+                                                       (x22 : _root_.List _root_.Geb.Kernel.Tree) =>
+                                                      x22);
+                                                  let x22 : _root_.Geb.Kernel.Tree := _root_.GebMirror.Metalogic.«Prelude.get»
+                                                    x17;
+                                                  let x23 : _root_.Geb.Kernel.Tree := _root_.GebMirror.Metalogic.«Prover.nfTerm»
+                                                    x20;
+                                                  if (_root_.GebMirror.Metalogic.«Prelude.or»
+                                                    (_root_.Geb.Kernel.Const.equal x23 x22)
+                                                    (_root_.GebMirror.Metalogic.«Base.anyT»
+                                                      (fun (x24 : _root_.Geb.Kernel.Tree) =>
+                                                        _root_.Geb.Kernel.Const.lt
+                                                          (_root_.Geb.Kernel.leaf 0)
+                                                          (_root_.GebMirror.Metalogic.«Prover.uses» x23 x24))
+                                                      (_root_.GebMirror.Metalogic.«Base.range»
+                                                        (_root_.GebMirror.Metalogic.«Prelude.length»
+                                                          x4)))).label ≠ 0 then
+                                                    x16
+                                                  else
+                                                    (_root_.GebMirror.Metalogic.«Prelude.append»
+                                                      x6
+                                                      (_root_.GebMirror.Metalogic.«Prelude.single»
+                                                        (_root_.GebMirror.Metalogic.«Language.mEq» x22 x23)),
+                                                      (x14,
+                                                        (x15,
+                                                          (_root_.GebMirror.Metalogic.«Prelude.append»
+                                                            x7
+                                                            (_root_.GebMirror.Metalogic.«Prelude.single»
+                                                              (_root_.Geb.Kernel.Const.node
+                                                                (_root_.Geb.Kernel.leaf 0)
+                                                                (_root_.GebMirror.Metalogic.«Theory.l2»
+                                                                  (_root_.GebMirror.Metalogic.«Language.mEq»
+                                                                    x22
+                                                                    x23)
+                                                                  (_root_.GebMirror.Metalogic.«Prover.dNode»
+                                                                    (_root_.Geb.Kernel.leaf 18)
+                                                                    ([] : _root_.List _root_.Geb.Kernel.Tree)
+                                                                    (_root_.GebMirror.Metalogic.«Theory.l2»
+                                                                      (_root_.GebMirror.Metalogic.«Prover.mDeriv»
+                                                                        (_root_.GebMirror.Metalogic.«Prover.nfMarked»
+                                                                          x20))
+                                                                      (_root_.GebMirror.Metalogic.«Prover.dNode»
+                                                                        (_root_.Geb.Kernel.leaf 0)
+                                                                        ([] : _root_.List _root_.Geb.Kernel.Tree)
+                                                                        ([] : _root_.List _root_.Geb.Kernel.Tree))))))),
+                                                            _root_.Geb.Kernel.leaf 0))))
+                                                else
+                                                  let _ : _root_.List
+                                                    _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.children
+                                                    x18;
+                                                  x8
+                                              else
+                                                x16
+                                            else
+                                              let _ : _root_.List
+                                                _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.children
+                                                x10;
+                                              x8);
+    x6
+
+def «Tactics.lazyRed» :=
+  fun (x0 : _root_.Geb.Kernel.Tree)
+    (x1 : _root_.List _root_.Geb.Kernel.Tree)
+    (x2 : _root_.Geb.Kernel.Tree)
+    (x3 : _root_.List _root_.Geb.Kernel.Tree)
+    (x4 : _root_.List _root_.Geb.Kernel.Tree)
+    (x5 : _root_.Geb.Kernel.Tree)
+    (x6 : _root_.List _root_.Geb.Kernel.Tree)
+    (x7 : _root_.Geb.Kernel.Tree) =>
+    let x8 : _root_.List _root_.Geb.Kernel.Tree ×
+      (_root_.Geb.Kernel.Tree ×
+        (_root_.Geb.Kernel.Tree ×
+          (_root_.List _root_.Geb.Kernel.Tree ×
+            _root_.Geb.Kernel.Tree))) := (let x8 : _root_.List _root_.Geb.Kernel.Tree ×
+                                            (_root_.Geb.Kernel.Tree ×
+                                              (_root_.Geb.Kernel.Tree ×
+                                                (_root_.List _root_.Geb.Kernel.Tree ×
+                                                  _root_.Geb.Kernel.Tree))) := _root_.Geb.Kernel.Const.iter
+                                            (α := _root_.List _root_.Geb.Kernel.Tree ×
+                                              (_root_.Geb.Kernel.Tree ×
+                                                (_root_.Geb.Kernel.Tree ×
+                                                  (_root_.List _root_.Geb.Kernel.Tree ×
+                                                    _root_.Geb.Kernel.Tree))))
+                                            (fun (x8 : _root_.List _root_.Geb.Kernel.Tree ×
+                                                 (_root_.Geb.Kernel.Tree ×
+                                                   (_root_.Geb.Kernel.Tree ×
+                                                     (_root_.List _root_.Geb.Kernel.Tree ×
+                                                       _root_.Geb.Kernel.Tree)))) =>
+                                              _root_.GebMirror.Metalogic.«Tactics.lazyStep» x0 x1 x2 x3 x4 x8)
+                                            (x6,
+                                              (x7,
+                                                (_root_.GebMirror.Metalogic.«Prover.dNode»
+                                                  (_root_.Geb.Kernel.leaf 0)
+                                                  ([] : _root_.List _root_.Geb.Kernel.Tree)
+                                                  ([] : _root_.List _root_.Geb.Kernel.Tree),
+                                                  (([] : _root_.List _root_.Geb.Kernel.Tree),
+                                                    _root_.Geb.Kernel.leaf 0))))
+                                            x5;
+                                          let x9 : _root_.List _root_.Geb.Kernel.Tree := (x8).1;
+                                          if (_root_.Geb.Kernel.Const.lt
+                                            (_root_.Geb.Kernel.leaf 1)
+                                            ((((x8).2).2).2).2).label ≠ 0 then
+                                            x8
+                                          else
+                                            let x10 : _root_.Geb.Kernel.Tree := _root_.GebMirror.Metalogic.«Prover.eval»
+                                              x0
+                                              x1
+                                              x2
+                                              (_root_.GebMirror.Metalogic.«Tactics.appendNR»
+                                                x3
+                                                (_root_.GebMirror.Metalogic.«Tactics.eqRules» x9))
+                                              (_root_.Geb.Kernel.leaf 4096)
+                                              (_root_.Geb.Kernel.leaf 3)
+                                              x4
+                                              x9
+                                              ((x8).2).1;
+                                            if (_root_.Geb.Kernel.Const.eq
+                                              (_root_.Geb.Kernel.Const.label x10)
+                                              (_root_.Geb.Kernel.leaf 1)).label ≠ 0 then
+                                              let x11 : _root_.List
+                                                _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.children
+                                                x10;
+                                              let x12 : _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.lcase
+                                                (α := _root_.Geb.Kernel.Tree)
+                                                (β := _root_.Geb.Kernel.Tree)
+                                                x11
+                                                (_root_.Geb.Kernel.leaf 0)
+                                                (fun (x12 : _root_.Geb.Kernel.Tree)
+                                                   (_ : _root_.List _root_.Geb.Kernel.Tree) =>
+                                                  x12);
+                                              let _ : _root_.List
+                                                _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.lcase
+                                                (α := _root_.Geb.Kernel.Tree)
+                                                (β := _root_.List _root_.Geb.Kernel.Tree)
+                                                x11
+                                                ([] : _root_.List _root_.Geb.Kernel.Tree)
+                                                (fun (_ : _root_.Geb.Kernel.Tree)
+                                                   (x14 : _root_.List _root_.Geb.Kernel.Tree) =>
+                                                  x14);
+                                              (x9,
+                                                (_root_.GebMirror.Metalogic.«Prover.nfTerm» x12,
+                                                  (_root_.GebMirror.Metalogic.«Prover.dNode»
+                                                    (_root_.Geb.Kernel.leaf 1)
+                                                    ([] : _root_.List _root_.Geb.Kernel.Tree)
+                                                    (_root_.GebMirror.Metalogic.«Theory.l2»
+                                                      (((x8).2).2).1
+                                                      (_root_.GebMirror.Metalogic.«Prover.mDeriv»
+                                                        (_root_.GebMirror.Metalogic.«Prover.nfMarked» x12))),
+                                                    (((((x8).2).2).2).1,
+                                                      _root_.Geb.Kernel.leaf 0))))
+                                            else
+                                              let _ : _root_.List
+                                                _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.children
+                                                x10;
+                                              (([] : _root_.List _root_.Geb.Kernel.Tree),
+                                                (_root_.Geb.Kernel.leaf 0,
+                                                  (_root_.Geb.Kernel.leaf 0,
+                                                    (([] : _root_.List _root_.Geb.Kernel.Tree),
+                                                      _root_.Geb.Kernel.leaf 2)))));
+    x8
+
+def «Tactics.cutAll» :=
+  fun (x0 : _root_.List _root_.Geb.Kernel.Tree)
+    (x1 : _root_.Geb.Kernel.Tree) =>
+    let x2 : _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.foldr
+      (α := _root_.Geb.Kernel.Tree)
+      (β := _root_.Geb.Kernel.Tree)
+      (fun (x2 : _root_.Geb.Kernel.Tree) (x3 : _root_.Geb.Kernel.Tree) =>
+        _root_.GebMirror.Metalogic.«Prover.dNode»
+          (_root_.Geb.Kernel.leaf 22)
+          (_root_.GebMirror.Metalogic.«Prelude.single»
+            (_root_.Geb.Kernel.Const.child x2 (_root_.Geb.Kernel.leaf 0)))
+          (_root_.GebMirror.Metalogic.«Theory.l2»
+            (_root_.Geb.Kernel.Const.child x2 (_root_.Geb.Kernel.leaf 1))
+            x3))
+      x1
+      x0;
+    x2
+
+def «Tactics.byLazy» :=
+  fun (x0 : _root_.Geb.Kernel.Tree)
+    (x1 : _root_.List _root_.Geb.Kernel.Tree)
+    (x2 : _root_.Geb.Kernel.Tree)
+    (x3 : _root_.List _root_.Geb.Kernel.Tree)
+    (x4 : _root_.Geb.Kernel.Tree) =>
+    let x5 : _root_.List _root_.Geb.Kernel.Tree →
+      _root_.List _root_.Geb.Kernel.Tree →
+        _root_.Geb.Kernel.Tree →
+          _root_.Geb.Kernel.Tree →
+            _root_.Geb.Kernel.Tree := (fun (x5 : _root_.List _root_.Geb.Kernel.Tree)
+                                         (x6 : _root_.List _root_.Geb.Kernel.Tree)
+                                         (x7 : _root_.Geb.Kernel.Tree)
+                                         (x8 : _root_.Geb.Kernel.Tree) =>
+      let x9 : _root_.List _root_.Geb.Kernel.Tree ×
+        (_root_.Geb.Kernel.Tree ×
+          (_root_.Geb.Kernel.Tree ×
+            (_root_.List _root_.Geb.Kernel.Tree ×
+              _root_.Geb.Kernel.Tree))) := _root_.GebMirror.Metalogic.«Tactics.lazyRed»
+        x0
+        x1
+        x2
+        x3
+        x5
+        x4
+        x6
+        x7;
+      if (_root_.Geb.Kernel.Const.lt
+        (_root_.Geb.Kernel.leaf 1)
+        ((((x9).2).2).2).2).label ≠ 0 then
+        _root_.GebMirror.Metalogic.«Prelude.none»
+      else
+        let x10 : _root_.List _root_.Geb.Kernel.Tree ×
+          (_root_.Geb.Kernel.Tree ×
+            (_root_.Geb.Kernel.Tree ×
+              (_root_.List _root_.Geb.Kernel.Tree ×
+                _root_.Geb.Kernel.Tree))) := _root_.GebMirror.Metalogic.«Tactics.lazyRed»
+          x0
+          x1
+          x2
+          x3
+          x5
+          x4
+          (x9).1
+          x8;
+        if (_root_.Geb.Kernel.Const.lt
+          (_root_.Geb.Kernel.leaf 1)
+          ((((x10).2).2).2).2).label ≠ 0 then
+          _root_.GebMirror.Metalogic.«Prelude.none»
+        else
+          if (_root_.Geb.Kernel.Const.equal
+            ((x9).2).1
+            ((x10).2).1).label ≠ 0 then
+            _root_.GebMirror.Metalogic.«Prelude.some»
+              (_root_.GebMirror.Metalogic.«Tactics.cutAll»
+                (_root_.GebMirror.Metalogic.«Prelude.append»
+                  ((((x9).2).2).2).1
+                  ((((x10).2).2).2).1)
+                (_root_.GebMirror.Metalogic.«Prover.dNode»
+                  (_root_.Geb.Kernel.leaf 18)
+                  ([] : _root_.List _root_.Geb.Kernel.Tree)
+                  (_root_.GebMirror.Metalogic.«Theory.l2» (((x9).2).2).1 (((x10).2).2).1)))
+          else
+            _root_.GebMirror.Metalogic.«Prelude.none»);
+    x5
+
 end GebMirror.Metalogic
 
 end

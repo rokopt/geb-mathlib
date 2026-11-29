@@ -41,7 +41,10 @@
     byLabels
     byMemberCases
     byMachine
-    byLiterals)
+    byLiterals
+    blockedDatum
+    eqRules
+    byLazy)
   (import Prelude)
   (import Base)
   (import Theory)
@@ -1069,4 +1072,102 @@
                (nrRule 15 (terms (l2 5 4)))
                (nrBelow bound (terms exc))))))
         (byNF G E n rs 3
-          (joinBy (lam ((g Ts) (hs Ts) (t T)) (Option.just NFR (literalRewrite (at R 0) t)))))))))
+          (joinBy (lam ((g Ts) (hs Ts) (t T)) (Option.just NFR (literalRewrite (at R 0) t))))))))
+
+  ; The datum a term's weak head normal form is blocked on: below the applications' functions and
+  ; the projections, the datum of a fold of lists or of natural numbers.
+  (defn blockedDatum ((t T)) T
+    (snd
+      (iter (Prod T T)
+        (lam ((r (Prod T T)))
+          (if (isSome (snd r)) (pair mStar (snd r))
+            (let s T (fst r)
+              (cond ((and (eq (label s) 6) (not (isEmpty (mArgs s)))) (pair (mArg s 0) none))
+                ((mIs 3 1 s) (pair (mArg s 0) none))
+                ((mIs 4 1 s) (pair (mArg s 0) none))
+                ((mIs 9 3 s) (pair mStar (some (mArg s 2))))
+                ((mIs 8 3 s) (pair mStar (some (mArg s 2))))
+                (else (pair mStar none))))))
+        (pair t none)
+        64)))
+  ; The rewriting rules of the equations among the hypotheses, but those of a term with itself.
+  (defn eqRules ((hs Ts)) NRs
+    (foldr T NRs
+      (lam ((i T) (acc NRs))
+        (let phi T (at hs i)
+          (if (and (mIs 12 2 phi) (not (equal (mArg phi 0) (mArg phi 1)))) (cons (hypRule i) acc)
+            acc)))
+      (nil NormRule)
+      (range (length hs))))
+  ; The state of a lazy reduction: the hypotheses, the term reached, its reduction, the equations
+  ; cut in with their proofs, each (node 0 (l2 equation proof)), and the status, 0 while running,
+  ; 1 once stuck and 2 once failed.
+  (deftype LS (Prod Ts (Prod T (Prod T (Prod Ts T)))))
+  ; A step of a lazy reduction: reduce the term reached to its weak head normal form, and where
+  ; that is blocked on a datum whose normal form is closed and differs from it, cut in their
+  ; equation, proved by reducing the datum; otherwise the reduction is stuck.
+  (defn lazyStep ((G Globals) (E (List Entry)) (n T) (rs NRs) (g Ts) (s LS)) LS
+    (let*
+      ((hs Ts (fst s)) (cs Ts (fst (snd (snd (snd s)))))
+       (failed LS (pair (nil T) (pair 0 (pair 0 (pair (nil T) 2)))))
+       (rules NRs (appendNR rs (eqRules hs))))
+      (if (lt 0 (snd (snd (snd (snd s))))) s
+        (case (eval G E n rules 4096 0 g hs (fst (snd s)))
+          ((Option.just NFR rw)
+           (let*
+             ((w T (nfTerm rw))
+              (dw T (dNode 1 (nil T) (l2 (fst (snd (snd s))) (mDeriv (nfMarked rw)))))
+              (stuck LS (pair hs (pair w (pair dw (pair cs 1)))))
+              (bx T (blockedDatum w)))
+             (if (isSome bx)
+               (case (eval G E n rules 4096 3 g hs (get bx))
+                 ((Option.just NFR rx)
+                  (let* ((x T (get bx)) (y T (nfTerm rx)))
+                    (if (or (equal y x) (anyT (lam ((i T)) (lt 0 (uses y i))) (range (length g))))
+                      stuck
+                      (pair (append hs (single (mEq x y)))
+                        (pair w
+                          (pair dw
+                            (pair
+                              (append cs
+                                (single
+                                  (node 0
+                                    (l2 (mEq x y)
+                                      (dNode 18 (nil T)
+                                        (l2 (mDeriv (nfMarked rx)) (dNode 0 (nil T) (nil T))))))))
+                              0)))))))
+                 ((Option.nothing NFR) failed))
+               stuck)))
+          ((Option.nothing NFR) failed)))))
+  ; The lazy reduction of a term: fuel steps, then the normal form of the term reached, the
+  ; hypotheses' equations among the rules.
+  (defn lazyRed ((G Globals) (E (List Entry)) (n T) (rs NRs) (g Ts) (fuel T) (hs0 Ts) (t0 T)) LS
+    (let*
+      ((s LS
+         (iter LS (lam ((s LS)) (lazyStep G E n rs g s))
+           (pair hs0 (pair t0 (pair (dNode 0 (nil T) (nil T)) (pair (nil T) 0))))
+           fuel)) (hs Ts (fst s)))
+      (if (lt 1 (snd (snd (snd (snd s))))) s
+        (case (eval G E n (appendNR rs (eqRules hs)) 4096 3 g hs (fst (snd s)))
+          ((Option.just NFR r)
+           (pair hs
+             (pair (nfTerm r)
+               (pair (dNode 1 (nil T) (l2 (fst (snd (snd s))) (mDeriv (nfMarked r))))
+                 (pair (fst (snd (snd (snd s)))) 0)))))
+          ((Option.nothing NFR) (pair (nil T) (pair 0 (pair 0 (pair (nil T) 2)))))))))
+  ; A derivation under the cuts of equations with their proofs, the first outermost.
+  (defn cutAll ((cs Ts) (d T)) T
+    (foldr T T (lam ((c T) (r T)) (dNode 22 (single (child c 0)) (l2 (child c 1) r))) d cs))
+  ; Prove an equation by the lazy reductions of its sides, the right side's under the equations
+  ; the left side's cuts in, where they reach one normal form.
+  (defn byLazy ((G Globals) (E (List Entry)) (n T) (rs NRs) (fuel T)) Pv
+    (lam ((g Ts) (hs Ts) (t T) (u T))
+      (let a LS (lazyRed G E n rs g fuel hs t)
+        (if (lt 1 (snd (snd (snd (snd a))))) none
+          (let b LS (lazyRed G E n rs g fuel (fst a) u)
+            (cond ((lt 1 (snd (snd (snd (snd b))))) none)
+              ((equal (fst (snd a)) (fst (snd b)))
+               (some
+                 (cutAll (append (fst (snd (snd (snd a)))) (fst (snd (snd (snd b)))))
+                   (dNode 18 (nil T) (l2 (fst (snd (snd a))) (fst (snd (snd b))))))))
+              (else none))))))))

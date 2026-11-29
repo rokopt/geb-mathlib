@@ -82,6 +82,7 @@
     Tactics.byMemberCases
     Tactics.byMachine
     Tactics.byLiterals
+    Tactics.byLazy
     Combinator.typeTerm
     Combinator.pNormalize
     Combinator.pInst

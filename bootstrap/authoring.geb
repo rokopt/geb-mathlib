@@ -43,6 +43,8 @@
 ; ({geb}`Authoring.scriptMembers`). Version 9 adds (machine FUEL RULE ...), a join by two
 ; environment-machine steps. An optional first (folded NAME ...) keeps those definitions opaque.
 ; Version 10 adds (literals), evaluated with the arithmetic prefix proved and recorded as ready.
+; Version 11 adds (lazy FUEL RULE ...), a reduction that decides first, up to FUEL times, the
+; datum a side's weak head normal form is blocked on, by the tactic {geb}`Tactics.byLazy`.
 ; Statements and scripts are read before proof search. Each proof is checked as it is found
 ; by {geb}`Conversion.convDeclStep`. A reduction whose derivation exceeds the prover's bound is
 ; named by the step that computes it. Replay checks the saved development and its recorded
@@ -1927,6 +1929,10 @@
              (pair (and (lt 1 k) (and (isSome (depthOf at1)) (rulesOkAt 2)))
                (lam ((G Globals) (E (List Entry)) (base NRs))
                  (byMode (getD (depthOf at1) 0) G E n (rulesIn E (rulesAt 2) base)))))
+            ((and (lt 10 v) (headed nd (quote (0 lazy))))
+             (pair (and (lt 1 k) (and (isSome (number at1)) (rulesOkAt 2)))
+               (lam ((G Globals) (E (List Entry)) (base NRs))
+                 (byLazy G E n (rulesIn E (rulesAt 2) base) (getD (number at1) 0)))))
             ((and (lt 9 v) (form nd (quote (0 literals)) 1))
              (pair 1
                (lam ((G Globals) (E (List Entry)) (base NRs))
@@ -2454,7 +2460,7 @@
         (and (isSome parsed)
           (and (eq (length (children (get parsed))) 1)
             (and (Source.isList root)
-              (and (word (child root 0) (quote (0 proofs))) (and (isSome v) (lt (get v) 11))))))
+              (and (word (child root 0) (quote (0 proofs))) (and (isSome v) (lt (get v) 12))))))
         (let fs Ts
           (expandForms (get v)
             (foldr T Ts
