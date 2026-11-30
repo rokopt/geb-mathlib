@@ -1415,9 +1415,34 @@ wrote the same 18.7-megabyte certificate. A separate replay took 64 minutes.
 application of `GebTests/Prototypes/FreeTopos/DatatypeApply.lean`. The
 equations computing the stages of the program at an application, its
 expansion, typing, erasure and resolution, are hypotheses of the theorem
-`apply-sound`; their proof by the prover written in Geb is outstanding. With
-the imported theorems cached, proving the document took 70 minutes and wrote
-a 21.2-megabyte certificate, whose replay took 49 minutes.
+`apply-sound`. With the imported theorems cached, proving the document took
+70 minutes and wrote a 21.2-megabyte certificate, whose replay took 49
+minutes.
+`bootstrap/proofs/datatype-stages.proofs.geb` proves those equations, the
+development `datatype-stages` of the same Lean module, and with them the
+soundness at an application without them as hypotheses, the theorem
+`application-sound`. A reduction that unfolds the function of a structural
+recursion presents the rose tree's fold with its step written out, and
+normalizes the step at each occurrence of the fold: in one run of a document
+holding the lemmas alone, a script reducing the erasure's equation so had not
+ended in 40 minutes, where the document's ended within one. The document
+therefore declares a definition for the step of the expansion's fold and for
+that of the erasure's, each the term the compiler writes, which a reduction
+keeps folded as the Lean development's definitions of the folds are. A theorem
+equates the stage's function with the fold by the definition, another its
+value at a node with the step at the node and at the suspended folds at its
+children, and another the step at a node with its body there. The typing's
+and the reader's folds are the definitions `typing-result` and `resolve-fold`
+of the documents before it, whose steps at a list are functions of the
+program. The equations then follow by normalization under the hypotheses that
+no keyword names the head, with no case analysis. The further elements being
+a variable, the lists a step computes from the folds at them are equated with
+the lists of the stage's results by induction on them. A lemma that a
+reduction rewrites by has no variable of the unit type: a normal form writes
+such a variable as the unit value, so that matching the lemma's left side
+would not determine it. With the imported theorems cached, proving the
+document took 101 minutes and wrote a 21.6-megabyte certificate, whose replay
+took 74 minutes; both ran beside other checks on the same machine.
 
 # The cache of a development
 %%%
