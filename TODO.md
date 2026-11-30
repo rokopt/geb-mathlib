@@ -176,9 +176,11 @@ statement the others are stated in. `bootstrap/proofs/datatype-list.proofs.geb`
 imports it and proves the keyword cases of `DatatypeList.lean`.
 `bootstrap/proofs/datatype-apply.proofs.geb` imports that and proves the
 soundness at an application of `DatatypeApply.lean`, with the equations
-of the stages at an application as hypotheses, whose proof by the prover
-written in Geb remains. The deductions after the application remain to
-be ported.
+of the stages at an application as hypotheses.
+`bootstrap/proofs/datatype-stages.proofs.geb` imports that and proves
+those equations, and with them the soundness at an application without
+them as hypotheses. The deductions after the application remain to be
+ported.
 The Bootstrap chapter's authoring table states what of the proof syntax,
 holes and editor acceptance remains.
 

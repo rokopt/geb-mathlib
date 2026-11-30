@@ -1,0 +1,1636 @@
+; The equations of the stages at an application, the development datatype-stages of
+; GebTests/Prototypes/FreeTopos/DatatypeApply.lean, and the soundness of the datatype language's
+; typing at an application without them as hypotheses. At a list whose head no keyword names, as
+; each stage reads it, the expansion, the typing, the erasure and the reader each give their result
+; from their results at the head and at the further elements.
+;
+; The expansion and the erasure are structural recursions, which the compiler writes as the
+; kernel's fold whose step sees the node. A definition names each of the two steps, the term the
+; compiler writes, so that a reduction keeps it folded: the stage's function is the fold by the
+; step, the function at a node is the step at the node and at the suspended folds at its children,
+; and the step at a node is its body there. The typing's fold is the list document's
+; typing-result and the reader's the atom document's resolve-fold, whose steps at a list are the
+; program's Typing.synList and Reader.resolveList. The further elements are a variable, so the
+; lists a step computes from the folds at the children are folds of that variable, each equated
+; with the list of the stage's results at the children by induction on them.
+
+(proofs 8 (program datatype-soundness) (import datatype-apply.proofs.geb) (abbreviation Ts (List T))
+  (abbreviation Env (Prod Ts (Prod Ts (Prod Ts (Prod Ts (Prod Ts Ts))))))
+  (abbreviation n0 (lib bnil))
+  (abbreviation n1 (lib b0 (lib bnil)))
+  (abbreviation n2 (lib b1 (lib bnil)))
+  (abbreviation stage-values "(Option.allJust Typing.Tx)")
+  (abbreviation Syn (Arrow Ts T))
+  (abbreviation TyResult (Prod T Syn))
+  (abbreviation TySusp (Arrow Unit TyResult))
+  (abbreviation kept-named
+    (folded (lib equal) Check.typeIn Check.checkNode Eval.evStep Eval.apStep Eval.next
+      Reader.resolveAtom
+      Reader.resolveList
+      Typing.synAtom
+      Typing.synList
+      Datatype.expandCase
+      Datatype.expandCata
+      Datatype.expandExpr
+      Typing.synCase
+      Typing.synCata
+      Typing.synIn
+      Datatype.eraseCase
+      Datatype.eraseCata
+      Datatype.eraseExpr
+      Reader.expandNums
+      Reader.resolve
+      Reader.lookupAbbrev
+      Reader.indexOf
+      Reader.numeral
+      Typing.lookupName
+      Typing.hasName
+      srcForm
+      charsFixed
+      Typing.keywordTx
+      Typing.boundNames
+      Reader.primNames
+      Reader.reservedNames
+      Typing.memberOf
+      Typing.nameOk
+      "(Option.allJust Typing.Tx)"
+      Datatype.curried
+      Reader.readDatum
+      Reader.readType
+      Typing.readTy
+      Eval.listOf
+      Reader.named))
+  (abbreviation named-rules lambek unfold-rebuild map-id kept-named)
+  ; The definitions a reduction keeps folded: those that every reduction here keeps, the
+  ; stages' functions of lists with them, and the stages' functions with those.
+  (abbreviation kept-core (lib equal) Check.typeIn Check.checkNode Eval.evStep Eval.apStep Eval.next
+    Reader.resolveAtom
+    Typing.synAtom
+    Datatype.expandCase
+    Datatype.expandCata
+    Typing.synCase
+    Typing.synCata
+    Reader.lookupAbbrev
+    Reader.indexOf
+    Reader.numeral
+    Typing.lookupName
+    Typing.hasName
+    srcForm
+    charsFixed
+    Typing.boundNames
+    Reader.primNames
+    Reader.reservedNames
+    Typing.memberOf
+    Typing.nameOk
+    "(Option.allJust Typing.Tx)"
+    Datatype.curried
+    Reader.readDatum
+    Reader.readType
+    Typing.readTy
+    Eval.listOf
+    Reader.named
+    Datatype.eraseCase
+    Datatype.eraseCata)
+  (abbreviation kept-lists kept-core Reader.resolveList Typing.synList Typing.keywordTx)
+  (abbreviation stage-functions Datatype.expandExpr Datatype.eraseExpr Typing.synIn
+    Reader.expandNums
+    Reader.resolve)
+  (abbreviation kept-stages (folded kept-lists stage-functions))
+  (abbreviation tree-lemmas lambek unfold-rebuild map-id)
+  (abbreviation app-form (node Bits (pair n2 (cons T hd cs))))
+  ; The kernel's fold whose step sees the node, at a type Y of values: a suspended value, the
+  ; step, the fold's result at a tree, the fold, its step at a node n of the rose tree's fold,
+  ; and the folds at the children cs.
+  (abbreviation PaSusp (Arrow Unit Y))
+  (abbreviation PaStep (Arrow T (Arrow (List PaSusp) PaSusp)))
+  (abbreviation PaResult (Prod T PaSusp))
+  (abbreviation PaFold (Arrow PaStep PaResult))
+  (abbreviation para-kids
+    (list-rec (nil T) (c r) (cons T (fst c) r) (lib mapApp PaStep PaResult (snd n) f)))
+  (abbreviation para-values
+    (list-rec (nil PaSusp) (c r) (cons PaSusp (snd c) r) (lib mapApp PaStep PaResult (snd n) f)))
+  (abbreviation para-fold-step
+    (lam ((f PaStep))
+      (pair (node Bits (pair (fst n) para-kids))
+        (f (node Bits (pair (fst n) para-kids)) para-values))))
+  (abbreviation para-children
+    (list-rec (nil PaFold) (c r) (cons PaFold (rose-rec PaFold (n) para-fold-step c) r) cs))
+  ; The folds at the children of a node, each suspended value forced, are the list of the
+  ; fold's values at the children; by induction on the children.
+  (theorem para-children-forced
+    (internal (Y)
+      (forall ((F PaStep) (cs Ts))
+        (equal
+          ((list-rec (lam ((p (Prod (Arrow PaSusp (Arrow (List Y) (List Y))) (List Y)))) (snd p))
+             (y r)
+             (lam ((p (Prod (Arrow PaSusp (Arrow (List Y) (List Y))) (List Y)))) ((fst p) y (r p)))
+             (list-rec (nil PaSusp) (c r) (cons PaSusp (snd c) r)
+               (lib mapApp PaStep PaResult para-children F)))
+           (pair (lam ((q PaSusp)) (lam ((acc (List Y))) (cons Y (q unit) acc))) (nil Y)))
+          (list-rec (nil Y) (c r) (cons Y ((snd ((rose-rec PaFold (n) para-fold-step c) F)) unit) r)
+            cs))))
+    (by
+      (with-rules (tree-lemmas kept-stages)
+        (induction cs (y ys ih) (reduce full) (reduce-hypotheses full (ih) (reduce full ih)))))
+    (normal full kept-stages))
+  ; The erasure's fold: its step, the term the compiler writes; the rose tree's fold up to its
+  ; tree, as a normal form presents it; the definition that names the step; and the function
+  ; the fold is applied to, the definition at its parameters.
+  (abbreviation erase-step-term
+    (lam ((w1 T))
+      (lam ((w2 (List (Arrow Unit T))))
+        (lam ((w3 Unit))
+          (lib cond T
+            (lib lab
+              (node Bits
+                (pair
+                  (lib eqB (lib lab (node Bits (pair (lib lab w1) (nil T))))
+                    (lib lab (node Bits (pair (lib b0 (lib b0 (lib b1 (lib bnil)))) (nil T)))))
+                  (nil T))))
+            ((fst
+               (lib lcase (Arrow Unit T) (Prod (Arrow Unit T) (List (Arrow Unit T)))
+                 (snd
+                   (lib lcase (Arrow Unit T) (Prod (Arrow Unit T) (List (Arrow Unit T))) w2
+                     (lam ((w4 Unit))
+                       (pair (lam ((w5 Unit)) (node Bits (pair (lib bnil) (nil T))))
+                         (nil (Arrow Unit T))))
+                     (lam ((w4 (Arrow Unit T))) (lam ((w5 (List (Arrow Unit T)))) (pair w4 w5)))))
+                 (lam ((w4 Unit))
+                   (pair (lam ((w5 Unit)) (node Bits (pair (lib bnil) (nil T))))
+                     (nil (Arrow Unit T))))
+                 (lam ((w4 (Arrow Unit T))) (lam ((w5 (List (Arrow Unit T)))) (pair w4 w5))))) unit)
+            (lib cond T
+              (lib lab
+                (node Bits
+                  (pair
+                    (lib eqB (lib lab (node Bits (pair (lib lab w1) (nil T))))
+                      (lib lab (node Bits (pair (lib b1 (lib b0 (lib b1 (lib bnil)))) (nil T)))))
+                    (nil T))))
+              ((fst
+                 (lib lcase (Arrow Unit T) (Prod (Arrow Unit T) (List (Arrow Unit T)))
+                   (snd
+                     (lib lcase (Arrow Unit T) (Prod (Arrow Unit T) (List (Arrow Unit T))) w2
+                       (lam ((w4 Unit))
+                         (pair (lam ((w5 Unit)) (node Bits (pair (lib bnil) (nil T))))
+                           (nil (Arrow Unit T))))
+                       (lam ((w4 (Arrow Unit T))) (lam ((w5 (List (Arrow Unit T)))) (pair w4 w5)))))
+                   (lam ((w4 Unit))
+                     (pair (lam ((w5 Unit)) (node Bits (pair (lib bnil) (nil T))))
+                       (nil (Arrow Unit T))))
+                   (lam ((w4 (Arrow Unit T))) (lam ((w5 (List (Arrow Unit T)))) (pair w4 w5)))))
+               unit)
+              (lib cond T
+                (lib lab
+                  (node Bits
+                    (pair
+                      (lib eqB (lib lab (node Bits (pair (lib lab w1) (nil T))))
+                        (lib lab (node Bits (pair (lib b0 (lib bnil)) (nil T)))))
+                      (nil T))))
+                (Typing.tAtom (lib children w1))
+                (lib cond T
+                  (lib lab
+                    (node Bits
+                      (pair
+                        (lib eqB (lib lab (node Bits (pair (lib lab w1) (nil T))))
+                          (lib lab
+                            (node Bits (pair (lib b0 (lib b1 (lib b1 (lib bnil)))) (nil T)))))
+                        (nil T))))
+                  (Datatype.eraseCase
+                    ((list-rec
+                       (lam ((w4 (Prod (Arrow (Arrow Unit T) (Arrow (List T) (List T))) (List T))))
+                         (snd w4))
+                       (w4 w5)
+                       (lam ((w6 (Prod (Arrow (Arrow Unit T) (Arrow (List T) (List T))) (List T))))
+                         ((fst w6) w4 (w5 w6)))
+                       w2)
+                     (pair (lam ((w4 (Arrow Unit T))) (lam ((w5 (List T))) (cons T (w4 unit) w5)))
+                       (nil T))))
+                  (lib cond T
+                    (lib lab
+                      (node Bits
+                        (pair
+                          (lib eqB (lib lab (node Bits (pair (lib lab w1) (nil T))))
+                            (lib lab
+                              (node Bits (pair (lib b1 (lib b1 (lib b1 (lib bnil)))) (nil T)))))
+                          (nil T))))
+                    (Datatype.eraseCata
+                      ((list-rec
+                         (lam
+                           ((w4 (Prod (Arrow (Arrow Unit T) (Arrow (List T) (List T))) (List T))))
+                           (snd w4))
+                         (w4 w5)
+                         (lam
+                           ((w6 (Prod (Arrow (Arrow Unit T) (Arrow (List T) (List T))) (List T))))
+                           ((fst w6) w4 (w5 w6)))
+                         w2)
+                       (pair (lam ((w4 (Arrow Unit T))) (lam ((w5 (List T))) (cons T (w4 unit) w5)))
+                         (nil T))))
+                    (lib cond T
+                      (lib lab
+                        (node Bits
+                          (pair
+                            (lib eqB (lib lab (node Bits (pair (lib lab w1) (nil T))))
+                              (lib lab (node Bits (pair (lib b1 (lib bnil)) (nil T)))))
+                            (nil T))))
+                      (lib cond T
+                        (lib lab
+                          (Prelude.and
+                            (Datatype.namedTx
+                              (Datatype.nthTx
+                                ((list-rec
+                                   (lam
+                                     ((w4
+                                        (Prod (Arrow (Arrow Unit T) (Arrow (List T) (List T)))
+                                          (List T))))
+                                     (snd w4))
+                                   (w4 w5)
+                                   (lam
+                                     ((w6
+                                        (Prod (Arrow (Arrow Unit T) (Arrow (List T) (List T)))
+                                          (List T))))
+                                     ((fst w6) w4 (w5 w6)))
+                                   w2)
+                                 (pair
+                                   (lam ((w4 (Arrow Unit T)))
+                                     (lam ((w5 (List T))) (cons T (w4 unit) w5)))
+                                   (nil T)))
+                                (node Bits (pair (lib bnil) (nil T))))
+                              Datatype.kwRep)
+                            (node Bits
+                              (pair
+                                (lib eqB
+                                  (lib lab
+                                    ("(Seq.length Typing.Tx)"
+                                      ((list-rec
+                                         (lam
+                                           ((w4
+                                              (Prod (Arrow (Arrow Unit T) (Arrow (List T) (List T)))
+                                                (List T))))
+                                           (snd w4))
+                                         (w4 w5)
+                                         (lam
+                                           ((w6
+                                              (Prod (Arrow (Arrow Unit T) (Arrow (List T) (List T)))
+                                                (List T))))
+                                           ((fst w6) w4 (w5 w6)))
+                                         w2)
+                                       (pair
+                                         (lam ((w4 (Arrow Unit T)))
+                                           (lam ((w5 (List T))) (cons T (w4 unit) w5)))
+                                         (nil T)))))
+                                  (lib lab (node Bits (pair (lib b1 (lib bnil)) (nil T)))))
+                                (nil T)))))
+                        (Datatype.sx1
+                          (Datatype.nthTx
+                            ((list-rec
+                               (lam
+                                 ((w4
+                                    (Prod (Arrow (Arrow Unit T) (Arrow (List T) (List T)))
+                                      (List T))))
+                                 (snd w4))
+                               (w4 w5)
+                               (lam
+                                 ((w6
+                                    (Prod (Arrow (Arrow Unit T) (Arrow (List T) (List T)))
+                                      (List T))))
+                                 ((fst w6) w4 (w5 w6)))
+                               w2)
+                             (pair
+                               (lam ((w4 (Arrow Unit T)))
+                                 (lam ((w5 (List T))) (cons T (w4 unit) w5)))
+                               (nil T)))
+                            (node Bits (pair (lib b0 (lib bnil)) (nil T)))))
+                        (lib cond T
+                          (lib lab
+                            (Prelude.and
+                              (Datatype.namedTx
+                                (Datatype.nthTx
+                                  ((list-rec
+                                     (lam
+                                       ((w4
+                                          (Prod (Arrow (Arrow Unit T) (Arrow (List T) (List T)))
+                                            (List T))))
+                                       (snd w4))
+                                     (w4 w5)
+                                     (lam
+                                       ((w6
+                                          (Prod (Arrow (Arrow Unit T) (Arrow (List T) (List T)))
+                                            (List T))))
+                                       ((fst w6) w4 (w5 w6)))
+                                     w2)
+                                   (pair
+                                     (lam ((w4 (Arrow Unit T)))
+                                       (lam ((w5 (List T))) (cons T (w4 unit) w5)))
+                                     (nil T)))
+                                  (node Bits (pair (lib bnil) (nil T))))
+                                Datatype.kwDecode)
+                              (node Bits
+                                (pair
+                                  (lib eqB
+                                    (lib lab
+                                      ("(Seq.length Typing.Tx)"
+                                        ((list-rec
+                                           (lam
+                                             ((w4
+                                                (Prod
+                                                  (Arrow (Arrow Unit T) (Arrow (List T) (List T)))
+                                                  (List T))))
+                                             (snd w4))
+                                           (w4 w5)
+                                           (lam
+                                             ((w6
+                                                (Prod
+                                                  (Arrow (Arrow Unit T) (Arrow (List T) (List T)))
+                                                  (List T))))
+                                             ((fst w6) w4 (w5 w6)))
+                                           w2)
+                                         (pair
+                                           (lam ((w4 (Arrow Unit T)))
+                                             (lam ((w5 (List T))) (cons T (w4 unit) w5)))
+                                           (nil T)))))
+                                    (lib lab
+                                      (node Bits (pair (lib b0 (lib b1 (lib bnil))) (nil T)))))
+                                  (nil T)))))
+                          (Datatype.sLet Datatype.aE Datatype.aT
+                            (Datatype.nthTx
+                              ((list-rec
+                                 (lam
+                                   ((w4
+                                      (Prod (Arrow (Arrow Unit T) (Arrow (List T) (List T)))
+                                        (List T))))
+                                   (snd w4))
+                                 (w4 w5)
+                                 (lam
+                                   ((w6
+                                      (Prod (Arrow (Arrow Unit T) (Arrow (List T) (List T)))
+                                        (List T))))
+                                   ((fst w6) w4 (w5 w6)))
+                                 w2)
+                               (pair
+                                 (lam ((w4 (Arrow Unit T)))
+                                   (lam ((w5 (List T))) (cons T (w4 unit) w5)))
+                                 (nil T)))
+                              (node Bits (pair (lib b1 (lib bnil)) (nil T))))
+                            (Datatype.sIf
+                              (Datatype.sx2
+                                (Datatype.memberAtom
+                                  (Datatype.nthTx
+                                    ((list-rec
+                                       (lam
+                                         ((w4
+                                            (Prod (Arrow (Arrow Unit T) (Arrow (List T) (List T)))
+                                              (List T))))
+                                         (snd w4))
+                                       (w4 w5)
+                                       (lam
+                                         ((w6
+                                            (Prod (Arrow (Arrow Unit T) (Arrow (List T) (List T)))
+                                              (List T))))
+                                         ((fst w6) w4 (w5 w6)))
+                                       w2)
+                                     (pair
+                                       (lam ((w4 (Arrow Unit T)))
+                                         (lam ((w5 (List T))) (cons T (w4 unit) w5)))
+                                       (nil T)))
+                                    (node Bits (pair (lib b0 (lib bnil)) (nil T)))))
+                                Datatype.aE)
+                              (Datatype.sx2
+                                (Datatype.nthTx
+                                  ((list-rec
+                                     (lam
+                                       ((w4
+                                          (Prod (Arrow (Arrow Unit T) (Arrow (List T) (List T)))
+                                            (List T))))
+                                       (snd w4))
+                                     (w4 w5)
+                                     (lam
+                                       ((w6
+                                          (Prod (Arrow (Arrow Unit T) (Arrow (List T) (List T)))
+                                            (List T))))
+                                       ((fst w6) w4 (w5 w6)))
+                                     w2)
+                                   (pair
+                                     (lam ((w4 (Arrow Unit T)))
+                                       (lam ((w5 (List T))) (cons T (w4 unit) w5)))
+                                     (nil T)))
+                                  (node Bits (pair (lib b0 (lib b0 (lib bnil))) (nil T))))
+                                Datatype.aE)
+                              (Datatype.nthTx
+                                ((list-rec
+                                   (lam
+                                     ((w4
+                                        (Prod (Arrow (Arrow Unit T) (Arrow (List T) (List T)))
+                                          (List T))))
+                                     (snd w4))
+                                   (w4 w5)
+                                   (lam
+                                     ((w6
+                                        (Prod (Arrow (Arrow Unit T) (Arrow (List T) (List T)))
+                                          (List T))))
+                                     ((fst w6) w4 (w5 w6)))
+                                   w2)
+                                 (pair
+                                   (lam ((w4 (Arrow Unit T)))
+                                     (lam ((w5 (List T))) (cons T (w4 unit) w5)))
+                                   (nil T)))
+                                (node Bits (pair (lib b1 (lib b0 (lib bnil))) (nil T))))))
+                          (lib cond T
+                            (lib lab
+                              (Prelude.and
+                                (Datatype.namedTx
+                                  (Datatype.nthTx
+                                    ((list-rec
+                                       (lam
+                                         ((w4
+                                            (Prod (Arrow (Arrow Unit T) (Arrow (List T) (List T)))
+                                              (List T))))
+                                         (snd w4))
+                                       (w4 w5)
+                                       (lam
+                                         ((w6
+                                            (Prod (Arrow (Arrow Unit T) (Arrow (List T) (List T)))
+                                              (List T))))
+                                         ((fst w6) w4 (w5 w6)))
+                                       w2)
+                                     (pair
+                                       (lam ((w4 (Arrow Unit T)))
+                                         (lam ((w5 (List T))) (cons T (w4 unit) w5)))
+                                       (nil T)))
+                                    (node Bits (pair (lib bnil) (nil T))))
+                                  Datatype.kwDatum)
+                                (node Bits
+                                  (pair
+                                    (lib eqB
+                                      (lib lab
+                                        ("(Seq.length Typing.Tx)"
+                                          ((list-rec
+                                             (lam
+                                               ((w4
+                                                  (Prod
+                                                    (Arrow (Arrow Unit T) (Arrow (List T) (List T)))
+                                                    (List T))))
+                                               (snd w4))
+                                             (w4 w5)
+                                             (lam
+                                               ((w6
+                                                  (Prod
+                                                    (Arrow (Arrow Unit T) (Arrow (List T) (List T)))
+                                                    (List T))))
+                                               ((fst w6) w4 (w5 w6)))
+                                             w2)
+                                           (pair
+                                             (lam ((w4 (Arrow Unit T)))
+                                               (lam ((w5 (List T))) (cons T (w4 unit) w5)))
+                                             (nil T)))))
+                                      (lib lab
+                                        (node Bits (pair (lib b0 (lib b0 (lib bnil))) (nil T)))))
+                                    (nil T)))))
+                            (Datatype.sx2 Datatype.aQuote
+                              (Datatype.nthTx
+                                ((list-rec
+                                   (lam
+                                     ((w4
+                                        (Prod (Arrow (Arrow Unit T) (Arrow (List T) (List T)))
+                                          (List T))))
+                                     (snd w4))
+                                   (w4 w5)
+                                   (lam
+                                     ((w6
+                                        (Prod (Arrow (Arrow Unit T) (Arrow (List T) (List T)))
+                                          (List T))))
+                                     ((fst w6) w4 (w5 w6)))
+                                   w2)
+                                 (pair
+                                   (lam ((w4 (Arrow Unit T)))
+                                     (lam ((w5 (List T))) (cons T (w4 unit) w5)))
+                                   (nil T)))
+                                (node Bits (pair (lib b1 (lib bnil)) (nil T)))))
+                            (Typing.tList
+                              ((list-rec
+                                 (lam
+                                   ((w4
+                                      (Prod (Arrow (Arrow Unit T) (Arrow (List T) (List T)))
+                                        (List T))))
+                                   (snd w4))
+                                 (w4 w5)
+                                 (lam
+                                   ((w6
+                                      (Prod (Arrow (Arrow Unit T) (Arrow (List T) (List T)))
+                                        (List T))))
+                                   ((fst w6) w4 (w5 w6)))
+                                 w2)
+                               (pair
+                                 (lam ((w4 (Arrow Unit T)))
+                                   (lam ((w5 (List T))) (cons T (w4 unit) w5)))
+                                 (nil T)))))))
+                      Typing.tx0))))))))))
+  (abbreviation erase-rec rose-rec
+    (Arrow (Arrow T (Arrow (List (Arrow Unit T)) (Arrow Unit T))) (Prod T (Arrow Unit T)))
+    (f1)
+    (lam ((f2 (Arrow T (Arrow (List (Arrow Unit T)) (Arrow Unit T)))))
+      (pair
+        (node Bits
+          (pair (fst f1)
+            (list-rec (nil T) (f3 f4) (cons T (fst f3) f4)
+              ((list-rec
+                 (lam ((f3 (Arrow T (Arrow (List (Arrow Unit T)) (Arrow Unit T)))))
+                   (nil (Prod T (Arrow Unit T))))
+                 (f3 f4)
+                 (lam ((f5 (Arrow T (Arrow (List (Arrow Unit T)) (Arrow Unit T)))))
+                   (cons (Prod T (Arrow Unit T)) (f3 f5) (f4 f5)))
+                 (snd f1)) f2))))
+        (f2
+          (node Bits
+            (pair (fst f1)
+              (list-rec (nil T) (f3 f4) (cons T (fst f3) f4)
+                ((list-rec
+                   (lam ((f3 (Arrow T (Arrow (List (Arrow Unit T)) (Arrow Unit T)))))
+                     (nil (Prod T (Arrow Unit T))))
+                   (f3 f4)
+                   (lam ((f5 (Arrow T (Arrow (List (Arrow Unit T)) (Arrow Unit T)))))
+                     (cons (Prod T (Arrow Unit T)) (f3 f5) (f4 f5)))
+                   (snd f1)) f2))))
+          (list-rec (nil (Arrow Unit T)) (f3 f4) (cons (Arrow Unit T) (snd f3) f4)
+            ((list-rec
+               (lam ((f3 (Arrow T (Arrow (List (Arrow Unit T)) (Arrow Unit T)))))
+                 (nil (Prod T (Arrow Unit T))))
+               (f3 f4)
+               (lam ((f5 (Arrow T (Arrow (List (Arrow Unit T)) (Arrow Unit T)))))
+                 (cons (Prod T (Arrow Unit T)) (f3 f5) (f4 f5)))
+               (snd f1)) f2))))))
+  (definition erase-step ((n T) (ks (List (Arrow Unit T))) (u Unit)) T (erase-step-term n ks u))
+  (abbreviation erase-fn
+    (lam ((sn T)) (lam ((sk (List (Arrow Unit T)))) (lam ((su Unit)) (erase-step sn sk unit)))))
+  ; The erasure is the fold by its step.
+  (theorem erase-is-fold
+    (internal ()
+      (forall ((x T)) (equal (Datatype.eraseExpr x) ((snd ((erase-rec x) erase-fn)) unit))))
+    (by
+      (reduce full (unfold erase-step) tree-lemmas
+        (folded kept-lists Datatype.expandExpr Typing.synIn Reader.expandNums Reader.resolve)))
+    (normal full kept-stages))
+  ; The erasure at a node is the step at the node and at the suspended folds at its
+  ; children.
+  (theorem erase-node
+    (internal ()
+      (forall ((l Bits) (ks Ts))
+        (equal (Datatype.eraseExpr (node Bits (pair l ks)))
+          (erase-step (node Bits (pair l ks))
+            (list-rec (nil (Arrow Unit T)) (w2 w3) (cons (Arrow Unit T) (snd w2) w3)
+              ((list-rec
+                 (lam ((w2 (Arrow T (Arrow (List (Arrow Unit T)) (Arrow Unit T)))))
+                   (nil (Prod T (Arrow Unit T))))
+                 (w2 w3)
+                 (lam ((w4 (Arrow T (Arrow (List (Arrow Unit T)) (Arrow Unit T)))))
+                   (cons (Prod T (Arrow Unit T)) (w2 w4) (w3 w4)))
+                 (list-rec
+                   (nil
+                     (Arrow (Arrow T (Arrow (List (Arrow Unit T)) (Arrow Unit T)))
+                       (Prod T (Arrow Unit T))))
+                   (w2 w3)
+                   (cons
+                     (Arrow (Arrow T (Arrow (List (Arrow Unit T)) (Arrow Unit T)))
+                       (Prod T (Arrow Unit T)))
+                     (erase-rec w2)
+                     w3)
+                   ks)) erase-fn))
+            unit))))
+    (by
+      (reduce full erase-is-fold (para-first (Arrow Unit T)) (para-children-first (Arrow Unit T))
+        tree-lemmas
+        kept-stages))
+    (normal full kept-stages))
+  ; The fold by the step at a tree is the erasure of the tree, the equation of the erasure
+  ; with its fold from its right side to its left, by which a reduction rewrites the folds at
+  ; the elements of a list.
+  (theorem erase-fold-back
+    (internal ()
+      (forall ((x T)) (equal ((snd ((erase-rec x) erase-fn)) unit) (Datatype.eraseExpr x))))
+    (by (reduce full erase-is-fold kept-stages))
+    (normal full kept-stages))
+  ; The step at a node is its body there.
+  (theorem erase-step-at
+    (internal ()
+      (forall ((l Bits) (cs Ts) (ks (List (Arrow Unit T))))
+        (equal (erase-step (node Bits (pair l cs)) ks unit)
+          (erase-step-term (node Bits (pair l cs)) ks unit))))
+    (by (reduce full (unfold erase-step) tree-lemmas kept-stages))
+    (normal weak kept-stages))
+  ; The erasure of a list of a head and further elements, the erasure of the head named by
+  ; none of the keywords whose forms the erasure rewrites: the list of the erasures.
+  (theorem erase-app
+    (internal ()
+      (forall ((hd T) (cs Ts))
+        (assuming
+          (ne-rep (equal (lib lab (Reader.named (Datatype.eraseExpr hd) Datatype.kwRep)) n0))
+          (ne-decode (equal (lib lab (Reader.named (Datatype.eraseExpr hd) Datatype.kwDecode)) n0))
+          (ne-datum (equal (lib lab (Reader.named (Datatype.eraseExpr hd) Datatype.kwDatum)) n0))
+          (equal (Datatype.eraseExpr app-form)
+            (node Bits
+              (pair n2
+                (cons T (Datatype.eraseExpr hd)
+                  (list-rec (nil T) (c r) (cons T (Datatype.eraseExpr c) r) cs))))))))
+    (by
+      (with-rules
+        (erase-node erase-step-at erase-fold-back (para-children-forced T) walk-head walk-tail
+          tree-lemmas
+          kept-stages)
+        (reduce-hypotheses full (ne-rep ne-decode ne-datum)
+          (reduce full ne-rep ne-decode ne-datum))))
+    (normal full kept-stages))
+  ; The expansion's fold: its step, the term the compiler writes; the rose tree's fold up to
+  ; its tree, as a normal form presents it; the definition that names the step; and the
+  ; function the fold is applied to, the definition at its parameters.
+  (abbreviation expand-step-term
+    (lam ((w2 T))
+      (lam ((w3 (List (Arrow Unit (Prod T (Arrow (List T) T))))))
+        (lam ((w4 Unit))
+          (lib cond (Prod T (Arrow (List T) T))
+            (lib lab
+              (node Bits
+                (pair
+                  (lib eqB (lib lab (node Bits (pair (lib lab w2) (nil T))))
+                    (lib lab (node Bits (pair (lib b0 (lib bnil)) (nil T)))))
+                  (nil T))))
+            (pair (Typing.tAtom (lib children w2))
+              (lam ((w5 (List T))) ("(Option.just Typing.Tx)" (Typing.tAtom (lib children w2)))))
+            (lib cond (Prod T (Arrow (List T) T))
+              (lib lab
+                (node Bits
+                  (pair
+                    (lib eqB (lib lab (node Bits (pair (lib lab w2) (nil T))))
+                      (lib lab (node Bits (pair (lib b1 (lib bnil)) (nil T)))))
+                    (nil T))))
+              (pair
+                (Typing.tList
+                  (Datatype.xrForms
+                    ((list-rec
+                       (lam
+                         ((w5
+                            (Prod
+                              (Arrow (Arrow Unit (Prod T (Arrow (List T) T)))
+                                (Arrow (List (Prod T (Arrow (List T) T)))
+                                  (List (Prod T (Arrow (List T) T)))))
+                              (List (Prod T (Arrow (List T) T))))))
+                         (snd w5))
+                       (w5 w6)
+                       (lam
+                         ((w7
+                            (Prod
+                              (Arrow (Arrow Unit (Prod T (Arrow (List T) T)))
+                                (Arrow (List (Prod T (Arrow (List T) T)))
+                                  (List (Prod T (Arrow (List T) T)))))
+                              (List (Prod T (Arrow (List T) T))))))
+                         ((fst w7) w5 (w6 w7)))
+                       w3)
+                     (pair
+                       (lam ((w5 (Arrow Unit (Prod T (Arrow (List T) T)))))
+                         (lam ((w6 (List (Prod T (Arrow (List T) T)))))
+                           (cons (Prod T (Arrow (List T) T)) (w5 unit) w6)))
+                       (nil (Prod T (Arrow (List T) T)))))))
+                (lam ((w5 (List T)))
+                  (lib cond T
+                    (lib lab
+                      (Prelude.and
+                        (Datatype.namedTx
+                          (Datatype.nthTx
+                            (Datatype.xrForms
+                              ((list-rec
+                                 (lam
+                                   ((w6
+                                      (Prod
+                                        (Arrow (Arrow Unit (Prod T (Arrow (List T) T)))
+                                          (Arrow (List (Prod T (Arrow (List T) T)))
+                                            (List (Prod T (Arrow (List T) T)))))
+                                        (List (Prod T (Arrow (List T) T))))))
+                                   (snd w6))
+                                 (w6 w7)
+                                 (lam
+                                   ((w8
+                                      (Prod
+                                        (Arrow (Arrow Unit (Prod T (Arrow (List T) T)))
+                                          (Arrow (List (Prod T (Arrow (List T) T)))
+                                            (List (Prod T (Arrow (List T) T)))))
+                                        (List (Prod T (Arrow (List T) T))))))
+                                   ((fst w8) w6 (w7 w8)))
+                                 w3)
+                               (pair
+                                 (lam ((w6 (Arrow Unit (Prod T (Arrow (List T) T)))))
+                                   (lam ((w7 (List (Prod T (Arrow (List T) T)))))
+                                     (cons (Prod T (Arrow (List T) T)) (w6 unit) w7)))
+                                 (nil (Prod T (Arrow (List T) T))))))
+                            (node Bits (pair (lib bnil) (nil T))))
+                          Datatype.kwCase)
+                        (node Bits
+                          (pair
+                            (lib ltB (lib lab (node Bits (pair (lib b1 (lib bnil)) (nil T))))
+                              (lib lab
+                                ("(Seq.length (Prod Typing.Tx (Arrow (List Datatype.Decl) 24:(Option.Maybe Typing.Tx))))"
+                                  ((list-rec
+                                     (lam
+                                       ((w6
+                                          (Prod
+                                            (Arrow (Arrow Unit (Prod T (Arrow (List T) T)))
+                                              (Arrow (List (Prod T (Arrow (List T) T)))
+                                                (List (Prod T (Arrow (List T) T)))))
+                                            (List (Prod T (Arrow (List T) T))))))
+                                       (snd w6))
+                                     (w6 w7)
+                                     (lam
+                                       ((w8
+                                          (Prod
+                                            (Arrow (Arrow Unit (Prod T (Arrow (List T) T)))
+                                              (Arrow (List (Prod T (Arrow (List T) T)))
+                                                (List (Prod T (Arrow (List T) T)))))
+                                            (List (Prod T (Arrow (List T) T))))))
+                                       ((fst w8) w6 (w7 w8)))
+                                     w3)
+                                   (pair
+                                     (lam ((w6 (Arrow Unit (Prod T (Arrow (List T) T)))))
+                                       (lam ((w7 (List (Prod T (Arrow (List T) T)))))
+                                         (cons (Prod T (Arrow (List T) T)) (w6 unit) w7)))
+                                     (nil (Prod T (Arrow (List T) T))))))))
+                            (nil T)))))
+                    (Datatype.expandCase w5
+                      (Datatype.xrForms
+                        ((list-rec
+                           (lam
+                             ((w6
+                                (Prod
+                                  (Arrow (Arrow Unit (Prod T (Arrow (List T) T)))
+                                    (Arrow (List (Prod T (Arrow (List T) T)))
+                                      (List (Prod T (Arrow (List T) T)))))
+                                  (List (Prod T (Arrow (List T) T))))))
+                             (snd w6))
+                           (w6 w7)
+                           (lam
+                             ((w8
+                                (Prod
+                                  (Arrow (Arrow Unit (Prod T (Arrow (List T) T)))
+                                    (Arrow (List (Prod T (Arrow (List T) T)))
+                                      (List (Prod T (Arrow (List T) T)))))
+                                  (List (Prod T (Arrow (List T) T))))))
+                             ((fst w8) w6 (w7 w8)))
+                           w3)
+                         (pair
+                           (lam ((w6 (Arrow Unit (Prod T (Arrow (List T) T)))))
+                             (lam ((w7 (List (Prod T (Arrow (List T) T)))))
+                               (cons (Prod T (Arrow (List T) T)) (w6 unit) w7)))
+                           (nil (Prod T (Arrow (List T) T))))))
+                      ((list-rec
+                         (lam
+                           ((w6
+                              (Prod
+                                (Arrow (Arrow Unit (Prod T (Arrow (List T) T)))
+                                  (Arrow (List (Prod T (Arrow (List T) T)))
+                                    (List (Prod T (Arrow (List T) T)))))
+                                (List (Prod T (Arrow (List T) T))))))
+                           (snd w6))
+                         (w6 w7)
+                         (lam
+                           ((w8
+                              (Prod
+                                (Arrow (Arrow Unit (Prod T (Arrow (List T) T)))
+                                  (Arrow (List (Prod T (Arrow (List T) T)))
+                                    (List (Prod T (Arrow (List T) T)))))
+                                (List (Prod T (Arrow (List T) T))))))
+                           ((fst w8) w6 (w7 w8)))
+                         w3)
+                       (pair
+                         (lam ((w6 (Arrow Unit (Prod T (Arrow (List T) T)))))
+                           (lam ((w7 (List (Prod T (Arrow (List T) T)))))
+                             (cons (Prod T (Arrow (List T) T)) (w6 unit) w7)))
+                         (nil (Prod T (Arrow (List T) T))))))
+                    (lib cond T
+                      (lib lab
+                        (Prelude.and
+                          (Datatype.namedTx
+                            (Datatype.nthTx
+                              (Datatype.xrForms
+                                ((list-rec
+                                   (lam
+                                     ((w6
+                                        (Prod
+                                          (Arrow (Arrow Unit (Prod T (Arrow (List T) T)))
+                                            (Arrow (List (Prod T (Arrow (List T) T)))
+                                              (List (Prod T (Arrow (List T) T)))))
+                                          (List (Prod T (Arrow (List T) T))))))
+                                     (snd w6))
+                                   (w6 w7)
+                                   (lam
+                                     ((w8
+                                        (Prod
+                                          (Arrow (Arrow Unit (Prod T (Arrow (List T) T)))
+                                            (Arrow (List (Prod T (Arrow (List T) T)))
+                                              (List (Prod T (Arrow (List T) T)))))
+                                          (List (Prod T (Arrow (List T) T))))))
+                                     ((fst w8) w6 (w7 w8)))
+                                   w3)
+                                 (pair
+                                   (lam ((w6 (Arrow Unit (Prod T (Arrow (List T) T)))))
+                                     (lam ((w7 (List (Prod T (Arrow (List T) T)))))
+                                       (cons (Prod T (Arrow (List T) T)) (w6 unit) w7)))
+                                   (nil (Prod T (Arrow (List T) T))))))
+                              (node Bits (pair (lib bnil) (nil T))))
+                            Datatype.kwCata)
+                          (node Bits
+                            (pair
+                              (lib ltB
+                                (lib lab (node Bits (pair (lib b1 (lib b0 (lib bnil))) (nil T))))
+                                (lib lab
+                                  ("(Seq.length (Prod Typing.Tx (Arrow (List Datatype.Decl) 24:(Option.Maybe Typing.Tx))))"
+                                    ((list-rec
+                                       (lam
+                                         ((w6
+                                            (Prod
+                                              (Arrow (Arrow Unit (Prod T (Arrow (List T) T)))
+                                                (Arrow (List (Prod T (Arrow (List T) T)))
+                                                  (List (Prod T (Arrow (List T) T)))))
+                                              (List (Prod T (Arrow (List T) T))))))
+                                         (snd w6))
+                                       (w6 w7)
+                                       (lam
+                                         ((w8
+                                            (Prod
+                                              (Arrow (Arrow Unit (Prod T (Arrow (List T) T)))
+                                                (Arrow (List (Prod T (Arrow (List T) T)))
+                                                  (List (Prod T (Arrow (List T) T)))))
+                                              (List (Prod T (Arrow (List T) T))))))
+                                         ((fst w8) w6 (w7 w8)))
+                                       w3)
+                                     (pair
+                                       (lam ((w6 (Arrow Unit (Prod T (Arrow (List T) T)))))
+                                         (lam ((w7 (List (Prod T (Arrow (List T) T)))))
+                                           (cons (Prod T (Arrow (List T) T)) (w6 unit) w7)))
+                                       (nil (Prod T (Arrow (List T) T))))))))
+                              (nil T)))))
+                      (Datatype.expandCata w5
+                        (Datatype.xrForms
+                          ((list-rec
+                             (lam
+                               ((w6
+                                  (Prod
+                                    (Arrow (Arrow Unit (Prod T (Arrow (List T) T)))
+                                      (Arrow (List (Prod T (Arrow (List T) T)))
+                                        (List (Prod T (Arrow (List T) T)))))
+                                    (List (Prod T (Arrow (List T) T))))))
+                               (snd w6))
+                             (w6 w7)
+                             (lam
+                               ((w8
+                                  (Prod
+                                    (Arrow (Arrow Unit (Prod T (Arrow (List T) T)))
+                                      (Arrow (List (Prod T (Arrow (List T) T)))
+                                        (List (Prod T (Arrow (List T) T)))))
+                                    (List (Prod T (Arrow (List T) T))))))
+                               ((fst w8) w6 (w7 w8)))
+                             w3)
+                           (pair
+                             (lam ((w6 (Arrow Unit (Prod T (Arrow (List T) T)))))
+                               (lam ((w7 (List (Prod T (Arrow (List T) T)))))
+                                 (cons (Prod T (Arrow (List T) T)) (w6 unit) w7)))
+                             (nil (Prod T (Arrow (List T) T))))))
+                        ((list-rec
+                           (lam
+                             ((w6
+                                (Prod
+                                  (Arrow (Arrow Unit (Prod T (Arrow (List T) T)))
+                                    (Arrow (List (Prod T (Arrow (List T) T)))
+                                      (List (Prod T (Arrow (List T) T)))))
+                                  (List (Prod T (Arrow (List T) T))))))
+                             (snd w6))
+                           (w6 w7)
+                           (lam
+                             ((w8
+                                (Prod
+                                  (Arrow (Arrow Unit (Prod T (Arrow (List T) T)))
+                                    (Arrow (List (Prod T (Arrow (List T) T)))
+                                      (List (Prod T (Arrow (List T) T)))))
+                                  (List (Prod T (Arrow (List T) T))))))
+                             ((fst w8) w6 (w7 w8)))
+                           w3)
+                         (pair
+                           (lam ((w6 (Arrow Unit (Prod T (Arrow (List T) T)))))
+                             (lam ((w7 (List (Prod T (Arrow (List T) T)))))
+                               (cons (Prod T (Arrow (List T) T)) (w6 unit) w7)))
+                           (nil (Prod T (Arrow (List T) T))))))
+                      (lib cond T
+                        (lib lab
+                          (fst
+                            (Datatype.xrFrom
+                              ((list-rec
+                                 (lam
+                                   ((w6
+                                      (Prod
+                                        (Arrow (Arrow Unit (Prod T (Arrow (List T) T)))
+                                          (Arrow (List (Prod T (Arrow (List T) T)))
+                                            (List (Prod T (Arrow (List T) T)))))
+                                        (List (Prod T (Arrow (List T) T))))))
+                                   (snd w6))
+                                 (w6 w7)
+                                 (lam
+                                   ((w8
+                                      (Prod
+                                        (Arrow (Arrow Unit (Prod T (Arrow (List T) T)))
+                                          (Arrow (List (Prod T (Arrow (List T) T)))
+                                            (List (Prod T (Arrow (List T) T)))))
+                                        (List (Prod T (Arrow (List T) T))))))
+                                   ((fst w8) w6 (w7 w8)))
+                                 w3)
+                               (pair
+                                 (lam ((w6 (Arrow Unit (Prod T (Arrow (List T) T)))))
+                                   (lam ((w7 (List (Prod T (Arrow (List T) T)))))
+                                     (cons (Prod T (Arrow (List T) T)) (w6 unit) w7)))
+                                 (nil (Prod T (Arrow (List T) T)))))
+                              (node Bits (pair (lib bnil) (nil T)))
+                              w5)))
+                        (Datatype.curried
+                          (Typing.tList
+                            (Datatype.typeExpanded w5
+                              (Datatype.nthTx
+                                (Datatype.xrForms
+                                  ((list-rec
+                                     (lam
+                                       ((w6
+                                          (Prod
+                                            (Arrow (Arrow Unit (Prod T (Arrow (List T) T)))
+                                              (Arrow (List (Prod T (Arrow (List T) T)))
+                                                (List (Prod T (Arrow (List T) T)))))
+                                            (List (Prod T (Arrow (List T) T))))))
+                                       (snd w6))
+                                     (w6 w7)
+                                     (lam
+                                       ((w8
+                                          (Prod
+                                            (Arrow (Arrow Unit (Prod T (Arrow (List T) T)))
+                                              (Arrow (List (Prod T (Arrow (List T) T)))
+                                                (List (Prod T (Arrow (List T) T)))))
+                                            (List (Prod T (Arrow (List T) T))))))
+                                       ((fst w8) w6 (w7 w8)))
+                                     w3)
+                                   (pair
+                                     (lam ((w6 (Arrow Unit (Prod T (Arrow (List T) T)))))
+                                       (lam ((w7 (List (Prod T (Arrow (List T) T)))))
+                                         (cons (Prod T (Arrow (List T) T)) (w6 unit) w7)))
+                                     (nil (Prod T (Arrow (List T) T))))))
+                                (node Bits (pair (lib bnil) (nil T))))
+                              ("(Seq.length (Prod Typing.Tx (Arrow (List Datatype.Decl) 24:(Option.Maybe Typing.Tx))))"
+                                ((list-rec
+                                   (lam
+                                     ((w6
+                                        (Prod
+                                          (Arrow (Arrow Unit (Prod T (Arrow (List T) T)))
+                                            (Arrow (List (Prod T (Arrow (List T) T)))
+                                              (List (Prod T (Arrow (List T) T)))))
+                                          (List (Prod T (Arrow (List T) T))))))
+                                     (snd w6))
+                                   (w6 w7)
+                                   (lam
+                                     ((w8
+                                        (Prod
+                                          (Arrow (Arrow Unit (Prod T (Arrow (List T) T)))
+                                            (Arrow (List (Prod T (Arrow (List T) T)))
+                                              (List (Prod T (Arrow (List T) T)))))
+                                          (List (Prod T (Arrow (List T) T))))))
+                                     ((fst w8) w6 (w7 w8)))
+                                   w3)
+                                 (pair
+                                   (lam ((w6 (Arrow Unit (Prod T (Arrow (List T) T)))))
+                                     (lam ((w7 (List (Prod T (Arrow (List T) T)))))
+                                       (cons (Prod T (Arrow (List T) T)) (w6 unit) w7)))
+                                   (nil (Prod T (Arrow (List T) T))))))
+                              (snd
+                                (Datatype.xrFrom
+                                  ((list-rec
+                                     (lam
+                                       ((w6
+                                          (Prod
+                                            (Arrow (Arrow Unit (Prod T (Arrow (List T) T)))
+                                              (Arrow (List (Prod T (Arrow (List T) T)))
+                                                (List (Prod T (Arrow (List T) T)))))
+                                            (List (Prod T (Arrow (List T) T))))))
+                                       (snd w6))
+                                     (w6 w7)
+                                     (lam
+                                       ((w8
+                                          (Prod
+                                            (Arrow (Arrow Unit (Prod T (Arrow (List T) T)))
+                                              (Arrow (List (Prod T (Arrow (List T) T)))
+                                                (List (Prod T (Arrow (List T) T)))))
+                                            (List (Prod T (Arrow (List T) T))))))
+                                       ((fst w8) w6 (w7 w8)))
+                                     w3)
+                                   (pair
+                                     (lam ((w6 (Arrow Unit (Prod T (Arrow (List T) T)))))
+                                       (lam ((w7 (List (Prod T (Arrow (List T) T)))))
+                                         (cons (Prod T (Arrow (List T) T)) (w6 unit) w7)))
+                                     (nil (Prod T (Arrow (List T) T)))))
+                                  (node Bits (pair (lib bnil) (nil T)))
+                                  w5)))))
+                        "(Option.nothing Typing.Tx)")))))
+              (pair Typing.tx0 (lam ((w5 (List T))) ("(Option.just Typing.Tx)" Typing.tx0)))))))))
+  (abbreviation expand-rec rose-rec
+    (Arrow
+      (Arrow T
+        (Arrow (List (Arrow Unit (Prod T (Arrow (List T) T))))
+          (Arrow Unit (Prod T (Arrow (List T) T)))))
+      (Prod T (Arrow Unit (Prod T (Arrow (List T) T)))))
+    (f1)
+    (lam
+      ((f2
+         (Arrow T
+           (Arrow (List (Arrow Unit (Prod T (Arrow (List T) T))))
+             (Arrow Unit (Prod T (Arrow (List T) T)))))))
+      (pair
+        (node Bits
+          (pair (fst f1)
+            (list-rec (nil T) (f3 f4) (cons T (fst f3) f4)
+              ((list-rec
+                 (lam
+                   ((f3
+                      (Arrow T
+                        (Arrow (List (Arrow Unit (Prod T (Arrow (List T) T))))
+                          (Arrow Unit (Prod T (Arrow (List T) T)))))))
+                   (nil (Prod T (Arrow Unit (Prod T (Arrow (List T) T))))))
+                 (f3 f4)
+                 (lam
+                   ((f5
+                      (Arrow T
+                        (Arrow (List (Arrow Unit (Prod T (Arrow (List T) T))))
+                          (Arrow Unit (Prod T (Arrow (List T) T)))))))
+                   (cons (Prod T (Arrow Unit (Prod T (Arrow (List T) T)))) (f3 f5) (f4 f5)))
+                 (snd f1)) f2))))
+        (f2
+          (node Bits
+            (pair (fst f1)
+              (list-rec (nil T) (f3 f4) (cons T (fst f3) f4)
+                ((list-rec
+                   (lam
+                     ((f3
+                        (Arrow T
+                          (Arrow (List (Arrow Unit (Prod T (Arrow (List T) T))))
+                            (Arrow Unit (Prod T (Arrow (List T) T)))))))
+                     (nil (Prod T (Arrow Unit (Prod T (Arrow (List T) T))))))
+                   (f3 f4)
+                   (lam
+                     ((f5
+                        (Arrow T
+                          (Arrow (List (Arrow Unit (Prod T (Arrow (List T) T))))
+                            (Arrow Unit (Prod T (Arrow (List T) T)))))))
+                     (cons (Prod T (Arrow Unit (Prod T (Arrow (List T) T)))) (f3 f5) (f4 f5)))
+                   (snd f1)) f2))))
+          (list-rec (nil (Arrow Unit (Prod T (Arrow (List T) T)))) (f3 f4)
+            (cons (Arrow Unit (Prod T (Arrow (List T) T))) (snd f3) f4)
+            ((list-rec
+               (lam
+                 ((f3
+                    (Arrow T
+                      (Arrow (List (Arrow Unit (Prod T (Arrow (List T) T))))
+                        (Arrow Unit (Prod T (Arrow (List T) T)))))))
+                 (nil (Prod T (Arrow Unit (Prod T (Arrow (List T) T))))))
+               (f3 f4)
+               (lam
+                 ((f5
+                    (Arrow T
+                      (Arrow (List (Arrow Unit (Prod T (Arrow (List T) T))))
+                        (Arrow Unit (Prod T (Arrow (List T) T)))))))
+                 (cons (Prod T (Arrow Unit (Prod T (Arrow (List T) T)))) (f3 f5) (f4 f5)))
+               (snd f1)) f2))))))
+  (definition expand-step ((n T) (ks (List (Arrow Unit (Prod T (Arrow (List T) T))))) (u Unit))
+    (Prod T (Arrow (List T) T))
+    (expand-step-term n ks u))
+  (abbreviation expand-fn
+    (lam ((sn T))
+      (lam ((sk (List (Arrow Unit (Prod T (Arrow (List T) T))))))
+        (lam ((su Unit)) (expand-step sn sk unit)))))
+  ; The expansion is the second component of the fold by its step.
+  (theorem expand-is-fold
+    (internal ()
+      (forall ((ds Ts) (x T))
+        (equal (Datatype.expandExpr ds x) ((snd ((snd ((expand-rec x) expand-fn)) unit)) ds))))
+    (by
+      (reduce full (unfold expand-step) tree-lemmas
+        (folded kept-lists Datatype.eraseExpr Typing.synIn Reader.expandNums Reader.resolve)))
+    (normal full kept-stages))
+  ; The form of a tree as the expansion's fold rebuilds it is the first component of the fold
+  ; by the step.
+  (theorem expand-form-is-fold
+    (internal ()
+      (forall ((x T)) (equal (expansion-form x) (fst ((snd ((expand-rec x) expand-fn)) unit)))))
+    (by
+      (reduce full (unfold expansion-form) (unfold expand-step) tree-lemmas
+        (folded kept-lists Datatype.eraseExpr Typing.synIn Reader.expandNums Reader.resolve)))
+    (normal full kept-stages))
+  ; The expansion at a node is the second component of the step at the node and at the
+  ; suspended folds at its children.
+  (theorem expand-node
+    (internal ()
+      (forall ((ds Ts) (l Bits) (ks Ts))
+        (equal (Datatype.expandExpr ds (node Bits (pair l ks)))
+          ((snd
+             (expand-step (node Bits (pair l ks))
+               (list-rec (nil (Arrow Unit (Prod T (Arrow (List T) T)))) (w3 w4)
+                 (cons (Arrow Unit (Prod T (Arrow (List T) T))) (snd w3) w4)
+                 ((list-rec
+                    (lam
+                      ((w3
+                         (Arrow T
+                           (Arrow (List (Arrow Unit (Prod T (Arrow (List T) T))))
+                             (Arrow Unit (Prod T (Arrow (List T) T)))))))
+                      (nil (Prod T (Arrow Unit (Prod T (Arrow (List T) T))))))
+                    (w3 w4)
+                    (lam
+                      ((w5
+                         (Arrow T
+                           (Arrow (List (Arrow Unit (Prod T (Arrow (List T) T))))
+                             (Arrow Unit (Prod T (Arrow (List T) T)))))))
+                      (cons (Prod T (Arrow Unit (Prod T (Arrow (List T) T)))) (w3 w5) (w4 w5)))
+                    (list-rec
+                      (nil
+                        (Arrow
+                          (Arrow T
+                            (Arrow (List (Arrow Unit (Prod T (Arrow (List T) T))))
+                              (Arrow Unit (Prod T (Arrow (List T) T)))))
+                          (Prod T (Arrow Unit (Prod T (Arrow (List T) T))))))
+                      (w3 w4)
+                      (cons
+                        (Arrow
+                          (Arrow T
+                            (Arrow (List (Arrow Unit (Prod T (Arrow (List T) T))))
+                              (Arrow Unit (Prod T (Arrow (List T) T)))))
+                          (Prod T (Arrow Unit (Prod T (Arrow (List T) T)))))
+                        (expand-rec w3)
+                        w4)
+                      ks)) expand-fn))
+               unit)) ds))))
+    (by
+      (reduce full expand-is-fold (para-first (Arrow Unit (Prod T (Arrow (List T) T))))
+        (para-children-first (Arrow Unit (Prod T (Arrow (List T) T))))
+        tree-lemmas
+        kept-stages))
+    (normal full kept-stages))
+  ; The second component of the fold by the step at a tree is the expansion of the tree, at
+  ; the declarations given.
+  (theorem expand-fold-back
+    (internal ()
+      (forall ((ds Ts) (x T))
+        (equal ((snd ((snd ((expand-rec x) expand-fn)) unit)) ds) (Datatype.expandExpr ds x))))
+    (by (reduce full expand-is-fold kept-stages))
+    (normal full kept-stages))
+  ; The first component of the fold by the step at a tree is the form of the tree.
+  (theorem expand-form-back
+    (internal ()
+      (forall ((x T)) (equal (fst ((snd ((expand-rec x) expand-fn)) unit)) (expansion-form x))))
+    (by (reduce full expand-form-is-fold kept-stages))
+    (normal full kept-stages))
+  ; The step at a node is its body there.
+  (theorem expand-step-at
+    (internal ()
+      (forall ((l Bits) (cs Ts) (ks (List (Arrow Unit (Prod T (Arrow (List T) T))))))
+        (equal (expand-step (node Bits (pair l cs)) ks unit)
+          (expand-step-term (node Bits (pair l cs)) ks unit))))
+    (by (reduce full (unfold expand-step) tree-lemmas kept-stages))
+    (normal weak kept-stages))
+  ; The expansions that the step collects from the fold's values at the children are the
+  ; list of the expansions of the children; by induction on the children.
+  (theorem expand-children
+    (internal ()
+      (forall ((ds Ts) (cs Ts))
+        (equal
+          ((list-rec
+             (lam
+               ((w3 (Prod (Arrow (Prod T (Arrow (List T) T)) (Arrow (List T) (List T))) (List T))))
+               (snd w3))
+             (w3 w4)
+             (lam
+               ((w5 (Prod (Arrow (Prod T (Arrow (List T) T)) (Arrow (List T) (List T))) (List T))))
+               ((fst w5) w3 (w4 w5)))
+             (list-rec (nil (Prod T (Arrow (List T) T))) (w3 w4)
+               (cons (Prod T (Arrow (List T) T)) ((snd ((expand-rec w3) expand-fn)) unit) w4)
+               cs))
+           (pair
+             (lam ((w3 (Prod T (Arrow (List T) T))))
+               (lam ((w4 (List T))) (cons T ((snd w3) ds) w4)))
+             (nil T)))
+          (list-rec (nil T) (c r) (cons T (Datatype.expandExpr ds c) r) cs))))
+    (by
+      (with-rules (expand-fold-back tree-lemmas kept-stages)
+        (induction cs (y ys ih) (reduce full) (reduce-hypotheses full (ih) (reduce full ih)))))
+    (normal full kept-stages))
+  ; The expansion of a list of a head and further elements, the form of the head named by
+  ; none of the keywords whose forms the expansion rewrites: the curried list of the
+  ; expansions, where each is present.
+  (theorem expand-app
+    (internal ()
+      (forall ((ds Ts) (hd T) (cs Ts))
+        (assuming (nx-case (equal (lib lab (Reader.named (expansion-form hd) Datatype.kwCase)) n0))
+          (nx-cata (equal (lib lab (Reader.named (expansion-form hd) Datatype.kwCata)) n0))
+          (nx-decode (equal (lib lab (Reader.named (expansion-form hd) Datatype.kwDecode)) n0))
+          (nx-datum (equal (lib lab (Reader.named (expansion-form hd) Datatype.kwDatum)) n0))
+          (equal (Datatype.expandExpr ds app-form)
+            (lib cond T
+              (lib lab
+                (fst
+                  (stage-values
+                    (cons T (Datatype.expandExpr ds hd)
+                      (list-rec (nil T) (c r) (cons T (Datatype.expandExpr ds c) r) cs)))))
+              (Datatype.curried
+                (node Bits
+                  (pair n2
+                    (snd
+                      (stage-values
+                        (cons T (Datatype.expandExpr ds hd)
+                          (list-rec (nil T) (c r) (cons T (Datatype.expandExpr ds c) r) cs)))))))
+              Prelude.none)))))
+    (by
+      (with-rules
+        (expand-children expand-node expand-step-at expand-fold-back expand-form-back
+          (para-children-forced (Prod T (Arrow (List T) T)))
+          walk-head
+          walk-tail
+          tree-lemmas
+          kept-stages)
+        (reduce-hypotheses full (nx-case nx-cata nx-decode nx-datum)
+          (reduce full nx-case nx-cata nx-decode nx-datum))))
+    (normal full kept-stages))
+  (abbreviation kept-typing
+    (folded kept-lists stage-functions Typing.srForms Typing.srFrom Typing.applyTy))
+  ; The length of a construction, the successor of the length w of its tail, is not zero.
+  (theorem length-cons-nonzero
+    (internal ()
+      (forall ((w Bits))
+        (equal
+          (list-rec (cons Bit (inl Unit Unit unit) (nil Bit)) (w4 w5) (nil Bit)
+            (snd
+              ((list-rec
+                 (lam ((w4 (Prod (Arrow Unit Bits) (Arrow Bit (Arrow Bits Bits)))))
+                   (pair (nil Bit) ((fst w4) unit)))
+                 (w4 w5)
+                 (lam ((w6 (Prod (Arrow Unit Bits) (Arrow Bit (Arrow Bits Bits)))))
+                   (pair (cons Bit w4 (fst (w5 w6))) ((snd w6) w4 (fst (w5 w6)))))
+                 w)
+               (pair (lam ((w4 Unit)) (cons Bit (inl Unit Unit unit) (nil Bit)))
+                 (lam ((w4 Bit))
+                   (lam ((w5 Bits))
+                     (cons Bit
+                       ((case Unit Unit Bit
+                          (pair (lam ((w6 Unit)) (inr Unit Unit unit))
+                            (lam ((w6 Unit)) (inl Unit Unit unit)))) w4)
+                       ((case Unit Unit Bits
+                          (pair (lam ((w6 Unit)) w5)
+                            (lam ((w6 Unit))
+                              (snd
+                                (list-rec (pair (nil Bit) (cons Bit (inl Unit Unit unit) (nil Bit)))
+                                  (w7 w8)
+                                  (pair (cons Bit w7 (fst w8))
+                                    ((case Unit Unit Bits
+                                       (pair
+                                         (lam ((w9 Unit)) (cons Bit (inr Unit Unit unit) (fst w8)))
+                                         (lam ((w9 Unit))
+                                           (cons Bit (inl Unit Unit unit) (snd w8))))) w7))
+                                  w5))))) w4))))))))
+          (lib bnil))))
+    (by (with-rules (kept-stages) (cases w (b bs) (reduce full) (reduce full))))
+    (normal full kept-stages))
+  ; The typing at a list of a head and further elements is the typing's function of lists
+  ; at the fold's results at the head and at the further elements.
+  (theorem synthesis-list-app
+    (internal ()
+      (forall ((E Env) (cx Ts) (hd T) (cs Ts))
+        (equal (Typing.synIn E cx app-form)
+          (Typing.synList E
+            (Typing.srForms
+              (cons TyResult (typing-result E hd)
+                (list-rec (nil TyResult) (c r) (cons TyResult (typing-result E c) r) cs)))
+            (cons TyResult (typing-result E hd)
+              (list-rec (nil TyResult) (c r) (cons TyResult (typing-result E c) r) cs))
+            cx))))
+    (by
+      (with-rules
+        ((unfold typing-result) (para-first TySusp) (para-children-first TySusp) walk-head
+         (para-children-forced TyResult)
+         tree-lemmas
+         (folded kept-lists Datatype.expandExpr Datatype.eraseExpr Reader.expandNums Reader.resolve
+           Typing.srForms))
+        (reduce full)))
+    (normal full kept-typing))
+  ; The typing's function of lists at a first result whose form no keyword of the typing
+  ; names, and further results: the type of the application of the first to the others.
+  (theorem type-list-app
+    (internal ()
+      (forall ((E Env) (cx Ts) (x TyResult) (qs (List TyResult)))
+        (assuming (nt-lam (equal (lib lab (Reader.named (fst x) Reader.kwLam)) n0))
+          (nt-let (equal (lib lab (Reader.named (fst x) Reader.kwLet)) n0))
+          (nt-pair (equal (lib lab (Reader.named (fst x) Reader.kwPair)) n0))
+          (nt-fst (equal (lib lab (Reader.named (fst x) Reader.kwFst)) n0))
+          (nt-snd (equal (lib lab (Reader.named (fst x) Reader.kwSnd)) n0))
+          (nt-if (equal (lib lab (Reader.named (fst x) Reader.kwIf)) n0))
+          (nt-cons (equal (lib lab (Reader.named (fst x) Reader.kwCons)) n0))
+          (nt-nil (equal (lib lab (Reader.named (fst x) Reader.kwNil)) n0))
+          (nt-quote (equal (lib lab (Reader.named (fst x) Reader.kwQuote)) n0))
+          (nt-datum (equal (lib lab (Reader.named (fst x) Typing.kwDatum)) n0))
+          (nt-rep (equal (lib lab (Reader.named (fst x) Typing.kwRep)) n0))
+          (nt-decode (equal (lib lab (Reader.named (fst x) Typing.kwDecode)) n0))
+          (nt-fold (equal (lib lab (Reader.named (fst x) Reader.kwFold)) n0))
+          (nt-para (equal (lib lab (Reader.named (fst x) Reader.kwPara)) n0))
+          (nt-iter (equal (lib lab (Reader.named (fst x) Reader.kwIter)) n0))
+          (nt-foldr (equal (lib lab (Reader.named (fst x) Reader.kwFoldr)) n0))
+          (nt-lcase (equal (lib lab (Reader.named (fst x) Reader.kwLcase)) n0))
+          (equal (Typing.synList E (Typing.srForms (cons TyResult x qs)) (cons TyResult x qs) cx)
+            (Typing.applyTy ((snd x) cx)
+              (Typing.srFrom (cons TyResult x qs) (node Bits (pair n1 (nil T))) cx))))))
+    (by
+      (with-rules
+        (length-cons-nonzero succ-not-0 walk-tail walk-head tree-lemmas
+          (folded kept-core Reader.resolveList stage-functions Typing.then1 Typing.both2 Typing.when
+            Typing.sameTy
+            Typing.binderName
+            Typing.atomName
+            Typing.applyTy
+            Typing.srFrom))
+        (reduce-hypotheses full
+          (nt-lam nt-let nt-pair nt-fst nt-snd nt-if nt-cons nt-nil nt-quote nt-datum nt-rep
+            nt-decode
+            nt-fold
+            nt-para
+            nt-iter
+            nt-foldr
+            nt-lcase)
+          (reduce full nt-lam nt-let nt-pair nt-fst nt-snd nt-if nt-cons nt-nil nt-quote nt-datum
+            nt-rep
+            nt-decode
+            nt-fold
+            nt-para
+            nt-iter
+            nt-foldr
+            nt-lcase))))
+    (normal full kept-typing))
+  ; The types of the fold's results at the further elements are the list of their typings;
+  ; by induction on the further elements.
+  (theorem types-of-results
+    (internal ()
+      (forall ((E Env) (cx Ts) (x TyResult) (cs Ts))
+        (equal
+          (Typing.srFrom
+            (cons TyResult x
+              (list-rec (nil TyResult) (c r) (cons TyResult (typing-result E c) r) cs))
+            (node Bits (pair n1 (nil T)))
+            cx)
+          (list-rec (nil T) (c r) (cons T (Typing.synIn E cx c) r) cs))))
+    (by
+      (with-rules
+        (synthesis-from-result tree-lemmas
+          (folded kept-lists stage-functions Typing.srForms Typing.applyTy))
+        (induction cs (y ys ih) (reduce full) (reduce-hypotheses full (ih) (reduce full ih)))))
+    (normal full kept-typing))
+  ; The typing of a list of a head and further elements, the head named by none of the
+  ; keywords whose forms the typing reads: the type of the application of the head's type
+  ; to the further elements' types.
+  (theorem type-app
+    (internal ()
+      (forall ((E Env) (cx Ts) (hd T) (cs Ts))
+        (assuming (nt-lam (equal (lib lab (Reader.named hd Reader.kwLam)) n0))
+          (nt-let (equal (lib lab (Reader.named hd Reader.kwLet)) n0))
+          (nt-pair (equal (lib lab (Reader.named hd Reader.kwPair)) n0))
+          (nt-fst (equal (lib lab (Reader.named hd Reader.kwFst)) n0))
+          (nt-snd (equal (lib lab (Reader.named hd Reader.kwSnd)) n0))
+          (nt-if (equal (lib lab (Reader.named hd Reader.kwIf)) n0))
+          (nt-cons (equal (lib lab (Reader.named hd Reader.kwCons)) n0))
+          (nt-nil (equal (lib lab (Reader.named hd Reader.kwNil)) n0))
+          (nt-quote (equal (lib lab (Reader.named hd Reader.kwQuote)) n0))
+          (nt-datum (equal (lib lab (Reader.named hd Typing.kwDatum)) n0))
+          (nt-rep (equal (lib lab (Reader.named hd Typing.kwRep)) n0))
+          (nt-decode (equal (lib lab (Reader.named hd Typing.kwDecode)) n0))
+          (nt-fold (equal (lib lab (Reader.named hd Reader.kwFold)) n0))
+          (nt-para (equal (lib lab (Reader.named hd Reader.kwPara)) n0))
+          (nt-iter (equal (lib lab (Reader.named hd Reader.kwIter)) n0))
+          (nt-foldr (equal (lib lab (Reader.named hd Reader.kwFoldr)) n0))
+          (nt-lcase (equal (lib lab (Reader.named hd Reader.kwLcase)) n0))
+          (equal (Typing.synIn E cx app-form)
+            (Typing.applyTy (Typing.synIn E cx hd)
+              (list-rec (nil T) (c r) (cons T (Typing.synIn E cx c) r) cs))))))
+    (by
+      (with-rules (tree-lemmas kept-typing)
+        (reduce-hypotheses full
+          (nt-lam nt-let nt-pair nt-fst nt-snd nt-if nt-cons nt-nil nt-quote nt-datum nt-rep
+            nt-decode
+            nt-fold
+            nt-para
+            nt-iter
+            nt-foldr
+            nt-lcase)
+          (obtain tl type-list-app ()
+            (E cx (typing-result E hd)
+              (list-rec (nil TyResult) (c r) (cons TyResult (typing-result E c) r) cs))
+            (reduce full typed-head-named nt-lam)
+            (reduce full typed-head-named nt-let)
+            (reduce full typed-head-named nt-pair)
+            (reduce full typed-head-named nt-fst)
+            (reduce full typed-head-named nt-snd)
+            (reduce full typed-head-named nt-if)
+            (reduce full typed-head-named nt-cons)
+            (reduce full typed-head-named nt-nil)
+            (reduce full typed-head-named nt-quote)
+            (reduce full typed-head-named nt-datum)
+            (reduce full typed-head-named nt-rep)
+            (reduce full typed-head-named nt-decode)
+            (reduce full typed-head-named nt-fold)
+            (reduce full typed-head-named nt-para)
+            (reduce full typed-head-named nt-iter)
+            (reduce full typed-head-named nt-foldr)
+            (reduce full typed-head-named nt-lcase)
+            (reduce-hypotheses full (tl)
+              (reduce full synthesis-list-app tl types-of-results synthesis-from-result))))))
+    (normal full kept-typing))
+  ; The reader's result at a tree, the type abbreviations with the definitions' names, and
+  ; the folds' results at the children cs, as the atom document writes them.
+  (abbreviation resolveR (Prod T (Arrow Ts T)))
+  (abbreviation TN (Prod Ts Ts))
+  (abbreviation resolve-folds
+    ((list-rec (lam ((g TN)) (nil resolveR)) (c r)
+       (lam ((g TN)) (cons resolveR (resolve-fold g c) (r g)))
+       cs) tn))
+  (abbreviation kept-resolution
+    (folded kept-core Typing.synList Typing.keywordTx stage-functions Reader.resolveList
+      Reader.allSome
+      Reader.rrApply
+      Reader.appsOpt))
+  (abbreviation kept-resolution-open
+    (folded kept-core Typing.synList Typing.keywordTx stage-functions Reader.allSome Reader.rrApply
+      Reader.appsOpt))
+  ; The resolutions the reader collects from the folds at the children are the list of the
+  ; folds' resolutions of the children; by induction on the children.
+  (theorem resolve-apply-kids
+    (internal ()
+      (forall ((tn TN) (sc Ts) (cs Ts))
+        (equal (Reader.rrApply resolve-folds sc)
+          (list-rec (nil T) (c r) (cons T ((snd (resolve-fold tn c)) sc) r) cs))))
+    (by
+      (with-rules
+        (resolve-fold-node tree-lemmas
+          (folded kept-core Typing.synList Typing.keywordTx stage-functions Reader.resolveList
+            Reader.allSome
+            Reader.appsOpt))
+        (induction cs (y ys ih) (reduce full) (reduce-hypotheses full (ih) (reduce full ih)))))
+    (normal full resolve-fold-node tree-lemmas kept-resolution))
+  ; The length of a construction is not zero.
+  (theorem arity-cons
+    (internal ()
+      (forall ((a T) (as Ts)) (equal (lib eqB (lib length T (cons T a as)) n0) (lib bnil))))
+    (by (reduce full succ-not-0))
+    (normal full kept-resolution))
+  ; The resolution of a list of a head and further elements, the head named by none of the
+  ; keywords whose forms the reader reads: the application of the head's resolution to the
+  ; further elements' resolutions, where each is present.
+  (theorem resolve-app
+    (internal ()
+      (forall ((tys Ts) (names Ts) (sc Ts) (hd T) (cs Ts))
+        (assuming (nr-lam (equal (lib lab (Reader.named hd Reader.kwLam)) n0))
+          (nr-let (equal (lib lab (Reader.named hd Reader.kwLet)) n0))
+          (nr-pair (equal (lib lab (Reader.named hd Reader.kwPair)) n0))
+          (nr-fst (equal (lib lab (Reader.named hd Reader.kwFst)) n0))
+          (nr-snd (equal (lib lab (Reader.named hd Reader.kwSnd)) n0))
+          (nr-if (equal (lib lab (Reader.named hd Reader.kwIf)) n0))
+          (nr-quote (equal (lib lab (Reader.named hd Reader.kwQuote)) n0))
+          (nr-cons (equal (lib lab (Reader.named hd Reader.kwCons)) n0))
+          (nr-nil (equal (lib lab (Reader.named hd Reader.kwNil)) n0))
+          (nr-fold (equal (lib lab (Reader.named hd Reader.kwFold)) n0))
+          (nr-para (equal (lib lab (Reader.named hd Reader.kwPara)) n0))
+          (nr-iter (equal (lib lab (Reader.named hd Reader.kwIter)) n0))
+          (nr-foldr (equal (lib lab (Reader.named hd Reader.kwFoldr)) n0))
+          (nr-lcase (equal (lib lab (Reader.named hd Reader.kwLcase)) n0))
+          (equal (Reader.resolve tys names app-form sc)
+            (Reader.appsOpt (Reader.resolve tys names hd sc)
+              (Reader.allSome
+                (list-rec (nil T) (c r) (cons T (Reader.resolve tys names c sc) r) cs)))))))
+    (by
+      (with-rules
+        ((rebuild-lcase (Prod T (Arrow (List T) T)) (List (Prod T (Arrow (List T) T)))) arity-cons
+         succ-not-0
+         walk-head
+         walk-tail
+         resolve-is-fold
+         resolve-first
+         resolve-fold-node
+         resolve-kids
+         resolve-apply-kids
+         tree-lemmas
+         kept-resolution-open)
+        (reduce-hypotheses full
+          (nr-lam nr-let nr-pair nr-fst nr-snd nr-if nr-quote nr-cons nr-nil nr-fold nr-para nr-iter
+            nr-foldr
+            nr-lcase)
+          (reduce full nr-lam nr-let nr-pair nr-fst nr-snd nr-if nr-quote nr-cons nr-nil nr-fold
+            nr-para
+            nr-iter
+            nr-foldr
+            nr-lcase))))
+    (normal full kept-resolution))
+  ; The soundness at a list of a head and further elements, the head named by no keyword,
+  ; given that at the head and at each further element: the soundness at an application
+  ; (apply-sound) at the equations of the stages above.
+  (theorem application-sound
+    (internal ()
+      (forall ((h T) (args Ts))
+        (assuming (sound-h (typing-sound-at h))
+          (sound-args (all-of (lam ((a T)) (typing-sound-at a)) args))
+          (nx-case (equal (lib lab (Reader.named h Datatype.kwCase)) n0))
+          (nx-cata (equal (lib lab (Reader.named h Datatype.kwCata)) n0))
+          (nx-decode (equal (lib lab (Reader.named h Datatype.kwDecode)) n0))
+          (nx-datum (equal (lib lab (Reader.named h Datatype.kwDatum)) n0))
+          (applied-sound-at h args))))
+    (by
+      (use apply-sound () (h args) (hypothesis sound-h) (hypothesis sound-args)
+        (all-intro ds
+          (all-intro hd
+            (all-intro cs
+              (assume ax0
+                (assume ax1
+                  (assume ax2
+                    (assume ax3
+                      (use expand-app () (ds hd cs) (hypothesis ax0) (hypothesis ax1)
+                        (hypothesis ax2)
+                        (hypothesis ax3)))))))))
+        (all-intro E
+          (all-intro cx
+            (all-intro hd
+              (all-intro cs
+                (assume at0
+                  (assume at1
+                    (assume at2
+                      (assume at3
+                        (assume at4
+                          (assume at5
+                            (assume at6
+                              (assume at7
+                                (assume at8
+                                  (assume at9
+                                    (assume at10
+                                      (assume at11
+                                        (assume at12
+                                          (assume at13
+                                            (assume at14
+                                              (assume at15
+                                                (assume at16
+                                                  (use type-app () (E cx hd cs) (hypothesis at0)
+                                                    (hypothesis at1)
+                                                    (hypothesis at2)
+                                                    (hypothesis at3)
+                                                    (hypothesis at4)
+                                                    (hypothesis at5)
+                                                    (hypothesis at6)
+                                                    (hypothesis at7)
+                                                    (hypothesis at8)
+                                                    (hypothesis at9)
+                                                    (hypothesis at10)
+                                                    (hypothesis at11)
+                                                    (hypothesis at12)
+                                                    (hypothesis at13)
+                                                    (hypothesis at14)
+                                                    (hypothesis at15)
+                                                    (hypothesis at16)))))))))))))))))))))))
+        (all-intro hd
+          (all-intro cs
+            (assume ae0
+              (assume ae1
+                (assume ae2
+                  (use erase-app () (hd cs) (hypothesis ae0) (hypothesis ae1) (hypothesis ae2)))))))
+        (all-intro tys
+          (all-intro names
+            (all-intro sc
+              (all-intro hd
+                (all-intro cs
+                  (assume ar0
+                    (assume ar1
+                      (assume ar2
+                        (assume ar3
+                          (assume ar4
+                            (assume ar5
+                              (assume ar6
+                                (assume ar7
+                                  (assume ar8
+                                    (assume ar9
+                                      (assume ar10
+                                        (assume ar11
+                                          (assume ar12
+                                            (assume ar13
+                                              (use resolve-app () (tys names sc hd cs)
+                                                (hypothesis ar0)
+                                                (hypothesis ar1)
+                                                (hypothesis ar2)
+                                                (hypothesis ar3)
+                                                (hypothesis ar4)
+                                                (hypothesis ar5)
+                                                (hypothesis ar6)
+                                                (hypothesis ar7)
+                                                (hypothesis ar8)
+                                                (hypothesis ar9)
+                                                (hypothesis ar10)
+                                                (hypothesis ar11)
+                                                (hypothesis ar12)
+                                                (hypothesis ar13)))))))))))))))))))))
+        (hypothesis nx-case)
+        (hypothesis nx-cata)
+        (hypothesis nx-decode)
+        (hypothesis nx-datum)))
+    (normal full named-rules)))

@@ -4056,7 +4056,11 @@ import-direction rules above are enforced by
   `datatype-apply.proofs.geb`, proves the soundness at the application
   of a head that no keyword names to further elements, the development
   of `DatatypeApply.lean`, with the equations of the expansion, the
-  typing, the erasure and the reader at such a list as hypotheses.
+  typing, the erasure and the reader at such a list as hypotheses. Its
+  successor, `datatype-stages.proofs.geb`, proves those equations, the
+  expansion's fold and the erasure's each stated by a definition that
+  names its step, and the soundness at such a list without them as
+  hypotheses.
   `scripts/proofs.sh` proves and replays them all, and
   `slow-checks.yml` runs it. Statements over the datatype language's
   datatypes remain to be exposed.
