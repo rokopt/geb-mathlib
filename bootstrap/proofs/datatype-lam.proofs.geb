@@ -1,0 +1,1361 @@
+; The soundness of the datatype language's typing at an abstraction, the developments of
+; GebTests/Prototypes/FreeTopos/DatatypeApp.lean and DatatypeLam.lean. The expansion writes an
+; abstraction over a list of binders as the abstractions over each binder in turn, each over a list
+; of one binder, so the soundness is proved first at expanded forms: the soundness at an expanded
+; form is the statement of typing-sound-at with the form in place of the expansion, which the
+; stages after the expansion read alone.
+;
+; At an abstraction over one binder, a name at an annotation, the tests of the typing, of the
+; reader and of the kernel's check are decided in their order, each failure refuting the hypothesis
+; that reads it: the name an atom, and one the typing admits as a binder's, which none of the
+; erasure's keywords is, so that the erasure leaves the binder as the typing reads it; the
+; annotation read by the typing and by the reader; the body's type in the named context extended by
+; the binder, its resolution in the scope extended by the binder's name, and its kernel type in the
+; kernel's context extended by the annotation's. The abstraction then resolves to the kernel's
+; abstraction of the body's term, whose value is related at the arrow type by the soundness at the
+; body in the extended context and environment. At an abstraction over one binder that is any
+; tree, the binder's label and children are decided: a list of two elements is the case before,
+; and from any other the typing reads no binders. The soundness at the abstractions over each
+; binder of a list in turn follows by induction on the list, and the soundness at a source form
+; from that at its expansion: the expansions of the binders and of the body are present, and the
+; binders the expansion reads from the expanded list are none, where the abstraction has no
+; expansion, or a binder and the rest, where the expansion is the abstractions over them in turn
+; around the expanded body.
+
+(proofs 8 (program datatype-soundness) (import datatype-stages.proofs.geb)
+  ; The types of lists of trees, of the typing's environments as the kernel reads them, of the
+  ; relation's contexts, and of the typing's results at a form.
+  (abbreviation Ts (List T))
+  (abbreviation Env (Prod Ts (Prod Ts (Prod Ts (Prod Ts (Prod Ts Ts))))))
+  (abbreviation Ctx (Prod Ts Ts))
+  (abbreviation Syn (Arrow Ts T))
+  (abbreviation TyResult (Prod T Syn))
+  (abbreviation TySusp (Arrow Unit TyResult))
+  ; The numerals of the labels of a name, of an atom and of a list, the first child of a tree as a
+  ; function, and the expansion's collection of optional forms.
+  (abbreviation n0 (lib bnil))
+  (abbreviation n1 (lib b0 (lib bnil)))
+  (abbreviation n2 (lib b1 (lib bnil)))
+  (abbreviation first-of (kernel (lam ((e T)) (child e 0))))
+  (abbreviation stage-values "(Option.allJust Typing.Tx)")
+  ; The definitions the reductions keep folded: those of the documents before, with the typing's
+  ; binders and the expansion's binders and nesting; and those kept where a stage's step at a list
+  ; or the equality of trees at a keyword is computed.
+  (abbreviation kept-names (lib equal) Check.typeIn Check.checkNode Eval.evStep Eval.apStep
+    Eval.next
+    Reader.resolveAtom
+    Reader.resolveList
+    Typing.synAtom
+    Typing.synList
+    Datatype.expandCase
+    Datatype.expandCata
+    Datatype.expandExpr
+    Typing.synCase
+    Typing.synCata
+    Typing.synIn
+    Datatype.eraseCase
+    Datatype.eraseCata
+    Datatype.eraseExpr
+    Reader.expandNums
+    Reader.resolve
+    Reader.lookupAbbrev
+    Reader.indexOf
+    Reader.numeral
+    Typing.lookupName
+    Typing.hasName
+    srcForm
+    charsFixed
+    Typing.keywordTx
+    Typing.boundNames
+    Reader.primNames
+    Reader.reservedNames
+    Typing.memberOf
+    Typing.nameOk
+    "(Option.allJust Typing.Tx)"
+    Datatype.curried
+    Reader.readDatum
+    Reader.readType
+    Typing.readTy
+    Eval.listOf)
+  (abbreviation kept (folded kept-names))
+  (abbreviation kept-binders (folded kept-names Typing.bindersOf))
+  (abbreviation kept-curry (folded kept-names Datatype.bindersTx Datatype.curry))
+  (abbreviation core-names Check.typeIn Check.checkNode Eval.evStep Eval.apStep Eval.next
+    Reader.resolveAtom
+    Datatype.expandCase
+    Datatype.expandCata
+    Datatype.expandExpr
+    Typing.synCase
+    Typing.synCata
+    Datatype.eraseCase
+    Datatype.eraseCata
+    Datatype.eraseExpr
+    Reader.expandNums
+    Reader.resolve
+    Reader.lookupAbbrev
+    Reader.indexOf
+    Reader.numeral
+    Typing.lookupName
+    Typing.hasName
+    srcForm
+    charsFixed
+    Typing.keywordTx
+    Typing.boundNames
+    Reader.primNames
+    Reader.reservedNames
+    Typing.memberOf
+    Typing.nameOk
+    Reader.readDatum
+    Reader.readType
+    Typing.readTy
+    Eval.listOf)
+  (abbreviation kept-computing
+    (folded core-names Reader.resolveList Typing.synList Typing.synAtom Typing.synIn))
+  (abbreviation typing-open
+    (folded core-names Reader.resolveList Typing.synAtom Typing.synIn Typing.then1 Typing.both2
+      Typing.when
+      Typing.sameTy
+      Typing.binderName
+      Typing.atomName))
+  (abbreviation stage-names (lib equal) Check.typeIn Check.checkNode Eval.evStep Eval.apStep
+    Eval.next
+    Reader.resolveAtom
+    Typing.synAtom
+    Datatype.expandCase
+    Datatype.expandCata
+    Typing.synCase
+    Typing.synCata
+    Reader.lookupAbbrev
+    Reader.indexOf
+    Reader.numeral
+    Typing.lookupName
+    Typing.hasName
+    srcForm
+    charsFixed
+    Typing.boundNames
+    Reader.primNames
+    Reader.reservedNames
+    Typing.memberOf
+    Typing.nameOk
+    "(Option.allJust Typing.Tx)"
+    Datatype.curried
+    Reader.readDatum
+    Reader.readType
+    Typing.readTy
+    Eval.listOf
+    Reader.named
+    Datatype.eraseCase
+    Datatype.eraseCata
+    Reader.resolveList
+    Typing.synList
+    Typing.keywordTx)
+  (abbreviation kept-stages
+    (folded stage-names Datatype.expandExpr Datatype.eraseExpr Typing.synIn Reader.expandNums
+      Reader.resolve))
+  ; The rules of the rebuilding of trees, with the definitions kept folded.
+  (abbreviation tree-lemmas lambek unfold-rebuild map-id)
+  (abbreviation tree-rules tree-lemmas kept)
+  (abbreviation binders-rules tree-lemmas kept-binders)
+  ; The forms of an abstraction: its keyword; the binder of the name x at the annotation A, the list
+  ; of that binder, and the abstraction over it; the abstraction over one binder bd, any tree; and
+  ; that over the binders bs, as a source form writes them.
+  (abbreviation lam-keyword (node Bits (pair n1 (lib children Reader.kwLam))))
+  (abbreviation one-binder (node Bits (pair n2 (cons T x (cons T A (nil T))))))
+  (abbreviation one-binder-list (node Bits (pair n2 (cons T one-binder (nil T)))))
+  (abbreviation lam-one-form
+    (node Bits (pair n2 (cons T lam-keyword (cons T one-binder-list (cons T body (nil T)))))))
+  (abbreviation lam-over
+    (node Bits
+      (pair n2
+        (cons T lam-keyword
+          (cons T (node Bits (pair n2 (cons T bd (nil T)))) (cons T body (nil T)))))))
+  (abbreviation lam-form
+    (node Bits (pair n2 (cons T lam-keyword (cons T bs (cons T body (nil T)))))))
+  ; The typing's form of a list: the list of the forms of its elements' results.
+  (theorem form-of-list
+    (internal ()
+      (forall ((E Env) (cs Ts))
+        (equal (fst (typing-result E (node Bits (pair n2 cs))))
+          (node Bits
+            (pair n2
+              (Typing.srForms
+                (list-rec (nil TyResult) (c r) (cons TyResult (typing-result E c) r) cs)))))))
+    (by
+      (with-rules
+        ((unfold typing-result) (para-first TySusp) (para-children-first TySusp) walk-head
+         (para-children-forced TyResult)
+         tree-lemmas
+         (folded stage-names Datatype.expandExpr Datatype.eraseExpr Reader.expandNums Reader.resolve
+           Typing.srForms))
+        (reduce full)))
+    (normal full
+      (folded stage-names Datatype.expandExpr Datatype.eraseExpr Typing.synIn Reader.expandNums
+        Reader.resolve
+        Typing.srForms
+        Typing.srFrom
+        Typing.applyTy)))
+  ; The terms of the statement at an expanded form y: the scope the reader resolves in, the
+  ; expansion of numeral abbreviations as a function, the typing's optional type of the form, and
+  ; the reader's optional resolution of its erasure, its numeral abbreviations expanded.
+  (abbreviation the-scope (list-rec (nil T) (p r) (cons T (expName nums (first-of p)) r) cx))
+  (abbreviation nums-expansion (lam ((t T)) (Reader.expandNums nums t)))
+  (abbreviation form-type (Typing.synIn E cx y))
+  (abbreviation form-term
+    (Reader.resolve tys names (Reader.expandNums nums (Datatype.eraseExpr y)) the-scope))
+  ; The terms of the soundness at an abstraction over one binder: the binder's name and its
+  ; annotation as the typing and as the reader read them, the binder's entry in the named context,
+  ; and the body's named context, kernel context, scope, optional type, optional term and optional
+  ; kernel type.
+  (abbreviation binding-name (Typing.atomName (fst (typing-result E x))))
+  (abbreviation binding-annotation (Typing.readTy E (fst (typing-result E A))))
+  (abbreviation binding-kernel-annotation
+    (Reader.readType tys (Reader.expandNums nums (Datatype.eraseExpr A))))
+  (abbreviation binding-entry (Typing.abbr binding-name (Prelude.get binding-annotation)))
+  (abbreviation body-context (cons T binding-entry cx))
+  (abbreviation body-kernel-context (cons T (Prelude.get binding-kernel-annotation) kc))
+  (abbreviation body-scope (cons T (expName nums binding-name) the-scope))
+  (abbreviation body-type-option (Typing.synIn E body-context body))
+  (abbreviation body-term-option
+    (Reader.resolve tys names (Reader.expandNums nums (Datatype.eraseExpr body)) body-scope))
+  (abbreviation body-check-option
+    (Check.typeIn gt body-kernel-context (Prelude.get body-term-option)))
+  ; The typing at an abstraction over one binder, a name at an annotation: where the name is a
+  ; binder's and the typing reads the annotation, the arrow type from the annotation's type to the
+  ; body's type in the context extended by the binder, and none otherwise. The two tests are
+  ; decided, and each case follows by normalization.
+  (theorem type-lam-one
+    (internal ()
+      (forall ((E Env) (cx Ts) (x T) (A T) (body T))
+        (equal (Typing.synIn E cx lam-one-form)
+          (lib cond T (lib lab (Typing.binderName E (fst (typing-result E x))))
+            (lib cond T (lib lab (Prelude.isSome binding-annotation))
+              (Typing.then1 body-type-option
+                (lam ((u T)) (Prelude.some (Typing.tyArrow (Prelude.get binding-annotation) u))))
+              Prelude.none)
+            Prelude.none))))
+    (by
+      (with-rules
+        (synthesis-list-app form-of-list binder-atom-form synthesis-from-result walk-tail walk-head
+          tree-lemmas
+          typing-open)
+        (obtain c-e1 list-cases (Bit) ((lib lab (Typing.binderName E (fst (typing-result E x)))))
+          (or-elim c-e1 (z-e1 u-e1) (reduce-hypothesis z-e1 e1 full () (reduce full e1))
+            (exists-elim u-e1 (b-e1 v-e1)
+              (exists-elim v-e1 (s-e1 t-e1)
+                (reduce-hypothesis t-e1 e1 full ()
+                  (obtain c-e2 some-test-label () (binding-annotation)
+                    (or-elim c-e2 (z-e2 o-e2)
+                      (reduce-hypothesis z-e2 e2 full (e1) (reduce full e1 e2))
+                      (reduce-hypothesis o-e2 e2 full (e1) (reduce full e1 e2)))))))))))
+    (normal full tree-rules))
+  ; The typing gives an abstraction over one binder no type where it reads no binders from the list
+  ; of the binder's form.
+  (theorem type-lam-unbound
+    (internal ()
+      (forall ((E Env) (cx Ts) (bd T) (body T))
+        (assuming
+          (nb
+            (equal
+              (fst
+                (Typing.bindersOf E
+                  (node Bits (pair n2 (cons T (fst (typing-result E bd)) (nil T))))))
+              Prelude.none))
+          (equal (Typing.synIn E cx lam-over) Prelude.none))))
+    (by
+      (with-rules
+        (synthesis-list-app form-of-list binder-atom-form synthesis-from-result walk-tail walk-head
+          tree-lemmas
+          (folded core-names Reader.resolveList Typing.synAtom Typing.synIn Typing.then1
+            Typing.both2
+            Typing.when
+            Typing.sameTy
+            Typing.binderName
+            Typing.atomName
+            Typing.bindersOf))
+        (reduce-hypotheses full (nb) (reduce full nb))))
+    (normal full binders-rules))
+  ; The typing reads no binders from the list of a binder's form unless the binder's label is that
+  ; of lists, by the case analysis of the label.
+  (theorem binders-list-label
+    (internal ()
+      (forall ((E Env) (bd T))
+        (equal
+          (lib cond T (lib eqB (lib lab bd) n2) Prelude.none
+            (fst
+              (Typing.bindersOf E
+                (node Bits (pair n2 (cons T (fst (typing-result E bd)) (nil T)))))))
+          Prelude.none)))
+    (by
+      (with-rules
+        (walk-head (para-first TySusp) (para-children-first TySusp) tree-lemmas
+          (folded Check.typeIn Check.checkNode Eval.evStep Eval.apStep Eval.next Reader.resolveAtom
+            Reader.resolveList
+            Typing.synAtom
+            Typing.synList
+            Datatype.expandCase
+            Datatype.expandCata
+            Datatype.expandExpr
+            Typing.synCase
+            Typing.synCata
+            Datatype.eraseCase
+            Datatype.eraseCata
+            Datatype.eraseExpr
+            Reader.expandNums
+            Reader.resolve
+            Reader.lookupAbbrev
+            Reader.indexOf
+            Reader.numeral
+            Typing.lookupName
+            Typing.hasName
+            srcForm
+            charsFixed
+            Typing.keywordTx
+            Typing.boundNames
+            Reader.primNames
+            Reader.reservedNames
+            Typing.memberOf
+            Typing.nameOk
+            Typing.then1
+            Typing.both2
+            Typing.when
+            Typing.sameTy
+            Typing.readTy
+            Typing.srForms)
+          (unfold typing-result))
+        (tree-cases bd (l ks) lambek (bits-cases l 4 (reduce full)))))
+    (normal full binders-rules))
+  ; The typing reads no binders from the list of a list of no elements, of one element, or of three
+  ; or more.
+  (theorem binders-of-empty
+    (internal ()
+      (forall ((E Env))
+        (equal
+          (fst
+            (Typing.bindersOf E
+              (node Bits (pair n2 (cons T (node Bits (pair n2 (nil T))) (nil T))))))
+          Prelude.none)))
+    (by
+      (with-rules
+        (add-one-folded succ-not-2 succ-not-1 succ-not-0 walk-tail walk-head tree-lemmas
+          typing-open)
+        (reduce full)))
+    (normal full binders-rules))
+  (theorem binders-of-singleton
+    (internal ()
+      (forall ((E Env) (f1 T))
+        (equal
+          (fst
+            (Typing.bindersOf E
+              (node Bits (pair n2 (cons T (node Bits (pair n2 (cons T f1 (nil T)))) (nil T))))))
+          Prelude.none)))
+    (by
+      (with-rules
+        (add-one-folded succ-not-2 succ-not-1 succ-not-0 walk-tail walk-head tree-lemmas
+          typing-open)
+        (reduce full)))
+    (normal full binders-rules))
+  (theorem binders-of-long
+    (internal ()
+      (forall ((E Env) (f1 T) (f2 T) (f3 T) (fs Ts))
+        (equal
+          (fst
+            (Typing.bindersOf E
+              (node Bits
+                (pair n2
+                  (cons T (node Bits (pair n2 (cons T f1 (cons T f2 (cons T f3 fs))))) (nil T))))))
+          Prelude.none)))
+    (by
+      (with-rules
+        (add-one-folded succ-not-2 succ-not-1 succ-not-0 walk-tail walk-head tree-lemmas
+          typing-open)
+        (reduce full)))
+    (normal full binders-rules))
+  ; A name the typing admits as a binder's is none of the erasure's keywords: each equality of the
+  ; name with a keyword is decided, and one that holds refutes the admission.
+  (theorem name-ok-unerased
+    (internal ()
+      (forall ((E Env) (cs Ts))
+        (assuming
+          (ok (lib cond Omega (lib lab (Typing.nameOk E (node Bits (pair n0 cs)))) true false))
+          (and (equal (lib lab (Reader.named (node Bits (pair n1 cs)) Datatype.kwRep)) n0)
+            (and (equal (lib lab (Reader.named (node Bits (pair n1 cs)) Datatype.kwDecode)) n0)
+              (equal (lib lab (Reader.named (node Bits (pair n1 cs)) Datatype.kwDatum)) n0))))))
+    (by
+      (with-rules
+        (tree-lemmas
+          (folded (lib equal) Check.typeIn Check.checkNode Eval.evStep Eval.apStep Eval.next
+            Reader.resolveAtom
+            Reader.resolveList
+            Typing.synAtom
+            Typing.synList
+            Datatype.expandCase
+            Datatype.expandCata
+            Datatype.expandExpr
+            Typing.synCase
+            Typing.synCata
+            Typing.synIn
+            Datatype.eraseCase
+            Datatype.eraseCata
+            Datatype.eraseExpr
+            Reader.expandNums
+            Reader.resolve
+            Reader.lookupAbbrev
+            Reader.indexOf
+            Reader.numeral
+            Typing.lookupName
+            Typing.hasName
+            srcForm
+            charsFixed
+            Typing.keywordTx
+            Typing.boundNames
+            Reader.primNames
+            Reader.reservedNames
+            Typing.memberOf
+            Typing.isRecognizer))
+        (obtain c-r1 list-cases (Bit) ((lib equal (node Bits (pair n0 cs)) Datatype.kwRep))
+          (or-elim c-r1 (z-r1 u-r1)
+            (reduce-hypothesis z-r1 r1 full ()
+              (obtain c-r2 list-cases (Bit) ((lib equal (node Bits (pair n0 cs)) Datatype.kwDecode))
+                (or-elim c-r2 (z-r2 u-r2)
+                  (reduce-hypothesis z-r2 r2 full (r1)
+                    (obtain c-r3 list-cases (Bit)
+                      ((lib equal (node Bits (pair n0 cs)) Datatype.kwDatum))
+                      (or-elim c-r3 (z-r3 u-r3)
+                        (reduce-hypothesis z-r3 r3 full (r1 r2)
+                          (and-intro (reduce full r1 r2 r3)
+                            (and-intro (reduce full r1 r2 r3) (reduce full r1 r2 r3))))
+                        (exists-elim u-r3 (b-r3 v-r3)
+                          (exists-elim v-r3 (s-r3 t-r3)
+                            (reduce-hypothesis t-r3 r3 full (r1 r2) (absurd ok full r1 r2 r3)))))))
+                  (exists-elim u-r2 (b-r2 v-r2)
+                    (exists-elim v-r2 (s-r2 t-r2)
+                      (reduce-hypothesis t-r2 r2 full (r1) (absurd ok full r1 r2)))))))
+            (exists-elim u-r1 (b-r1 v-r1)
+              (exists-elim v-r1 (s-r1 t-r1)
+                (reduce-hypothesis t-r1 r1 full () (absurd ok full r1))))))))
+    (normal full tree-rules))
+  ; The erasure at an abstraction over one binder whose name is an atom that none of the erasure's
+  ; keywords names: the erasures of the annotation and of the body in their places, by the erasure
+  ; at a list whose head no keyword names, taken at the binder, at the list of the binder and at the
+  ; abstraction.
+  (theorem erase-lam-one
+    (internal ()
+      (forall ((xs Ts) (A T) (body T))
+        (assuming
+          (ne-rep (equal (lib lab (Reader.named (node Bits (pair n1 xs)) Datatype.kwRep)) n0))
+          (ne-decode (equal (lib lab (Reader.named (node Bits (pair n1 xs)) Datatype.kwDecode)) n0))
+          (ne-datum (equal (lib lab (Reader.named (node Bits (pair n1 xs)) Datatype.kwDatum)) n0))
+          (equal
+            (Datatype.eraseExpr
+              (node Bits
+                (pair n2
+                  (cons T lam-keyword
+                    (cons T
+                      (node Bits
+                        (pair n2
+                          (cons T
+                            (node Bits
+                              (pair n2 (cons T (node Bits (pair n1 xs)) (cons T A (nil T)))))
+                            (nil T))))
+                      (cons T body (nil T)))))))
+            (node Bits
+              (pair n2
+                (cons T lam-keyword
+                  (cons T
+                    (node Bits
+                      (pair n2
+                        (cons T
+                          (node Bits
+                            (pair n2
+                              (cons T (node Bits (pair n1 xs))
+                                (cons T (Datatype.eraseExpr A) (nil T)))))
+                          (nil T))))
+                    (cons T (Datatype.eraseExpr body) (nil T))))))))))
+    (by
+      (with-rules (erase-atom tree-lemmas kept-stages)
+        (reduce-hypotheses full (ne-rep ne-decode ne-datum)
+          (obtain inner erase-app () ((node Bits (pair n1 xs)) (cons T A (nil T)))
+            (reduce full erase-atom ne-rep)
+            (reduce full erase-atom ne-decode)
+            (reduce full erase-atom ne-datum)
+            (reduce-hypothesis inner e-inner full (erase-atom)
+              (obtain middle erase-app ()
+                ((node Bits (pair n2 (cons T (node Bits (pair n1 xs)) (cons T A (nil T))))) (nil T))
+                (with-rules (erase-atom e-inner tree-lemmas kept-computing) (reduce full))
+                (with-rules (erase-atom e-inner tree-lemmas kept-computing) (reduce full))
+                (with-rules (erase-atom e-inner tree-lemmas kept-computing) (reduce full))
+                (reduce-hypothesis middle e-middle full (e-inner erase-atom)
+                  (obtain outer erase-app ()
+                    (lam-keyword
+                      (cons T
+                        (node Bits
+                          (pair n2
+                            (cons T
+                              (node Bits
+                                (pair n2 (cons T (node Bits (pair n1 xs)) (cons T A (nil T)))))
+                              (nil T))))
+                        (cons T body (nil T))))
+                    (with-rules (erase-atom e-inner tree-lemmas kept-computing) (reduce full))
+                    (with-rules (erase-atom e-inner tree-lemmas kept-computing) (reduce full))
+                    (with-rules (erase-atom e-inner tree-lemmas kept-computing) (reduce full))
+                    (reduce-hypothesis outer e-outer full (e-middle e-inner erase-atom)
+                      (reduce full e-outer e-middle e-inner erase-atom))))))))))
+    (normal full kept-stages))
+  ; The expansion of numeral abbreviations at the abstraction's keyword, which is reserved.
+  (theorem nums-keyword-lam
+    (internal ()
+      (forall ((nums Ts))
+        (equal (Reader.expandNums nums lam-keyword)
+          (lib cond T (lib lab (Prelude.isSome (Reader.lookupAbbrev Reader.kwLam nums)))
+            (Prelude.get (Reader.lookupAbbrev Reader.kwLam nums))
+            lam-keyword))))
+    (by
+      (reduce weak tree-lemmas
+        (folded Check.typeIn Check.checkNode Eval.evStep Eval.apStep Eval.next Reader.resolveAtom
+          Reader.resolveList
+          Typing.synAtom
+          Typing.synList
+          Datatype.expandCase
+          Datatype.expandCata
+          Datatype.expandExpr
+          Typing.synCase
+          Typing.synCata
+          Typing.synIn
+          Datatype.eraseCase
+          Datatype.eraseCata
+          Datatype.eraseExpr
+          Reader.resolve
+          Reader.lookupAbbrev
+          Reader.indexOf
+          Reader.numeral
+          Typing.lookupName
+          Typing.hasName
+          srcForm
+          charsFixed
+          Typing.keywordTx
+          Typing.boundNames
+          Reader.primNames
+          Reader.reservedNames
+          Typing.memberOf
+          Typing.nameOk)))
+    (normal full tree-rules))
+  (theorem reserved-lam
+    (internal ()
+      (equal (lib lab (Prelude.isSome (Reader.indexOf Reader.kwLam Reader.reservedNames))) n1))
+    (by (reduce full))
+    (normal full tree-rules))
+  ; The reader's resolution of an abstraction over one binder: where the name is an atom, the reader
+  ; reads the annotation and the body resolves in the scope extended by the name, the kernel's
+  ; abstraction of the body's term over the annotation's type, and none otherwise. The three tests
+  ; are decided, and each case follows by normalization.
+  (theorem resolve-lam-one
+    (internal ()
+      (forall ((tys Ts) (names Ts) (sc Ts) (x T) (A T) (body T))
+        (equal (Reader.resolve tys names lam-one-form sc)
+          (lib cond T (lib lab (Reader.isAtom x))
+            (lib cond T (lib lab (Prelude.isSome (Reader.readType tys A)))
+              (lib cond T
+                (lib lab
+                  (Prelude.isSome (Reader.resolve tys names body (cons T (Reader.nameOf x) sc))))
+                (Prelude.some
+                  (Reader.node2 (node Bits (pair (lib b0 (lib b1 (lib b0 (lib bnil)))) (nil T)))
+                    (Prelude.get (Reader.readType tys A))
+                    (Prelude.get (Reader.resolve tys names body (cons T (Reader.nameOf x) sc)))))
+                Prelude.none)
+              Prelude.none)
+            Prelude.none))))
+    (by
+      (with-rules
+        (resolve-is-fold resolve-first resolve-fold-node resolve-kids tree-lemmas
+          (folded core-names Typing.synAtom Typing.synList Typing.synIn Reader.mkArgs Reader.some1
+            Reader.app))
+        (obtain c-e1 list-cases (Bit) ((lib lab (Reader.isAtom x)))
+          (or-elim c-e1 (z-e1 u-e1) (reduce-hypothesis z-e1 e1 full () (reduce full e1))
+            (exists-elim u-e1 (b-e1 v-e1)
+              (exists-elim v-e1 (s-e1 t-e1)
+                (reduce-hypothesis t-e1 e1 full ()
+                  (obtain c-e2 some-test-label () ((Reader.readType tys A))
+                    (or-elim c-e2 (z-e2 o-e2)
+                      (reduce-hypothesis z-e2 e2 full (e1) (reduce full e1 e2))
+                      (reduce-hypothesis o-e2 e2 full (e1)
+                        (obtain c-e3 some-test-label ()
+                          ((Reader.resolve tys names body (cons T (Reader.nameOf x) sc)))
+                          (or-elim c-e3 (z-e3 o-e3)
+                            (reduce-hypothesis z-e3 e3 full (e1 e2) (reduce full e1 e2 e3))
+                            (reduce-hypothesis o-e3 e3 full (e1 e2)
+                              (reduce full e1 e2 e3))))))))))))))
+    (normal full tree-rules))
+  ; The soundness at an expanded form y: the statement of typing-sound-at with the form in place of
+  ; the expansion, without the declarations of the expansion and the hypothesis of the expansion's
+  ; presence, which the stages after the expansion do not read.
+  (definition expanded-sound-at ((y T)) Omega
+    (all Ts
+      (lam ((gt Ts))
+        (all Ts
+          (lam ((kc Ts))
+            (all Env
+              (lam ((E Env))
+                (all Ts
+                  (lam ((cx Ts))
+                    (all Ts
+                      (lam ((tys Ts))
+                        (all Ts
+                          (lam ((nums Ts))
+                            (all Ts
+                              (lam ((names Ts))
+                                (all Ts
+                                  (lam ((env Ts))
+                                    (all Ctx
+                                      (lam ((R Ctx))
+                                        (implies (typed-globals-related R E names)
+                                          (implies (typed-env-related R cx env)
+                                            (implies (numerals-coherent E nums)
+                                              (implies (names-coherent names)
+                                                (implies
+                                                  (lib cond Omega
+                                                    (lib lab (srcForm nums-expansion y))
+                                                    true
+                                                    false)
+                                                  (implies
+                                                    (lib cond Omega
+                                                      (lib lab (Prelude.isSome form-type))
+                                                      true
+                                                      false)
+                                                    (implies
+                                                      (lib cond Omega
+                                                        (lib lab (Prelude.isSome form-term))
+                                                        true
+                                                        false)
+                                                      (implies
+                                                        (lib cond Omega
+                                                          (lib lab
+                                                            (Prelude.isSome
+                                                              (Check.typeIn gt kc
+                                                                (Prelude.get form-term))))
+                                                          true
+                                                          false)
+                                                        (implies (keywords-coherent nums)
+                                                          (implies (equal (snd R) (Typing.envMs E))
+                                                            (implies (recognizers-related R E names)
+                                                              (implies (context-named E cx)
+                                                                (converges
+                                                                  (lam ((k Nat))
+                                                                    ((fst (level-at (fst R) k)) env
+                                                                     (Prelude.get form-term)))
+                                                                  (typed-related R
+                                                                    (Prelude.get
+                                                                      form-type))))))))))))))))))))))))))))))))))
+  ; The soundness at an expanded form at given variables, its hypotheses given.
+  (theorem expanded-instance
+    (internal ()
+      (forall ((y T) (gt Ts) (kc Ts) (E Env) (cx Ts) (tys Ts) (nums Ts) (names Ts) (env Ts) (R Ctx))
+        (assuming (sound (expanded-sound-at y)) (hG (typed-globals-related R E names))
+          (hE (typed-env-related R cx env))
+          (hN (numerals-coherent E nums))
+          (hD (names-coherent names))
+          (hS (lib cond Omega (lib lab (srcForm nums-expansion y)) true false))
+          (hT (lib cond Omega (lib lab (Prelude.isSome form-type)) true false))
+          (hK (lib cond Omega (lib lab (Prelude.isSome form-term)) true false))
+          (hC
+            (lib cond Omega (lib lab (Prelude.isSome (Check.typeIn gt kc (Prelude.get form-term))))
+              true
+              false))
+          (hW (keywords-coherent nums))
+          (hM (equal (snd R) (Typing.envMs E)))
+          (hR (recognizers-related R E names))
+          (hB (context-named E cx))
+          (converges (lam ((k Nat)) ((fst (level-at (fst R) k)) env (Prelude.get form-term)))
+            (typed-related R (Prelude.get form-type))))))
+    (by
+      (unfold-hypothesis sound at-form
+        (all-elim at-form gt at-gt
+          (all-elim at-gt kc at-kc
+            (all-elim at-kc E at-E
+              (all-elim at-E cx at-cx
+                (all-elim at-cx tys at-tys
+                  (all-elim at-tys nums at-nums
+                    (all-elim at-nums names at-names
+                      (all-elim at-names env at-env
+                        (all-elim at-env R at-R
+                          (imp-elim at-R (hypothesis hG) given-hG
+                            (imp-elim given-hG (hypothesis hE) given-hE
+                              (imp-elim given-hE (hypothesis hN) given-hN
+                                (imp-elim given-hN (hypothesis hD) given-hD
+                                  (imp-elim given-hD (hypothesis hS) given-hS
+                                    (imp-elim given-hS (hypothesis hT) given-hT
+                                      (imp-elim given-hT (hypothesis hK) given-hK
+                                        (imp-elim given-hK (hypothesis hC) given-hC
+                                          (imp-elim given-hC (hypothesis hW) given-hW
+                                            (imp-elim given-hW (hypothesis hM) given-hM
+                                              (imp-elim given-hM (hypothesis hR) given-hR
+                                                (imp-elim given-hR (hypothesis hB) given-hB
+                                                  (hypothesis given-hB))))))))))))))))))))))))
+    (normal full tree-rules))
+  ; The soundness at a source form gives that at its expansion, where the expansion is present.
+  (theorem expansion-sound
+    (internal ()
+      (forall ((x T) (ds Ts))
+        (assuming (sound (typing-sound-at x))
+          (present
+            (lib cond Omega (lib lab (Prelude.isSome (Datatype.expandExpr ds x))) true false))
+          (expanded-sound-at (Prelude.get (Datatype.expandExpr ds x))))))
+    (by
+      (unfold-formula
+        (all-intro gt
+          (all-intro kc
+            (all-intro E
+              (all-intro cx
+                (all-intro tys
+                  (all-intro nums
+                    (all-intro names
+                      (all-intro env
+                        (all-intro R
+                          (assume hG
+                            (assume hE
+                              (assume hN
+                                (assume hD
+                                  (assume hS
+                                    (assume hT
+                                      (assume hK
+                                        (assume hC
+                                          (assume hW
+                                            (assume hM
+                                              (assume hR
+                                                (assume hB
+                                                  (use soundness-instance ()
+                                                    (x gt kc ds E cx tys nums names env R)
+                                                    (hypothesis sound)
+                                                    (hypothesis hG)
+                                                    (hypothesis hE)
+                                                    (hypothesis hN)
+                                                    (hypothesis hD)
+                                                    (hypothesis hS)
+                                                    (hypothesis present)
+                                                    (hypothesis hT)
+                                                    (hypothesis hK)
+                                                    (hypothesis hC)
+                                                    (hypothesis hW)
+                                                    (hypothesis hM)
+                                                    (hypothesis hR)
+                                                    (hypothesis hB)))))))))))))))))))))))))
+    (normal full tree-rules))
+  ; The rules the soundness at an abstraction over one binder accumulates: each list is the equation
+  ; its name gives before the list of the step before.
+  (abbreviation lam-after-x rw-x unabbr)
+  (abbreviation lam-after-is-atom is-atom lam-after-x)
+  (abbreviation lam-after-label rw-label lam-after-is-atom)
+  (abbreviation lam-after-scope rw-scope lam-after-label)
+  (abbreviation lam-after-name-ok name-ok lam-after-scope)
+  (abbreviation lam-after-erase rw-erase lam-after-name-ok)
+  (abbreviation lam-after-annotation-present annotation-present lam-after-erase)
+  (abbreviation lam-after-annotation-present-value rw-annotation-present
+    lam-after-annotation-present)
+  (abbreviation lam-after-body-typed body-typed lam-after-annotation-present-value)
+  (abbreviation lam-after-body-typed-value rw-body-typed lam-after-body-typed)
+  (abbreviation lam-after-reads-atom reads-atom lam-after-body-typed-value)
+  (abbreviation lam-after-kernel-annotation-present kernel-annotation-present lam-after-reads-atom)
+  (abbreviation lam-after-kernel-annotation-present-value rw-kernel-annotation-present
+    lam-after-kernel-annotation-present)
+  (abbreviation lam-after-body-resolved body-resolved lam-after-kernel-annotation-present-value)
+  (abbreviation lam-after-body-resolved-value rw-body-resolved lam-after-body-resolved)
+  (abbreviation lam-after-kernel-annotation-type kernel-annotation-type
+    lam-after-body-resolved-value)
+  (abbreviation lam-after-body-checked body-checked lam-after-kernel-annotation-type)
+  (abbreviation lam-after-body-checked-value rw-body-checked lam-after-body-checked)
+  ; The soundness at an abstraction over one binder, a name at an annotation, at expanded forms,
+  ; given that at the body. The keyword is no numeral abbreviation; the elements are source forms;
+  ; the name is a node, its label that of atoms and its name one the typing admits, so that the
+  ; erasure is known; the annotation's type, the body's type, the annotation's kernel type, the
+  ; body's term, and the body's kernel type are present, each named by a variable; and the closure's
+  ; value is related at the arrow type by the soundness at the body at each related argument. Each
+  ; part of the script is an abbreviation that ends with the part after it, so the parts are
+  ; declared in the reverse of their order.
+  (abbreviation lam-proof-use-body
+    (obtain s-body expanded-instance ()
+      (body gt body-kernel-context E body-context tys nums names (cons T w env) R)
+      (hypothesis sound-body)
+      (hypothesis hG)
+      (hypothesis more-values)
+      (hypothesis hN)
+      (hypothesis hD)
+      (matches source-body full lam-after-body-checked-value)
+      (reduce full lam-after-body-checked-value)
+      (reduce full lam-after-body-checked-value)
+      (reduce full lam-after-body-checked-value)
+      (hypothesis hW)
+      (hypothesis hM)
+      (hypothesis hR)
+      (hypothesis more-names)
+      (matches s-body full lam-after-body-checked-value)))
+  (abbreviation lam-proof-body
+    (obtain more-names named-context-cons () (E cx binding-name (Prelude.get binding-annotation))
+      (hypothesis hB)
+      (reduce full lam-after-body-checked-value)
+      (obtain closure lambda-converges ()
+        (R env (Prelude.get binding-kernel-annotation) (Prelude.get body-term-option)
+          (Prelude.get binding-annotation)
+          (Prelude.get body-type-option))
+        (all-intro w
+          (assume rel-w
+            (obtain more-values typed-env-cons () (R cx env binding-entry w) (hypothesis hE)
+              (matches rel-w full lam-after-body-checked-value)
+              lam-proof-use-body)))
+        (matches closure full lam-after-body-checked-value))))
+  (abbreviation lam-proof-body-check
+    (obtain c-body-checked some-test-label () (body-check-option)
+      (or-elim c-body-checked (z-body-checked o-body-checked)
+        (reduce-hypothesis z-body-checked body-checked full (lam-after-kernel-annotation-type)
+          (absurd hC full lam-after-body-checked))
+        (reduce-hypothesis o-body-checked body-checked full (lam-after-kernel-annotation-type)
+          (obtain has-body-checked name-tree () ((Prelude.get body-check-option))
+            (exists-elim has-body-checked (checked-body names-body-checked)
+              (reduce-hypothesis names-body-checked rw-body-checked full (lam-after-body-checked)
+                lam-proof-body)))))))
+  (abbreviation lam-proof-annotation-check
+    (obtain c-kernel-annotation-type list-cases (Bit)
+      ((lib lab (Check.isTy (Prelude.get binding-kernel-annotation))))
+      (or-elim c-kernel-annotation-type (z-kernel-annotation-type u-kernel-annotation-type)
+        (reduce-hypothesis z-kernel-annotation-type kernel-annotation-type full
+          (lam-after-body-resolved-value)
+          (absurd hC full lam-after-kernel-annotation-type))
+        (exists-elim u-kernel-annotation-type (b-kernel-annotation-type v-kernel-annotation-type)
+          (exists-elim v-kernel-annotation-type (s-kernel-annotation-type t-kernel-annotation-type)
+            (reduce-hypothesis t-kernel-annotation-type kernel-annotation-type full
+              (lam-after-body-resolved-value)
+              lam-proof-body-check))))))
+  (abbreviation lam-proof-body-term
+    (obtain c-body-resolved some-test-label () (body-term-option)
+      (or-elim c-body-resolved (z-body-resolved o-body-resolved)
+        (reduce-hypothesis z-body-resolved body-resolved full
+          (lam-after-kernel-annotation-present-value)
+          (absurd hK full lam-after-body-resolved))
+        (reduce-hypothesis o-body-resolved body-resolved full
+          (lam-after-kernel-annotation-present-value)
+          (obtain has-body-resolved name-tree () ((Prelude.get body-term-option))
+            (exists-elim has-body-resolved (resolved-body names-body-resolved)
+              (reduce-hypothesis names-body-resolved rw-body-resolved full (lam-after-body-resolved)
+                lam-proof-annotation-check)))))))
+  (abbreviation lam-proof-kernel-annotation
+    (obtain c-kernel-annotation-present some-test-label () (binding-kernel-annotation)
+      (or-elim c-kernel-annotation-present (z-kernel-annotation-present o-kernel-annotation-present)
+        (reduce-hypothesis z-kernel-annotation-present kernel-annotation-present full
+          (lam-after-reads-atom)
+          (absurd hK full lam-after-kernel-annotation-present))
+        (reduce-hypothesis o-kernel-annotation-present kernel-annotation-present full
+          (lam-after-reads-atom)
+          (obtain has-kernel-annotation-present name-tree ()
+            ((Prelude.get binding-kernel-annotation))
+            (exists-elim has-kernel-annotation-present
+              (annotation-kernel names-kernel-annotation-present)
+              (reduce-hypothesis names-kernel-annotation-present rw-kernel-annotation-present full
+                (lam-after-kernel-annotation-present)
+                lam-proof-body-term)))))))
+  (abbreviation lam-proof-reader-atom
+    (obtain c-reads-atom list-cases (Bit) ((lib lab (Reader.isAtom (Reader.expandNums nums x))))
+      (or-elim c-reads-atom (z-reads-atom u-reads-atom)
+        (reduce-hypothesis z-reads-atom reads-atom full (lam-after-body-typed-value)
+          (absurd hK full lam-after-reads-atom))
+        (exists-elim u-reads-atom (b-reads-atom v-reads-atom)
+          (exists-elim v-reads-atom (s-reads-atom t-reads-atom)
+            (reduce-hypothesis t-reads-atom reads-atom full (lam-after-body-typed-value)
+              lam-proof-kernel-annotation))))))
+  (abbreviation lam-proof-body-type
+    (obtain c-body-typed some-test-label () (body-type-option)
+      (or-elim c-body-typed (z-body-typed o-body-typed)
+        (reduce-hypothesis z-body-typed body-typed full (lam-after-annotation-present-value)
+          (absurd hT full lam-after-body-typed))
+        (reduce-hypothesis o-body-typed body-typed full (lam-after-annotation-present-value)
+          (obtain has-body-typed name-tree () ((Prelude.get body-type-option))
+            (exists-elim has-body-typed (inferred-body names-body-typed)
+              (reduce-hypothesis names-body-typed rw-body-typed full (lam-after-body-typed)
+                lam-proof-reader-atom)))))))
+  (abbreviation lam-proof-annotation
+    (obtain c-annotation-present some-test-label () (binding-annotation)
+      (or-elim c-annotation-present (z-annotation-present o-annotation-present)
+        (reduce-hypothesis z-annotation-present annotation-present full (lam-after-erase)
+          (absurd hT full lam-after-annotation-present))
+        (reduce-hypothesis o-annotation-present annotation-present full (lam-after-erase)
+          (obtain has-annotation-present name-tree () ((Prelude.get binding-annotation))
+            (exists-elim has-annotation-present (annotation-type names-annotation-present)
+              (reduce-hypothesis names-annotation-present rw-annotation-present full
+                (lam-after-annotation-present)
+                lam-proof-body-type)))))))
+  (abbreviation lam-proof-erasure
+    (obtain unerased name-ok-unerased () (E chars) (reduce full lam-after-name-ok)
+      (and-elim unerased (ne-rep ne-rest)
+        (and-elim ne-rest (ne-decode ne-datum)
+          (obtain erased erase-lam-one () (chars A body) (hypothesis ne-rep) (hypothesis ne-decode)
+            (hypothesis ne-datum)
+            (reduce-hypothesis erased rw-erase full (lam-after-name-ok) lam-proof-annotation))))))
+  (abbreviation lam-proof-name
+    (obtain c-name-ok list-cases (Bit) ((lib lab (Typing.nameOk E binding-name)))
+      (or-elim c-name-ok (z-name-ok u-name-ok)
+        (reduce-hypothesis z-name-ok name-ok full (lam-after-scope)
+          (absurd hT full lam-after-name-ok))
+        (exists-elim u-name-ok (b-name-ok v-name-ok)
+          (exists-elim v-name-ok (s-name-ok t-name-ok)
+            (reduce-hypothesis t-name-ok name-ok full (lam-after-scope) lam-proof-erasure))))))
+  (abbreviation lam-proof-scope
+    (obtain scoped binder-scope () (nums chars) (matches source-x full lam-after-label)
+      (reduce-hypothesis scoped rw-scope full (lam-after-label) lam-proof-name)))
+  (abbreviation lam-proof-atom
+    (obtain c-is-atom list-cases (Bit) ((lib eqB xl n1))
+      (or-elim c-is-atom (z-is-atom u-is-atom)
+        (reduce-hypothesis z-is-atom is-atom full (lam-after-x) (absurd hT full lam-after-is-atom))
+        (exists-elim u-is-atom (b-is-atom v-is-atom)
+          (exists-elim v-is-atom (s-is-atom t-is-atom)
+            (reduce-hypothesis t-is-atom is-atom full (lam-after-x)
+              (obtain tag-sound eq-bits-sound () (n1)
+                (all-elim tag-sound xl at-tag
+                  (imp-elim at-tag (reduce full lam-after-is-atom) label-x
+                    (reduce-hypothesis label-x rw-label full (lam-after-is-atom)
+                      lam-proof-scope))))))))))
+  (abbreviation lam-proof-syntax
+    (obtain syntax tree-node () (x)
+      (exists-elim syntax (xl has-kids)
+        (exists-elim has-kids (chars node-x)
+          (reduce-hypothesis node-x rw-x full (unabbr) lam-proof-atom)))))
+  (abbreviation lam-proof-sources
+    (obtain sources-0 source-list-tail ()
+      (nums-expansion lam-keyword (cons T one-binder-list (cons T body (nil T))))
+      (matches hS full unabbr)
+      (obtain source-bl source-list-head () (nums-expansion one-binder-list (cons T body (nil T)))
+        (hypothesis sources-0)
+        (obtain sources-1 source-list-tail () (nums-expansion one-binder-list (cons T body (nil T)))
+          (hypothesis sources-0)
+          (obtain source-body source-list-head () (nums-expansion body (nil T))
+            (hypothesis sources-1)
+            (obtain source-b source-list-head () (nums-expansion one-binder (nil T))
+              (hypothesis source-bl)
+              (obtain source-x source-list-head () (nums-expansion x (cons T A (nil T)))
+                (hypothesis source-b)
+                lam-proof-syntax)))))))
+  (abbreviation lam-proof-keyword
+    (obtain plain reserved-unabbreviated () (nums Reader.kwLam) (hypothesis hW)
+      (use reserved-lam () ())
+      (reduce-hypothesis plain unabbr full () lam-proof-sources)))
+  (theorem lam-one-sound
+    (internal ()
+      (forall ((x T) (A T) (body T))
+        (assuming (sound-body (expanded-sound-at body)) (expanded-sound-at lam-one-form))))
+    (by
+      (with-rules
+        (type-lam-one resolve-lam-one nums-keyword-lam nums-list erase-atom binder-atom-label
+          binder-atom-form
+          walk-head
+          type-in-fold
+          check-fold-node
+          check-first
+          check-node-lam
+          tree-rules)
+        (unfold-formula
+          (all-intro gt
+            (all-intro kc
+              (all-intro E
+                (all-intro cx
+                  (all-intro tys
+                    (all-intro nums
+                      (all-intro names
+                        (all-intro env
+                          (all-intro R
+                            (assume hG
+                              (assume hE
+                                (assume hN
+                                  (assume hD
+                                    (assume hS
+                                      (assume hT
+                                        (assume hK
+                                          (assume hC
+                                            (assume hW
+                                              (assume hM
+                                                (assume hR
+                                                  (assume hB
+                                                    lam-proof-keyword))))))))))))))))))))))))
+    (normal full tree-rules))
+  ; The soundness at an abstraction over one binder from which the typing reads no binders: the
+  ; hypothesis of the typing's type is refuted.
+  (theorem lam-unbound
+    (internal ()
+      (forall ((bd T) (body T))
+        (assuming
+          (nb
+            (all Env
+              (lam ((E Env))
+                (equal
+                  (fst
+                    (Typing.bindersOf E
+                      (node Bits (pair n2 (cons T (fst (typing-result E bd)) (nil T))))))
+                  Prelude.none))))
+          (expanded-sound-at lam-over))))
+    (by
+      (with-rules (binders-rules)
+        (unfold-formula
+          (all-intro gt
+            (all-intro kc
+              (all-intro E
+                (all-intro cx
+                  (all-intro tys
+                    (all-intro nums
+                      (all-intro names
+                        (all-intro env
+                          (all-intro R
+                            (assume hG
+                              (assume hE
+                                (assume hN
+                                  (assume hD
+                                    (assume hS
+                                      (assume hT
+                                        (assume hK
+                                          (assume hC
+                                            (assume hW
+                                              (assume hM
+                                                (assume hR
+                                                  (assume hB
+                                                    (all-elim nb E at-E
+                                                      (obtain untyped type-lam-unbound ()
+                                                        (E cx bd body)
+                                                        (hypothesis at-E)
+                                                        (reduce-hypothesis untyped rw-untyped full
+                                                          ()
+                                                          (absurd hT full
+                                                            rw-untyped))))))))))))))))))))))))))))
+    (normal full binders-rules))
+  ; The soundness at an abstraction over one binder, any tree, at expanded forms, given that at the
+  ; body. The binder is a node: where its label is not that of lists, or its children are none, one,
+  ; or three or more, the typing reads no binders; where they are two, the binder is a name at an
+  ; annotation.
+  (theorem lam-binder-sound
+    (internal ()
+      (forall ((bd T) (body T))
+        (assuming (sound-body (expanded-sound-at body)) (expanded-sound-at lam-over))))
+    (by
+      (with-rules (form-of-list binders-of-empty binders-of-singleton binders-of-long binders-rules)
+        (obtain syntax tree-node () (bd)
+          (exists-elim syntax (bl has-kids)
+            (exists-elim has-kids (ks node-bd)
+              (reduce-hypothesis node-bd rw-bd full ()
+                (obtain c-is-list list-cases (Bit) ((lib eqB bl n2))
+                  (or-elim c-is-list (z-is-list u-is-list)
+                    (reduce-hypothesis z-is-list is-list full (rw-bd)
+                      (use lam-unbound () (bd body)
+                        (all-intro E
+                          (obtain shape binders-list-label () (E bd)
+                            (reduce-hypothesis shape absent full (is-list rw-bd)
+                              (reduce full absent is-list rw-bd))))))
+                    (exists-elim u-is-list (b-is-list v-is-list)
+                      (exists-elim v-is-list (s-is-list t-is-list)
+                        (reduce-hypothesis t-is-list is-list full (rw-bd)
+                          (obtain tag-sound eq-bits-sound () (n2)
+                            (all-elim tag-sound bl at-tag
+                              (imp-elim at-tag (reduce full is-list rw-bd) label-bd
+                                (reduce-hypothesis label-bd rw-label full (is-list rw-bd)
+                                  (obtain c-a list-cases (T) (ks)
+                                    (or-elim c-a (z-a u-a)
+                                      (use lam-unbound () (bd body)
+                                        (all-intro E
+                                          (reduce-hypotheses full (z-a rw-label rw-bd)
+                                            (reduce full z-a rw-label rw-bd))))
+                                      (exists-elim u-a (k-a v-a)
+                                        (exists-elim v-a (r-a e-a)
+                                          (obtain c-b list-cases (T) (r-a)
+                                            (or-elim c-b (z-b u-b)
+                                              (use lam-unbound () (bd body)
+                                                (all-intro E
+                                                  (reduce-hypotheses full (z-b e-a rw-label rw-bd)
+                                                    (reduce full z-b e-a rw-label rw-bd))))
+                                              (exists-elim u-b (k-b v-b)
+                                                (exists-elim v-b (r-b e-b)
+                                                  (obtain c-c list-cases (T) (r-b)
+                                                    (or-elim c-c (z-c u-c)
+                                                      (obtain s-one lam-one-sound () (k-a k-b body)
+                                                        (hypothesis sound-body)
+                                                        (reduce-hypotheses full (z-c e-b e-a)
+                                                          (matches s-one full z-c e-b e-a rw-label
+                                                            rw-bd)))
+                                                      (exists-elim u-c (k-c v-c)
+                                                        (exists-elim v-c (r-c e-c)
+                                                          (use lam-unbound () (bd body)
+                                                            (all-intro E
+                                                              (reduce-hypotheses full
+                                                                (e-c e-b e-a rw-label rw-bd)
+                                                                (reduce full e-c e-b e-a rw-label
+                                                                  rw-bd)))))))))))))))))))))))))))))))
+    (normal full binders-rules))
+  ; The soundness at the abstractions over each binder of a list in turn around a body, as the
+  ; expansion writes them, given that at the body, by induction on the list.
+  (theorem nest-sound
+    (internal ()
+      (forall ((body T) (bsl Ts))
+        (assuming (sound-body (expanded-sound-at body))
+          (expanded-sound-at (Datatype.curry bsl body)))))
+    (by
+      (with-rules (tree-rules)
+        (induction bsl (b rest ih) (matches sound-body full)
+          (holds ih (ihf)
+            (obtain s-binder lam-binder-sound () (b (Datatype.curry rest body)) (hypothesis ihf)
+              (matches s-binder full))))))
+    (normal full tree-rules))
+  ; The expansion at an abstraction at source forms: the expansions of the binders and of the body
+  ; collected, and the abstraction of them written over each binder in turn.
+  (theorem expand-lam
+    (internal ()
+      (forall ((ds Ts) (bs T) (body T))
+        (equal (Datatype.expandExpr ds lam-form)
+          (lib cond T
+            (lib lab
+              (fst
+                (stage-values
+                  (cons T (Prelude.some lam-keyword)
+                    (cons T (Datatype.expandExpr ds bs)
+                      (cons T (Datatype.expandExpr ds body) (nil T)))))))
+            (Datatype.curried
+              (node Bits
+                (pair n2
+                  (snd
+                    (stage-values
+                      (cons T (Prelude.some lam-keyword)
+                        (cons T (Datatype.expandExpr ds bs)
+                          (cons T (Datatype.expandExpr ds body) (nil T)))))))))
+            Prelude.none))))
+    (by
+      (reduce weak (para-first TySusp) (para-children-first TySusp) tree-lemmas
+        (folded Check.typeIn Check.checkNode Eval.evStep Eval.apStep Eval.next Reader.resolveAtom
+          Reader.resolveList
+          Typing.synAtom
+          Typing.synList
+          Datatype.expandCase
+          Datatype.expandCata
+          Typing.synCase
+          Typing.synCata
+          Typing.synIn
+          Datatype.eraseCase
+          Datatype.eraseCata
+          Datatype.eraseExpr
+          Reader.expandNums
+          Reader.resolve
+          Reader.lookupAbbrev
+          Reader.indexOf
+          Reader.numeral
+          Typing.lookupName
+          Typing.hasName
+          srcForm
+          charsFixed
+          Typing.keywordTx
+          Typing.boundNames
+          Reader.primNames
+          Reader.reservedNames
+          Typing.memberOf
+          Typing.nameOk
+          stage-values
+          Datatype.curried)))
+    (normal full tree-rules))
+  ; The abstraction the expansion writes: none where it reads no binders from the expanded list of
+  ; binders, and the abstractions over each binder in turn around the body where it reads a binder
+  ; and the rest.
+  (theorem curried-lam-none
+    (internal ()
+      (forall ((b T) (y T))
+        (assuming (nb (equal (Datatype.bindersTx b) (nil T)))
+          (equal
+            (Datatype.curried
+              (node Bits (pair n2 (cons T lam-keyword (cons T b (cons T y (nil T)))))))
+            Prelude.none))))
+    (by
+      (with-rules
+        (add-one-folded lt-zero-succ-folded succ-not-0 walk-tail walk-head tree-lemmas
+          (folded Check.typeIn Check.checkNode Eval.evStep Eval.apStep Eval.next Reader.resolveAtom
+            Reader.resolveList
+            Typing.synAtom
+            Typing.synList
+            Datatype.expandCase
+            Datatype.expandCata
+            Datatype.expandExpr
+            Typing.synCase
+            Typing.synCata
+            Typing.synIn
+            Datatype.eraseCase
+            Datatype.eraseCata
+            Datatype.eraseExpr
+            Reader.expandNums
+            Reader.resolve
+            Reader.lookupAbbrev
+            Reader.indexOf
+            Reader.numeral
+            Typing.lookupName
+            Typing.hasName
+            srcForm
+            charsFixed
+            Typing.keywordTx
+            Typing.boundNames
+            Reader.primNames
+            Reader.reservedNames
+            Typing.memberOf
+            Typing.nameOk
+            stage-values
+            Reader.readDatum
+            Reader.readType
+            Typing.readTy
+            Eval.listOf
+            Datatype.bindersTx
+            Datatype.curry))
+        (reduce-hypotheses full (nb) (reduce full nb))))
+    (normal full tree-lemmas kept-curry))
+  (theorem curried-lam-cons
+    (internal ()
+      (forall ((b T) (y T) (p T) (ps Ts))
+        (assuming (hb (equal (Datatype.bindersTx b) (cons T p ps)))
+          (equal
+            (Datatype.curried
+              (node Bits (pair n2 (cons T lam-keyword (cons T b (cons T y (nil T)))))))
+            (Prelude.some (Datatype.curry (cons T p ps) y))))))
+    (by
+      (with-rules
+        (add-one-folded lt-zero-succ-folded succ-not-0 walk-tail walk-head tree-lemmas
+          (folded Check.typeIn Check.checkNode Eval.evStep Eval.apStep Eval.next Reader.resolveAtom
+            Reader.resolveList
+            Typing.synAtom
+            Typing.synList
+            Datatype.expandCase
+            Datatype.expandCata
+            Datatype.expandExpr
+            Typing.synCase
+            Typing.synCata
+            Typing.synIn
+            Datatype.eraseCase
+            Datatype.eraseCata
+            Datatype.eraseExpr
+            Reader.expandNums
+            Reader.resolve
+            Reader.lookupAbbrev
+            Reader.indexOf
+            Reader.numeral
+            Typing.lookupName
+            Typing.hasName
+            srcForm
+            charsFixed
+            Typing.keywordTx
+            Typing.boundNames
+            Reader.primNames
+            Reader.reservedNames
+            Typing.memberOf
+            Typing.nameOk
+            stage-values
+            Reader.readDatum
+            Reader.readType
+            Typing.readTy
+            Eval.listOf
+            Datatype.bindersTx
+            Datatype.curry))
+        (reduce-hypotheses full (hb) (reduce full hb))))
+    (normal full tree-lemmas kept-curry))
+  ; The rules the soundness at a source form accumulates, likewise.
+  (abbreviation source-after-binders-expanded rw-binders-expanded binders-expanded)
+  (abbreviation source-after-body-expanded body-expanded source-after-binders-expanded)
+  (abbreviation source-after-body-expanded-value rw-body-expanded source-after-body-expanded)
+  (abbreviation source-after-binders rw-binders source-after-body-expanded-value)
+  (abbreviation source-after-no-binders no-binders source-after-body-expanded-value)
+  (abbreviation source-after-absent rw-cur source-after-no-binders)
+  (abbreviation source-after-curried rw-cur source-after-binders)
+  ; The soundness at an abstraction at source forms, given that at the body. The expansions of the
+  ; binders and of the body are present, each named by a variable, and the binders the expansion
+  ; reads are decided: none refutes the expansion's presence; at a binder and the rest, the
+  ; expansion is the abstractions over them in turn around the expanded body, sound by the soundness
+  ; at the body's expansion, and the statement's hypotheses are those of the soundness at that
+  ; expanded form. The parts of the script are declared as those of the soundness at one binder are.
+  (abbreviation source-proof-nest
+    (obtain cur curried-lam-cons ()
+      ((Prelude.get (Datatype.expandExpr ds bs)) (Prelude.get (Datatype.expandExpr ds body)) p ps)
+      (reduce full source-after-binders)
+      (reduce-hypothesis cur rw-cur full (source-after-binders)
+        (obtain s-expanded expansion-sound () (body ds) (hypothesis sound-body)
+          (reduce full source-after-binders)
+          (obtain s-nest nest-sound () ((Prelude.get (Datatype.expandExpr ds body)) (cons T p ps))
+            (hypothesis s-expanded)
+            (obtain s-form expanded-instance ()
+              ((Datatype.curry (cons T p ps) (Prelude.get (Datatype.expandExpr ds body))) gt kc E cx
+               tys
+               nums
+               names
+               env
+               R)
+              (hypothesis s-nest)
+              (hypothesis hG)
+              (hypothesis hE)
+              (hypothesis hN)
+              (hypothesis hD)
+              (matches hS full source-after-curried)
+              (matches hT full source-after-curried)
+              (matches hK full source-after-curried)
+              (matches hC full source-after-curried)
+              (hypothesis hW)
+              (hypothesis hM)
+              (hypothesis hR)
+              (hypothesis hB)
+              (matches s-form full source-after-curried)))))))
+  (abbreviation source-proof-binders
+    (obtain c-binders list-cases (T)
+      ((Datatype.bindersTx (Prelude.get (Datatype.expandExpr ds bs))))
+      (or-elim c-binders (z-binders u-binders)
+        (reduce-hypothesis z-binders no-binders full (source-after-body-expanded-value)
+          (obtain cur curried-lam-none ()
+            ((Prelude.get (Datatype.expandExpr ds bs)) (Prelude.get (Datatype.expandExpr ds body)))
+            (reduce full source-after-no-binders)
+            (reduce-hypothesis cur rw-cur full (source-after-no-binders)
+              (absurd hX full source-after-absent))))
+        (exists-elim u-binders (p v-binders)
+          (exists-elim v-binders (ps e-binders)
+            (reduce-hypothesis e-binders rw-binders full (source-after-body-expanded-value)
+              source-proof-nest))))))
+  (abbreviation source-proof-expand-body
+    (obtain c-body-expanded some-test-label () ((Datatype.expandExpr ds body))
+      (or-elim c-body-expanded (z-body-expanded o-body-expanded)
+        (reduce-hypothesis z-body-expanded body-expanded full (source-after-binders-expanded)
+          (absurd hX full source-after-body-expanded))
+        (reduce-hypothesis o-body-expanded body-expanded full (source-after-binders-expanded)
+          (obtain has-body-expanded name-tree () ((Prelude.get (Datatype.expandExpr ds body)))
+            (exists-elim has-body-expanded (body-form names-body-expanded)
+              (reduce-hypothesis names-body-expanded rw-body-expanded full
+                (source-after-body-expanded)
+                source-proof-binders)))))))
+  (abbreviation source-proof-expand-binders
+    (obtain c-binders-expanded some-test-label () ((Datatype.expandExpr ds bs))
+      (or-elim c-binders-expanded (z-binders-expanded o-binders-expanded)
+        (reduce-hypothesis z-binders-expanded binders-expanded full ()
+          (absurd hX full binders-expanded))
+        (reduce-hypothesis o-binders-expanded binders-expanded full ()
+          (obtain has-binders-expanded name-tree () ((Prelude.get (Datatype.expandExpr ds bs)))
+            (exists-elim has-binders-expanded (binders-form names-binders-expanded)
+              (reduce-hypothesis names-binders-expanded rw-binders-expanded full (binders-expanded)
+                source-proof-expand-body)))))))
+  (theorem lambda-sound
+    (internal ()
+      (forall ((bs T) (body T))
+        (assuming (sound-body (typing-sound-at body)) (typing-sound-at lam-form))))
+    (by
+      (with-rules (expand-lam collect-cons collect-empty tree-lemmas kept-curry)
+        (unfold-formula
+          (all-intro gt
+            (all-intro kc
+              (all-intro ds
+                (all-intro E
+                  (all-intro cx
+                    (all-intro tys
+                      (all-intro nums
+                        (all-intro names
+                          (all-intro env
+                            (all-intro R
+                              (assume hG
+                                (assume hE
+                                  (assume hN
+                                    (assume hD
+                                      (assume hS
+                                        (assume hX
+                                          (assume hT
+                                            (assume hK
+                                              (assume hC
+                                                (assume hW
+                                                  (assume hM
+                                                    (assume hR
+                                                      (assume hB
+                                                        source-proof-expand-binders))))))))))))))))))))))))))
+    (normal full tree-rules)))

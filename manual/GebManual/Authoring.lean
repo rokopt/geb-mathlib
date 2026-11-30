@@ -1443,6 +1443,42 @@ such a variable as the unit value, so that matching the lemma's left side
 would not determine it. With the imported theorems cached, proving the
 document took 101 minutes and wrote a 21.6-megabyte certificate, whose replay
 took 74 minutes; both ran beside other checks on the same machine.
+`bootstrap/proofs/datatype-lam.proofs.geb` proves the soundness at an
+abstraction, the developments `datatype-app` and `datatype-lam` of
+`GebTests/Prototypes/FreeTopos/DatatypeApp.lean` and
+`GebTests/Prototypes/FreeTopos/DatatypeLam.lean`. The expansion writes an
+abstraction over a list of binders as the abstractions over each binder in
+turn, each over a list of one binder, so the document declares the soundness
+at an expanded form, the definition `expanded-sound-at`: the statement of
+`typing-sound-at` with the form in place of the expansion, without the
+declarations of the expansion and the hypothesis of the expansion's presence,
+both of which the Lean development's statement at expanded forms keeps. The
+theorem `lam-one-sound` is the soundness at an abstraction over one binder, a
+name at an annotation, given that at the body: it decides the typing's, the
+reader's and the kernel's tests in their order, as the soundness at a binding
+does. The erasure reads the binder, a list headed by the name, as it reads an
+application, so the theorem takes from the typing's admission of the name as a
+binder's that none of the erasure's keywords names it. `lam-binder-sound` is
+the soundness at an abstraction over one binder that is any tree: it decides
+the binder's label and children, a list of two elements being the case before
+and the typing reading no binders from any other. `nest-sound` is the
+induction on the list of binders, and `lambda-sound` the soundness at a source
+form, from `typing-sound-at` at the body through its expansion. The typing's
+function at a list has a case for each keyword, and a reduction that unfolds
+it normalizes every case it does not decide. The abstraction's case reads the
+forms of the nested lists of its binders and not their types, so the document
+states the form of a list (`form-of-list`) apart from its type, which a rule
+for the typing's result at a list would have a reduction normalize at each of
+them. The typing tests the head's form against each keyword, so a reduction
+decides the test only with the form of an atom among its rules: in one run of
+a document holding the lemma alone, the equation of the typing at an
+abstraction from which it reads no binders took 264 seconds without that rule
+and was not proved, its goal printed in 159,084 lines, and 3 seconds with it.
+An equation whose right side is a conditional on tests of terms kept folded
+is proved by deciding each test, since normalization does not carry a function
+into the branches of a conditional it is applied to. With the imported
+theorems cached, proving the document took 77 minutes and wrote a
+22.7-megabyte certificate, whose replay took 50 minutes.
 
 # The cache of a development
 %%%
