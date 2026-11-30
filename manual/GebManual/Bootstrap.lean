@@ -128,13 +128,14 @@ the file that an index names.
 `examples/roundtrip/` assembles a library and client in separate layers
 with a checked example, a theorem written in Geb and a record whose
 certificate replays after relocation. The downstream application is maintained in
-[geb-client-example](https://github.com/rokopt/geb-client-example/tree/42833e9990391a42fc1174d70aab95bd583c062c).
-At that revision its submodule pins Geb at `7579d34e`. Its manifest lists the library
-sources individually. Its check compiles the byte-mirroring example, proves the imported
-library theorem and the client's `mirror-pair` theorem, and replays their certificate.
-The next client upgrade adopts the library manifest and the template's file-copying and
-saved-setting examples, including migration and theorem transport. The numbered steps
-below are complete in the Geb repository, and
+[geb-client-example](https://github.com/rokopt/geb-client-example/tree/f20f33648b79fa3310e7317ce5a14d4743505d41).
+At that revision its submodule pins Geb at `9901ad0d`, and its manifest imports
+`geb/library/library.manifest`. The client's `check.sh` compiles the byte-mirroring example,
+proves the imported library theorem and the client's `mirror-pair` theorem, and replays
+their certificate. It exercises file copying, transports and replays the proof from the
+version-1 settings example, and checks that applying the migrated setting produces the
+same bytes as applying the original. The numbered steps below are complete in the Geb
+repository, and
 {ref "downstream-order"}[The order of the remaining work] gives the
 order of the work that proceeds alongside the client.
 
@@ -495,8 +496,8 @@ Changes to the proof runner for datatype
 statements or tactics needed by a proof script regenerate its emitted Lean
 (`scripts/authoring.sh regen`).
 
-The acceptance of the client upgrade is in two parts.
-`scripts/tests/client-acceptance.sh` opens a fresh clone of the client with its
+Two tests in the Geb repository exercise the client template.
+`scripts/tests/client-acceptance.sh` opens a fresh clone made from the template with its
 pinned Geb checkout in VS Code Insiders, follows an import into the pinned
 library, edits and checks a generic definition, builds the manifest that CI
 builds, and runs the client to write, migrate and apply a typed value.
@@ -4377,9 +4378,9 @@ tag := "authoring-compatibility"
     development, and no remainder is information a source supplies
 *
   * Acceptance
-  * The documented examples compile, convert and replay. The downstream
-    milestone still requires project assembly, datatype feedback, a program
-    that requests files, and migration of its saved value
+  * The documented examples compile, convert and replay. The downstream client
+    imports the library manifest, requests files and migrates a saved setting.
+    The editor tests check that an ill-typed edit to the imported library is reported
     ({ref "downstream-authoring"}[A Geb library and its downstream application]).
 :::
 
