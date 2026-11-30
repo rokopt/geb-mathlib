@@ -80,6 +80,22 @@ with tempfile.TemporaryDirectory() as directory:
     path.write_text(fixed)
     subprocess.run([author, 'compile', manifest, root / 'quoted.img'], check=True)
 
+    # Restore Optional and ask for both Option constructors in the generic definition of nth.
+    path.write_text(original)
+    lists = root / 'Lists.geb'
+    nth = lists.read_text()
+    sketch_nth = nth.replace('      (none A)\n', '      ?empty\n').replace(
+        '(lam ((x A) (r (List A))) (some A x))', '(lam ((x A) (r (List A))) ?present)')
+    assert sketch_nth.count('?empty') == sketch_nth.count('?present') == 1
+    lists.write_text(sketch_nth)
+    short = suggest(1)
+    assert short['status'] == 'budget' and short['tried'] == 1 and not short['edits'], short
+    result = suggest(20)
+    assert result['status'] == 'found' and lists.read_text() == sketch_nth, result
+    assert apply(sketch_nth, result['edits'], lists) == nth
+    lists.write_text(nth)
+    assert suggest(0)['status'] == 'complete'
+
     # A client's examples constrain both choices in its dependency. The edits must preserve token
     # boundaries when an atom and two parenthesized holes touch, including across lines.
     profile = '(edition 0) (document (syntax authoring 0) (schema 0) (prose verso 0))'
@@ -103,5 +119,58 @@ with tempfile.TemporaryDirectory() as directory:
     empty = suggest(1)
     assert empty['status'] == 'no-match' and empty['tried'] == 0 and not empty['edits'], empty
 
-print('test-fillings: local-variable fillings, example selection, bounds and source edits passed')
+    # Only the qualified import exports a usable constructor. A variadic field takes a List,
+    # and a source name with whitespace must remain a single atom in the constructed term.
+    manifest.write_text(f'(program build {profile} (sources Pick.geb Use.geb) (entries Use.wrap))')
+    pick.write_text('(module Pick (export Packet packet) '
+                    '(data Packet (hidden T & T) (packet T & T)))')
+    use = root / 'Use.geb'
+    use.write_text('(module Use (import Pick as P) (export wrap) '
+                   '(note (example (rep (Use.wrap 7 (cons 8 (nil T)))) (quote (1 (7) (8))))) '
+                   '(defn wrap (("tag byte" T) (tail (List T))) P.Packet ?packet))')
+    result = suggest(1)
+    assert result['status'] == 'found' and result['tried'] == 1, result
+    assert result['edits'][0]['replacement'] == '(P.packet "tag byte" tail)', result
+    use.write_text(apply(use.read_text(), result['edits'], use))
+    assert suggest(0)['status'] == 'complete'
+
+    # Two occurrences must accept exactly the same field variables. A shadowing binder
+    # changes the type of one field, and the only other constructor is private.
+    shared = ('(module Use (import Pick as P) (export wrap) '
+              '(defn wrap ((x T) (xs (List T))) P.Packet '
+              '(if x ?result (let x Unit unit ?result))))')
+    use.write_text(shared)
+    result = suggest(10)
+    assert result['status'] == 'no-match' and result['tried'] == 0, result
+    use.write_text(shared.replace('let x Unit unit', 'let y Unit unit'))
+    result = suggest(1)
+    assert result['status'] == 'found' and len(result['edits']) == 2, result
+    assert all(e['replacement'] == '(P.packet x xs)' for e in result['edits'])
+
+    # The source type parameter is named differently from the datatype's parameter. Its
+    # opaque instance and a concrete use must admit the same polymorphic source edit.
+    manifest.write_text(f'(program build {profile} (sources Pick.geb Use.geb) (entries Use.concrete))')
+    pick.write_text('(module Pick (export Box box) (data (Box Element) (box Element)))')
+    use.write_text('(module Use (import Pick as P) (export concrete) '
+                   '(defn (wrap Value) (("field one" Value)) (P.Box Value) ?result) '
+                   '(note (example (rep Use.concrete) (quote (0 (7))))) '
+                   '(def concrete (wrap T 7)))')
+    result = suggest(1)
+    assert result['status'] == 'found' and len(result['edits']) == 1, result
+    assert result['edits'][0]['replacement'] == '(P.box Value "field one")', result
+    use.write_text(apply(use.read_text(), result['edits'], use))
+    assert suggest(0)['status'] == 'complete'
+
+    # The public result alias hides the datatype's name, and its field type is private.
+    # The generic constructor is exported and its type argument has a public spelling.
+    pick.write_text('(module Pick (export Public Wrap box) (data Hidden (secret)) '
+                    '(deftype Public Hidden) (data (Box E) (box E)) (deftype Wrap (Box Public)))')
+    use.write_text('(module Use (import Pick as P) (export concrete) '
+                   '(defn concrete ((v P.Public)) P.Wrap ?result))')
+    result = suggest(1)
+    assert result['status'] == 'found', result
+    use.write_text(apply(use.read_text(), result['edits'], use))
+    assert suggest(0)['status'] == 'complete'
+
+print('test-fillings: variable and constructor fillings, example selection, bounds and edits passed')
 PY

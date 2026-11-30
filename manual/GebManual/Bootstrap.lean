@@ -782,9 +782,10 @@ Extension:
   documents, elaborated definitions and certificate. The first literate
   inclusion renders its documentation. The next work follows
   {ref "downstream-authoring"}[A Geb library and its downstream application].
-  The bounded search for local variables fills datatype holes against a module's examples
-  ({ref "search-synthesis"}[Search and synthesis]). Enumeration of constructed terms and
-  search against specifications remain. Geb-native refinement search follows the bootstrap.
+  Bounded search fills datatype holes with local variables and declared constructors whose
+  fields are locals, checking the module's examples
+  ({ref "search-synthesis"}[Search and synthesis]). Search for nested terms, applications and
+  fillings against specifications remains. Geb-native refinement search follows the bootstrap.
 * Complete. {ref "polymorphic-definitions"}[Polymorphic definitions]:
   definitions, functions and datatypes' declarations with type
   parameters of their own, checked at opaque arguments where they are
@@ -4357,8 +4358,8 @@ tag := "authoring-compatibility"
     for kernel program prefixes, including modules and `defn`. Holes in the datatype language
     and located diagnostics of its typing, with the types before their
     erasure: complete, by a pass of the host over the forms the expansion
-    writes. The typed enumerator searches local variables and checks all examples. Constructor
-    and application candidates remain
+    writes. The typed enumerator tries local variables and declared datatype constructors
+    applied to locals, and checks all examples. Nested terms and function applications remain
 *
   * Navigation and its index
   * Complete for definitions, hover, outlines, workspace symbols, scoped
@@ -6024,18 +6025,22 @@ refutes nothing. The interface of a machine
 most general: the target is a type, and the result an inhabitant that
 the checker checks.
 
-`geb-author suggest MANIFEST BUDGET` tries up to `BUDGET` complete assignments of local variables
-to named holes in datatype source. A variable must be visible and have the hole's type before
-erasure at every occurrence of its name. Each trial compiles the filled program and evaluates
-all examples in the manifest's sources. In a copy of `library/Optional.geb`, replacing the two
+`geb-author suggest MANIFEST BUDGET` tries up to `BUDGET` complete assignments to named holes
+in datatype source. A filling is a visible variable of the required type before erasure, or a
+visible constructor of the required datatype with one local variable of the required type for
+each field. A variadic field takes a local list. Each named hole has one source spelling across
+its occurrences. Each trial compiles the filled program and evaluates all examples in the
+manifest's sources. In a copy of `library/Optional.geb`, replacing the two
 bodies of `Optional.orElse` by `?present` and `?absent` gives `x` in the `some` branch and
 `d` in the `none` branch. Returning `d` in both branches fails the example for `some 7`.
+For `Lists.nth` the two branch results both have type `(Option A)`. The existing examples
+select `(none A)` for an empty list and `(some A x)` where the branch binds its head `x`.
 
 The JSON result gives the number of assignments tried and a revision of the input files.
 `found` gives the suggested source edits, with one-based inclusive byte ranges and replacement
 text including any needed separators. `complete` reports a program that already checks with
 its examples. `no-match`
-exhausts the local-variable choices and `budget` leaves choices untried. A hole needs a
+exhausts the variable and constructor choices and `budget` leaves choices untried. A hole needs a
 declared or inferred target type for this search. The command leaves each input on disk
 as written.
 
