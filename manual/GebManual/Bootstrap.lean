@@ -484,8 +484,8 @@ the preparation of a script's rules among them. For the bulk port,
 {ref "searches-remaining"}[The searches' remaining time] gives the cost
 of rule selection, matching and traversal in `datatype-app` and the time
 saved by replaying its declarations in the certificate tests alone.
-The proof-hole checker is now in Geb. The editor's display of datatype
-holes is a separate task. Integrate changes to each
+The proof-hole checker is now in Geb. The editor's obligations view
+displays the holes of the datatype language (step 11). Integrate changes to each
 committed artifact one at a time. A structured rejection from the
 compiler regenerates its image, as step 4 did. The proof-hole checker is the final
 layer of the metalogic mirror.
@@ -5804,7 +5804,7 @@ its form requires, with the two types before their erasure, and each
 hole with the type required of it and the variables bound around it. A
 second untrusted pass maps the vertex to the source through the forms
 module elaboration and the expansion write for the source's.
-The next editor work is to show those obligations in the obligations view.
+The obligations view displays those obligations at their source occurrences.
 The VS Code client reuses the navigation index, tracks buffer versions,
 discards cancelled results and translates byte positions. A Language
 Server Protocol client would need an adapter for its negotiated position
