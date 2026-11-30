@@ -83,6 +83,8 @@ structure Hole where
   type : Option String
   /-- The variables bound around the hole, innermost first, each with its type. -/
   context : List (String × String)
+  /-- The visible local names whose types equal the target before erasure. -/
+  candidates : List String
 
 /-- What the pass finds of a term in a context: its type, where it has one; the first failure in
 it; its holes; and whether it has no type only for want of a hole's. -/
@@ -231,15 +233,22 @@ def abbr (n A : Tree) : Tree := mk 0 [n, A]
 
 /-- The variables of a context a source binds, each with its type, the innermost of a name
 alone: the names the erasure binds, which begin with one percent sign, are left out. -/
-def contextText (aliases : List Tree) (cx : Ctx) : List (String × String) :=
+def visibleLocals (cx : Ctx) : List (String × Tree) :=
   (cx.filterMap fun a ↦
     match a.children with
     | [n, A] =>
       match n.children.map fun c ↦ Char.ofNat c.label with
-      | '%' :: '%' :: _ => some (nameText n, typeText aliases A)
+      | '%' :: '%' :: _ => some (nameText n, A)
       | '%' :: _ => none
-      | _ => some (nameText n, typeText aliases A)
+      | _ => some (nameText n, A)
     | _ => none).foldl (fun acc p ↦ if acc.any (·.1 == p.1) then acc else acc ++ [p]) []
+
+/-- Record the displayed types and select candidate variables by their compiled types. -/
+def localHole (aliases : List Tree) (name : Tree) (target : Option Tree) (cx : Ctx) : Hole :=
+  let locals := visibleLocals cx
+  ⟨(atomText name).getD "", [], target.map (typeText aliases),
+    locals.map fun (n, ty) ↦ (n, typeText aliases ty),
+    locals.filterMap fun (n, ty) ↦ if target.any (same ty) then some n else none⟩
 
 /-- A subterm to visit: its position among a node's children, the type required of it and its
 context. -/
@@ -357,16 +366,15 @@ def listOut (E : Env) (kids : List (Tree × Syn)) (expected : Option Tree) (cx :
   match atomText (f 0), k with
   | some "hole", 2 =>
     ⟨expected, none,
-      [⟨(atomText (f 1)).getD "", [], expected.map text, contextText E.1 cx⟩], expected.isNone⟩
+      [localHole E.1 (f 1) expected cx], expected.isNone⟩
   | some "hole", 3 =>
     match readTy 2, expected with
     | none, _ => ⟨none, some (undeclared 2 ()), [], false⟩
     | some A, some B =>
-      if same A B then ⟨some A, none, [⟨(atomText (f 1)).getD "", [], some (text A),
-        contextText E.1 cx⟩], false⟩
+      if same A B then ⟨some A, none, [localHole E.1 (f 1) (some A) cx], false⟩
       else ⟨some A, some ⟨[], s!"expected {text B}, got {text A}"⟩, [], false⟩
     | some A, none =>
-      ⟨some A, none, [⟨(atomText (f 1)).getD "", [], some (text A), contextText E.1 cx⟩], false⟩
+      ⟨some A, none, [localHole E.1 (f 1) (some A) cx], false⟩
   | some "lam", 3 =>
     let ps := GebBoot.«Typing.bindersOf» E (f 1)
     if ps.1.label = 0 ∨ ps.2.isEmpty then

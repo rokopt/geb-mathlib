@@ -782,9 +782,9 @@ Extension:
   documents, elaborated definitions and certificate. The first literate
   inclusion renders its documentation. The next work follows
   {ref "downstream-authoring"}[A Geb library and its downstream application].
-  A bounded typed enumerator accompanies a module with examples or
-  specifications to search against. Geb-native refinement search follows
-  the bootstrap.
+  The bounded search for local variables fills datatype holes against a module's examples
+  ({ref "search-synthesis"}[Search and synthesis]). Enumeration of constructed terms and
+  search against specifications remain. Geb-native refinement search follows the bootstrap.
 * Complete. {ref "polymorphic-definitions"}[Polymorphic definitions]:
   definitions, functions and datatypes' declarations with type
   parameters of their own, checked at opaque arguments where they are
@@ -4357,7 +4357,8 @@ tag := "authoring-compatibility"
     for kernel program prefixes, including modules and `defn`. Holes in the datatype language
     and located diagnostics of its typing, with the types before their
     erasure: complete, by a pass of the host over the forms the expansion
-    writes; the typed enumerator: ready
+    writes. The typed enumerator searches local variables and checks all examples. Constructor
+    and application candidates remain
 *
   * Navigation and its index
   * Complete for definitions, hover, outlines, workspace symbols, scoped
@@ -6022,6 +6023,21 @@ refutes nothing. The interface of a machine
 ({ref "choice-of-machine"}[The choice of machine]) is this one at its
 most general: the target is a type, and the result an inhabitant that
 the checker checks.
+
+`geb-author suggest MANIFEST BUDGET` tries up to `BUDGET` complete assignments of local variables
+to named holes in datatype source. A variable must be visible and have the hole's type before
+erasure at every occurrence of its name. Each trial compiles the filled program and evaluates
+all examples in the manifest's sources. In a copy of `library/Optional.geb`, replacing the two
+bodies of `Optional.orElse` by `?present` and `?absent` gives `x` in the `some` branch and
+`d` in the `none` branch. Returning `d` in both branches fails the example for `some 7`.
+
+The JSON result gives the number of assignments tried and a revision of the input files.
+`found` gives the suggested source edits, with one-based inclusive byte ranges and replacement
+text including any needed separators. `complete` reports a program that already checks with
+its examples. `no-match`
+exhausts the local-variable choices and `budget` leaves choices untried. A hole needs a
+declared or inferred target type for this search. The command leaves each input on disk
+as written.
 
 The target is explicit. Inhabiting a computational type such as
 `Tree → Tree` specifies no behavior, so a program and a derivation of its
