@@ -173,8 +173,12 @@ further hypotheses about the member with it is not written.
 `bootstrap/proofs/datatype-atom.proofs.geb` ports the first deduction of
 the datatype language's soundness, at an atom, with the relation and the
 statement the others are stated in. `bootstrap/proofs/datatype-list.proofs.geb`
-imports it and proves the keyword cases of `DatatypeList.lean`. The
-deductions after those cases remain to be ported.
+imports it and proves the keyword cases of `DatatypeList.lean`.
+`bootstrap/proofs/datatype-apply.proofs.geb` imports that and proves the
+soundness at an application of `DatatypeApply.lean`, with the equations
+of the stages at an application as hypotheses, whose proof by the prover
+written in Geb remains. The deductions after the application remain to
+be ported.
 The Bootstrap chapter's authoring table states what of the proof syntax,
 holes and editor acceptance remains.
 

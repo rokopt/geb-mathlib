@@ -4048,7 +4048,11 @@ import-direction rules above are enforced by
   `bootstrap/datatype-soundness.manifest`. Its successor,
   `datatype-list.proofs.geb`, proves the cases of `DatatypeList.lean`
   for quotation, the empty list, list construction, pairing, both
-  projections, the conditional and binding.
+  projections, the conditional and binding. Its successor,
+  `datatype-apply.proofs.geb`, proves the soundness at the application
+  of a head that no keyword names to further elements, the development
+  of `DatatypeApply.lean`, with the equations of the expansion, the
+  typing, the erasure and the reader at such a list as hypotheses.
   `scripts/proofs.sh` proves and replays them all, and
   `slow-checks.yml` runs it. Statements over the datatype language's
   datatypes remain to be exposed.
