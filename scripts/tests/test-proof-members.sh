@@ -1,9 +1,6 @@
 #!/usr/bin/env bash
-# Check the case analysis of a member of a datatype, (member-cases ...) of version 8 of the
-# proof-source profile: the library's document proved and replayed, alone and in a program that
-# names the library as a layer; the cases a datatype's constructors do not have; a hypothesis
-# that is not one of membership; the names a case may not take; the goal at a hole of a case;
-# and the versions before 8, which do not read the script.
+# Check member-cases in proof profiles 8 and 12, including branch scope, the hypotheses
+# specialized at each constructor, and replay in a client of the library.
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 export LEAN_NUM_THREADS="${LEAN_NUM_THREADS:-4}"
@@ -29,6 +26,11 @@ BYTES = ('(typed (forall ((b Bytes.Bytes member)) '
 # whose second has two fields.
 EVENT = ('(typed (forall ((e Requests.Event member)) '
          '(equal (case e ((Requests.start v & as) 0) ((Requests.resume s r) 0)) 0)))')
+SELECTED = '''(typed (forall ((e Requests.Event member) (a T) (b T) (y T))
+  (implies (start (equal (case e ((Requests.start v & as) a) ((Requests.resume s r) b)) y))
+           (resume (equal (case e ((Requests.start v & as) b) ((Requests.resume s r) a)) y))
+           (kept (equal y 0))
+           (equal a 0))))'''
 
 def document(statement, script, version=8):
     return (f'(proofs {version} (program library) (import Trees.proofs.geb)\n'
@@ -47,6 +49,16 @@ with tempfile.TemporaryDirectory() as tmp:
     run('prove', members, cert)
     run('replay', members, cert)
     run('replay', manifest, members, cert)
+
+    optional = root / 'Optional.proofs.geb'
+    run('prove', optional, cert)
+    run('replay', optional, cert)
+    run('replay', manifest, optional, cert)
+    # The same branch cannot use the hypothesis about the original option.
+    original = root / 'Original.proofs.geb'
+    original.write_text(optional.read_text().replace('(member value)', 'member'))
+    _, err = run('prove', original, plain, ok=False)
+    assert 'the script of the theorem option-of-or-else does not prove it' in err, err
 
     # A client that names the library as a layer proves the library's document against its own
     # program, and its own theorem by cases on a member of the library's datatype.
@@ -129,6 +141,19 @@ with tempfile.TemporaryDirectory() as tmp:
                    'leaves the hole ?start open')
     assert '(v T)' in err and '(as (List T))' in err, err
     unproved(EVENT, '(member-cases member e lambek (v) (reduce full) (s r) (reduce full))')
+
+    # Both the remaining-children case and the fixed-arity case need their own specialized
+    # hypothesis and the unselected hypothesis. Select the names in reverse declaration order.
+    script = ('(member-cases (member resume start) e lambek '
+              '(v & as) (reduce-hypotheses full (start) (reduce full start kept)) '
+              '(s r) (reduce-hypotheses full (resume) (reduce full resume kept)))')
+    doc.write_text(document(SELECTED, script, version=12))
+    run('prove', doc, plain)
+    run('replay', doc, plain)
+    unproved(SELECTED, script, unread, version=11)
+    for names in ['()', '(member)', '(member member)', '(member start start)',
+                  '(member missing)', '(member (start))']:
+        unproved(SELECTED, script.replace('(member resume start)', names), unread, version=12)
 
 print('test-proof-members: the case analysis of a member of a datatype proved, replayed and '
       'rejected')

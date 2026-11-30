@@ -239,6 +239,10 @@ def kwDefinition : List Char := "definition".toList
 /-- The head of the form naming a document's program, {lit}`program`. -/
 def kwProgram : List Char := "program".toList
 
+/-- Whether an atom names a supported proof profile at or above the given version. -/
+def proofVersionFrom (first : ℕ) (atom : Option (List Char)) : Bool :=
+  (List.range' first (13 - first)).any fun v ↦ atom == some (toString v).toList
+
 /-- The atoms of the forms {lit}`(HEAD ATOM)` of a given head among those of a proof document's
 form {lit}`(proofs V …)`, or what rejects them: such a form in a document of a version before 2,
 which reads none. -/
@@ -250,10 +254,7 @@ def headerAtoms (head : List Char) (d : Doc) : Except String (List String) :=
       | [_, p] => if headIs head c && p.children.isEmpty then p.label.2.map String.ofList else none
       | _ => none
     let version := root.children[1]?.bind (·.label.2)
-    if atoms.isEmpty || version == some ['2'] || version == some ['3'] ||
-        version == some ['4'] || version == some ['5'] || version == some ['6'] ||
-        version == some ['7'] || version == some ['8'] || version == some ['9'] ||
-        version == some ['1', '0'] || version == some ['1', '1'] then .ok atoms
+    if atoms.isEmpty || proofVersionFrom 2 version then .ok atoms
     else .error s!"a document of a version before 2 has no form ({String.ofList head} …)"
   | none => .ok []
 
@@ -322,8 +323,8 @@ connectives' rules before every theorem, and version 4 the rules of every connec
 them, the declarations of the definitions the development declares. Version 5 preserves formula
 conclusions in their declarations and gives them companions equating them with truth, and
 versions 6 through 9 save what version 5 does. Version 10 inserts the arithmetic prefix and its
-readiness declaration before the declarations of the source, and version 11 saves what version 10
-does. -/
+readiness declaration before the declarations of the source, and versions 11 and 12 save the
+same declarations. -/
 def formatOf (version : Tree) : Tree :=
   nameTree (match version.label with
     | 0 => "geb-proof/v1"
@@ -337,7 +338,8 @@ def formatOf (version : Tree) : Tree :=
     | 8 => "geb-proof/v9"
     | 9 => "geb-proof/v10"
     | 10 => "geb-proof/v11"
-    | _ => "geb-proof/v12").toList
+    | 11 => "geb-proof/v12"
+    | _ => "geb-proof/v13").toList
 
 /-! ## Failures and obligations -/
 

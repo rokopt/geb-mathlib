@@ -1,0 +1,17 @@
+; Copyright (c) 2026 Terence Rokop. All rights reserved.
+; Released under Apache 2.0 license as described in the file LICENSE.
+; Authors: Terence Rokop
+
+(proofs 12 (program library) (import Trees.proofs.geb)
+  ; Replacing a present value by the result of {geb}`Optional.orElse` preserves the option,
+  ; whatever default was supplied.
+  (theorem option-of-or-else
+    (typed
+      (forall ((m (Optional.Option T) member) (d T) (y T))
+        (implies (value (equal (Optional.orElse T d m) y))
+          (equal m
+            (case m ((Optional.none T) (Optional.none T))
+              ((Optional.some T x) (Optional.some T y)))))))
+    (by
+      (member-cases (member value) m lambek () (reduce full) (x)
+        (reduce-hypothesis value field full (lambek) (reduce full field))))))
