@@ -3957,6 +3957,10 @@ import-direction rules above are enforced by
   with its closed normal form cut in as a hypothesis, so that the fold
   selects its case before the cases are reduced, and the reduction resumes
   from that form; `GebTests/Prototypes/FreeTopos/Lazy.lean` tests it.
+  Version 12 adds `(member-cases (h h₁ …) x LEMMA (FIELD …) SCRIPT …)`.
+  Each constructor branch can use the selected hypotheses about `x` at
+  that constructor. `library/Optional.proofs.geb` uses this form to
+  rebuild an option with the value returned by `Optional.orElse`.
   The executable
   `geb-author` compiles manifest programs, checks tree-valued examples,
   proves theorems about a program's definitions, in a context of variables

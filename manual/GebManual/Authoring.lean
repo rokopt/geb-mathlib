@@ -90,7 +90,7 @@ program after it by `transport`
 
 # The proof-source profile
 
-A proof document is `(proofs V THEOREM…)`, its version `V` a numeral from `0` through `11`,
+A proof document is `(proofs V THEOREM…)`, its version `V` a numeral from `0` through `12`,
 with one or more theorems of distinct names, each
 `(theorem NAME STATEMENT (by SCRIPT))`.
 Version `9` adds `(machine FUEL RULE…)` for equations. The environment machine reduces both
@@ -112,6 +112,8 @@ datum, cuts in their equation as a hypothesis, which the rules then include, so 
 selects its case before its cases are reduced. It then joins the sides' normal forms. A
 conditional whose test a hypothesis decides is thus reduced without reducing the branch it does
 not select (`Geb.FreeTopos.Tactics.byLazy`).
+Version `12` lets `member-cases` specialize additional named hypotheses at each constructor
+({ref "member-cases"}[The case analysis of a member of a datatype]).
 Version `1` reads:
 
 ```
@@ -175,8 +177,8 @@ cites no theorem, so its certificate saves no companion and has the format
 writes `geb-proof/v2`, version `2` `geb-proof/v3`, version `3`
 `geb-proof/v4`, version `4` `geb-proof/v5`, version `5` `geb-proof/v6`,
 version `6` `geb-proof/v7`, version `7` `geb-proof/v8`, version `8`
-`geb-proof/v9`, version `9` `geb-proof/v10`, version `10` `geb-proof/v11` and version `11`
-`geb-proof/v12`. An unknown or unbound
+`geb-proof/v9`, version `9` `geb-proof/v10`, version `10` `geb-proof/v11`, version `11`
+`geb-proof/v12` and version `12` `geb-proof/v13`. An unknown or unbound
 name, a name declared twice,
 a malformed form, an unsupported version, a false equation or an
 unsuccessful search is rejected. Failure of a bounded search does not establish that the
@@ -1179,8 +1181,20 @@ reduction computes on. The name `h` there names the normal form of the
 hypothesis at that tree, the hypothesis itself being no longer named: the
 equation of the tree of label 1 with itself where every field is a tree,
 and otherwise what the recognizer's tests of the fields that are members of
-datatypes reduce to. A hypothesis other than `h` that mentions `x` still
-states what it stated of `x`, which the goal no longer mentions.
+datatypes reduce to.
+
+From version `12`, a script can select additional hypotheses by name.
+
+```
+SCRIPT ::= … | (member-cases (h h₁ …) x LEMMA CASE…)
+```
+
+The first name is the membership hypothesis. Each further name selects a
+distinct hypothesis. The script reverts these hypotheses before splitting
+`x`. In each constructor's case it introduces them in the listed order.
+Each name then refers to its hypothesis with the constructor's tree
+substituted for `x`. Unlisted hypotheses keep their original bindings.
+The single-name form specializes only the membership hypothesis.
 
 The tactic is `Geb.FreeTopos.Tactics.byMemberCases`
 (`Geb/Prototypes/FreeTopos/Tactics/Members.lean`), written in Geb as
@@ -1239,6 +1253,13 @@ of its bytes, by the one case `(& cs)` of the constructor of `Bytes.Bytes`.
 A case of fields cites `lambek`: the case analysis the statement writes
 takes a field as a child of the tree, which the translation rebuilds from
 its unfolding.
+
+`library/Optional.proofs.geb` proves `option-of-or-else` with
+`(member-cases (member value) m lambek …)`. Its hypothesis `value` says
+that `Optional.orElse T d m` equals `y`. In the `some x` case, reducing
+the specialized hypothesis with `lambek` gives `x = y`, which proves
+that rebuilding the option with `y` preserves it. In the `none` case
+the goal holds by reduction alone.
 
 ```
 lake exe geb-author prove library/Members.proofs.geb /tmp/members.cert

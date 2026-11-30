@@ -104,7 +104,7 @@ with tempfile.TemporaryDirectory(prefix='geb-author-test-') as directory:
         run('replay', manifest, proofs, certificate, ok=False)
 
     reject_proof(original_proofs.replace('Pair.left', 'Pair.missing'))
-    reject_proof(original_proofs.replace('(proofs 1', '(proofs 12'))
+    reject_proof(original_proofs.replace('(proofs 1', '(proofs 13'))
     reject_proof(original_proofs.replace('(by (normalize 64))', '(by (unknown 64))'))
 
     # Machine steps replay from the certificate, including after the unfolding bound,

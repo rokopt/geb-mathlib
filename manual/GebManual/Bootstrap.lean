@@ -466,11 +466,11 @@ of a datatype is proved by cases on a member's constructor, a tactic of
 the prover written in Geb and a script of version 8 of the proof profile
 ({ref "member-cases"}[The case analysis of a member of a datatype]), by
 which the library proves that an optional value, a failure of a request
-and a request are each rebuilt from their case analyses. The tactic
-carries the one hypothesis of membership through the
-case analysis; a goal with further hypotheses about the member waits on a
-script that reverts them with it, which the tactic's parts compose
-({name}`Geb.FreeTopos.Tactics.byRevert`). The first deduction of the
+and a request are each rebuilt from their case analyses. In proof profile
+12, `member-cases` also reverts selected hypotheses about the member and
+introduces them at each constructor. The `some` case of `option-of-or-else`
+in `library/Optional.proofs.geb` uses the resulting equation about its
+field. The first deduction of the
 datatype language's soundness, at an atom, is ported from its Lean driver,
 and its certificate replays from Geb source
 ({ref "datatype-atom"}[The soundness of the datatype language at an atom]).
