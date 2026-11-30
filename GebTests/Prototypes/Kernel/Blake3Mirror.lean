@@ -519,7 +519,7 @@ abbrev Bs (bs : List UInt8) : List Tree := bs.map Bt
 @[simp] theorem mul_leaf (a b : ℕ) : Const.mul (leaf a) (leaf b) = leaf (a * b) := rfl
 
 /-- The children of a node. -/
-@[simp] theorem children_mk (l : ℕ) (cs : List Tree) : Const.children (mk l cs) = cs :=
+theorem children_mk (l : ℕ) (cs : List Tree) : Const.children (mk l cs) = cs :=
   RoseTree.children_node l cs
 
 /-- A byte raised by a number of bits at most 24 is below {lit}`2^32`. -/
@@ -796,7 +796,7 @@ theorem repeat_zipIdx {β σ : Type} (E : σ → List Tree) (L : List β) (d : �
 @[simp] theorem sub_leaf (a b : ℕ) : Const.sub (leaf a) (leaf b) = leaf (a - b) := rfl
 
 /-- The children of a node over bytes' leaves. -/
-@[simp] theorem children_Bn (bs : List UInt8) : Const.children (Bn bs) = Bs bs :=
+theorem children_Bn (bs : List UInt8) : Const.children (Bn bs) = Bs bs :=
   RoseTree.children_node 0 _
 
 /-- The mirror's element of nodes over bytes' leaves at a position. -/
@@ -837,7 +837,7 @@ theorem chunkOutput_eq (counter : ℕ) (chunk : List UInt8) :
 def Sn (cv : List UInt32) : Tree := RoseTree.node 0 (Ws cv)
 
 /-- The children of a node over words' leaves. -/
-@[simp] theorem children_Sn (cv : List UInt32) : Const.children (Sn cv) = Ws cv :=
+theorem children_Sn (cv : List UInt32) : Const.children (Sn cv) = Ws cv :=
   RoseTree.children_node 0 _
 
 /-- Iterations of two steps, the first at encoded states computing the encoding of the second. -/
