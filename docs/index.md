@@ -4295,11 +4295,13 @@ import-direction rules above are enforced by
   subterm whose type is not the one its form requires, with the two types
   before their erasure, and each hole with the type required of it and the
   variables bound around it.
-  `geb-author suggest MANIFEST BUDGET` tries local variables of that type,
-  using one choice for every occurrence of a named hole. It reports edits
+  `geb-author suggest MANIFEST BUDGET` tries local variables of that type
+  and visible datatype constructors with local variables for their fields,
+  using one filling for every occurrence of a named hole. It reports edits
   after compiling the complete assignment and checking the source examples.
   `scripts/tests/test-fillings.sh` recovers both branches of
-  `Optional.orElse` from the library's examples.
+  `Optional.orElse` and both constructor results of `Lists.nth` from the
+  library's examples.
   The compiler's stages find a name in a trie over the digits of its
   characters (`bootstrap/trie.geb`): the elaboration of modules holds its
   names in tries, and the typing and the reading check each form against
