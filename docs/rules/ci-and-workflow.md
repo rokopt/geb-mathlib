@@ -345,6 +345,13 @@ permits an axiom so declared only where the modules of
 `GebMeta.evaluationAxiomModules` declare it, and `#print axioms` lists it
 for every declaration that depends on it.
 
+Each new datatype development includes a replay of its certificate in
+`Certified/` against the theorems it continues from. The datatype
+search reads its generated table with the base reader. When that reader
+accepts the table, the replay supplies the proof check. When a table
+requires conversion steps, the search decodes and checks it with the
+conversion checker before writing it.
+
 The developments of the datatype language's soundness are read from
 their certificates in one module, `Certified/DatatypeDeclarations.lean`,
 with the lists of the declarations each continues from. A module that

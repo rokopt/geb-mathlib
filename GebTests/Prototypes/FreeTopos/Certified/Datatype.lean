@@ -52,6 +52,25 @@ namespace GebTests.Prototypes.FreeTopos.Certified.Datatype
 
 open Geb Geb.FreeTopos GebTests.Prototypes.FreeTopos.Datatypes
 
+/-- Generate a single equation of the terminal element with itself using the supplied proof. -/
+private def storeProof (d : Internal.ConvDeriv) : Except String (List Stored.Cert) :=
+  certifyFound ⟨[], [], 0⟩ [] #[] "example"
+    [("unit", fun _ _ ↦ some (⟨0, [], [], Internal.Term.eq .star .star⟩, d))]
+
+-- A missing hypothesis is encodable by the base reader and rejected at replay.
+#guard (do
+  let [c] ← (storeProof (Internal.Logic.cnd (.hyp 0))).toOption | none
+  let ds ← Stored.declsOfNats c.table
+  pure (Internal.checkAfter ⟨[], [], 0⟩ [] ds)) == some false
+
+-- A conversion step citing a missing theorem is rejected during generation.
+#guard (storeProof (RoseTree.node (.applyMatch 0 []) [])) matches
+  .error "the lemma unit does not check"
+
+-- A conversion step reducing the left side to the right side checks during generation.
+#guard (storeProof (Internal.Logic.cnd .join
+  [RoseTree.node (.eval [] 8 .full) [], Internal.Logic.cnd .refl])) matches .ok [_]
+
 set_option doc.verso false in
 /-- The developments check in the extended program and the last declaration states the soundness
 at an atom, as Lean's evaluator decides. -/

@@ -1583,7 +1583,7 @@ def listDev3 (P : Prog) (S : Defs) (T : Defs3) : List Step :=
     [relTProdE P S T, projCase P S T false, projCase P S T true, pairCase P S T, letCase P S T]
 
 /-- The development of the soundness at a list, after the base's and the atom's declarations,
-stored as the certificate {lit}`datatype-list`, each declaration checked as it is stored. -/
+stored as the certificate {lit}`datatype-list`. -/
 def listCertificates (P : Prog) (S : Defs) (T : Defs3) (before : List Internal.Thm) :
     Except String (List Stored.Cert) := do
   let some dev := baseDev3 P S T | throw "the base is not stated"

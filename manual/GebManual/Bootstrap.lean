@@ -482,8 +482,8 @@ a document that imports its predecessor. The section on the atom gives what the 
 found of the proof runner's costs, a companion's default normal form and
 the preparation of a script's rules among them. For the bulk port,
 {ref "searches-remaining"}[The searches' remaining time] gives the cost
-of rule selection, matching and traversal in `datatype-app` and the cost
-of checking its declarations when storing them.
+of rule selection, matching and traversal in `datatype-app` and the time
+saved by replaying its declarations in the certificate tests alone.
 The proof-hole checker is now in Geb. The editor's display of datatype
 holes is a separate task. Integrate changes to each
 committed artifact one at a time. A structured rejection from the
@@ -10099,12 +10099,10 @@ remains of them, and the constraints each of them carries.
    development that evaluates at literals proves the rebuildings and the
    equations, and records their readiness, before its first step of
    evaluation, and its steps name the index of the first equation. The
-   certificates are those the searches write (`generate` in
-   `GebTests/Prototypes/FreeTopos/StoredWriter.lean`), each checked by
-   the conversion checker as it is stored, and checked by the modules of
-   `GebTests/Prototypes/FreeTopos/Certified/`, whose statements are
-   axioms the evaluator decides (the modules of
-   `GebMeta.evaluationAxiomModules`): at the provers' bound a
+   searches write the certificates (`generate` in
+   `GebTests/Prototypes/FreeTopos/StoredWriter.lean`). The modules of
+   `GebTests/Prototypes/FreeTopos/Certified/` check them by axioms decided
+   by the evaluator (`GebMeta.evaluationAxiomModules`). At the provers' bound a
    certificate holds no step, and the modules read it as a derivation
    and check it by the base checker, whose check of a derivation takes
    less than the conversion checker's
