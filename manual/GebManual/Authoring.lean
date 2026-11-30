@@ -90,7 +90,7 @@ program after it by `transport`
 
 # The proof-source profile
 
-A proof document is `(proofs V THEOREM…)`, its version `V` a numeral from `0` through `10`,
+A proof document is `(proofs V THEOREM…)`, its version `V` a numeral from `0` through `11`,
 with one or more theorems of distinct names, each
 `(theorem NAME STATEMENT (by SCRIPT))`.
 Version `9` adds `(machine FUEL RULE…)` for equations. The environment machine reduces both
@@ -105,6 +105,13 @@ Version `10` adds `(literals)`. For example,
 evaluates the labels of the two leaves and proves their product by a literal step.
 The certificate contains the proofs of the arithmetic equations and their readiness declaration
 after the connectives' rules. Replay checks that prefix before the first user theorem.
+Version `11` adds `(lazy FUEL RULE…)` for equations. Up to `FUEL` times for each side, it
+reduces the side, from the form last reached, to its weak head normal form, normalizes the datum
+of the fold that form is blocked on, and, where that normal form is closed and differs from the
+datum, cuts in their equation as a hypothesis, which the rules then include, so that the fold
+selects its case before its cases are reduced. It then joins the sides' normal forms. A
+conditional whose test a hypothesis decides is thus reduced without reducing the branch it does
+not select (`Geb.FreeTopos.Tactics.byLazy`).
 Version `1` reads:
 
 ```
@@ -168,7 +175,8 @@ cites no theorem, so its certificate saves no companion and has the format
 writes `geb-proof/v2`, version `2` `geb-proof/v3`, version `3`
 `geb-proof/v4`, version `4` `geb-proof/v5`, version `5` `geb-proof/v6`,
 version `6` `geb-proof/v7`, version `7` `geb-proof/v8`, version `8`
-`geb-proof/v9`, version `9` `geb-proof/v10` and version `10` `geb-proof/v11`. An unknown or unbound
+`geb-proof/v9`, version `9` `geb-proof/v10`, version `10` `geb-proof/v11` and version `11`
+`geb-proof/v12`. An unknown or unbound
 name, a name declared twice,
 a malformed form, an unsupported version, a false equation or an
 unsuccessful search is rejected. Failure of a bounded search does not establish that the

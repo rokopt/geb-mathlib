@@ -3950,6 +3950,13 @@ import-direction rules above are enforced by
   Version 10 adds `(literals)`. The Lean and Geb `Tactics.byLiterals`
   tactics evaluate closed arithmetic inside a term. The certificate records
   the proved bit equations before the first literal step.
+  Version 11 adds `(lazy FUEL RULE…)`. The Lean and Geb `Tactics.byLazy`
+  tactics reduce each side lazily, as `lazyNf` of
+  `GebTests/Prototypes/FreeTopos/DatatypeApply.lean` does: a side's weak
+  head normal form blocked on the datum of a fold has the datum's equation
+  with its closed normal form cut in as a hypothesis, so that the fold
+  selects its case before the cases are reduced, and the reduction resumes
+  from that form; `GebTests/Prototypes/FreeTopos/Lazy.lean` tests it.
   The executable
   `geb-author` compiles manifest programs, checks tree-valued examples,
   proves theorems about a program's definitions, in a context of variables

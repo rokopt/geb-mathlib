@@ -10063,6 +10063,13 @@ remains of them, and the constraints each of them carries.
    arithmetic expression and lifts steps at subterms through the base checker's congruences,
    including a step at the label of a leaf. The development proves the rebuildings and the bit
    equations, then records readiness at the first equation before the script's certificate.
+   The `lazy` script of proof profile 11 selects {name}`Geb.FreeTopos.Tactics.byLazy`, which
+   reduces each side lazily ({name}`Geb.FreeTopos.Tactics.lazyRed`): it reduces the side to its
+   weak head normal form, and where that form is a fold blocked on a datum whose normal form is
+   closed and differs from it, it cuts in their equation, proved by reducing the datum, as a
+   hypothesis that rewrites the datum, so that the fold selects its case before the cases are
+   reduced, and resumes from that form. The right side is reduced under the left side's cuts,
+   and the two reductions are joined where they reach one normal form.
 4. The stored certificates: their encoding and their measurement
    complete, and the certificates kept at derivations.
    `GebTests/Prototypes/FreeTopos/Stored.lean` encodes terms, the rules

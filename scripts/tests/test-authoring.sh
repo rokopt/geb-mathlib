@@ -104,7 +104,7 @@ with tempfile.TemporaryDirectory(prefix='geb-author-test-') as directory:
         run('replay', manifest, proofs, certificate, ok=False)
 
     reject_proof(original_proofs.replace('Pair.left', 'Pair.missing'))
-    reject_proof(original_proofs.replace('(proofs 1', '(proofs 11'))
+    reject_proof(original_proofs.replace('(proofs 1', '(proofs 12'))
     reject_proof(original_proofs.replace('(by (normalize 64))', '(by (unknown 64))'))
 
     # Machine steps replay from the certificate, including after the unfolding bound,
@@ -190,6 +190,21 @@ open Geb Geb.Kernel
     for old, new in [('225', '224'), ('proofs 10', 'proofs 9'), ('(literals)', '(literals 0)')]:
         literal.write_text(lit_text.replace(old, new))
         run('prove', literal, moved, ok=False)
+
+    # Lazy reduction proves an equation by a hypothesis and replays; it needs version 11 and a fuel.
+    lazy = root / 'Lazy.proofs.geb'
+    lazy_cert = root / 'lazy.cert'
+    lazy_text = '''(proofs 11 (program pair)
+      (theorem lazy-hyp (forall ((x T) (y T))
+        (implies (same (equal x y)) (equal (Pair.first x y) y))) (by (lazy 8 same))))
+'''
+    lazy.write_text(lazy_text)
+    run('prove', lazy, lazy_cert)
+    run('replay', lazy, lazy_cert)
+    for old, new in [('proofs 11', 'proofs 10'), ('(lazy 8 same)', '(lazy same)'),
+                     ('(same (equal x y))', '(same (equal x (quote (0))))')]:
+        lazy.write_text(lazy_text.replace(old, new))
+        run('prove', lazy, moved, ok=False)
 
     reject_proof('(proofs 0)')
     reject_proof(original_proofs + '\n(proofs 0)')

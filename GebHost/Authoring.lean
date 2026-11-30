@@ -253,7 +253,7 @@ def headerAtoms (head : List Char) (d : Doc) : Except String (List String) :=
     if atoms.isEmpty || version == some ['2'] || version == some ['3'] ||
         version == some ['4'] || version == some ['5'] || version == some ['6'] ||
         version == some ['7'] || version == some ['8'] || version == some ['9'] ||
-        version == some ['1', '0'] then .ok atoms
+        version == some ['1', '0'] || version == some ['1', '1'] then .ok atoms
     else .error s!"a document of a version before 2 has no form ({String.ofList head} …)"
   | none => .ok []
 
@@ -322,7 +322,8 @@ connectives' rules before every theorem, and version 4 the rules of every connec
 them, the declarations of the definitions the development declares. Version 5 preserves formula
 conclusions in their declarations and gives them companions equating them with truth, and
 versions 6 through 9 save what version 5 does. Version 10 inserts the arithmetic prefix and its
-readiness declaration before the declarations of the source. -/
+readiness declaration before the declarations of the source, and version 11 saves what version 10
+does. -/
 def formatOf (version : Tree) : Tree :=
   nameTree (match version.label with
     | 0 => "geb-proof/v1"
@@ -335,7 +336,8 @@ def formatOf (version : Tree) : Tree :=
     | 7 => "geb-proof/v8"
     | 8 => "geb-proof/v9"
     | 9 => "geb-proof/v10"
-    | _ => "geb-proof/v11").toList
+    | 10 => "geb-proof/v11"
+    | _ => "geb-proof/v12").toList
 
 /-! ## Failures and obligations -/
 

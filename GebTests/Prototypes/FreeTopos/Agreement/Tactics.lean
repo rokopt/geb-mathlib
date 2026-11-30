@@ -317,6 +317,106 @@ theorem byLiterals_eq (G : Internal.Globals) (E : Array Internal.Entry) (n bound
       intro _ _ x
       exact congrArg (fun z ↦ encOpt (some z)) (literalRewrite_eq j x)
 
+/-- Iterations of two steps, the first at encoded states computing the encoding of the second. -/
+theorem repeat_enc {α β : Type} (e : β → α) {f : α → α} {g : β → β}
+    (h : ∀ b, f (e b) = e (g b)) (n : ℕ) (b : β) : Nat.repeat f n (e b) = e (Nat.repeat g n b) :=
+  Nat.rec rfl (fun _ ih ↦ by rw [Nat.repeat, ih, h]; rfl) n
+
+/-- The encoding of the state of the search for a blocked datum. -/
+def encBlocked (b : Term × Option Term) : Tree × Tree := (encTerm b.1, encOpt (b.2.map encTerm))
+
+/-- The mirror's step of the search for a blocked datum. -/
+theorem blockedStep_eq (b : Term × Option Term) :
+    (fun (x1 : Tree × Tree) ↦
+      if («Prelude.isSome» x1.2).label ≠ 0 then («Language.mStar», x1.2)
+      else
+        let x2 := x1.1
+        if («Prelude.and» (Const.eq (Const.label x2) (leaf 6))
+            («Base.not» («Base.isEmpty» («Language.mArgs» x2)))).label ≠ 0 then
+          («Language.mArg» x2 (leaf 0), «Prelude.none»)
+        else if («Language.mIs» (leaf 3) (leaf 1) x2).label ≠ 0 then
+          («Language.mArg» x2 (leaf 0), «Prelude.none»)
+        else if («Language.mIs» (leaf 4) (leaf 1) x2).label ≠ 0 then
+          («Language.mArg» x2 (leaf 0), «Prelude.none»)
+        else if («Language.mIs» (leaf 9) (leaf 3) x2).label ≠ 0 then
+          («Language.mStar», «Prelude.some» («Language.mArg» x2 (leaf 2)))
+        else if («Language.mIs» (leaf 8) (leaf 3) x2).label ≠ 0 then
+          («Language.mStar», «Prelude.some» («Language.mArg» x2 (leaf 2)))
+        else («Language.mStar», «Prelude.none»)) (encBlocked b) =
+      encBlocked (Tactics.blockedStep b) := by
+  obtain ⟨s, o⟩ := b
+  cases o with
+  | some X => simp [encBlocked, Tactics.blockedStep]
+  | none =>
+    obtain ⟨l, cs, rfl⟩ : ∃ l cs, s = RoseTree.node l cs :=
+      ⟨s.label, s.children, (RoseTree.node_label_children s).symm⟩
+    cases l <;> rcases cs with _ | ⟨a, _ | ⟨b, _ | ⟨c, _ | ⟨d, cs⟩⟩⟩⟩ <;>
+      simp [encBlocked, Tactics.blockedStep, labelData, none_eq, some_eq]
+
+/-- The mirror finds the same datum a weak head normal form is blocked on. -/
+theorem blockedDatum_eq (t : Term) :
+    «Tactics.blockedDatum» (encTerm t) = encOpt ((Tactics.blockedDatum t).map encTerm) := by
+  unfold «Tactics.blockedDatum» Tactics.blockedDatum
+  simp only [template, iter_leaf]
+  rw [show ((encTerm t, «Prelude.none») : Tree × Tree) = encBlocked (t, none) from rfl,
+    repeat_enc encBlocked (g := Tactics.blockedStep) blockedStep_eq]
+  simp only [encBlocked]
+
+/-- The mirror's test that a hypothesis is an equation of two distinct terms. -/
+theorem eqRuleTest_eq (φ : Term) :
+    («Prelude.and» («Language.mIs» (leaf 12) (leaf 2) (encTerm φ))
+      («Base.not» (Const.equal («Language.mArg» (encTerm φ) (leaf 0))
+        («Language.mArg» (encTerm φ) (leaf 1))))).label ≠ 0 ↔
+      ((Internal.eqParts φ).bind fun (p : Term × Term) ↦
+        if p.1 == p.2 then none else some ()).isSome := by
+  obtain ⟨l, cs, rfl⟩ : ∃ l cs, φ = RoseTree.node l cs :=
+    ⟨φ.label, φ.children, (RoseTree.node_label_children φ).symm⟩
+  cases l <;> rcases cs with _ | ⟨a, _ | ⟨b, _ | ⟨c, cs⟩⟩⟩ <;>
+    simp [Internal.eqParts, labelData, «Prelude.and», «Base.not»]
+  split <;> simp_all
+
+/-- The mirror's rules of the hypotheses' equations. -/
+theorem eqRules_rel (Φ : List Term) :
+    List.Forall₂ RRel («Tactics.eqRules» (Φ.map encTerm)) (Tactics.eqRules Φ) := by
+  simp only [«Tactics.eqRules», template, range_eq, length_eq, List.length_map, foldr_eq,
+    List.foldr_map, Tactics.eqRules]
+  have key : ∀ L : List ℕ, (∀ i ∈ L, i < Φ.length) →
+      List.Forall₂ RRel
+        (L.foldr (fun i acc ↦
+          if («Prelude.and»
+              («Language.mIs» (leaf 12) (leaf 2) («Prelude.at» (Φ.map encTerm) (leaf i)))
+              («Base.not» (Const.equal
+                («Language.mArg» («Prelude.at» (Φ.map encTerm) (leaf i)) (leaf 0))
+                («Language.mArg» («Prelude.at» (Φ.map encTerm) (leaf i)) (leaf 1))))).label ≠ 0
+          then «Tactics.hypRule» (leaf i) :: acc else acc) [])
+        (L.filterMap fun i ↦ (Φ[i]?).bind fun ψ ↦ (Internal.eqParts ψ).bind fun (t, u) ↦
+          if t == u then none else some (NormRule.hyp i)) := by
+    refine List.rec (fun _ ↦ .nil) (fun i L ih hL ↦ ?_)
+    have hi : i < Φ.length := hL i List.mem_cons_self
+    have ih' := ih fun j hj ↦ hL j (List.mem_cons_of_mem _ hj)
+    have hat : «Prelude.at» (Φ.map encTerm) (leaf i) = encTerm Φ[i] := by
+      simp [at_eq, List.getD_eq_getElem?_getD, hi]
+    rw [List.foldr_cons, List.filterMap_cons]
+    simp only [hat, List.getElem?_eq_getElem hi, Option.bind_some]
+    have ht := eqRuleTest_eq Φ[i]
+    rcases hp : Internal.eqParts Φ[i] with _ | ⟨a, b⟩
+    · simp only [hp, Option.bind_none, Option.isSome_none, Bool.false_eq_true, iff_false] at ht
+      simp only [Option.bind_none]
+      split
+      · contradiction
+      · exact ih'
+    · simp only [hp, Option.bind_some] at ht ⊢
+      by_cases hab : (a == b) = true
+      · simp only [hab, ↓reduceIte, Option.isSome_none, Bool.false_eq_true, iff_false] at ht ⊢
+        split
+        · contradiction
+        · exact ih'
+      · simp only [hab, Bool.false_eq_true, ↓reduceIte, Option.isSome_some, iff_true] at ht ⊢
+        split
+        · exact .cons rfl ih'
+        · contradiction
+  exact key _ fun i hi ↦ List.mem_range.mp hi
+
 /-- The mirror's rules of the hypotheses below a number. -/
 theorem hypRules_rel (k : ℕ) :
     List.Forall₂ RRel («Tactics.hypRules» (leaf k))
@@ -341,6 +441,143 @@ theorem normH_eq (G : Internal.Globals) (E : Array Internal.Entry)
       (Tactics.normH G E rs) := fun Γ Φ t u ↦ by
   simp only [«Tactics.normH», template, Tactics.normH, length_eq, List.length_map, appendNR_eq]
   exact byNormW_eq G E 0 _ _ (List.rel_append (hypRules_rel Φ.length) hrs) 1024 Γ Φ t u
+
+/-- The encoding of an equation cut in with its proof. -/
+def encCut (c : Term × ConvDeriv) : Tree := RoseTree.node 0 [encTerm c.1, encConv c.2]
+
+/-- The encoding of the state of a lazy reduction, a failed one's with the status two. -/
+def encLS : Option Tactics.LazyState → List Tree × Tree × Tree × List Tree × Tree
+  | none => ([], leaf 0, leaf 0, [], leaf 2)
+  | some (Φ, t, d, cs, b) =>
+    (Φ.map encTerm, encTerm t, encConv d, cs.map encCut, leaf (if b then 1 else 0))
+
+/-- The mirror's test that a term's normal form is itself. -/
+theorem lazySame_eq (X X' : Term) : decide (encTerm X' = encTerm X) = (X' == X) :=
+  Bool.eq_iff_iff.mpr (by simp only [decide_eq_true_eq, beq_iff_eq, encTerm_inj.eq_iff])
+
+/-- The mirror's test that a term mentions a variable of a context. -/
+theorem lazyOpen_eq (X' : Term) (k : ℕ) :
+    «Base.anyT» (fun x ↦ Const.lt (leaf 0) («Prover.uses» (encTerm X') x))
+        ((List.range k).map leaf) =
+      ofBool ((List.range k).any fun i ↦ decide (Internal.uses X' i > 0)) := by
+  rw [anyT_eq _ (fun x ↦ decide (0 < Internal.uses X' x.label)) _ ?_, List.any_map]
+  · rfl
+  intro x hx
+  obtain ⟨i, -, rfl⟩ := List.mem_map.mp hx
+  rw [uses_eq, lt_leaf]
+  rfl
+
+/-- The mirror's step of a lazy reduction, at related rules. -/
+theorem lazyStep_eq (G : Internal.Globals) (E : Array Internal.Entry) (n : ℕ)
+    (rs' : List Tree) (rs : List NormRule) (hrs : List.Forall₂ RRel rs' rs) (Γ : List Tree)
+    (s : Option Tactics.LazyState) :
+    «Tactics.lazyStep» (encGlobals G) (E.toList.map encEntry) (leaf n) rs' Γ (encLS s) =
+      encLS (s.bind (Tactics.lazyStep G E n rs Γ)) := by
+  rcases s with _ | ⟨Φ, t, d, cs, _ | _⟩
+  · simp [«Tactics.lazyStep», template, encLS]
+  · have hR := List.rel_append hrs (eqRules_rel Φ)
+    have hE : ∀ (m : Internal.Depth) (x : Term), «Prover.eval» (encGlobals G)
+        (E.toList.map encEntry) (leaf n) (rs' ++ «Tactics.eqRules» (Φ.map encTerm)) (leaf 4096)
+        (leaf (encDepth m)) Γ (Φ.map encTerm) (encTerm x) =
+        encOpt ((Internal.evalC G E n (rs ++ Tactics.eqRules Φ) 4096 m Γ Φ x).map encTCB) :=
+      fun m x ↦ evalC_eq G E n _ _ hR 4096 m Γ Φ x
+    have hE0 := hE .head
+    have hE3 := hE .full
+    simp only [encDepth] at hE0 hE3
+    simp only [«Tactics.lazyStep», template, encLS, appendNR_eq, Option.bind_some,
+      Tactics.lazyStep]
+    simp only [hE0]
+    rcases Internal.evalC G E n (rs ++ Tactics.eqRules Φ) 4096 .head Γ Φ t with
+      _ | ⟨w, dw, bw⟩
+    · mirror_simp [encLS, lt_self_iff_false, decide_false]
+      tac_simp [encLS]
+    · mirror_simp [encLS, lt_self_iff_false, decide_false]
+      tac_simp [blockedDatum_eq]
+      rcases Tactics.blockedDatum w with _ | X
+      · mirror_simp [encLS]
+        tac_simp [encLS]
+      · mirror_simp [encLS, hE3]
+        rcases Internal.evalC G E n (rs ++ Tactics.eqRules Φ) 4096 .full Γ Φ X with
+          _ | ⟨X', dX, bX⟩
+        · mirror_simp [encLS]
+        · mirror_simp [encLS]
+          tac_simp [encLS, lazyOpen_eq]
+          have hb : ∀ b : Bool, ((ofBool b).label != 0) = b := fun b ↦ by cases b <;> rfl
+          simp only [encTerm_inj.eq_iff, ← beq_eq_decide, hb]
+          split <;> simp [encCut, encConv_node, convData, ruleData]
+  · simp [«Tactics.lazyStep», template, encLS, Tactics.lazyStep]
+
+/-- The encoding of the result of a lazy reduction, a failed one's with the status two. -/
+def encLR : Option (List Term × Term × ConvDeriv × List (Term × ConvDeriv)) →
+    List Tree × Tree × Tree × List Tree × Tree
+  | none => ([], leaf 0, leaf 0, [], leaf 2)
+  | some (Φ, r, d, cs) => (Φ.map encTerm, encTerm r, encConv d, cs.map encCut, leaf 0)
+
+/-- The mirror's lazy reduction, at related rules. -/
+theorem lazyRed_eq (G : Internal.Globals) (E : Array Internal.Entry) (n : ℕ)
+    (rs' : List Tree) (rs : List NormRule) (hrs : List.Forall₂ RRel rs' rs) (Γ : List Tree)
+    (fuel : ℕ) (Φ : List Term) (t : Term) :
+    «Tactics.lazyRed» (encGlobals G) (E.toList.map encEntry) (leaf n) rs' Γ (leaf fuel)
+        (Φ.map encTerm) (encTerm t) = encLR (Tactics.lazyRed G E n rs Γ fuel Φ t) := by
+  simp only [«Tactics.lazyRed», template, iter_leaf, Tactics.lazyRed]
+  rw [show ((Φ.map encTerm, encTerm t, «Prover.dNode» (leaf 0) [] [], [], leaf 0) :
+      List Tree × Tree × Tree × List Tree × Tree) =
+      encLS (some (Φ, t, RoseTree.node .refl [], [], false)) by
+        simp [encLS, encConv_node, convData, ruleData, «Prover.dNode», «Language.mNode»]]
+  simp only [repeat_enc encLS (g := (·.bind (Tactics.lazyStep G E n rs Γ)))
+    (lazyStep_eq G E n rs' rs hrs Γ)]
+  obtain ⟨S, hS⟩ : ∃ S, Nat.repeat (fun x ↦ x.bind (Tactics.lazyStep G E n rs Γ)) fuel
+      (some (Φ, t, RoseTree.node .refl [], [], false)) = S := ⟨_, rfl⟩
+  simp only [hS]
+  rcases S with _ | ⟨Φ', w, dw, cs, b⟩
+  · mirror_simp [encLS, encLR]
+    simp
+  · have hE := evalC_eq G E n _ _ (List.rel_append hrs (eqRules_rel Φ')) 4096 .full Γ Φ' w
+    simp only [encDepth] at hE
+    have hb : ¬1 < (if b = true then 1 else 0) := by split <;> omega
+    simp only [encLS, encLR, appendNR_eq, lt_leaf, hb, decide_false, Option.bind_some]
+    rw [hE]
+    rcases Internal.evalC G E n (rs ++ Tactics.eqRules Φ') 4096 .full Γ Φ' w with
+      _ | ⟨r, dr, br⟩
+    · mirror_simp [encLR]
+      tac_simp [encLR]
+    · mirror_simp [encLR]
+      tac_simp [encLR]
+
+/-- The mirror's derivation under the cuts of equations with their proofs. -/
+theorem cutAll_eq (cs : List (Term × ConvDeriv)) (d : ConvDeriv) :
+    «Tactics.cutAll» (cs.map encCut) (encConv d) = encConv (Tactics.cutAll cs d) := by
+  simp only [«Tactics.cutAll», template, foldr_eq, Tactics.cutAll]
+  exact cs.rec rfl fun c cs ih ↦ by
+    simp only [List.map_cons, List.foldr_cons, ih]
+    tac_simp [encCut]
+    rfl
+
+/-- The mirror's proof by the lazy reductions of the sides, at related rules. -/
+theorem byLazy_eq (G : Internal.Globals) (E : Array Internal.Entry) (n : ℕ)
+    (rs' : List Tree) (rs : List NormRule) (hrs : List.Forall₂ RRel rs' rs) (fuel : ℕ) :
+    PRel («Tactics.byLazy» (encGlobals G) (E.toList.map encEntry) (leaf n) rs' (leaf fuel))
+      (Tactics.byLazy G E n rs fuel) := fun Γ Φ t u ↦ by
+  simp only [«Tactics.byLazy», template, Tactics.byLazy]
+  rw [lazyRed_eq G E n rs' rs hrs]
+  obtain ⟨A, hA⟩ : ∃ A, Tactics.lazyRed G E n rs Γ fuel Φ t = A := ⟨_, rfl⟩
+  simp only [hA]
+  rcases A with _ | ⟨Φt, r, dt, ct⟩
+  · mirror_simp [encLR]
+    simp [none_eq]
+  · mirror_simp [encLR]
+    rw [lazyRed_eq G E n rs' rs hrs]
+    obtain ⟨B, hB⟩ : ∃ B, Tactics.lazyRed G E n rs Γ fuel Φt u = B := ⟨_, rfl⟩
+    simp only [hB]
+    rcases B with _ | ⟨Φu, r', du, cu⟩
+    · mirror_simp [encLR, hB]
+      simp [hB, none_eq]
+    · mirror_simp [encLR, hB]
+      tac_simp []
+      rw [show RoseTree.node 18 [RoseTree.node 0 [], encConv dt, encConv du] =
+          encConv (RoseTree.node .join [dt, du]) by simp [encConv_node, convData, ruleData],
+        ← List.map_append, cutAll_eq]
+      by_cases h : r = r' <;> simp [h, hB]
 
 /-! Proofs by induction and case analysis. -/
 

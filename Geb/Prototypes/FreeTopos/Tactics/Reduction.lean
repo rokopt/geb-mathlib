@@ -25,6 +25,11 @@ compose them.
   and at the weak normal form.
 * {lit}`byNF` — the proof of an equation by the proof of the equation of its sides' normal forms.
 * {lit}`normH` — the proof by normalization with the hypotheses as rewriting rules.
+* {lit}`blockedDatum`, {lit}`eqRules` — the datum a weak head normal form is blocked on, and the
+  rewriting rules of the hypotheses' equations.
+* {lit}`lazyRed` — the lazy reduction of a term, which decides first the data its weak head
+  normal forms are blocked on, cutting in their equations with their normal forms.
+* {lit}`byLazy` — the proof of an equation by the lazy reductions of its sides.
 * {lit}`apps` — the application of a term to arguments.
 
 ## Tags
@@ -98,6 +103,81 @@ def byLiterals (G : Internal.Globals) (E : Array Entry) (n bound : ℕ) (ready :
       let (v, d, _) := literalRewrite j t
       let (w, e, _) := literalRewrite j u
       if v = w then some (.node .join [d, e]) else none
+
+/-- A step of the search for the datum a weak head normal form is blocked on: below an
+application's function or a projection's pair, and at a fold of lists or of natural numbers, its
+datum, found. -/
+def blockedStep (r : Term × Option Term) : Term × Option Term := match r with
+  | (_, some X) => (Term.star, some X)
+  | (t, none) => match t.label, t.children with
+    | .app, f :: _ => (f, none)
+    | .fst, [p] => (p, none)
+    | .snd, [p] => (p, none)
+    | .listRec, [_, _, X] => (Term.star, some X)
+    | .natRec, [_, _, X] => (Term.star, some X)
+    | _, _ => (Term.star, none)
+
+/-- The datum a term's weak head normal form is blocked on: below the applications' functions and
+the projections, the datum of a fold of lists or of natural numbers. -/
+def blockedDatum (t : Term) : Option Term := (Nat.repeat blockedStep 64 (t, none)).2
+
+/-- The rewriting rules of the equations among the hypotheses, but those of a term with itself,
+which would rewrite it to itself without end. -/
+def eqRules (Φ : List Term) : List NormRule :=
+  (List.range Φ.length).filterMap fun i ↦
+    (Φ[i]?).bind fun ψ ↦ (Internal.eqParts ψ).bind fun (t, u) ↦
+      if t == u then none else some (.hyp i)
+
+/-- The state of a lazy reduction: the hypotheses, the term reached, its reduction from the term
+reduced, the equations cut in with their proofs, the first first, and whether the reduction is
+stuck. -/
+abbrev LazyState : Type := List Term × Term × ConvDeriv × List (Term × ConvDeriv) × Bool
+
+/-- A step of a lazy reduction: the term reached is reduced to its weak head normal form, and
+where that form is blocked on a datum whose normal form is closed and differs from it, their
+equation, proved by reducing the datum, is cut in after the hypotheses, which rewrites the datum
+where the next step reaches it; otherwise the reduction is stuck. -/
+def lazyStep (G : Internal.Globals) (E : Array Entry) (n : ℕ) (rs : List NormRule)
+    (Γ : List Tree) (s : LazyState) : Option LazyState :=
+  let (Φ, t, dt, cs, stuck) := s
+  if stuck then some s else do
+    let rules := rs ++ eqRules Φ
+    let (w, dw, _) ← Internal.evalC G E n rules 4096 .head Γ Φ t
+    let dw := RoseTree.node .trans [dt, dw]
+    match blockedDatum w with
+    | none => some (Φ, w, dw, cs, true)
+    | some X => do
+      let (X', dX, _) ← Internal.evalC G E n rules 4096 .full Γ Φ X
+      if X' == X || (List.range Γ.length).any (fun i ↦ Internal.uses X' i > 0) then
+        some (Φ, w, dw, cs, true)
+      else
+        some (Φ ++ [Term.eq X X'], w, dw,
+          cs ++ [(Term.eq X X', RoseTree.node .join [dX, RoseTree.node .refl []])], false)
+
+/-- The lazy reduction of a term under hypotheses, to a number of steps ({name}`lazyStep`),
+resumed each time from the weak head normal form reached, then completed to the normal form:
+the hypotheses with the equations cut in, the normal form, its reduction from the term, and the
+equations cut in with their proofs. -/
+def lazyRed (G : Internal.Globals) (E : Array Entry) (n : ℕ) (rs : List NormRule)
+    (Γ : List Tree) (fuel : ℕ) (Φ : List Term) (t : Term) :
+    Option (List Term × Term × ConvDeriv × List (Term × ConvDeriv)) :=
+  (Nat.repeat (·.bind (lazyStep G E n rs Γ)) fuel (some (Φ, t, RoseTree.node .refl [], [], false))
+    ).bind fun (Φ', w, dw, cs, _) ↦ do
+      let (r, dr, _) ← Internal.evalC G E n (rs ++ eqRules Φ') 4096 .full Γ Φ' w
+      pure (Φ', r, RoseTree.node .trans [dw, dr], cs)
+
+/-- A derivation under the cuts of equations with their proofs, the first outermost. -/
+def cutAll (cs : List (Term × ConvDeriv)) (d : ConvDeriv) : ConvDeriv :=
+  cs.foldr (fun c d ↦ RoseTree.node (.cut c.1) [c.2, d]) d
+
+/-- The proof of an equation by the lazy reductions of its sides ({name}`lazyRed`), the right
+side's under the equations the left side's cuts in, where they reach one normal form: the join
+of the reductions under the cuts of both. -/
+def byLazy (G : Internal.Globals) (E : Array Entry) (n : ℕ) (rs : List NormRule) (fuel : ℕ) :
+    Internal.Prover := fun Γ Φ t u ↦ do
+  let (Φt, r, dt, ct) ← lazyRed G E n rs Γ fuel Φ t
+  let (_, r', du, cu) ← lazyRed G E n rs Γ fuel Φt u
+  if r == r' then some (cutAll (ct ++ cu) (RoseTree.node .join [dt, du])) else none
 
 /-- The proof by normalization, weak head normal forms first, with the hypotheses as rewriting
 rules before the rules given. -/

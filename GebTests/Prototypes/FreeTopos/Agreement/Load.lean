@@ -751,6 +751,7 @@ kernel_rfl metalogic_g1352 : metalogic.globals[1352]? = some metalogic.g1352
 kernel_rfl metalogic_g1353 : metalogic.globals[1353]? = some metalogic.g1353
 kernel_rfl metalogic_g1354 : metalogic.globals[1354]? = some metalogic.g1354
 kernel_rfl metalogic_g1362 : metalogic.globals[1362]? = some metalogic.g1362
+kernel_rfl metalogic_g1368 : metalogic.globals[1368]? = some metalogic.g1368
 
 /-- The type of a tactic from three numbers and a prover. -/
 def revertByTy : Tree := [tT, tT, tT, proverTy].foldr tArrow proverTy
@@ -1173,6 +1174,18 @@ theorem metalogic_byLiterals :
       infer_lams proverTy _ [tT, tList tT, tT, tT, tList tT] h)
     metalogic.«Tactics.byLiterals_heq»))
 
+/-- The type of the tactic that proves an equation by lazy reduction. -/
+def lazyProverTy : Tree :=
+  [tT, tList tT, tT, rulesTy, tT].foldr tArrow proverTy
+
+/-- The loaded lazy-reduction tactic is the mirror's tactic at its type. -/
+theorem metalogic_byLazy :
+    metalogic.globals[1368]? = some (⟨lazyProverTy, «Tactics.byLazy»⟩ : Glob) :=
+  metalogic_g1368.trans (congrArg some (glob_ext
+    ((infer_of_loadStep metalogic.step1368).elim fun _ h ↦
+      infer_lams proverTy _ [tT, tList tT, tT, rulesTy, tT] h)
+    metalogic.«Tactics.byLazy_heq»))
+
 /-- The type of a computation of the combinator prover: from the scope and the state to the optional
 value with the state. -/
 def pmTy : Tree := tArrow tT (tArrow tT tT)
@@ -1213,27 +1226,27 @@ def listIndPMTy : Tree := [tList tT, tT, tT, tT, tT].foldr tArrow pmTy
 /-- The type of the rules of a library's indices. -/
 def libRulesTy : Tree := [tT].foldr tArrow (tList tT)
 
-kernel_rfl metalogic_g1532 : metalogic.globals[1532]? = some metalogic.g1532
-kernel_rfl metalogic_g1598 : metalogic.globals[1598]? = some metalogic.g1598
-kernel_rfl metalogic_g1608 : metalogic.globals[1608]? = some metalogic.g1608
-kernel_rfl metalogic_g1610 : metalogic.globals[1610]? = some metalogic.g1610
-kernel_rfl metalogic_g1613 : metalogic.globals[1613]? = some metalogic.g1613
+kernel_rfl metalogic_g1538 : metalogic.globals[1538]? = some metalogic.g1538
+kernel_rfl metalogic_g1604 : metalogic.globals[1604]? = some metalogic.g1604
+kernel_rfl metalogic_g1614 : metalogic.globals[1614]? = some metalogic.g1614
 kernel_rfl metalogic_g1616 : metalogic.globals[1616]? = some metalogic.g1616
+kernel_rfl metalogic_g1619 : metalogic.globals[1619]? = some metalogic.g1619
 kernel_rfl metalogic_g1622 : metalogic.globals[1622]? = some metalogic.g1622
-kernel_rfl metalogic_g1623 : metalogic.globals[1623]? = some metalogic.g1623
-kernel_rfl metalogic_g1625 : metalogic.globals[1625]? = some metalogic.g1625
+kernel_rfl metalogic_g1628 : metalogic.globals[1628]? = some metalogic.g1628
+kernel_rfl metalogic_g1629 : metalogic.globals[1629]? = some metalogic.g1629
 kernel_rfl metalogic_g1631 : metalogic.globals[1631]? = some metalogic.g1631
-kernel_rfl metalogic_g1632 : metalogic.globals[1632]? = some metalogic.g1632
-kernel_rfl metalogic_g1633 : metalogic.globals[1633]? = some metalogic.g1633
-kernel_rfl metalogic_g1657 : metalogic.globals[1657]? = some metalogic.g1657
-kernel_rfl metalogic_g1661 : metalogic.globals[1661]? = some metalogic.g1661
+kernel_rfl metalogic_g1637 : metalogic.globals[1637]? = some metalogic.g1637
+kernel_rfl metalogic_g1638 : metalogic.globals[1638]? = some metalogic.g1638
+kernel_rfl metalogic_g1639 : metalogic.globals[1639]? = some metalogic.g1639
+kernel_rfl metalogic_g1663 : metalogic.globals[1663]? = some metalogic.g1663
+kernel_rfl metalogic_g1667 : metalogic.globals[1667]? = some metalogic.g1667
 
 set_option maxRecDepth 100000 in
 /-- The program's global is the mirror's the typing of a term, at its type. -/
 theorem metalogic_typeTerm :
-    metalogic.globals[1532]? = some (⟨termPMTy, «Combinator.typeTerm»⟩ : Glob) :=
-  metalogic_g1532.trans (congrArg some (glob_ext
-    ((infer_of_loadStep metalogic.step1532).elim fun _ h ↦
+    metalogic.globals[1538]? = some (⟨termPMTy, «Combinator.typeTerm»⟩ : Glob) :=
+  metalogic_g1538.trans (congrArg some (glob_ext
+    ((infer_of_loadStep metalogic.step1538).elim fun _ h ↦
       infer_lams pmTy _ [tT] h)
     metalogic.«Combinator.typeTerm_heq»))
 
@@ -1241,9 +1254,9 @@ set_option maxRecDepth 100000 in
 /-- The program's global is the mirror's normal form of a term under rules, at its
 type. -/
 theorem metalogic_pNormalize :
-    metalogic.globals[1598]? = some (⟨rulesPMTy, «Combinator.pNormalize»⟩ : Glob) :=
-  metalogic_g1598.trans (congrArg some (glob_ext
-    ((infer_of_loadStep metalogic.step1598).elim fun _ h ↦
+    metalogic.globals[1604]? = some (⟨rulesPMTy, «Combinator.pNormalize»⟩ : Glob) :=
+  metalogic_g1604.trans (congrArg some (glob_ext
+    ((infer_of_loadStep metalogic.step1604).elim fun _ h ↦
       infer_lams pmTy _ [tList tT, tT] h)
     metalogic.«Combinator.pNormalize_heq»))
 
@@ -1251,9 +1264,9 @@ set_option maxRecDepth 100000 in
 /-- The program's global is the mirror's instance of a source's sequent at terms, at
 its type. -/
 theorem metalogic_pInst :
-    metalogic.globals[1608]? = some (⟨instPMTy, «Combinator.pInst»⟩ : Glob) :=
-  metalogic_g1608.trans (congrArg some (glob_ext
-    ((infer_of_loadStep metalogic.step1608).elim fun _ h ↦
+    metalogic.globals[1614]? = some (⟨instPMTy, «Combinator.pInst»⟩ : Glob) :=
+  metalogic_g1614.trans (congrArg some (glob_ext
+    ((infer_of_loadStep metalogic.step1614).elim fun _ h ↦
       infer_lams pmTy _ [tT, tList tT] h)
     metalogic.«Combinator.pInst_heq»))
 
@@ -1261,18 +1274,18 @@ set_option maxRecDepth 100000 in
 /-- The program's global is the mirror's expansion of an arrow into a product, at its
 type. -/
 theorem metalogic_etaExpand :
-    metalogic.globals[1610]? = some (⟨termPMTy, «Combinator.etaExpand»⟩ : Glob) :=
-  metalogic_g1610.trans (congrArg some (glob_ext
-    ((infer_of_loadStep metalogic.step1610).elim fun _ h ↦
+    metalogic.globals[1616]? = some (⟨termPMTy, «Combinator.etaExpand»⟩ : Glob) :=
+  metalogic_g1616.trans (congrArg some (glob_ext
+    ((infer_of_loadStep metalogic.step1616).elim fun _ h ↦
       infer_lams pmTy _ [tT] h)
     metalogic.«Combinator.etaExpand_heq»))
 
 set_option maxRecDepth 100000 in
 /-- The program's global is the mirror's rule unfolding a definition, at its type. -/
 theorem metalogic_deltaRule :
-    metalogic.globals[1613]? = some (⟨treeFnTy, «Combinator.deltaRule»⟩ : Glob) :=
-  metalogic_g1613.trans (congrArg some (glob_ext
-    ((infer_of_loadStep metalogic.step1613).elim fun _ h ↦
+    metalogic.globals[1619]? = some (⟨treeFnTy, «Combinator.deltaRule»⟩ : Glob) :=
+  metalogic_g1619.trans (congrArg some (glob_ext
+    ((infer_of_loadStep metalogic.step1619).elim fun _ h ↦
       infer_lams tT _ [tT] h)
     metalogic.«Combinator.deltaRule_heq»))
 
@@ -1280,9 +1293,9 @@ set_option maxRecDepth 100000 in
 /-- The program's global is the mirror's proof of an equation by normalization, at its
 type. -/
 theorem metalogic_pByNorm :
-    metalogic.globals[1616]? = some (⟨rulesPMTy, «Combinator.pByNorm»⟩ : Glob) :=
-  metalogic_g1616.trans (congrArg some (glob_ext
-    ((infer_of_loadStep metalogic.step1616).elim fun _ h ↦
+    metalogic.globals[1622]? = some (⟨rulesPMTy, «Combinator.pByNorm»⟩ : Glob) :=
+  metalogic_g1622.trans (congrArg some (glob_ext
+    ((infer_of_loadStep metalogic.step1622).elim fun _ h ↦
       infer_lams pmTy _ [tList tT, tT] h)
     metalogic.«Combinator.pByNorm_heq»))
 
@@ -1290,9 +1303,9 @@ set_option maxRecDepth 100000 in
 /-- The program's global is the mirror's proof of a sequent added to a development, at
 its type. -/
 theorem metalogic_proveSeq :
-    metalogic.globals[1622]? = some (⟨proveSeqTy, «Combinator.proveSeq»⟩ : Glob) :=
-  metalogic_g1622.trans (congrArg some (glob_ext
-    ((infer_of_loadStep metalogic.step1622).elim fun _ h ↦
+    metalogic.globals[1628]? = some (⟨proveSeqTy, «Combinator.proveSeq»⟩ : Glob) :=
+  metalogic_g1628.trans (congrArg some (glob_ext
+    ((infer_of_loadStep metalogic.step1628).elim fun _ h ↦
       infer_lams tT _ [tT, pmTy, tList tT, tT, tList tT] h)
     metalogic.«Combinator.proveSeq_heq»))
 
@@ -1300,9 +1313,9 @@ set_option maxRecDepth 100000 in
 /-- The program's global is the mirror's normalization of a theorem's left side, added
 to a development, at its type. -/
 theorem metalogic_normalizeThm :
-    metalogic.globals[1623]? = some (⟨normalizeThmTy, «Combinator.normalizeThm»⟩ : Glob) :=
-  metalogic_g1623.trans (congrArg some (glob_ext
-    ((infer_of_loadStep metalogic.step1623).elim fun _ h ↦
+    metalogic.globals[1629]? = some (⟨normalizeThmTy, «Combinator.normalizeThm»⟩ : Glob) :=
+  metalogic_g1629.trans (congrArg some (glob_ext
+    ((infer_of_loadStep metalogic.step1629).elim fun _ h ↦
       infer_lams tT _ [tList tT, tT, tList tT, tT, tList tT] h)
     metalogic.«Combinator.normalizeThm_heq»))
 
@@ -1310,9 +1323,9 @@ set_option maxRecDepth 100000 in
 /-- The program's global is the mirror's instance of a source's sequent, its
 hypotheses proved by normalization, at its type. -/
 theorem metalogic_instBy :
-    metalogic.globals[1625]? = some (⟨instByTy, «Combinator.instBy»⟩ : Glob) :=
-  metalogic_g1625.trans (congrArg some (glob_ext
-    ((infer_of_loadStep metalogic.step1625).elim fun _ h ↦
+    metalogic.globals[1631]? = some (⟨instByTy, «Combinator.instBy»⟩ : Glob) :=
+  metalogic_g1631.trans (congrArg some (glob_ext
+    ((infer_of_loadStep metalogic.step1631).elim fun _ h ↦
       infer_lams pmTy _ [tList tT, tT, tList tT] h)
     metalogic.«Combinator.instBy_heq»))
 
@@ -1320,9 +1333,9 @@ set_option maxRecDepth 100000 in
 /-- The program's global is the mirror's proof by induction on the natural numbers
 object, at its type. -/
 theorem metalogic_byNatInduction :
-    metalogic.globals[1631]? = some (⟨natIndPMTy, «Combinator.byNatInduction»⟩ : Glob) :=
-  metalogic_g1631.trans (congrArg some (glob_ext
-    ((infer_of_loadStep metalogic.step1631).elim fun _ h ↦
+    metalogic.globals[1637]? = some (⟨natIndPMTy, «Combinator.byNatInduction»⟩ : Glob) :=
+  metalogic_g1637.trans (congrArg some (glob_ext
+    ((infer_of_loadStep metalogic.step1637).elim fun _ h ↦
       infer_lams pmTy _ [tList tT, tT, tT, tT] h)
     metalogic.«Combinator.byNatInduction_heq»))
 
@@ -1330,9 +1343,9 @@ set_option maxRecDepth 100000 in
 /-- The program's global is the mirror's proof by induction on a list object, at its
 type. -/
 theorem metalogic_byListInduction :
-    metalogic.globals[1632]? = some (⟨listIndPMTy, «Combinator.byListInduction»⟩ : Glob) :=
-  metalogic_g1632.trans (congrArg some (glob_ext
-    ((infer_of_loadStep metalogic.step1632).elim fun _ h ↦
+    metalogic.globals[1638]? = some (⟨listIndPMTy, «Combinator.byListInduction»⟩ : Glob) :=
+  metalogic_g1638.trans (congrArg some (glob_ext
+    ((infer_of_loadStep metalogic.step1638).elim fun _ h ↦
       infer_lams pmTy _ [tList tT, tT, tT, tT, tT] h)
     metalogic.«Combinator.byListInduction_heq»))
 
@@ -1340,10 +1353,10 @@ set_option maxRecDepth 100000 in
 /-- The program's global is the mirror's proof by induction on a list object with a
 parameter, at its type. -/
 theorem metalogic_byListParamInduction :
-    metalogic.globals[1633]? =
+    metalogic.globals[1639]? =
       some (⟨listIndPMTy, «Combinator.byListParamInduction»⟩ : Glob) :=
-  metalogic_g1633.trans (congrArg some (glob_ext
-    ((infer_of_loadStep metalogic.step1633).elim fun _ h ↦
+  metalogic_g1639.trans (congrArg some (glob_ext
+    ((infer_of_loadStep metalogic.step1639).elim fun _ h ↦
       infer_lams pmTy _ [tList tT, tT, tT, tT, tT] h)
     metalogic.«Combinator.byListParamInduction_heq»))
 
@@ -1358,18 +1371,18 @@ set_option maxRecDepth 100000 in
 /-- The program's global is the mirror's library of derived equations and its
 development, at its type. -/
 theorem metalogic_libraryWith :
-    metalogic.globals[1657]? = some (⟨treeFnTy, «Combinator.libraryWith»⟩ : Glob) :=
-  metalogic_g1657.trans (congrArg some (glob_eq_mk
-    ((infer_of_loadStep metalogic.step1657).elim fun _ h ↦ infer_lams tT _ [tT] h)
+    metalogic.globals[1663]? = some (⟨treeFnTy, «Combinator.libraryWith»⟩ : Glob) :=
+  metalogic_g1663.trans (congrArg some (glob_eq_mk
+    ((infer_of_loadStep metalogic.step1663).elim fun _ h ↦ infer_lams tT _ [tT] h)
     metalogic.«Combinator.libraryWith_heq»))
 
 set_option maxRecDepth 100000 in
 /-- The program's global is the mirror's rules of the axioms and of the library's
 derived equations, at its type. -/
 theorem metalogic_libRules :
-    metalogic.globals[1661]? = some (⟨libRulesTy, «Combinator.libRules»⟩ : Glob) :=
-  metalogic_g1661.trans (congrArg some (glob_ext
-    ((infer_of_loadStep metalogic.step1661).elim fun _ h ↦
+    metalogic.globals[1667]? = some (⟨libRulesTy, «Combinator.libRules»⟩ : Glob) :=
+  metalogic_g1667.trans (congrArg some (glob_ext
+    ((infer_of_loadStep metalogic.step1667).elim fun _ h ↦
       infer_lams (tList tT) _ [tT] h)
     metalogic.«Combinator.libRules_heq»))
 
@@ -1384,16 +1397,16 @@ definitions, an S-expression and the names in scope to an optional term. -/
 def readBackTy : Tree := [tList tT, tT, tList tT].foldr tArrow tT
 
 -- the reader's resolution of what the printer prints and the partial printer are the program's
-kernel_rfl metalogic_g1779 : metalogic.globals[1779]? = some metalogic.g1779
-kernel_rfl metalogic_g1789 : metalogic.globals[1789]? = some metalogic.g1789
+kernel_rfl metalogic_g1785 : metalogic.globals[1785]? = some metalogic.g1785
+kernel_rfl metalogic_g1795 : metalogic.globals[1795]? = some metalogic.g1795
 
 set_option maxRecDepth 100000 in
 /-- The program's global is the mirror's resolution of what the printer writes, at its
 type. -/
 theorem metalogic_readBack :
-    metalogic.globals[1779]? = some (⟨readBackTy, «Printer.readBack»⟩ : Glob) :=
-  metalogic_g1779.trans (congrArg some (glob_ext
-    ((infer_of_loadStep metalogic.step1779).elim fun _ h ↦
+    metalogic.globals[1785]? = some (⟨readBackTy, «Printer.readBack»⟩ : Glob) :=
+  metalogic_g1785.trans (congrArg some (glob_ext
+    ((infer_of_loadStep metalogic.step1785).elim fun _ h ↦
       infer_lams tT _ [tList tT, tT, tList tT] h)
     metalogic.«Printer.readBack_heq»))
 
@@ -1401,9 +1414,9 @@ set_option maxRecDepth 100000 in
 /-- The program's global is the mirror's partial printer of kernel terms, at its
 type. -/
 theorem metalogic_printTermOpt :
-    metalogic.globals[1789]? = some (⟨printTermTy, «Printer.printTermOpt»⟩ : Glob) :=
-  metalogic_g1789.trans (congrArg some (glob_ext
-    ((infer_of_loadStep metalogic.step1789).elim fun _ h ↦
+    metalogic.globals[1795]? = some (⟨printTermTy, «Printer.printTermOpt»⟩ : Glob) :=
+  metalogic_g1795.trans (congrArg some (glob_ext
+    ((infer_of_loadStep metalogic.step1795).elim fun _ h ↦
       infer_lams tT _ [tList tT, tT, tT] h)
     metalogic.«Printer.printTermOpt_heq»))
 
@@ -1414,14 +1427,14 @@ certificate to the optional list of the instances' definitions and decorated typ
 def affineCheckTy : Tree := [tList tT, tT].foldr tArrow tT
 
 -- the check of a certificate is the program's global
-kernel_rfl metalogic_g1857 : metalogic.globals[1857]? = some metalogic.g1857
+kernel_rfl metalogic_g1863 : metalogic.globals[1863]? = some metalogic.g1863
 
 set_option maxRecDepth 100000 in
 /-- The program's global is the mirror's check of a certificate, at its type. -/
 theorem metalogic_affineCheck :
-    metalogic.globals[1857]? = some (⟨affineCheckTy, «Affine.check»⟩ : Glob) :=
-  metalogic_g1857.trans (congrArg some (glob_ext
-    ((infer_of_loadStep metalogic.step1857).elim fun _ h ↦
+    metalogic.globals[1863]? = some (⟨affineCheckTy, «Affine.check»⟩ : Glob) :=
+  metalogic_g1863.trans (congrArg some (glob_ext
+    ((infer_of_loadStep metalogic.step1863).elim fun _ h ↦
       infer_lams tT _ [tList tT, tT] h)
     metalogic.«Affine.check_heq»))
 
@@ -1534,24 +1547,24 @@ def checkSketchTy : Tree := [tT, tList tT, tList tT, tArrow tT tT, tT, tT].foldr
 def certifySketchTy : Tree :=
   [tT, tList tT, tList tT, tT, tT, tArrow tT tT, tT, tT].foldr tArrow tT
 
-kernel_rfl metalogic_g1871 : metalogic.globals[1871]? = some metalogic.g1871
-kernel_rfl metalogic_g2020 : metalogic.globals[2020]? = some metalogic.g2020
+kernel_rfl metalogic_g1877 : metalogic.globals[1877]? = some metalogic.g1877
+kernel_rfl metalogic_g2026 : metalogic.globals[2026]? = some metalogic.g2026
 
 set_option maxRecDepth 100000 in
 /-- The loaded program's sketch checker has the mirror's type and denotation. -/
 theorem metalogic_checkSketch :
-    metalogic.globals[1871]? = some (⟨checkSketchTy, «ProofHoles.checkSketch»⟩ : Glob) :=
-  metalogic_g1871.trans (congrArg some (glob_ext
-    ((infer_of_loadStep metalogic.step1871).elim fun _ h ↦
+    metalogic.globals[1877]? = some (⟨checkSketchTy, «ProofHoles.checkSketch»⟩ : Glob) :=
+  metalogic_g1877.trans (congrArg some (glob_ext
+    ((infer_of_loadStep metalogic.step1877).elim fun _ h ↦
       infer_lams tT _ [tT, tList tT, tList tT, tArrow tT tT, tT, tT] h)
     metalogic.«ProofHoles.checkSketch_heq»))
 
 set_option maxRecDepth 100000 in
 /-- The loaded program's conditional certificate translator has the mirror's type and denotation. -/
 theorem metalogic_certifySketch :
-    metalogic.globals[2020]? = some (⟨certifySketchTy, «HoleCertificates.certify»⟩ : Glob) :=
-  metalogic_g2020.trans (congrArg some (glob_ext
-    ((infer_of_loadStep metalogic.step2020).elim fun _ h ↦
+    metalogic.globals[2026]? = some (⟨certifySketchTy, «HoleCertificates.certify»⟩ : Glob) :=
+  metalogic_g2026.trans (congrArg some (glob_ext
+    ((infer_of_loadStep metalogic.step2026).elim fun _ h ↦
       infer_lams tT _ [tT, tList tT, tList tT, tT, tT, tArrow tT tT, tT, tT] h)
     metalogic.«HoleCertificates.certify_heq»))
 
