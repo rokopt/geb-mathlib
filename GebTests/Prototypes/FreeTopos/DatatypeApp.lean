@@ -161,8 +161,7 @@ def appDev3 (P : Prog) (S : Defs) (T : Defs3) : List Step :=
     [lamCompatC P S T, rawListR P T, lamOneCase P S T]
 
 /-- The development of the soundness at abstractions and applications, after the base's, the
-atom's and the list's declarations, stored as the certificate {lit}`datatype-app`, each
-declaration checked as it is stored. -/
+atom's and the list's declarations, stored as the certificate {lit}`datatype-app`. -/
 def appCertificates (P : Prog) (S : Defs) (T : Defs3) (before : List Internal.Thm) :
     Except String (List Stored.Cert) := do
   let some dev := baseDev3 P S T | throw "the base is not stated"

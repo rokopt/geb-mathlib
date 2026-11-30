@@ -748,8 +748,7 @@ def listNames (P : Prog) (S : Defs) (T : Defs3) : Option (List String) := do
   let dev ← baseDev3 P S T
   pure (dev.map (·.1) ++ (atomDev3 P S T).map (·.1) ++ (listDev3 P S T).map (·.1))
 
-/-- A development after declarations of the given names, stored as the certificate of a name,
-each declaration checked as it is stored and its statement reported as it is proved. -/
+/-- Store a development after the named declarations, reporting each lemma as it is proved. -/
 def certifyAfter (P : Prog) (names : List String) (cert : String) (steps : List Step)
     (before : List Internal.Thm) : Except String (List Stored.Cert) := do
   let E : Array Internal.Entry := (before.map Internal.Entry.language).toArray

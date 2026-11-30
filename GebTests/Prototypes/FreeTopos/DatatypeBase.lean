@@ -1527,29 +1527,26 @@ def checkAfter (G : Internal.Globals) (E : Array Internal.Entry) (names : List S
       Except.error s!"the lemma {nm} does not check{if proves then
         ", its statement not well formed" else ""}") (G, E, [])
 
-/-- A development found after the declarations of the given names, as a certificate of the given
-name: the search's declarations entered in their table, which ends their use before the check, and
-each read back from the table and checked in order. The trees of a search's derivations outgrow
-those the table reads back, in which equal subtrees are one. -/
+/-- Store a development found after the named theorems. The certified modules replay tables
+readable by the base checker. A table using conversion steps is checked here against the
+preceding entries. -/
 def certifyFound (G : Internal.Globals) (names : List String) (E : Array Internal.Entry)
     (cert : String) (steps : List Step) : Except String (List Stored.Cert) := do
   let (_, _, ds) ← developAfter names E steps
-  let count := ds.length
-  let some table := Stored.convDeclsToNats ds
-    | throw s!"{cert}: a declaration is not of a theorem"
-  let some read := Stored.convDeclsOfNats table | throw s!"{cert}: the table does not read"
-  checkAfter G E (steps.map (·.1)) read
-  pure [⟨cert, count, table⟩]
+  let stored ← Stored.convCertOf cert ds
+  if (Stored.declsOfNats stored.table).isNone then
+    let some read := Stored.convDeclsOfNats stored.table | throw s!"{cert}: the table does not read"
+    checkAfter G E (steps.map (·.1)) read
+  pure [stored]
 
-/-- The base development, stored as the certificate {lit}`datatype-base`, each declaration checked
-as it is stored. -/
+/-- The base development, stored as the certificate {lit}`datatype-base`. -/
 def certificates (P : Prog) (S : Defs) (T : Defs3) :
     Except String (List Stored.Cert) := do
   let some dev := baseDev3 P S T | throw "the base is not stated"
   certifyFound P.G [] #[] "datatype-base" dev
 
 /-- The development of the soundness at an atom, after the base development's declarations, stored
-as the certificate {lit}`datatype-atom`, each declaration checked as it is stored. -/
+as the certificate {lit}`datatype-atom`. -/
 def atomCertificates (P : Prog) (S : Defs) (T : Defs3) (base : List Internal.Thm) :
     Except String (List Stored.Cert) := do
   let some dev := baseDev3 P S T | throw "the base is not stated"

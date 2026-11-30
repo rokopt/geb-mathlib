@@ -622,10 +622,9 @@ run; and that of `datatype-app` 10.6 minutes. The certificates they write
 are the committed ones byte for byte. Of the search of `datatype-atom`
 before the third change, 73 in 100 was the renaming of terms, most of it
 the weakening of the hypotheses at the binders the reduction entered.
-Of the search of `datatype-app` after it, about two fifths is the
-inference of types: by the checker, which checks each theorem a search
-finds, at the instances of theorems, and in the reduction's contexts of
-folds.
+In that run of `datatype-app`, about two fifths of the time went to
+type inference at theorem instances during the storage check and in the
+reduction's contexts of folds.
 
 With the parts of types read from their labels, the test of types as a
 fold and the equality of trees decided over the indices of the children
@@ -718,7 +717,7 @@ rewritings of 286 nodes on average at derivations, where a step in
 place of one traverses the whole of the term the derivation rewrites a
 part of. The
 searches of `datatype-atom` and of `datatype-list`, each in turn on
-the same machine, which check each declaration they store, take 29.0
+the same machine with each declaration checked at storage, take 29.0
 and 339 seconds at derivations, 36.4 and 425 with every reduction a
 step, and 35.3 and 408 at the bound of 1024; the search of
 `datatype-list` reaches 2.4 gigabytes of resident memory at derivations
@@ -900,5 +899,7 @@ cost of testing for a hit.
 The independent replay used `checkedAfterIn`, the check in
 `Certified/DatatypeForms.lean`'s `appChecked`. It read the file written with
 the storage check omitted and accepted all eight declarations after the 365
-prerequisite declarations. Whether the searches keep their check at storage is open
-(`TODO.md` § The slow checks among the routine checks).
+prerequisite declarations. The datatype searches therefore leave the proof check to
+the modules of `GebTests/Prototypes/FreeTopos/Certified/` whenever the base checker
+can read the generated table. If the table requires conversion steps, the generator
+reads it with the conversion reader and checks its declarations in order.

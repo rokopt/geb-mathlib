@@ -197,18 +197,9 @@ The searches of the certificates run on every push, in `ci.yml` and in
 `scripts/pre-push.sh` (`docs/rules/ci-and-workflow.md` § Certificates),
 and the checks of `datatype-list` and of the interaction-net compiler's
 graph executions at five nodes are among the tests, so `slow-checks.yml`
-holds the benchmarks alone. The steps that remain:
-
-1. Whether the searches keep their check of each declaration as they
-   store it: every certificate is read and checked by a module of
-   `GebTests/Prototypes/FreeTopos/Certified/`, so that check is no
-   certificate's only one. A development added to the datatype
-   language's soundness
-   (`GebTests/Prototypes/FreeTopos/Datatype*.lean`) is added to those
-   modules with its certificate.
-2. The table of the checks in `manual/GebManual/CheckingCost.lean`
-   refreshed from the next runs of `ci.yml` and `slow-checks.yml` on the
-   hosted runners.
+holds the benchmarks alone. Refresh the table of checks in
+`manual/GebManual/CheckingCost.lean` from the next runs of `ci.yml` and
+`slow-checks.yml` on the hosted runners.
 
 The datatype language's completion adds searches and certificates, so
 the searches' time on every push, which the chapter's section The
