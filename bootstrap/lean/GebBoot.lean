@@ -14373,71 +14373,7 @@ def «Expansion.check» :=
       _root_.GebBoot.«Expansion.start»).1;
     x1
 
-def «Expansion.expandProgram» :=
-  fun (x0 : _root_.List _root_.Geb.Kernel.Tree) =>
-    let x1 : _root_.Geb.Kernel.Tree := (let x1 : _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.node
-                                          (_root_.Geb.Kernel.leaf 2)
-                                          x0;
-                                        if (_root_.GebBoot.«Typing.Tx.member» x1).label ≠ 0 then
-                                          let x2 : _root_.Geb.Kernel.Tree := x1;
-                                          let x3 : _root_.Geb.Kernel.Tree ×
-                                            _root_.List
-                                              _root_.Geb.Kernel.Tree := _root_.GebBoot.«Datatype.expandTyped»
-                                            (let x3 : _root_.Geb.Kernel.Tree := x2;
-                                             if (_root_.Geb.Kernel.Const.eq
-                                               (_root_.Geb.Kernel.Const.label x3)
-                                               (_root_.Geb.Kernel.leaf 2)).label ≠ 0 then
-                                               let x4 : _root_.List
-                                                 _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.children
-                                                 x3;
-                                               let x5 : _root_.List _root_.Geb.Kernel.Tree := x4; x5
-                                             else
-                                               ([] : _root_.List _root_.Geb.Kernel.Tree));
-                                          if ((x3).1).label ≠ 0 then
-                                            let x4 : _root_.Geb.Kernel.Tree := _root_.GebBoot.«Expansion.check»
-                                              (_root_.GebBoot.«Datatype.markersFirst» (x3).2);
-                                            if (_root_.Geb.Kernel.Const.eq
-                                              (_root_.Geb.Kernel.Const.label x4)
-                                              (_root_.Geb.Kernel.leaf 1)).label ≠ 0 then
-                                              let x5 : _root_.List
-                                                _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.children
-                                                x4;
-                                              let _ : _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.lcase
-                                                (α := _root_.Geb.Kernel.Tree)
-                                                (β := _root_.Geb.Kernel.Tree)
-                                                x5
-                                                (_root_.Geb.Kernel.leaf 0)
-                                                (fun (x6 : _root_.Geb.Kernel.Tree)
-                                                   (_ : _root_.List _root_.Geb.Kernel.Tree) =>
-                                                  x6);
-                                              let _ : _root_.List
-                                                _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.lcase
-                                                (α := _root_.Geb.Kernel.Tree)
-                                                (β := _root_.List _root_.Geb.Kernel.Tree)
-                                                x5
-                                                ([] : _root_.List _root_.Geb.Kernel.Tree)
-                                                (fun (_ : _root_.Geb.Kernel.Tree)
-                                                   (x8 : _root_.List _root_.Geb.Kernel.Tree) =>
-                                                  x8);
-                                              _root_.GebBoot.«Prelude.none»
-                                            else
-                                              let _ : _root_.List
-                                                _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.children
-                                                x4;
-                                              _root_.GebBoot.«Prelude.some»
-                                                (_root_.Geb.Kernel.Const.node
-                                                  (_root_.Geb.Kernel.leaf 0)
-                                                  (_root_.Geb.Kernel.Const.children
-                                                    (_root_.GebBoot.«Typing.tList»
-                                                      (_root_.GebBoot.«Datatype.kernelForms»
-                                                        (x3).2))))
-                                          else
-                                            _root_.GebBoot.«Prelude.none»
-                                        else
-                                          _root_.GebBoot.«Prelude.none»);
-    x1
-
-def «Expansion.typeErrorOfForms» :=
+def «Expansion.expandResult» :=
   fun (x0 : _root_.List _root_.Geb.Kernel.Tree) =>
     let x1 : _root_.Geb.Kernel.Tree := (let x1 : _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.node
                                           (_root_.Geb.Kernel.leaf 2)
@@ -14483,18 +14419,46 @@ def «Expansion.typeErrorOfForms» :=
                                                 (fun (_ : _root_.Geb.Kernel.Tree)
                                                    (x8 : _root_.List _root_.Geb.Kernel.Tree) =>
                                                   x8);
-                                              x6
+                                              _root_.Geb.Kernel.Const.node
+                                                (_root_.Geb.Kernel.leaf 6)
+                                                (_root_.GebBoot.«Prelude.single» x6)
                                             else
                                               let _ : _root_.List
                                                 _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.children
                                                 x4;
-                                              _root_.Geb.Kernel.Const.node
-                                                (_root_.Geb.Kernel.leaf 0)
-                                                ([] : _root_.List _root_.Geb.Kernel.Tree)
+                                              _root_.GebBoot.«Prelude.some»
+                                                (_root_.Geb.Kernel.Const.node
+                                                  (_root_.Geb.Kernel.leaf 0)
+                                                  (_root_.Geb.Kernel.Const.children
+                                                    (_root_.GebBoot.«Typing.tList»
+                                                      (_root_.GebBoot.«Datatype.kernelForms»
+                                                        (x3).2))))
                                           else
-                                            _root_.Geb.Kernel.Const.node
-                                              (_root_.Geb.Kernel.leaf 0)
-                                              ([] : _root_.List _root_.Geb.Kernel.Tree)
+                                            _root_.GebBoot.«Prelude.none»
+                                        else
+                                          _root_.GebBoot.«Prelude.none»);
+    x1
+
+def «Expansion.expandProgram» :=
+  fun (x0 : _root_.List _root_.Geb.Kernel.Tree) =>
+    let x1 : _root_.Geb.Kernel.Tree := (let x1 : _root_.Geb.Kernel.Tree := _root_.GebBoot.«Expansion.expandResult»
+                                          x0;
+                                        if (_root_.GebBoot.«Prelude.isSome» x1).label ≠ 0 then
+                                          x1
+                                        else
+                                          _root_.GebBoot.«Prelude.none»);
+    x1
+
+def «Expansion.typeErrorOfForms» :=
+  fun (x0 : _root_.List _root_.Geb.Kernel.Tree) =>
+    let x1 : _root_.Geb.Kernel.Tree := (let x1 : _root_.Geb.Kernel.Tree := _root_.GebBoot.«Expansion.expandResult»
+                                          x0;
+                                        if (_root_.Geb.Kernel.Const.eq
+                                          (_root_.Geb.Kernel.Const.label x1)
+                                          (_root_.Geb.Kernel.leaf 6)).label ≠ 0 then
+                                          _root_.Geb.Kernel.Const.child
+                                            x1
+                                            (_root_.Geb.Kernel.leaf 0)
                                         else
                                           _root_.Geb.Kernel.Const.node
                                             (_root_.Geb.Kernel.leaf 0)
@@ -19001,69 +18965,287 @@ def «Compile.userSource» :=
                 x2)
       x0
 
-def «Compile.readState» :=
+def «Compile.textOffset» :=
+  fun (x0 : _root_.List _root_.Geb.Kernel.Tree) =>
+    ((_root_.Geb.Kernel.Const.foldr
+      (α := _root_.Geb.Kernel.Tree)
+      (β := (_root_.List _root_.Geb.Kernel.Tree × _root_.Geb.Kernel.Tree) ×
+        (_root_.Geb.Kernel.Tree × _root_.Geb.Kernel.Tree))
+      (fun (x1 : _root_.Geb.Kernel.Tree)
+         (x2 : (_root_.List _root_.Geb.Kernel.Tree × _root_.Geb.Kernel.Tree) ×
+           (_root_.Geb.Kernel.Tree × _root_.Geb.Kernel.Tree)) =>
+        let x3 : _root_.Geb.Kernel.Tree := ((x2).2).1;
+        let x4 : _root_.Geb.Kernel.Tree := ((x2).2).2;
+        if (x4).label ≠ 0 then
+          let x5 : _root_.List _root_.Geb.Kernel.Tree ×
+            (_root_.List _root_.Geb.Kernel.Tree ×
+              _root_.Geb.Kernel.Tree) := _root_.GebBoot.«Reader.lexStep»
+            (([] : _root_.List _root_.Geb.Kernel.Tree), (x2).1)
+            x1;
+          let x6 : _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.foldr
+            (α := _root_.Geb.Kernel.Tree)
+            (β := _root_.Geb.Kernel.Tree)
+            (fun (x6 : _root_.Geb.Kernel.Tree) (x7 : _root_.Geb.Kernel.Tree) =>
+              if (_root_.Geb.Kernel.Const.eq
+                x7
+                (_root_.Geb.Kernel.leaf 0)).label ≠ 0 then
+                _root_.Geb.Kernel.leaf 0
+              else
+                if (_root_.Geb.Kernel.Const.eq
+                  (_root_.Geb.Kernel.Const.label x6)
+                  (_root_.Geb.Kernel.leaf 1)).label ≠ 0 then
+                  _root_.Geb.Kernel.Const.add x7 (_root_.Geb.Kernel.leaf 1)
+                else
+                  if (_root_.Geb.Kernel.Const.eq
+                    (_root_.Geb.Kernel.Const.label x6)
+                    (_root_.Geb.Kernel.leaf 2)).label ≠ 0 then
+                    _root_.Geb.Kernel.Const.sub x7 (_root_.Geb.Kernel.leaf 1)
+                  else
+                    x7)
+            x4
+            (x5).1;
+          if (_root_.GebBoot.«Prelude.and»
+            (_root_.Geb.Kernel.Const.lt x1 (_root_.Geb.Kernel.leaf 256))
+            (_root_.GebBoot.«Prelude.and»
+              x6
+              (if (_root_.Geb.Kernel.Const.eq
+                (_root_.Geb.Kernel.Const.label ((x5).2).2)
+                (_root_.Geb.Kernel.leaf 11)).label ≠ 0 then
+                _root_.Geb.Kernel.leaf 0
+              else
+                _root_.Geb.Kernel.leaf 1))).label ≠ 0 then
+            ((x5).2,
+              (_root_.Geb.Kernel.Const.add x3 (_root_.Geb.Kernel.leaf 1), x6))
+          else
+            ((x2).1, (x3, _root_.Geb.Kernel.leaf 0))
+        else
+          x2)
+      ((([] : _root_.List _root_.Geb.Kernel.Tree),
+        _root_.Geb.Kernel.leaf 0),
+        (_root_.Geb.Kernel.leaf 0, _root_.Geb.Kernel.leaf 1))
+      (_root_.GebBoot.«Prelude.reverseIter» x0)).2).1
+
+def «Compile.firstRejected» :=
+  fun (x0 : _root_.List _root_.Geb.Kernel.Tree → _root_.Geb.Kernel.Tree)
+    (x1 : _root_.List _root_.Geb.Kernel.Tree) =>
+    let x2 : _root_.Geb.Kernel.Tree := _root_.GebBoot.«Prelude.length» x1;
+    let x3 : _root_.List
+      _root_.Geb.Kernel.Tree := _root_.GebBoot.«Prelude.reverseIter» x1;
+    (_root_.Geb.Kernel.Const.iter
+      (α := _root_.Geb.Kernel.Tree × _root_.Geb.Kernel.Tree)
+      (fun (x4 : _root_.Geb.Kernel.Tree × _root_.Geb.Kernel.Tree) =>
+        if (_root_.Geb.Kernel.Const.lt (x4).1 (x4).2).label ≠ 0 then
+          let x5 : _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.div
+            (_root_.Geb.Kernel.Const.add (x4).1 (x4).2)
+            (_root_.Geb.Kernel.leaf 2);
+          if (x0
+            (_root_.GebBoot.«Prelude.reverseIter»
+              (_root_.GebBoot.«Prelude.drop»
+                (_root_.Geb.Kernel.Const.sub
+                  x2
+                  (_root_.Geb.Kernel.Const.add x5 (_root_.Geb.Kernel.leaf 1)))
+                x3))).label ≠ 0 then
+            (_root_.Geb.Kernel.Const.add x5 (_root_.Geb.Kernel.leaf 1), (x4).2)
+          else
+            ((x4).1, x5)
+        else
+          x4)
+      (_root_.Geb.Kernel.leaf 0,
+        _root_.Geb.Kernel.Const.sub x2 (_root_.Geb.Kernel.leaf 1))
+      (_root_.Geb.Kernel.Const.add
+        (_root_.Geb.Kernel.leaf 1)
+        (_root_.Geb.Kernel.Const.log2 x2))).1
+
+def «Compile.formName» :=
+  fun (x0 : _root_.Geb.Kernel.Tree) =>
+    let x1 : _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.child
+      x0
+      (_root_.Geb.Kernel.leaf 1);
+    let x2 : _root_.Geb.Kernel.Tree := (if (_root_.GebBoot.«Reader.isAtom»
+      x1).label ≠ 0 then
+      x1
+    else
+      _root_.Geb.Kernel.Const.child x1 (_root_.Geb.Kernel.leaf 0));
+    if (_root_.GebBoot.«Reader.isAtom» x2).label ≠ 0 then
+      _root_.GebBoot.«Reader.nameOf» x2
+    else
+      _root_.Geb.Kernel.leaf 0
+
+def «Compile.expansionError» :=
+  fun (x0 : _root_.List _root_.Geb.Kernel.Tree)
+    (x1 : _root_.Geb.Kernel.Tree) =>
+    let x2 : _root_.Geb.Kernel.Tree := _root_.GebBoot.«Compile.formName»
+      (_root_.GebBoot.«Prelude.at» x0 x1);
+    let x3 : _root_.List
+      _root_.Geb.Kernel.Tree := _root_.GebBoot.«Prelude.drop»
+      (_root_.Geb.Kernel.Const.sub (_root_.GebBoot.«Prelude.length» x0) x1)
+      (_root_.GebBoot.«Prelude.reverseIter» x0);
+    let x4 : _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.foldr
+      (α := _root_.Geb.Kernel.Tree)
+      (β := _root_.Geb.Kernel.Tree)
+      (fun (x4 : _root_.Geb.Kernel.Tree) (x5 : _root_.Geb.Kernel.Tree) =>
+        _root_.Geb.Kernel.Const.add
+          x5
+          (_root_.Geb.Kernel.Const.equal
+            (_root_.GebBoot.«Compile.formName» x4)
+            x2))
+      (_root_.Geb.Kernel.leaf 0)
+      x3;
+    _root_.Geb.Kernel.Const.node
+      (_root_.Geb.Kernel.leaf 5)
+      (x1 :: (x2 :: (_root_.GebBoot.«Prelude.single» x4)))
+
+def «Compile.recognizerError» :=
+  fun (x0 : _root_.List _root_.Geb.Kernel.Tree) =>
+    let x1 : _root_.List
+      _root_.Geb.Kernel.Tree := _root_.GebBoot.«Recognize.markers» x0;
+    _root_.Geb.Kernel.Const.node
+      (_root_.Geb.Kernel.leaf 7)
+      (_root_.GebBoot.«Prelude.single»
+        (_root_.Geb.Kernel.Const.foldr
+          (α := _root_.Geb.Kernel.Tree)
+          (β := _root_.Geb.Kernel.Tree)
+          (fun (x2 : _root_.Geb.Kernel.Tree) (x3 : _root_.Geb.Kernel.Tree) =>
+            if (_root_.GebBoot.«Prelude.isSome»
+              (_root_.GebBoot.«Recognize.recognizersAt» x1 x0 x2)).label ≠ 0 then
+              x3
+            else
+              _root_.GebBoot.«Reader.nameOf»
+                (_root_.Geb.Kernel.Const.child x2 (_root_.Geb.Kernel.leaf 0)))
+          (_root_.Geb.Kernel.leaf 0)
+          x1))
+
+def «Compile.kernelFormsResult» :=
+  fun (x0 : _root_.List _root_.Geb.Kernel.Tree) =>
+    let x1 : _root_.Geb.Kernel.Tree := _root_.GebBoot.«Expansion.expandResult»
+      x0;
+    if (_root_.GebBoot.«Prelude.isSome» x1).label ≠ 0 then
+      let x2 : _root_.List
+        _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.children
+        (_root_.GebBoot.«Prelude.get» x1);
+      let x3 : _root_.Geb.Kernel.Tree := _root_.GebBoot.«Recognize.insertRecognizers»
+        x2;
+      if (_root_.GebBoot.«Prelude.isSome» x3).label ≠ 0 then
+        x3
+      else
+        _root_.GebBoot.«Compile.recognizerError» x2
+    else
+      if (_root_.Geb.Kernel.Const.eq
+        (_root_.Geb.Kernel.Const.label x1)
+        (_root_.Geb.Kernel.leaf 6)).label ≠ 0 then
+        x1
+      else
+        _root_.GebBoot.«Compile.expansionError»
+          x0
+          (_root_.GebBoot.«Compile.firstRejected»
+            (fun (x2 : _root_.List _root_.Geb.Kernel.Tree) =>
+              _root_.Geb.Kernel.Const.label
+                (_root_.GebBoot.«Expansion.expandResult» x2))
+            x0)
+
+def «Compile.frontEnd» :=
   fun (x0 : _root_.Geb.Kernel.Tree) =>
     let x1 : _root_.Geb.Kernel.Tree := _root_.GebBoot.«Reader.readSExps»
       (_root_.Geb.Kernel.Const.children x0);
-    let x2 : _root_.Geb.Kernel.Tree := (if (_root_.GebBoot.«Prelude.and»
-      (_root_.GebBoot.«Prelude.isSome» x1)
-      (_root_.GebBoot.«Compile.userSource»
-        (_root_.GebBoot.«Prelude.get» x1))).label ≠ 0 then
-      _root_.GebBoot.«Modules.expandModules»
-        (_root_.Geb.Kernel.Const.children (_root_.GebBoot.«Prelude.get» x1))
+    if (_root_.GebBoot.«Prelude.isSome» x1).label ≠ 0 then
+      let x2 : _root_.List
+        _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.children
+        (_root_.GebBoot.«Prelude.get» x1);
+      if (_root_.GebBoot.«Compile.userSource»
+        (_root_.GebBoot.«Prelude.get» x1)).label ≠ 0 then
+        let x3 : _root_.Geb.Kernel.Tree := _root_.GebBoot.«Modules.expandModules»
+          x2;
+        if (_root_.GebBoot.«Prelude.isSome» x3).label ≠ 0 then
+          _root_.GebBoot.«Compile.kernelFormsResult»
+            (_root_.Geb.Kernel.Const.children (_root_.GebBoot.«Prelude.get» x3))
+        else
+          _root_.Geb.Kernel.Const.node
+            (_root_.Geb.Kernel.leaf 4)
+            (_root_.GebBoot.«Prelude.single»
+              (_root_.GebBoot.«Compile.firstRejected»
+                (fun (x4 : _root_.List _root_.Geb.Kernel.Tree) =>
+                  _root_.GebBoot.«Prelude.isSome»
+                    (_root_.GebBoot.«Modules.expandModules» x4))
+                x2))
+      else
+        _root_.Geb.Kernel.Const.node
+          (_root_.Geb.Kernel.leaf 3)
+          (_root_.GebBoot.«Prelude.single»
+            (_root_.Geb.Kernel.Const.foldr
+              (α := _root_.Geb.Kernel.Tree)
+              (β := _root_.Geb.Kernel.Tree)
+              (fun (x3 : _root_.Geb.Kernel.Tree) (x4 : _root_.Geb.Kernel.Tree) =>
+                if (_root_.GebBoot.«Compile.userSource» x3).label ≠ 0 then
+                  _root_.Geb.Kernel.Const.add x4 (_root_.Geb.Kernel.leaf 1)
+                else
+                  _root_.Geb.Kernel.leaf 0)
+              (_root_.Geb.Kernel.leaf 0)
+              x2))
     else
-      _root_.GebBoot.«Prelude.none»);
-    let x3 : _root_.Geb.Kernel.Tree := (if (_root_.GebBoot.«Prelude.isSome»
-      x2).label ≠ 0 then
-      _root_.GebBoot.«Expansion.expandProgram»
-        (_root_.Geb.Kernel.Const.children (_root_.GebBoot.«Prelude.get» x2))
-    else
-      _root_.GebBoot.«Prelude.none»);
-    let x4 : _root_.Geb.Kernel.Tree := (if (_root_.GebBoot.«Prelude.isSome»
-      x3).label ≠ 0 then
-      _root_.GebBoot.«Recognize.insertRecognizers»
-        (_root_.Geb.Kernel.Const.children (_root_.GebBoot.«Prelude.get» x3))
-    else
-      _root_.GebBoot.«Prelude.none»);
-    if (_root_.GebBoot.«Prelude.isSome» x4).label ≠ 0 then
+      _root_.Geb.Kernel.Const.node
+        (_root_.Geb.Kernel.leaf 2)
+        (_root_.GebBoot.«Prelude.single»
+          (_root_.GebBoot.«Compile.textOffset»
+            (_root_.Geb.Kernel.Const.children x0)))
+
+def «Compile.readState» :=
+  fun (x0 : _root_.Geb.Kernel.Tree) =>
+    let x1 : _root_.Geb.Kernel.Tree := _root_.GebBoot.«Compile.frontEnd»
+      x0;
+    if (_root_.GebBoot.«Prelude.isSome» x1).label ≠ 0 then
       _root_.GebBoot.«Support.readMore»
         _root_.GebBoot.«Support.readStart»
-        (_root_.Geb.Kernel.Const.children (_root_.GebBoot.«Prelude.get» x4))
+        (_root_.Geb.Kernel.Const.children (_root_.GebBoot.«Prelude.get» x1))
     else
       _root_.GebBoot.«Support.readStep»
         _root_.GebBoot.«Support.readStart»
-        (_root_.Geb.Kernel.Const.node
-          (_root_.Geb.Kernel.leaf 0)
-          ([] : _root_.List _root_.Geb.Kernel.Tree))
+        (_root_.Geb.Kernel.leaf 0)
 
 def «Compile.bundleOf» :=
   fun (x0 : _root_.Geb.Kernel.Tree) =>
     _root_.GebBoot.«Support.readBundle»
       (_root_.GebBoot.«Compile.readState» x0)
 
-def «Compile.compileWith» :=
-  fun (x0 : _root_.Geb.Kernel.Tree → _root_.Geb.Kernel.Tree)
-    (x1 : _root_.Geb.Kernel.Tree) =>
-    let x2 : _root_.Geb.Kernel.Tree ×
-      (_root_.Geb.Kernel.Tree ×
+def «Compile.result» :=
+  fun (x0 : _root_.Geb.Kernel.Tree) =>
+    let x1 : _root_.Geb.Kernel.Tree := _root_.GebBoot.«Compile.frontEnd»
+      x0;
+    if (_root_.GebBoot.«Prelude.isSome» x1).label ≠ 0 then
+      let x2 : _root_.Geb.Kernel.Tree ×
         (_root_.Geb.Kernel.Tree ×
           (_root_.Geb.Kernel.Tree ×
             (_root_.Geb.Kernel.Tree ×
-              (_root_.List _root_.Geb.Kernel.Tree ×
-                _root_.List
-                  _root_.Geb.Kernel.Tree))))) := _root_.GebBoot.«Compile.readState»
-      x1;
-    let x3 : _root_.Geb.Kernel.Tree := _root_.GebBoot.«Support.readBundle»
-      x2;
-    if (if (_root_.GebBoot.«Prelude.isSome» x3).label ≠ 0 then
+              (_root_.Geb.Kernel.Tree ×
+                (_root_.List _root_.Geb.Kernel.Tree ×
+                  _root_.List
+                    _root_.Geb.Kernel.Tree))))) := _root_.GebBoot.«Support.readMore»
+        _root_.GebBoot.«Support.readStart»
+        (_root_.Geb.Kernel.Const.children (_root_.GebBoot.«Prelude.get» x1));
       if (_root_.GebBoot.«Prelude.isSome»
-        (_root_.GebBoot.«Support.illTypedOf» x2)).label ≠ 0 then
-        _root_.Geb.Kernel.leaf 0
+        (_root_.GebBoot.«Support.unreadOf» x2)).label ≠ 0 then
+        _root_.Geb.Kernel.Const.node
+          (_root_.Geb.Kernel.leaf 8)
+          (_root_.GebBoot.«Prelude.single»
+            (_root_.GebBoot.«Prelude.get» (_root_.GebBoot.«Support.unreadOf» x2)))
       else
-        _root_.Geb.Kernel.leaf 1
+        if (_root_.GebBoot.«Prelude.isSome»
+          (_root_.GebBoot.«Support.illTypedOf» x2)).label ≠ 0 then
+          _root_.Geb.Kernel.Const.node
+            (_root_.Geb.Kernel.leaf 9)
+            (_root_.GebBoot.«Prelude.single»
+              (_root_.GebBoot.«Prelude.get»
+                (_root_.GebBoot.«Support.illTypedOf» x2)))
+        else
+          _root_.GebBoot.«Support.readBundle» x2
     else
-      _root_.Geb.Kernel.leaf 0).label ≠ 0 then
-      x0 (_root_.GebBoot.«Prelude.get» x3)
+      x1
+
+def «Compile.compileWith» :=
+  fun (x0 : _root_.Geb.Kernel.Tree → _root_.Geb.Kernel.Tree)
+    (x1 : _root_.Geb.Kernel.Tree) =>
+    let x2 : _root_.Geb.Kernel.Tree := _root_.GebBoot.«Compile.result» x1;
+    if (_root_.GebBoot.«Prelude.isSome» x2).label ≠ 0 then
+      x0 (_root_.GebBoot.«Prelude.get» x2)
     else
       _root_.Geb.Kernel.Const.node
         (_root_.Geb.Kernel.leaf 0)
@@ -19074,6 +19256,10 @@ def «Compile.compile» :=
     _root_.GebBoot.«Compile.compileWith»
       _root_.GebBoot.«Serialize.image»
       x0
+
+def «mainReport» :=
+  fun (x0 : _root_.Geb.Kernel.Tree) =>
+    _root_.GebBoot.«Serialize.image» (_root_.GebBoot.«Compile.result» x0)
 
 def «main» :=
   fun (x0 : _root_.Geb.Kernel.Tree) =>

@@ -114,10 +114,7 @@ the diagnostics of what was compiled from the sources given
 ({name}`GebHost.Compiler.rendered`). -/
 def compile (what : String) (sources : List Compiler.Source) (text : ByteArray) : IO Tree := do
   let input := ofBytes text
-  let out := GebBoot.«Compile.bundleOf» input
-  if out.label == 0 then
-    throw <| IO.userError (Compiler.rendered what sources (Compiler.rejectionOf input))
-  let b := GebBoot.«Prelude.get» out
+  let b ← IO.ofExcept <| (Compiler.bundleResult input).mapError (Compiler.rendered what sources)
   unless (unbundle b).isSome do throw <| IO.userError "compiler returned a malformed bundle"
   return b
 
@@ -653,10 +650,8 @@ def typedProgram (proofs : String) (written : List Compiler.Source) (text : Byte
   if let some b' := state.bind (Layers.advance · suffix) |>.bind Layers.State.bundle then
     return b'
   let file := ofBytes (text ++ suffix)
-  let out := GebBoot.«Compile.bundleOf» file
-  if out.label == 0 then
-    throw <| IO.userError (typedRejection proofs written (Compiler.rejectionOf file)).render
-  let b' := GebBoot.«Prelude.get» out
+  let b' ← IO.ofExcept <| (Compiler.bundleResult file).mapError fun r ↦
+    (typedRejection proofs written r).render
   unless (unbundle b').isSome do throw <| IO.userError "compiler returned a malformed bundle"
   return b'
 

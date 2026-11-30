@@ -14,7 +14,7 @@
 ; The fields of a decoded datatype are trees and datatypes. The recognizers refer to the
 ; primitives label, child, node, arity, eq, lt and add by name.
 
-(module Recognize (export insertRecognizers) (import Prelude) (import Reader)
+(module Recognize (export markers recognizersAt insertRecognizers) (import Prelude) (import Reader)
   ; S-expressions under construction
   (def sx (lam ((xs Ts)) (node 2 xs)))
   (def s2 (lam ((a T) (b T)) (sx (cons a (single b)))))

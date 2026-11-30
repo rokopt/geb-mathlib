@@ -489,9 +489,10 @@ the preparation of a script's rules among them. For the bulk port,
 of rule selection, matching and traversal in `datatype-app` and the time
 saved by replaying its declarations in the certificate tests alone.
 The proof-hole checker is now in Geb. The editor's obligations view
-displays the holes of the datatype language (step 11). Integrate changes to each
-committed artifact one at a time. A structured rejection from the
-compiler regenerates its image, as step 4 did. The proof-hole checker is the final
+displays the holes of the datatype language (step 11). The compiler image's
+`mainReport` returns the checked bundle or a structured rejection
+({ref "improvements"}[Improvements]). Integrate changes to each committed
+artifact one at a time. The proof-hole checker is the final
 layer of the metalogic mirror.
 Changes to the proof runner for datatype
 statements or tactics needed by a proof script regenerate its emitted Lean
@@ -6921,7 +6922,8 @@ remains.
   * Diagnostics
   * A structured result of success or error with its source occurrence;
     an empty output of the compiler is not an interface for developers.
-  * In progress. `geb-compile` and `geb-author` report what rejects a
+  * The compiler's `mainReport` entry returns its result with the rejecting
+    stage and occurrence on failure. `geb-compile` and `geb-author` report what rejects a
     program or a development as `FILE:LINE:COLUMN: error: MESSAGE`, at
     the declaration, the theorem, the hole or the step concerned, exit
     with a nonzero status and leave an existing output in place
@@ -6929,8 +6931,7 @@ remains.
     The host maps the failing vertex to the original operand and reports
     its expected and actual types, for kernel prefixes and for the
     datatype language's typing, and reports the obligations of the holes
-    of the datatype language. A structured rejection returned by the
-    compiled entry point is ready ({ref "improvements"}[Improvements]).
+    of the datatype language ({ref "improvements"}[Improvements]).
 *
   * Editing and recovery
   * Incomplete documents, obligations of holes and unattached annotations
@@ -9191,22 +9192,24 @@ tag := "improvements"
 The following are known limitations of what is constructed, each with
 the change that removes it.
 
-* Diagnostics of the Geb compiler. The compilers' entry points, as
-  functions, give a program they reject the empty tree, so that `geb-kernel
-  run` of a compiler's image writes an empty file. The executable
-  `geb-compile` (`GebCompileMain.lean`) reports instead what rejects the
-  program, the first failing definition where a stage determines one, exits
-  with status 1 and leaves the output in place. That report is host code
-  composing the stages of the compiled compiler, with the seed's message for
-  modules; an entry point of the compiler returning the report as a value
-  would serve a second host without restating it. The host locates an
-  operand inside a rejected declaration, of kernel forms and of the
-  datatype language, with the type required and the type found
-  ({ref "editing"}[Editing]). The reading's state names the first form
-  that does not read and the first definition that is ill-typed, and the
-  host finds the first form another stage rejects by bisection of the
-  program's prefixes, so that a rejection is explained in the time of a
-  number of compilations logarithmic in the program's forms.
+* Diagnostics of the Geb compiler. Running
+  `geb-kernel run bootstrap/compiler.img mainReport SOURCE REPORT` writes
+  a tree in the kernel image format. Both compiler stages implement this entry.
+  On success the root has label 1 and its only child is the checked bundle.
+  On failure its label identifies the rejecting stage and its children identify
+  the occurrence. Text errors (2) carry the byte offset, including the input
+  length at end of file. Reserved names (3) and module errors (4) carry the
+  top-level form index. Expansion errors (5) carry the flat form index, the
+  declaration name and the number of earlier forms of that name. Datatype
+  typing (6), recognizer generation (7), kernel reading (8) and kernel
+  typing (9) carry the declaration name. A name is a tree of label
+  zero over its bytes, empty for an unnamed form. Indices and offsets start at zero.
+  The image and Lean backends consume the same result, writing their usual
+  bytes on success and an empty file on rejection. The Lean host uses the
+  reported occurrence to locate the error in the original sources. It adds
+  the seed's explanation for modules, or the operand and its expected and
+  actual types for a typing failure, and leaves existing output in place
+  ({ref "editing"}[Editing]).
 * Compile time. In one run on one machine the compiled compiler,
   `geb-compile`, checks the stage-0 compiler's program, of 132
   kilobytes of source, in 0.9 seconds, the stage-1 compiler's, of 209,
