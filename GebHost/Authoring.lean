@@ -85,9 +85,10 @@ open scoped FinEnum
 namespace GebHost.Authoring
 
 /-- A document from its authoring spelling or its strict durable encoding. -/
-def readDocument (path : System.FilePath) (profile : Profile) : IO Durable := do
+def readDocument (path : System.FilePath) (profile : Profile)
+    (readBytes := IO.FS.readBinFile) : IO Durable := do
   IO.ofExcept profile.check
-  let text := Command.chars (← IO.FS.readBinFile path)
+  let text := Command.chars (← readBytes path)
   if let some (header, doc) := readBasic text then
     let profile' ← IO.ofExcept (Profile.parse header)
     let d : Durable := ⟨profile', doc⟩
@@ -152,14 +153,11 @@ def exampleLocation (path : System.FilePath) (index : Nat) : IO String := do
     (Locate.utf16Length? raw).getD count + 1
   return s!"{path}:{sp.start.line}:{column sp.start 0}-{sp.stop.line}:{column sp.stop 1}: error"
 
-/-- Check every note's example by compiling and evaluating its two tree-valued expressions. -/
-def checkExamples (manifest : System.FilePath) (m : Manifest) (text : ByteArray)
-    (state : Option Layers.State := none)
-    (notes : Option (List (System.FilePath × List (Document.Path × Note))) := none) : IO Unit := do
-  let sources ← match notes with
-    | some ns => pure ns
-    | none => (Manifest.sourcePaths manifest m).mapM fun p ↦ do
-      return (p, ← IO.ofExcept (notesOf (← readDocument p m.profile).doc))
+/-- Check the examples of the supplied documents against the supplied program text, returning
+the source and index of the first failed example for the caller to locate. -/
+def firstFailedExample (text : ByteArray) (state : Option Layers.State)
+    (sources : List (System.FilePath × List (Document.Path × Note))) :
+    IO (Option (System.FilePath × Nat × IO.Error)) := do
   let trace := (← IO.getEnv "GEB_LAYERS_TRACE").isSome
   for (path, notes) in sources do
     let mut index := 0
@@ -187,8 +185,20 @@ def checkExamples (manifest : System.FilePath) (m : Manifest) (text : ByteArray)
               throw <| IO.userError s!"example of {declaration} \
                 differs from its expected value"
           catch e =>
-            throw <| IO.userError s!"{← exampleLocation path index}: {e}"
+            return some (path, index, e)
           index := index + 1
+  return none
+
+/-- Check every note's example by compiling and evaluating its two tree-valued expressions. -/
+def checkExamples (manifest : System.FilePath) (m : Manifest) (text : ByteArray)
+    (state : Option Layers.State := none)
+    (notes : Option (List (System.FilePath × List (Document.Path × Note))) := none) : IO Unit := do
+  let sources ← match notes with
+    | some ns => pure ns
+    | none => (Manifest.sourcePaths manifest m).mapM fun p ↦ do
+      return (p, ← IO.ofExcept (notesOf (← readDocument p m.profile).doc))
+  if let some (path, index, e) ← firstFailedExample text state sources then
+    throw <| IO.userError s!"{← exampleLocation path index}: {e}"
 
 /-- A manifest's compiled program and the text from which its examples are checked; with a
 directory of kept states, the program is compiled a layer at a time
