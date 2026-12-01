@@ -4304,8 +4304,8 @@ import-direction rules above are enforced by
   subterm whose type is not the one its form requires, with the two types
   before their erasure, and each hole with the type required of it and the
   variables bound around it.
-  `geb-author suggest MANIFEST BUDGET` tries local variables of that type
-  and visible datatype constructors with local variables for their fields,
+  `geb-author suggest MANIFEST BUDGET [DEPTH]` tries local variables of
+  that type and nested applications of visible datatype constructors,
   using one filling for every occurrence of a named hole. It reports edits
   after compiling the complete assignment and checking the source examples.
   `scripts/tests/test-fillings.sh` recovers both branches of
