@@ -182,7 +182,10 @@ those equations, and with them the soundness at an application without
 them as hypotheses. `bootstrap/proofs/datatype-lam.proofs.geb` imports
 that and proves the soundness at an abstraction of `DatatypeApp.lean` and
 `DatatypeLam.lean`, through the soundness at an expanded form, which it
-declares. The deductions after the abstraction remain to be ported.
+declares. `bootstrap/proofs/datatype-assembly.proofs.geb` imports that
+and proves the soundness at a list headed by an atom that no keyword
+names or by a list, of `DatatypeAssembly.lean`. The deductions after the
+applications at lists remain to be ported.
 The Bootstrap chapter's authoring table states what of the proof syntax,
 holes and editor acceptance remains.
 

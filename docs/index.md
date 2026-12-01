@@ -4065,7 +4065,12 @@ import-direction rules above are enforced by
   `DatatypeLam.lean`: it declares the soundness at an expanded form,
   proves it at an abstraction over one binder and at the abstractions
   over each binder of a list in turn, and proves from it the soundness
-  at a source form.
+  at a source form. Its successor, `datatype-assembly.proofs.geb`, proves
+  the developments of `DatatypeAssembly.lean`: the expansion of a list,
+  where it is present, is a list or the checked node of a case analysis
+  or of a structural recursion, and the soundness at an application
+  gives the soundness at a list headed by an atom that no keyword names
+  and at a list headed by a list.
   `scripts/proofs.sh` proves and replays them all, and
   `slow-checks.yml` runs it. Statements over the datatype language's
   datatypes remain to be exposed.
