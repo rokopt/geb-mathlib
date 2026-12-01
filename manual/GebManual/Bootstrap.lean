@@ -480,7 +480,8 @@ cases of `DatatypeList.lean`, `datatype-apply.proofs.geb` the
 soundness at an application of `DatatypeApply.lean`, with the equations
 of the stages at an application as hypotheses, and
 `datatype-stages.proofs.geb` those equations and the soundness without
-them. Each further port goes in
+them, and `datatype-lam.proofs.geb` the soundness at an abstraction of
+`DatatypeApp.lean` and `DatatypeLam.lean`. Each further port goes in
 a document that imports its predecessor. The section on the atom gives what the first port
 found of the proof runner's costs, a companion's default normal form and
 the preparation of a script's rules among them. For the bulk port,
@@ -6793,7 +6794,9 @@ The eight keyword cases of `DatatypeList.lean` are stated and proved in
 soundness at an application of `DatatypeApply.lean` in
 `datatype-apply.proofs.geb`, which imports the list document, with the
 equations of the stages at an application as hypotheses, which
-`datatype-stages.proofs.geb`, importing it, proves. The syntax of
+`datatype-stages.proofs.geb`, importing it, proves. The soundness at an
+abstraction of `DatatypeApp.lean` and `DatatypeLam.lean` is stated and
+proved in `datatype-lam.proofs.geb`, which imports that document. The syntax of
 statements and proof scripts
 is a step of the sequence ({ref "authoring-sequence"}[The sequence and its
 acceptance]). It adds no rule to the metalogic: a script is a program for
@@ -9552,9 +9555,16 @@ integrated in sequence.
   proves them by normalization under the hypotheses that no keyword names
   the head, the expansion's fold and the erasure's each stated by a
   definition that names its step, and with them the soundness at such a
-  list without those hypotheses
+  list without those hypotheses. The document after that,
+  `bootstrap/proofs/datatype-lam.proofs.geb`, proves the soundness at an
+  abstraction, the developments of `DatatypeApp.lean` and
+  `DatatypeLam.lean`: it declares the soundness at an expanded form, which
+  the stages after the expansion read alone, proves it at an abstraction
+  over one binder and at the abstractions over each binder of a list in
+  turn, as the expansion writes an abstraction over a list of binders, and
+  proves from it the soundness at a source form
   ({ref "datatype-atom"}[The soundness of the datatype language at an
-  atom]). The deductions after the application remain to be ported. Proof documents state
+  atom]). The deductions after the abstraction remain to be ported. Proof documents state
   theorems over the datatype language
   ({ref "typed-statements"}[Statements over the datatype language]), and
   the case analysis of a member of a datatype, which a proof about the

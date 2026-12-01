@@ -179,8 +179,10 @@ soundness at an application of `DatatypeApply.lean`, with the equations
 of the stages at an application as hypotheses.
 `bootstrap/proofs/datatype-stages.proofs.geb` imports that and proves
 those equations, and with them the soundness at an application without
-them as hypotheses. The deductions after the application remain to be
-ported.
+them as hypotheses. `bootstrap/proofs/datatype-lam.proofs.geb` imports
+that and proves the soundness at an abstraction of `DatatypeApp.lean` and
+`DatatypeLam.lean`, through the soundness at an expanded form, which it
+declares. The deductions after the abstraction remain to be ported.
 The Bootstrap chapter's authoring table states what of the proof syntax,
 holes and editor acceptance remains.
 

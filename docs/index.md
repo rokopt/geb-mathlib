@@ -4060,7 +4060,12 @@ import-direction rules above are enforced by
   successor, `datatype-stages.proofs.geb`, proves those equations, the
   expansion's fold and the erasure's each stated by a definition that
   names its step, and the soundness at such a list without them as
-  hypotheses.
+  hypotheses. Its successor, `datatype-lam.proofs.geb`, proves the
+  soundness at an abstraction, the developments of `DatatypeApp.lean` and
+  `DatatypeLam.lean`: it declares the soundness at an expanded form,
+  proves it at an abstraction over one binder and at the abstractions
+  over each binder of a list in turn, and proves from it the soundness
+  at a source form.
   `scripts/proofs.sh` proves and replays them all, and
   `slow-checks.yml` runs it. Statements over the datatype language's
   datatypes remain to be exposed.
