@@ -18,7 +18,8 @@
 ; found in the time of its length. Requires the prelude, the tries, the reader, the reading
 ; against a support (bootstrap/support.geb), the typing and the expansion.
 
-(module Expansion (export check expandProgram typeErrorOfForms) (import Prelude) (import Trie)
+(module Expansion (export check expandProgram expandResult typeErrorOfForms) (import Prelude)
+  (import Trie)
   (import Reader)
   (import Support)
   (import Typing)
@@ -166,24 +167,19 @@
          (lam ((s St)) s)
          fs) start)))
   ; a program's forms, as the front end gives them, expanded with their datatypes, checked and
-  ; erased, when they expand and check
-  (defn expandProgram ((es Ts)) T
+  ; erased, when they expand and check; tag 6 carries the first name rejected by typing
+  (defn expandResult ((es Ts)) T
     (decode Tx (node 2 es)
       (lam ((x Tx))
         (let r (Prod T (List Tx)) (Datatype.expandTyped (case x ((tList & xs) xs) (else (nil Tx))))
           (if (fst r)
-            (case (check (Datatype.markersFirst (snd r))) ((Option.just Name n) none)
+            (case (check (Datatype.markersFirst (snd r)))
+              ((Option.just Name n) (node 6 (single (rep n))))
               ((Option.nothing Name)
                (some (node 0 (children (rep (tList (Datatype.kernelForms (snd r)))))))))
             none)))
       none))
+  (defn expandProgram ((es Ts)) T (let r T (expandResult es) (if (isSome r) r none)))
   ; the name of the first definition of a program's forms that does not check, or the empty tree
   (defn typeErrorOfForms ((es Ts)) T
-    (decode Tx (node 2 es)
-      (lam ((x Tx))
-        (let r (Prod T (List Tx)) (Datatype.expandTyped (case x ((tList & xs) xs) (else (nil Tx))))
-          (if (fst r)
-            (case (check (Datatype.markersFirst (snd r))) ((Option.just Name n) (rep n))
-              ((Option.nothing Name) (node 0 (nil T))))
-            (node 0 (nil T)))))
-      (node 0 (nil T)))))
+    (let r T (expandResult es) (if (eq (label r) 6) (child r 0) (node 0 (nil T))))))

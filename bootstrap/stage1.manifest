@@ -13,4 +13,4 @@
     recognize.geb
     compile.geb
     stage1/lean.geb)
-  (entries main mainLean))
+  (entries main mainLean mainReport))

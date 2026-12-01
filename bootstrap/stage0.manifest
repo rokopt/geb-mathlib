@@ -10,4 +10,4 @@
     modules.geb
     recognize.geb
     compile.geb)
-  (entries main))
+  (entries main mainReport))

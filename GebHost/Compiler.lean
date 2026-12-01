@@ -27,15 +27,12 @@ writes nothing, the sources of a program up to one of them: those of the nearest
 lists it, or the source alone where none does; and {lit}`check --manifest MANIFEST` a manifest's
 program.
 
-The driver composes the compiler's front end {lit}`Compile.bundleOf`, the kernel's check and a
-backend as the entry points {lit}`main` and {lit}`mainLean` compose them through
-{lit}`Compile.compileWith`, so that the bundle the backend writes is also the one whose
-definitions' names it checks. For a program the compiler rejects, the driver reports on standard
-error what rejects it, exits with status 1 and leaves the output file untouched, so that an empty
-output is never written for a failure. It finds what rejects the program by running the compiler's
-stages in the order of {lit}`Compile.bundleOf`, each stage's definitions being those the compiled
-compiler holds. {lit}`lake exe geb-compile profile [--manifest] INPUT` prints the time of each of
-those stages ({lit}`GebHost.Compiler.stageTimes`).
+The driver consumes the checked bundle or rejection returned by the Geb front end
+{lit}`Compile.result`. The compiler image's {lit}`mainReport` serializes the same tagged tree.
+On success the host checks the bundle's entry names and runs its backend. On failure it locates
+the reported occurrence in the original sources, exits with status 1 and preserves the output.
+{lit}`lake exe geb-compile profile [--manifest] INPUT` prints the time of each compiler stage
+({lit}`GebHost.Compiler.stageTimes`).
 
 A failure is reported as a diagnostic, {lit}`FILE:LINE:COLUMN: error: MESSAGE`, the line and
 the column those of the occurrence the failure concerns in the source that holds it, each from
@@ -77,8 +74,8 @@ namespace GebHost.Compiler
 inductive Subject where
   /-- The text of a source, which does not read. -/
   | text
-  /-- An atom the implementation reserves. -/
-  | reserved
+  /-- An atom the implementation reserves, in the top-level form at this index. -/
+  | reserved (formIndex : Nat)
   /-- The form of a position among the forms of the program as written. -/
   | form (k : Nat)
   /-- The declaration of a name of the flat program, of a position among those of that name. -/
@@ -104,58 +101,11 @@ structure Rejection where
   /-- What the rejection reports besides. -/
   more : List (Subject × String)
 
-/-- A stage's optional result, or its rejection. -/
-def required (t : Tree) (why : Unit → Rejection) : Except Rejection Tree :=
-  if (GebBoot.«Prelude.isSome» t).label ≠ 0 then .ok (GebBoot.«Prelude.get» t) else .error (why ())
-
-/-- The position of the first element whose prefix a test of prefixes rejects, where the test
-rejects every prefix that extends one it rejects: the least position of an interval of positions
-at which the prefix through the position is rejected, the interval halved a number of times. -/
-def firstRejectedIn (ok : List Tree → Bool) (es : List Tree) (fuel lo hi : Nat) : Nat :=
-  Nat.rec (motive := fun _ ↦ Nat → Nat → Nat) (fun lo _ ↦ lo)
-    (fun _ rec lo hi ↦
-      if hi ≤ lo then lo
-      else
-        let mid := (lo + hi) / 2
-        if ok (es.take (mid + 1)) then rec (mid + 1) hi else rec lo mid)
-    fuel lo hi
-
-/-- The position of the first element whose prefix a test of prefixes rejects, where the test
-rejects every prefix that extends one it rejects, by bisection: the test is applied to a number of
-prefixes logarithmic in the list's length. -/
-def firstRejected (ok : List Tree → Bool) (es : List Tree) : Option Nat :=
-  if ok es then none
-  else some (firstRejectedIn ok es (es.length + 1) 0 (es.length - 1))
-
 /-- A nonempty name a tree holds. -/
 def nameString? (t : Tree) : Option String :=
   match ofNameTree t with
   | some (c :: cs) => some (String.ofList (c :: cs))
   | _ => none
-
-/-- The name of a form: the atom after its head, or the atom that begins the list there, as in
-a declaration with type parameters, where it has one. -/
-def formName? (e : Tree) : Option String :=
-  let atom? (n : Tree) : Option String :=
-    if (GebBoot.«Reader.isAtom» n).label ≠ 0 then nameString? (GebBoot.«Reader.nameOf» n)
-    else none
-  e.children[1]?.bind fun n ↦ (atom? n).orElse fun _ ↦ n.children.head?.bind atom?
-
-/-- A form of a program at a position, as a rejection's subject and in words: the declaration
-of the atom after its head, at its position among the forms before it of that name, where it has
-one. -/
-def formAt (es : List Tree) (k : Nat) : Subject × String :=
-  match es[k]?.bind formName? with
-  | some n => (.declaration n ((es.take k).countP (formName? · == some n)), n)
-  | none => (.program, s!"form {k + 1}")
-
-/-- The rejection of the first form a test of a program's prefixes rejects, its message that of
-the form in words. -/
-def firstFormRejected (ok : List Tree → Bool) (es : List Tree) (msg : String → String) :
-    Rejection :=
-  match firstRejected ok es with
-  | some k => ⟨(formAt es k).1, msg (formAt es k).2, []⟩
-  | none => ⟨.program, msg "the program", []⟩
 
 /-- The message of the seed's elaboration of a program's modules, which the elaboration in the
 compiler agrees with on what it rejects and which alone says why. -/
@@ -261,49 +211,48 @@ def explainedFailure (users : List (Ident × Ident)) (es : List Tree) : Option R
   | (subject, message) :: rest => some ⟨subject, message, rest⟩
   | [] => none
 
-/-- The first stage of the compiler that rejects a program, with what the rejection concerns.
-The modules that do not elaborate are those of the first form among the program's, as written,
-with which they do not. -/
-def rejection (file : Tree) : Except Rejection Unit := do
-  let sx ← required (GebBoot.«Reader.readSExps» file.children) fun _ ↦
-    ⟨.text, "the text is not well formed or its parentheses do not balance", []⟩
-  if (GebBoot.«Compile.userSource» sx).label = 0 then
-    throw ⟨.reserved,
+/-- Locate the typing failure named by the compiler in the original or expanded declaration. -/
+def typingRejection (file : Tree) (n : String) : Rejection := Id.run do
+  let text := file.children.map fun c ↦ Char.ofNat c.label
+  if (useOf? n.toList).isNone then
+    if let some f := Typing.inProgram text n then
+      return ⟨.term n f.path, s!"{n} does not check: {f.message}", []⟩
+  let users := ((readSExps text).map instanceUsers).getD []
+  if let some sx := Layers.some? (GebBoot.«Reader.readSExps» file.children) then
+    if let some mx := Layers.some? (GebBoot.«Modules.expandModules» sx.children) then
+      if let some r := explainedFailure users mx.children then return r
+  return checkFailure users n
+
+/-- Render the stage and occurrence in a rejection from {lit}`Compile.result`. For typing
+failures the host can also report subterms, expected types and open holes. -/
+def reportRejection (file report : Tree) : Rejection :=
+  let named (name : Tree) (nth : Nat) (fallback : String) (message : String → String) :=
+    match nameString? name with
+    | some n => Rejection.mk (.declaration n nth) (message n) []
+    | none => ⟨.program, message fallback, []⟩
+  match report.label, report.children with
+  | 2, [pos] => ⟨.text, s!"the text is not well formed at byte offset {pos.label}", []⟩
+  | 3, [k] => ⟨.reserved k.label,
       "an atom outside a quotation or a datum begins with %, which the implementation reserves", []⟩
-  let elaborates (fs : List Tree) := (GebBoot.«Modules.expandModules» fs).label ≠ 0
-  let mx ← required (GebBoot.«Modules.expandModules» sx.children) fun _ ↦
-    ⟨match firstRejected elaborates sx.children with
-      | some k => .form k
-      | none => .program, modulesFailure file, []⟩
-  let es := mx.children
-  if let some n := nameString? (GebBoot.«Expansion.typeErrorOfForms» es) then
-    let text := file.children.map fun c ↦ Char.ofNat c.label
-    -- An instance has no declaration of its name in the source, so the pass over the forms the
-    -- expansion writes explains it.
-    if (useOf? n.toList).isNone then
-      if let some f := Typing.inProgram text n then
-        throw ⟨.term n f.path, s!"{n} does not check: {f.message}", []⟩
-    let users := ((readSExps text).map instanceUsers).getD []
-    if let some r := explainedFailure users es then throw r
-    throw (checkFailure users n)
-  let expands (fs : List Tree) := (GebBoot.«Expansion.expandProgram» fs).label ≠ 0
-  let kx ← required (GebBoot.«Expansion.expandProgram» es) fun _ ↦
-    firstFormRejected expands es (s!"{·} does not expand")
-  let rx ← required (GebBoot.«Recognize.insertRecognizers» kx.children) fun _ ↦
-    ⟨.program, "the recognizers of the program's datatypes cannot be written", []⟩
-  let st := GebBoot.«Support.readMore» GebBoot.«Support.readStart» rx.children
-  let named (t : Tree) (msg : String → String) : Rejection :=
-    match nameString? t with
-    | some n => ⟨.declaration n 0, msg n, []⟩
-    | none => ⟨.program, msg "a form", []⟩
-  let unread := GebBoot.«Support.unreadOf» st
-  if (GebBoot.«Prelude.isSome» unread).label ≠ 0 then
-    throw <| named (GebBoot.«Prelude.get» unread)
-      (s!"{·} does not read: its name is reserved or declared before, " ++
-        "or a name in it does not resolve")
-  let ill := GebBoot.«Support.illTypedOf» st
-  if (GebBoot.«Prelude.isSome» ill).label ≠ 0 then
-    throw <| named (GebBoot.«Prelude.get» ill) (s!"{·} is ill-typed")
+  | 4, [k] => ⟨.form k.label, modulesFailure file, []⟩
+  | 5, [k, n, nth] => named n nth.label s!"form {k.label + 1}" (s!"{·} does not expand")
+  | 6, [n] => (nameString? n).elim ⟨.program, "a declaration does not check", []⟩
+      (typingRejection file)
+  | 7, [n] => named n 0 "a datatype" (s!"the recognizer of {·} cannot be written")
+  | 8, [n] => named n 0 "a form" (s!"{·} does not read: its name is reserved or declared before, \
+      or a name in it does not resolve")
+  | 9, [n] => named n 0 "a form" (s!"{·} is ill-typed")
+  | _, _ => ⟨.program, "malformed compiler report", []⟩
+
+/-- The checked bundle or the compiler's rejection, with source-level detail. -/
+def bundleResult (file : Tree) : Except Rejection Tree :=
+  let r := GebBoot.«Compile.result» file
+  match Layers.some? r with
+  | some b => .ok b
+  | none => .error (reportRejection file r)
+
+/-- The first stage of the compiler that rejects a program, with what the rejection concerns. -/
+def rejection (file : Tree) : Except Rejection Unit := (bundleResult file).map fun _ ↦ ()
 
 /-- What rejects a program, or that no stage does and the backend wrote nothing. -/
 def rejectionOf (file : Tree) : Rejection :=
@@ -364,7 +313,9 @@ def occurrenceOf (sources : List Source) (subject : Subject) (message : String) 
     match x with
     | .error f => some (p, f.span, f.message)
     | .ok _ => none
-  | .reserved => items.findSome? fun (p, ts) ↦ (findReserved ts).map (p, ·, r.2)
+  | .reserved k => do
+    let (p, t) ← (items.flatMap fun (p, ts) ↦ ts.map (p, ·))[k]?
+    return (p, (findReserved [t]).getD (nameSpan t), r.2)
   | .form k => ((items.flatMap fun (p, ts) ↦ ts.map (p, ·))[k]?).map fun (p, t) ↦
     (p, nameSpan t, r.2)
   | .declaration name nth =>
@@ -408,14 +359,8 @@ def rendered (input : String) (sources : List Source) (r : Rejection) : String :
     ((diagnostic input sources r).render ::
       r.more.map fun (subject, message) ↦ (diagnosticOf input sources subject message).render)
 
-/-- A program's bundle, where the compiler reads it and the kernel's checker types its terms, as
-{lit}`Compile.compileWith` takes it from the state {lit}`Compile.readState` gives. -/
-def checkedBundle (file : Tree) : Option Tree :=
-  let st := GebBoot.«Compile.readState» file
-  let b := GebBoot.«Support.readBundle» st
-  if (GebBoot.«Prelude.isSome» b).label = 0 then none
-  else if (GebBoot.«Prelude.isSome» (GebBoot.«Support.illTypedOf» st)).label ≠ 0 then none
-  else some (GebBoot.«Prelude.get» b)
+/-- The successful branch of {lit}`Compile.result`, for callers that only need a bundle. -/
+def checkedBundle (file : Tree) : Option Tree := Layers.some? (GebBoot.«Compile.result» file)
 
 /-- Use the kernel's shared-hole constraints when the program lifts to kernel terms. Datatype
 and generic declarations must be inspected before erasure, including unused generic bodies. -/
@@ -434,8 +379,9 @@ typing contexts as the compiler's diagnostics. An unrelated rejection is reporte
 def datatypeHoles (what : String) (text : List Char) (sources : List Source) :
     Except String (List (DatatypeTyping.Hole × String × Locate.Span)) := do
   let file := ofBytes (⟨(text.map (·.toNat.toUInt8)).toArray⟩)
-  if (checkedBundle file).isSome then return []
-  let rejected := fun _ : Unit ↦ rendered what sources (rejectionOf file)
+  let report := GebBoot.«Compile.result» file
+  if (Layers.some? report).isSome then return []
+  let rejected := fun _ : Unit ↦ rendered what sources (reportRejection file report)
   let some sx := Layers.some? (GebBoot.«Reader.readSExps» file.children) | throw (rejected ())
   unless (GebBoot.«Compile.userSource» sx).label != 0 do throw (rejected ())
   let some mx := Layers.some? (GebBoot.«Modules.expandModules» sx.children) | throw (rejected ())
@@ -503,10 +449,12 @@ is the one given where the program was compiled a layer at a time
 def compiled (back : Tree → Tree) (input : String) (sources : List Source)
     (checkNames : List String → Except String Unit) (file : Tree) (kept : Option Tree := none) :
     Except String Tree := do
-  let reject := fun _ : Unit ↦ rendered input sources (rejectionOf file)
-  let some b := kept <|> checkedBundle file | throw (reject ())
+  let b ← match kept with
+    | some b => pure b
+    | none => (bundleResult file).mapError (rendered input sources)
   let out := back b
-  if out == mk 0 [] then throw (reject ())
+  if out == mk 0 [] then
+    throw (Diagnostic.mk input none "the backend writes nothing for the program").render
   (checkNames (definedNames b)).mapError fun msg ↦ (Diagnostic.mk input none msg).render
   return out
 

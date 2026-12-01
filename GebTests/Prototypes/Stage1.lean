@@ -82,6 +82,42 @@ def agreesOn (stage1 stage0 : Tree → Option Tree) (p : List Char) : Bool :=
 /-- Names that exercise the Lean backend's escaping and qualification. -/
 def hygieneSource : String := include_str "../../bootstrap/hygiene.geb"
 
+-- Decode the report written by each compiler, including faults the datatype checker catches
+-- before they reach the kernel or the recognizers in stage 1.
+#eval show IO Unit from do
+  let some entries := (readProgram compiler.toList).bind (loadEntries ∘ bundle)
+    | throw (IO.userError "the stage-0 compiler does not load")
+  let stage0 ← compilerEntry entries "mainReport"
+  let stage1 ← compilerEntry (← compilerEntries) "mainReport"
+  let report (entry : Tree → Option Tree) (src : String) :=
+    (entry (ofBytes src.toUTF8)).bind toBytes |>.bind readImage
+  let name (s : String) := nameTree s.toList
+  let check (entry : Tree → Option Tree) (src : String) (expected : Tree) : IO Unit := do
+    unless report entry src == some expected do
+      throw (IO.userError s!"unexpected compiler report for {src}")
+  for entry in [stage0, stage1] do
+    for src in ["", "(def a 0)", "(def a (quote (0 \"%ok\")))"] do
+      let some b := (toBytes (seedCompile src.toList)).bind readImage
+        | throw (IO.userError s!"the seed rejects {src}")
+      check entry src (mk 1 [b])
+    let text := "; )\n(def a \"(\")"
+    check entry (text ++ ")") (mk 2 [leaf text.utf8ByteSize])
+    check entry "(def a" (mk 2 [leaf 6])
+    check entry "(def a 0) $" (mk 2 [leaf 10])
+    check entry "(def a 0) (def \"%x\" 2)" (mk 3 [leaf 1])
+    check entry "datum 0 \"%x\" 1" (mk 3 [leaf 2])
+    check entry "(def a 0) (module M (export nope)) (def b 0)" (mk 4 [leaf 1])
+    check entry "(data N (z)) (def f (lam ((x N)) (case x ((z) 0) (else))))"
+      (mk 5 [leaf 1, name "f", leaf 0])
+    check entry "(defnum n m)" (mk 8 [name "n"])
+  let badTerm := "(def f (label (nil T)))"
+  check stage0 badTerm (mk 9 [name "f"])
+  check stage1 badTerm (mk 6 [name "f"])
+  let badField := "(data Box (box (Arrow T T))) (def f (lam ((x T)) " ++
+    "(decode Box x (lam ((b Box)) 0) 1)))"
+  check stage0 badField (mk 7 [name "Box"])
+  check stage1 badField (mk 6 [name "box"])
+
 -- The loader finds the escaped mirror names and proves each definition's denotation.
 run_cmd do
   let stage1 ← compilerEntry (← compilerEntries) "main"

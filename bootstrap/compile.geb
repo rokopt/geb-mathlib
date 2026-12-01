@@ -7,9 +7,11 @@
 ; modules are elaborated, its forms of the datatype language expanded and the recognizers it refers
 ; to written first; for a program of kernel forms alone the image is byte for byte the one the seed
 ; builds. bundleOf is the program's bundle, whether or not its definitions are well typed, and
-; compileWith takes the backend applied to a checked program's bundle.
+; compileWith takes the backend applied to a checked program's bundle. mainReport writes the
+; image of the tagged result described at result below, including when the program is rejected.
 
-(module Compile (export readState bundleOf compileWith compile) (import Prelude) (import Serialize)
+(module Compile (export readState bundleOf result compileWith compile) (import Prelude)
+  (import Serialize)
   (import Reader)
   (import Check)
   (import Support)
@@ -30,24 +32,123 @@
                 ((and (named h kwDatum) (eq (arity nd) 3)) (and (at rs 0) (at rs 1)))
                 (else (foldr T T (lam ((r T) (acc T)) (and r acc)) 1 rs))))))
         sx)))
-  ; the state of reading a program's source (bootstrap/support.geb): its text read, its modules
-  ; elaborated, its forms of the datatype language expanded and the recognizers it refers to
-  ; written, and the forms read and checked; where a stage before the reading rejects the program,
-  ; the state after a form that does not read
+  ; The first byte at which the lexer fails or a closing parenthesis has no opening one,
+  ; or the length of the input for an unfinished token or list. The lexer's tokens for each
+  ; byte are in reverse order; parentheses inside an atom or comment give no such token.
+  ; Depth one is the outer sequence of forms. Depth zero keeps the failure offset.
+  (deftype Scan (Prod (Prod Ts T) (Prod T T)))
+  (def textOffset
+    (lam ((cs Ts))
+      (fst
+        (snd
+          (foldr T Scan
+            (lam ((c T) (s Scan))
+              (let* ((pos T (fst (snd s))) (depth T (snd (snd s))))
+                (if depth
+                  (let*
+                    ((lex (Prod Ts (Prod Ts T)) (lexStep (pair (nil T) (fst s)) c))
+                     (d T
+                       (foldr T T
+                         (lam ((tok T) (n T))
+                           (cond ((eq n 0) 0) ((eq (label tok) 1) (add n 1))
+                             ((eq (label tok) 2) (sub n 1))
+                             (else n)))
+                         depth
+                         (fst lex))))
+                    (if (and (lt c 256) (and d (if (eq (label (snd (snd lex))) 11) 0 1)))
+                      (pair (snd lex) (pair (add pos 1) d))
+                      (pair (fst s) (pair pos 0))))
+                  s)))
+            (pair (pair (nil T) 0) (pair 0 1))
+            (reverseIter cs))))))
+  ; For a rejected sequence of forms, bisect its prefixes to find the first rejected form.
+  ; The reversed forms after dropping a suffix give the prefix tested at each midpoint.
+  (deftype Bounds (Prod T T))
+  (def firstRejected
+    (lam ((ok (Arrow Ts T)) (fs Ts))
+      (let* ((n T (length fs)) (rev Ts (reverseIter fs)))
+        (fst
+          (iter Bounds
+            (lam ((b Bounds))
+              (if (lt (fst b) (snd b))
+                (let mid T (div (add (fst b) (snd b)) 2)
+                  (if (ok (reverseIter (drop (sub n (add mid 1)) rev))) (pair (add mid 1) (snd b))
+                    (pair (fst b) mid)))
+                b))
+            (pair 0 (sub n 1))
+            (add 1 (log2 n)))))))
+  ; The name following the keyword in a flat form, including a parameterized declaration.
+  (def formName
+    (lam ((f T))
+      (let* ((n T (child f 1)) (a T (if (isAtom n) n (child n 0)))) (if (isAtom a) (nameOf a) 0))))
+  ; A failure among flat forms carries the form's index, name and number of earlier
+  ; occurrences of that name, so it can be located in a source with module blocks.
+  (def expansionError
+    (lam ((fs Ts) (k T))
+      (let*
+        ((n T (formName (at fs k))) (before Ts (drop (sub (length fs) k) (reverseIter fs)))
+         (nthName T (foldr T T (lam ((f T) (r T)) (add r (equal (formName f) n))) 0 before)))
+        (node 5 (cons k (cons n (single nthName)))))))
+  ; A marker may depend on any marker of the whole program. Diagnose it with that same
+  ; set of markers and all the program's references, even those following the marker.
+  (def recognizerError
+    (lam ((fs Ts))
+      (let ms Ts (Recognize.markers fs)
+        (node 7
+          (single
+            (foldr T T
+              (lam ((m T) (rest T))
+                (if (isSome (Recognize.recognizersAt ms fs m)) rest (nameOf (child m 0))))
+              0
+              ms))))))
+  ; Expand the flat declarations and insert every recognizer the program uses. A prefix
+  ; rejected only by typing still expands when locating an expansion failure.
+  (def kernelFormsResult
+    (lam ((es Ts))
+      (let kx T (Expansion.expandResult es)
+        (cond
+          ((isSome kx)
+           (let* ((ks Ts (children (get kx))) (rx T (insertRecognizers ks)))
+             (if (isSome rx) rx (recognizerError ks))))
+          ((eq (label kx) 6) kx)
+          (else
+            (expansionError es
+              (firstRejected (lam ((p Ts)) (label (Expansion.expandResult p))) es)))))))
+  ; A successful front end returns the optional kernel forms, with recognizers inserted.
+  (def frontEnd
+    (lam ((file T))
+      (let sx T (readSExps (children file))
+        (if (isSome sx)
+          (let fs Ts (children (get sx))
+            (if (userSource (get sx))
+              (let mx T (expandModules fs)
+                (if (isSome mx) (kernelFormsResult (children (get mx)))
+                  (node 4 (single (firstRejected (lam ((p Ts)) (isSome (expandModules p))) fs)))))
+              (node 3
+                (single (foldr T T (lam ((f T) (k T)) (if (userSource f) (add k 1) 0)) 0 fs)))))
+          (node 2 (single (textOffset (children file))))))))
+  ; The reading state, retaining the bundle of readable forms even if a term is ill-typed.
   (def readState
     (lam ((file T))
-      (let*
-        ((sx T (readSExps (children file)))
-         (mx T
-           (if (and (isSome sx) (userSource (get sx))) (expandModules (children (get sx))) none))
-         (kx T (if (isSome mx) (Expansion.expandProgram (children (get mx))) none))
-         (rx T (if (isSome kx) (insertRecognizers (children (get kx))) none)))
-        (if (isSome rx) (readMore readStart (children (get rx)))
-          (readStep readStart (node 0 (nil T)))))))
+      (let r T (frontEnd file)
+        (if (isSome r) (readMore readStart (children (get r))) (readStep readStart 0)))))
   (def bundleOf (lam ((file T)) (readBundle (readState file))))
+  ; Tag 1 holds the checked bundle; 2 a byte offset; 3 and 4 a top-level form index for a
+  ; reserved atom or a module error; 5 the index, name and occurrence of the form that does not
+  ; expand; 6 to 9 the name for datatype typing, recognizers, reading or kernel typing. Indices are
+  ; zero-based. The reader uses the empty name for an unnamed form.
+  (def result
+    (lam ((file T))
+      (let r T (frontEnd file)
+        (if (isSome r)
+          (let s ReadSt (readMore readStart (children (get r)))
+            (cond ((isSome (unreadOf s)) (node 8 (single (get (unreadOf s)))))
+              ((isSome (illTypedOf s)) (node 9 (single (get (illTypedOf s)))))
+              (else (readBundle s))))
+          r))))
   (def compileWith
     (lam ((back (Arrow T T)) (file T))
-      (let* ((s ReadSt (readState file)) (b T (readBundle s)))
-        (if (if (isSome b) (if (isSome (illTypedOf s)) 0 1) 0) (back (get b)) (node 0 (nil T))))))
+      (let r T (result file) (if (isSome r) (back (get r)) (node 0 (nil T))))))
   (def compile (lam ((file T)) (compileWith image file))))
+(def mainReport (lam ((file T)) (Serialize.image (Compile.result file))))
 (def main (lam ((file T)) (Compile.compile file)))
