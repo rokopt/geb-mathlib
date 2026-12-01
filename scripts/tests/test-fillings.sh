@@ -304,6 +304,68 @@ with tempfile.TemporaryDirectory() as directory:
     result = suggest(10, 1)
     assert result['status'] == 'no-match' and result['tried'] == 2, result
 
+    # The imported generic has no prior use at these arguments. Its nested result determines
+    # B, and the caller's binders supply A. Both must be printed in the generic caller's scope.
+    pick.write_text('(module Pick (export Box box inject) (data (Box E) (box E)) '
+                    '(def (inject A B) (lam ((g (Arrow A B)) (x A)) (box B (g x)))))')
+    generic = ('(module Use (import Pick as P) (export concrete) '
+               '(defn (wrap X Y) ((f (Arrow X (P.Box Y))) (v X)) (P.Box (P.Box Y)) ?out) '
+               '(note (example (rep Use.concrete) (quote (0 (0 (7)))))) '
+               '(def concrete (wrap T T (lam ((n T)) (P.box T n)) 7)))')
+    use.write_text(generic)
+    result = suggest(1, 1)
+    assert result['status'] == 'found', result
+    assert result['edits'][0]['replacement'] == '(P.inject X (P.Box Y) f v)', result
+    use.write_text(apply(generic, result['edits'], use))
+    assert suggest(0)['status'] == 'complete'
+
+    # A partial application must name a private type by its public alias at the call site.
+    pick.write_text('(module Pick (export Public Box pack) (data Hidden (secret)) '
+                    '(deftype Public Hidden) (data (Box E) (box E)) '
+                    '(defn (pack E) ((x E) (u Unit)) (Box E) (box E x)))')
+    partial = ('(module Use (import Pick as P) (export concrete) '
+               '(defn concrete ((x P.Public)) (Arrow Unit (P.Box P.Public)) ?fun))')
+    use.write_text(partial)
+    result = suggest(1, 1)
+    assert result['status'] == 'found', result
+    assert result['edits'][0]['replacement'] == '(P.pack P.Public x)', result
+    use.write_text(apply(partial, result['edits'], use))
+    assert suggest(0)['status'] == 'complete'
+
+    # A repeated type parameter must agree at both positions before a trial consumes budget.
+    pick.write_text('(module Pick (export dup) (defn (dup A) ((x A)) (Prod A A) (pair x x)))')
+    use.write_text('(module Use (import Pick) (export concrete) '
+                   '(defn concrete ((x T)) (Prod T Unit) ?out))')
+    result = suggest(0, 1)
+    assert result['status'] == 'no-match' and result['tried'] == 0, result
+
+    # The intermediate type occurs only in a visible helper's result. It becomes the generic
+    # call's explicit type argument when the helper fills that call's argument at depth two.
+    pick.write_text('(module Pick (export make consume) (deftype Pair (Prod Unit Unit)) '
+                    '(defn make ((u Unit)) (Arrow Pair Pair) (lam ((x Pair)) x)) '
+                    '(defn (consume E) ((f (Arrow E E))) T 7))')
+    nested_call = ('(module Use (import Pick as P) (export concrete) '
+                   '(note (example (Use.concrete unit) 7)) (defn concrete ((u Unit)) T ?out))')
+    use.write_text(nested_call)
+    assert suggest(1, 1)['status'] == 'no-match'
+    result = suggest(1, 2)
+    assert result['status'] == 'found', result
+    assert result['edits'][0]['replacement'] == '(P.consume (Prod Unit Unit) (P.make u))', result
+
+    # Each of ten type parameters admits several choices. Only the first branch has a list.
+    # Intersect the spellings before indexing their product, even with a one-trial budget.
+    params = [f'A{i}' for i in range(10)]
+    binders = ' '.join(f'(v{i} {p})' for i, p in enumerate(params))
+    pick.write_text('(module Pick (export Result finish) (data Result (yes)) '
+                    f'(defn (finish {" ".join(params)}) ({binders}) Result yes))')
+    use.write_text('(module Use (import Pick as P) (export concrete) '
+                   '(defn concrete ((x T) (u Unit)) P.Result '
+                   '(if x (let ys (List T) (nil T) ?result) ?result)))')
+    result = suggest(1, 1)
+    assert result['status'] == 'found' and result['tried'] == 1, result
+    expected = '(P.finish' + ' T' * 10 + ' x' * 10 + ')'
+    assert [e['replacement'] for e in result['edits']] == [expected] * 2, result
+
     # Search the downstream manifest with its library layer, then check the applied byte edit.
     client = Path(directory) / 'client'
     template = Path('examples/client')
@@ -326,6 +388,7 @@ with tempfile.TemporaryDirectory() as directory:
         assert suggest(0)['status'] == 'complete'
 
     recover(client / 'Upgrade.geb', '(contents xs)')
+    recover(client / 'Client.geb', '(reverse T xs)')
 
 print('test-fillings: bounded typed fillings, example selection and downstream edits passed')
 PY
