@@ -42,7 +42,7 @@ def spell (name : String) : String :=
 
 /-- A source head with its explicit type arguments and one entry per term argument. -/
 structure Family (α : Type) where
-  /-- The local function or constructor, including any explicit constructor type arguments. -/
+  /-- The constructor or function, followed by its explicit type arguments. -/
   head : List String
   /-- The term arguments in source order. -/
   fields : List α
@@ -63,10 +63,13 @@ def coordinates {α : Type} (xs : List α) (size : α → Nat) (index : Nat) : O
   guard (rest == 0)
   return digits.reverse
 
+/-- The number of argument combinations up to the search limit. -/
+def productSize (limit : Nat) (fields : List Candidates) : Nat :=
+  fields.foldl (fun n field ↦ min limit (n * field.size)) 1
+
 /-- Index the variables, followed by the argument products for each head in order. -/
 def candidates (limit : Nat) (locals : List String) (fs : List (Family Candidates)) : Candidates :=
-  let counted := fs.map fun f ↦
-    (f.fields.foldl (fun n field ↦ min limit (n * field.size)) 1, f)
+  let counted := fs.map fun f ↦ (productSize limit f.fields, f)
   ⟨min limit (locals.length + (counted.map Prod.fst).sum), fun index ↦ do
     if let some name := locals[index]? then return (name, 0)
     let mut i := index - locals.length
@@ -91,14 +94,16 @@ structure Index where
   /-- The checked arrow types of named source definitions, in declaration order. -/
   functions : List (Ident × Tree) := []
 
+/-- A flat source form in the representation read by the datatype typing. -/
+def formTree : SExp → Tree := RoseTree.elim fun a cs ↦
+  match a with
+  | some n => mk 1 (nameTree n).children
+  | none => mk 2 cs
+
 /-- Index the checked types of the definitions. A hole's own typing environment contains only
 the names already mentioned by its declaration. Template checks have their own environments. -/
 def functionTypes (forms : List SExp) (names : List Ident) : List (Ident × Tree) := Id.run do
-  let tx : SExp → Tree := RoseTree.elim fun a cs ↦
-    match a with
-    | some n => mk 1 (nameTree n).children
-    | none => mk 2 cs
-  let expanded := GebBoot.«Datatype.expandTyped» (forms.map tx)
+  let expanded := GebBoot.«Datatype.expandTyped» (forms.map formTree)
   let check (env : DatatypeTyping.Env) (fs : List Tree) :=
     (DatatypeTyping.rejectedFrom GebBoot.«Typing.checkStep» (·.2.label == 1) (fun s _ ↦ s.1)
       fs (env, leaf 0)).1.1
@@ -141,6 +146,11 @@ def spellings (vis : Visible) (flatName : Ident) : List Ident :=
   let names := vis.filterMap fun (n, fl) ↦ if fl == flatName || fl == name then some n else none
   names.eraseDups.mergeSort fun a b ↦ a.length ≤ b.length
 
+/-- Source spellings of a term head that no local binder shadows at the hole. -/
+def termSpellings (h : DatatypeTyping.Hole) (vis : Visible) (name : Ident) : List String :=
+  (spellings vis name).filterMap fun n ↦
+    if h.locals.any (·.1.toList == n) then none else some (spell (String.ofList n))
+
 /-- Print an explicit type argument at the source occurrence. An enclosing declaration's
 type parameters denote its instance arguments. Nested datatype instances encode their uses
 inside atoms, each nested name strictly shorter than the name enclosing it. -/
@@ -160,11 +170,9 @@ def typeArgument (vis : Visible) (aliases : List (Ident × Ident)) (arg : SExp) 
   Nat.rec (motive := fun _ ↦ SExp → Option String) (fun _ ↦ none) (fun _ ↦ step)
     ((spellOf arg).length + 1) arg
 
-/-- Constructors visible at a source occurrence, indexed by the expanded type form of the
-requested result. The marker gives each fixed field's type and the variadic list element type. -/
-def constructors (index : Index) (site : Site) : Tree → List (Family Tree) := Id.run do
-  let (h, path, span) := site
-  let vis := (index.scopes.focusAt path span.start).available
+/-- Spell an explicit type argument using the visible names and the enclosing type parameters. -/
+def argumentPrinter (index : Index) (h : DatatypeTyping.Hole) (vis : Visible) :
+    SExp → Option String :=
   -- The compiled aliases include the source parameters standing for opaque sorts. Module
   -- elaboration qualifies a declaration parameter under the name of its instance.
   let subs := h.env.1.flatMap fun entry ↦ Id.run do
@@ -177,45 +185,154 @@ def constructors (index : Index) (site : Site) : Tree → List (Family Tree) := 
     return (spellings vis source).map (raw, ·)
   let globalAliases := index.scopes.elaboration.abbrs.flatMap fun (n, ty) ↦
     (spellings vis n).map (spellOf ty, ·)
-  return fun raw ↦ Id.run do
+  typeArgument vis (subs ++ globalAliases)
+
+/-- Constructors visible at a source occurrence, indexed by the expanded type form of the
+requested result. The marker gives each fixed field's type and the variadic list element type. -/
+def constructors (index : Index) (h : DatatypeTyping.Hole) (vis : Visible)
+    (printArg : SExp → Option String) : Tree → List (Family Tree) :=
+  fun raw ↦ Id.run do
     unless raw.label == 1 do return []
     let some dataName := ofNameTree (mk 0 raw.children) | return []
     let some names := index.datatypes.lookup dataName | return []
     let marker := GebBoot.«Typing.markerCtors» (GebBoot.«Typing.envMs» h.env) raw
     let args := ((useOf? dataName).map (·.2.1)).getD []
-    let some args := args.mapM (typeArgument vis (subs ++ globalAliases)) | return []
+    let some args := args.mapM printArg | return []
     return (names.zip marker.2).flatMap fun (name, spec) ↦ Id.run do
       let [_, fixed, rest, tail] := spec.children | return []
       let head := ((useOf? name).map (·.1)).getD name
       let fields := if rest.label == 0 then fixed.children else
         fixed.children ++ [mk 2 [mk 1 GebBoot.«Reader.kwList».children, tail]]
-      return (spellings vis head).filterMap fun n ↦
-        if h.locals.any (·.1.toList == n) then none else
-          some ⟨spell (String.ofList n) :: args, fields⟩
+      return (termSpellings h vis head).map fun n ↦ ⟨n :: args, fields⟩
 
-/-- Each nonempty application prefix of a function, with its result and argument types. -/
-def applications (head : List String) (ty : Tree) : List (Tree × Family Tree) :=
+/-- The result and argument types for each nonempty application prefix of a function. -/
+def applicationTypes (ty : Tree) : List (Tree × List Tree) :=
   let args := (DatatypeTyping.domains ty).map DatatypeTyping.typeForm
   (List.range' 1 args.length).filterMap fun arity ↦ do
     let result ← DatatypeTyping.codomainAfter ty arity
-    return (DatatypeTyping.typeForm result, ⟨head, args.take arity⟩)
+    return (DatatypeTyping.typeForm result, args.take arity)
 
-/-- A common head spelling, with each argument's expected types across its occurrences. -/
-def commonHeads (rules : List (List (Family Tree))) : List (Family (List Tree)) :=
-  (rules.head?.getD []).filterMap fun f ↦
-    (rules.drop 1).foldlM (fun acc fs ↦ do
-      let other ← fs.find? fun g ↦ g.head == f.head && g.fields.length == f.fields.length
-      return { acc with fields := acc.fields.zipWith (fun ts t ↦ ts ++ [t]) other.fields })
-      (⟨f.head, f.fields.map ([·])⟩ : Family (List Tree))
+/-- A source application before choosing the spellings of its explicit type arguments. -/
+structure Rule (α : Type) where
+  /-- The source spelling of the constructor or function. -/
+  name : String
+  /-- The permitted source spellings at each type argument. -/
+  types : List (List String)
+  /-- The number of term arguments. -/
+  arity : Nat
+  /-- The required term argument types at the chosen spellings. -/
+  fields : List String → Option (List α)
+
+/-- An application whose type arguments have already been determined. -/
+def Family.rule (f : Family Tree) : Option (Rule Tree) := do
+  let name :: args := f.head | none
+  return ⟨name, args.map ([·]), f.fields.length, fun _ ↦ some f.fields⟩
+
+/-- Intersect source spellings at repeated occurrences before enumerating type arguments. -/
+def commonRules (rules : List (List (Rule Tree))) : List (Rule (List Tree)) :=
+  (rules.head?.getD []).filterMap fun f ↦ do
+    let others ← (rules.drop 1).mapM fun fs ↦ fs.find? fun g ↦
+      g.name == f.name && g.arity == f.arity && g.types.length == f.types.length
+    let types := others.foldl (fun ts g ↦ ts.zipWith (fun xs ys ↦ xs.filter ys.contains) g.types)
+      f.types
+    return ⟨f.name, types, f.arity, fun args ↦ do
+      return (← (f :: others).mapM (·.fields args)).transpose⟩
 
 /-- The local and named functions available at a source occurrence, in search order. -/
-def functionRules (index : Index) (site : Site) : List (Tree × Family Tree) :=
-  let (h, path, span) := site
-  let vis := (index.scopes.focusAt path span.start).available
-  let bound := h.locals.flatMap fun (n, ty) ↦ applications [spell n] ty
+def functionRules (index : Index) (h : DatatypeTyping.Hole) (vis : Visible) :
+    List (Tree × Family Tree) :=
+  let apps (n : String) (ty : Tree) : List (Tree × Family Tree) :=
+    (applicationTypes ty).map fun (r, fs) ↦ (r, ⟨[n], fs⟩)
+  let bound := h.locals.flatMap fun (n, ty) ↦ apps (spell n) ty
   bound ++ index.functions.flatMap fun (flatName, ty) ↦
-    (spellings vis flatName).flatMap fun n ↦
-      if h.locals.any (·.1.toList == n) then [] else applications [spell (String.ofList n)] ty
+    (termSpellings h vis flatName).flatMap (apps · ty)
+
+/-- A type with datatype instances opened into applications, including in nested type arguments. -/
+def openType (t : SExp) : SExp :=
+  let step (nested : SExp → SExp) := RoseTree.elim fun a cs ↦
+    match a with
+    | some n =>
+      match useOf? n with
+      | some (d, args, []) => slist (atom d :: args.map nested)
+      | _ => atom n
+    | none => slist cs
+  Nat.rec (motive := fun _ ↦ SExp → SExp) id (fun _ ↦ step) ((spellOf t).length + 1) t
+
+/-- Restore the flat instance names in an opened type. -/
+def closeType : SExp → SExp := RoseTree.elim fun a cs ↦
+  match a, cs with
+  | none, head :: args =>
+    if let some n := head.label then
+      if ["List", "Arrow", "Prod"].contains (String.ofList n) then slist cs
+      else atom (instName n args)
+    else slist cs
+  | _, _ => RoseTree.node a cs
+
+/-- Match an opened signature against a required type. The signature's opaque parameters can
+be bound once each. All atoms on the required side are rigid, including its own opaque sorts. -/
+def matchType (params : List Ident) (pattern target : SExp) (bindings : Abbrs) : Option Abbrs :=
+  RoseTree.elim (fun a (children : List (SExp → Abbrs → Option Abbrs)) actual bs ↦ do
+    if let some p := a then
+      if params.contains p then
+        if let some old := bs.lookup p then
+          guard (spellOf old == spellOf actual)
+          return bs
+        return (p, actual) :: bs
+    guard (a == actual.label && children.length == actual.children.length)
+    (children.zip actual.children).foldlM (fun acc (matchChild, t) ↦ matchChild t acc) bs)
+    pattern target bindings
+
+/-- The types occurring within an opened type, including the whole type. -/
+def subtypes : SExp → List SExp := RoseTree.para fun a cs ↦
+  RoseTree.node a (cs.map Prod.fst) :: (cs.drop 1).flatMap Prod.snd
+
+/-- The applications of an opaque generic signature at an occurrence. The result fixes its
+matching parameters. Nested arguments can also acquire their types from other visible heads. -/
+def genericRules (index : Index) (h : DatatypeTyping.Hole) (vis : Visible)
+    (printArg : SExp → Option String) (results : List Tree) :
+    Bool → Tree → List (Rule Tree) := Id.run do
+  let opened (t : Tree) := openType (Authoring.sexpOfTree t)
+  let localTypes := h.locals.map fun (_, ty) ↦ opened (DatatypeTyping.typeForm ty)
+  let same (a b : SExp) := spellOf a == spellOf b
+  let schemes := index.functions.flatMap fun (flatName, ty) ↦ Id.run do
+    let some (owner, args, []) := useOf? flatName | return []
+    -- The module elaborator checks each declaration once at these fresh sorts.
+    let some params := args.mapM (·.label) | return []
+    let sorts := args.map formTree
+    if sorts.isEmpty || !sorts.isEqv (GebBoot.«Modules.sortArgs» sorts) DatatypeTyping.same then
+      return []
+    let names := termSpellings h vis owner
+    if names.isEmpty then return []
+    return (applicationTypes ty).map fun (result, fields) ↦
+      (params, names, opened result, fields.map opened)
+  if schemes.isEmpty then return fun _ _ ↦ []
+  let dataTypes := index.datatypes.filterMap fun (n, _) ↦
+    if (printArg (atom n)).isSome then some (openType (atom n)) else none
+  let intermediate := ((results.map opened ++ dataTypes).flatMap subtypes).eraseDupsBy same
+  return fun leaves target ↦ Id.run do
+    let goal := opened target
+    let pool := (subtypes goal ++ localTypes.flatMap subtypes ++
+      (if leaves then [] else intermediate)).eraseDupsBy same
+    return schemes.flatMap fun (params, names, result, fields) ↦ Id.run do
+      let some fixed := matchType params result goal [] | return []
+      -- At the depth boundary each argument must match a binder. Discard impossible choices
+      -- per parameter before indexing their product, including for high-arity functions.
+      let atBinders := if leaves then fields.map fun field ↦
+        localTypes.filterMap (fun t ↦ matchType params field t fixed) else []
+      if atBinders.any List.isEmpty then return []
+      let fieldTypes := fields.flatMap subtypes
+      let choices := params.map fun p ↦
+        let options := match fixed.lookup p with
+          | some t => [t]
+          | none => if fieldTypes.any (·.label == some p) then pool else [atom "T".toList]
+        options.filterMap fun t ↦ do
+          guard (atBinders.all fun bs ↦ bs.any fun b ↦ (b.lookup p).all (same t))
+          return (← printArg (closeType t), t)
+      let instantiate (args : List String) := do
+        let ts ← (choices.zip args).mapM fun (xs, s) ↦ xs.lookup s
+        return fields.map (formTree ∘ closeType ∘ expandAbbrs (params.zip ts))
+      return names.map fun name ↦
+        ⟨name, choices.map (·.map Prod.fst), fields.length, instantiate⟩
 
 /-- Build one named hole's choices to a given application depth. Intersect the source grammar
 before counting products. The first obligation at a generic occurrence supplies the source type
@@ -223,10 +340,14 @@ arguments, and the completed edit is checked in all its instances. -/
 def choices (index : Index) (sites : List Site) (limit : Nat) : Nat → Candidates := Id.run do
   let occurrences := sites.eraseDupsBy (fun a b ↦ a.2 == b.2)
   let heads := occurrences.map fun (site : Site) ↦
-    let ctors := constructors index site
-    let apps := functionRules index site
-    fun t ↦ ctors t ++ apps.filterMap fun (result, f) ↦
-      if DatatypeTyping.same result t then some f else none
+    let h := site.1
+    let vis := (index.scopes.focusAt site.2.1 site.2.2.start).available
+    let printArg := argumentPrinter index h vis
+    let ctors := constructors index h vis printArg
+    let apps := functionRules index h vis
+    let generic := genericRules index h vis printArg (apps.map Prod.fst)
+    fun leaves t ↦ ((ctors t).filterMap Family.rule) ++ (apps.filterMap fun (result, f) ↦
+      if DatatypeTyping.same result t then f.rule else none) ++ generic leaves t
   let locals := occurrences.map fun s ↦
     s.1.locals.map fun (n, ty) ↦ (spell n, DatatypeTyping.typeForm ty)
   let commonLocals (names : List (List String)) :=
@@ -237,21 +358,34 @@ def choices (index : Index) (sites : List Site) (limit : Nat) : Nat → Candidat
   let fieldLocals (ts : List Tree) := commonLocals (locals.zipWith (fun ctx t ↦ ctx.filterMap
     fun (n, ty) ↦ if DatatypeTyping.same ty t then some n else none) ts)
   let Cache := List ((Nat × List Tree) × Candidates)
-  let expand (children : List Tree → StateM Cache Candidates) (ts : List Tree) :
+  let expand (leaves : Bool) (children : List Tree → StateM Cache Candidates) (ts : List Tree) :
       StateM Cache (List (Family Candidates)) := do
-    let shared := commonHeads (heads.zipWith (fun f t ↦ f t) ts)
-    shared.mapM fun f ↦ do return ⟨f.head, ← f.fields.mapM children⟩
+    let shared := commonRules (heads.zipWith (fun f t ↦ f leaves t) ts)
+    let mut fs := []
+    let mut count := 0
+    for rule in shared do
+      for i in [:(rule.types.map List.length).prod] do
+        let some digits := coordinates rule.types List.length i | continue
+        let some args := (rule.types.zip digits).mapM (fun (xs, d) ↦ xs[d]?) | continue
+        let some types := rule.fields args | continue
+        let fields ← types.mapM children
+        let size := productSize limit fields
+        if size > 0 then
+          fs := ⟨rule.name :: args, fields⟩ :: fs
+          count := count + size
+          if count ≥ limit then return fs.reverse
+    return fs.reverse
   let choicesAt := Nat.rec (motive := fun _ ↦ List Tree → StateM Cache Candidates)
     (fun ts ↦ pure (candidates limit (fieldLocals ts) []))
     (fun depth smaller ts ↦ do
       if let some (_, saved) := (← get).find? (fun ((d, types), _) ↦
           d == depth && types.isEqv ts DatatypeTyping.same) then return saved
-      let result := candidates limit (fieldLocals ts) (← expand smaller ts)
+      let result := candidates limit (fieldLocals ts) (← expand (depth == 0) smaller ts)
       modify (((depth, ts), result) :: ·)
       return result)
   return fun depth ↦ match depth with
     | 0 => candidates limit rootVars []
-    | d + 1 => candidates limit rootVars ((expand (choicesAt d) targets).run' [])
+    | d + 1 => candidates limit rootVars ((expand (d == 0) (choicesAt d) targets).run' [])
 
 /-- An assignment and its maximum application depth, indexed in the product of hole choices. -/
 def assignment (options : List (String × Candidates)) (index : Nat) :

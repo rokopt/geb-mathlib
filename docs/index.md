@@ -4318,6 +4318,8 @@ import-direction rules above are enforced by
   `Optional.orElse`, both constructor results of `Lists.nth` and the call
   `(f x)` in `Lists.map` from the library's examples. The downstream
   client's migration example selects the imported call `(contents xs)`.
+  Its `Client.run` example selects `(reverse T xs)` in `Client.mirror`,
+  including the explicit type argument of the imported generic function.
   The compiler's stages find a name in a trie over the digits of its
   characters (`bootstrap/trie.geb`): the elaboration of modules holds its
   names in tries, and the typing and the reading check each form against

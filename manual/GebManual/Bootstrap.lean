@@ -793,8 +793,9 @@ Extension:
   {ref "downstream-authoring"}[A Geb library and its downstream application].
   Bounded search fills datatype holes with local variables and nested applications of constructors
   and functions, checking the module's examples
-  ({ref "search-synthesis"}[Search and synthesis]). Applications of generic top-level functions
-  and fillings against specifications remain. Geb-native refinement search follows the bootstrap.
+  ({ref "search-synthesis"}[Search and synthesis]). The search supplies explicit type arguments
+  to generic functions. Fillings against specifications remain. Geb-native refinement search
+  follows the bootstrap.
 * Complete. {ref "polymorphic-definitions"}[Polymorphic definitions]:
   definitions, functions and datatypes' declarations with type
   parameters of their own, checked at opaque arguments where they are
@@ -4368,8 +4369,8 @@ tag := "authoring-compatibility"
     and located diagnostics of its typing, with the types before their
     erasure: complete, by a pass of the host over the forms the expansion
     writes. The typed enumerator tries local variables and nested applications of datatype
-    constructors and functions, and checks all examples. Applications of generic
-    top-level functions remain
+    constructors and functions, supplies the type arguments of generic calls, and checks all
+    examples. Searching against specifications remains
 *
   * Navigation and its index
   * Complete for definitions, hover, outlines, workspace symbols, scoped
@@ -6038,8 +6039,13 @@ the checker checks.
 `geb-author suggest MANIFEST BUDGET [DEPTH]` tries up to `BUDGET` distinct complete assignments
 to named holes in datatype source. A filling is a visible variable, a visible datatype constructor
 with its fields, or a function applied to one or more arguments. The function may be bound locally
-or be a visible definition without type parameters. Each argument is
-itself a filling of the type required before erasure. A variadic field takes a list. The default
+or be a visible definition. For a generic function, matching the result to the target fixes the
+type parameters it mentions. For parameters occurring only in the supplied arguments, the search
+tries types occurring in the target or the local binders' types. When an argument can itself be
+a call, the search also uses result types of local and monomorphic functions and types occurring
+in visible datatype instances. A parameter absent from the signature takes `T`. Each term argument
+has the required type before erasure.
+A variadic field takes a list. The default
 maximum depth is two. Variables have depth zero. A constructor or function call adds one
 level, regardless of its arity. Deeper assignments follow the shallow ones.
 Each named hole has one source spelling across
@@ -6054,6 +6060,9 @@ Replacing `(f x)` with `?mapped` leaves a hole of type `B`. At depth one the sea
 `(f x)` and checks the example mapping seven and eight to eight and nine.
 In the downstream client's `Upgrade.after`, the example for `Upgrade.migrate` selects
 `(contents xs)`, an application of the imported library function `Requests.contents`.
+In `Client.mirror`, a hole in place of `(reverse T xs)` has type `(List T)`.
+The result type of `Lists.reverse` determines the type argument `T`, and the example for
+`Client.run` checks that the input bytes are followed by those bytes in reverse order.
 
 The JSON result gives the number of assignments tried and a revision of the input files.
 `found` gives the suggested source edits, with one-based inclusive byte ranges and replacement
