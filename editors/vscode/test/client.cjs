@@ -90,10 +90,13 @@ exports.run = async (test, checkTask) => {
     const [example] = await diagnostics(wrong, ds => ds.length === 1 &&
       ds[0].message.includes('differs from its expected value'));
     assert.equal(wrong.getText(example.range), failing);
-    const document = await replace(library, original.replace('(k (cons x acc))', '(k (cons x unit))'));
+    const document = await replace(library, original.replace(
+      '(k (cons x acc))', '(let "λ😀" A x (k (cons x unit)))'));
     assert.equal((await command('compile')).code, 1);
-    await diagnostics(document, found => found.length === 1 &&
+    const [error] = await diagnostics(document, found => found.length === 1 &&
       found[0].message.startsWith('Lists.reverse does not check'));
+    assert.match(error.message, /expected \(List A\), got Unit/);
+    assert.equal(document.getText(error.range), 'unit');
     await replace(library, original);
     assert.equal((await command('compile')).code, 0);
     await diagnostics(document, found => found.length === 0);

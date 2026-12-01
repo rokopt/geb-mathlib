@@ -457,7 +457,9 @@ Steps 1 through 13 are complete.
 Each stage-test comparison shares a loaded compiler across its inputs.
 The stage-0 example comparison took 3.0 seconds with repeated loading
 and 0.5 seconds with one load ({ref "improvements"}[Improvements]).
-Exercise host-tool changes in the client with the editor's reports.
+Exercise host-tool changes in the client with the editor's reports. When an edit to the
+imported `Lists.reverse` fails typing, the client editor test checks that Problems selects
+the offending operand and reports its expected and actual types.
 
 The proof work in {ref "the-next-phase"}[The next phase] proceeds alongside
 the client. Proof documents state theorems over the datatype language

@@ -48,7 +48,8 @@ exports.register = (context, selected, proofCache) => {
     try {
       const { binary } = await host.author(cwd);
       await execute(binary, ['check', '--cache', proofCache(folder.uri.fsPath), uri.fsPath],
-        { cwd, signal: controller.signal, maxBuffer: 16 * 1024 * 1024 });
+        { cwd, signal: controller.signal, maxBuffer: 16 * 1024 * 1024,
+          env: { ...process.env, GEB_DIAGNOSTIC_RANGES: '1' } });
     } catch (error) {
       const current = () => !controller.signal.aborted && document.version === version;
       if (!current()) return;

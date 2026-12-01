@@ -284,11 +284,15 @@ structure Diagnostic where
   message : String
 
 /-- A diagnostic's line: the file, the line and column at which the occurrence begins, each from
-one, and the message, as compilers write an error; without an occurrence, the file and the
-message, as the drivers write the failures of reading a manifest or a source. -/
-def Diagnostic.render (d : Diagnostic) : String :=
+one, and the message. With editor sources, report the full UTF-16 range of the occurrence.
+A failure without an occurrence reports the file and message alone. -/
+def Diagnostic.render (d : Diagnostic) (editorSources : List Source := []) : String :=
   match d.span with
-  | some sp => s!"{d.file}:{sp.start.line}:{sp.start.col}: error: {d.message}"
+  | some sp =>
+    let location := match editorSources.find? (·.path == d.file) with
+      | some src => sp.editorLocation d.file src.text
+      | none => s!"{d.file}:{sp.start.line}:{sp.start.col}"
+    s!"{location}: error: {d.message}"
   | none => s!"{d.file}: {d.message}"
 
 /-- The span at which a form is reported: of its name, the atom after its head, where it has one,
@@ -354,10 +358,15 @@ def diagnostic (input : String) (sources : List Source) (r : Rejection) : Diagno
 
 /-- The diagnostics of a rejection: its own, and those of what it reports besides, a line
 each. -/
-def rendered (input : String) (sources : List Source) (r : Rejection) : String :=
-  "\n".intercalate
-    ((diagnostic input sources r).render ::
-      r.more.map fun (subject, message) ↦ (diagnosticOf input sources subject message).render)
+def rendered (input : String) (sources : List Source) (r : Rejection) (editorRanges := false) :
+    String :=
+  let editorSources := if editorRanges then sources else []
+  let reports := diagnostic input sources r :: r.more.map fun (subject, message) ↦
+    diagnosticOf input sources subject message
+  "\n".intercalate (reports.map (·.render editorSources))
+
+/-- Editor tasks request full source ranges. Ordinary compiler diagnostics use byte columns. -/
+def editorRangesRequested : IO Bool := return (← IO.getEnv "GEB_DIAGNOSTIC_RANGES") == some "1"
 
 /-- The successful branch of {lit}`Compile.result`, for callers that only need a bundle. -/
 def checkedBundle (file : Tree) : Option Tree := Layers.some? (GebBoot.«Compile.result» file)
@@ -447,11 +456,11 @@ its definitions' names included. The bundle is computed once, for the backend an
 is the one given where the program was compiled a layer at a time
 ({name}`GebHost.Layers.bundle`). -/
 def compiled (back : Tree → Tree) (input : String) (sources : List Source)
-    (checkNames : List String → Except String Unit) (file : Tree) (kept : Option Tree := none) :
-    Except String Tree := do
+    (checkNames : List String → Except String Unit) (file : Tree) (kept : Option Tree := none)
+    (editorRanges := false) : Except String Tree := do
   let b ← match kept with
     | some b => pure b
-    | none => (bundleResult file).mapError (rendered input sources)
+    | none => (bundleResult file).mapError fun r ↦ rendered input sources r editorRanges
   let out := back b
   if out == mk 0 [] then
     throw (Diagnostic.mk input none "the backend writes nothing for the program").render
@@ -472,8 +481,9 @@ def compileInput (name : String) (back : Tree → Tree) (input output : String)
   try
     let i ← load
     let kept ← keptBundle cache i
-    Command.runBytes name (compiled back input i.sources i.checkNames (kept := kept)) i.bytes
-      output
+    let ranges ← editorRangesRequested
+    Command.runBytes name (compiled back input i.sources i.checkNames (kept := kept)
+      (editorRanges := ranges)) i.bytes output
     return 0
   catch e =>
     IO.eprintln e
@@ -502,7 +512,7 @@ def checkInput (back : Tree → Tree) (input : String) (load : IO Input)
     let i ← load
     let kept ← keptBundle cache i
     discard <| IO.ofExcept
-      (compiled back input i.sources i.checkNames (ofBytes i.bytes) kept)
+      (compiled back input i.sources i.checkNames (ofBytes i.bytes) kept (← editorRangesRequested))
     return 0
   catch e =>
     IO.eprintln e
