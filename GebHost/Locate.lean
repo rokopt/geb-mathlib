@@ -89,6 +89,16 @@ character. -/
 /-- The span of one character. -/
 def Span.at (p : Pos) : Span := ⟨p, p⟩
 
+/-- A range for an editor problem matcher, with one-based UTF-16 columns and exclusive end.
+The source text has one character per byte, as read by the compiler host. -/
+def Span.editorLocation (sp : Span) (path : String) (text : List Char) : String :=
+  let lines := text.splitOn '\n'
+  let column (p : Pos) (after : Nat) :=
+    let chars := (lines.getD (p.line - 1) []).take (p.col - 1 + after)
+    let bytes : ByteArray := ⟨(chars.map fun c ↦ c.toNat.toUInt8).toArray⟩
+    (utf16Length? bytes).getD chars.length + 1
+  s!"{path}:{sp.start.line}:{column sp.start 0}-{sp.stop.line}:{column sp.stop 1}"
+
 /-! ## The spans of tokens -/
 
 /-- The lexer's state beside the positions it has reached. -/

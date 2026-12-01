@@ -129,7 +129,7 @@ def main(args):
         binary = binaries[0].resolve()
         if directory is not None:
             os.chdir(directory)
-        os.execv(binary, [str(binary), *args[1:]])
+        os.execve(binary, [str(binary), *args[1:]], {**os.environ, 'GEB_DIAGNOSTIC_RANGES': '1'})
     print(json.dumps([[str(binary.resolve()), identity(binary.stat())] for binary in binaries]))
 
 

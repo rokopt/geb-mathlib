@@ -457,7 +457,9 @@ Steps 1 through 13 are complete.
 Each stage-test comparison shares a loaded compiler across its inputs.
 The stage-0 example comparison took 3.0 seconds with repeated loading
 and 0.5 seconds with one load ({ref "improvements"}[Improvements]).
-Exercise host-tool changes in the client with the editor's reports.
+Exercise host-tool changes in the client with the editor's reports. When an edit to the
+imported `Lists.reverse` fails typing, the client editor test checks that Problems selects
+the offending operand and reports its expected and actual types.
 
 The proof work in {ref "the-next-phase"}[The next phase] proceeds alongside
 the client. Proof documents state theorems over the datatype language
@@ -787,9 +789,9 @@ Extension:
   documents, elaborated definitions and certificate. The first literate
   inclusion renders its documentation. The next work follows
   {ref "downstream-authoring"}[A Geb library and its downstream application].
-  Bounded search fills datatype holes with local variables and declared constructors whose
-  fields are locals, checking the module's examples
-  ({ref "search-synthesis"}[Search and synthesis]). Search for nested terms, applications and
+  Bounded search fills datatype holes with terms built from local variables and nested
+  constructors, checking the module's examples
+  ({ref "search-synthesis"}[Search and synthesis]). Search for function applications and
   fillings against specifications remains. Geb-native refinement search follows the bootstrap.
 * Complete. {ref "polymorphic-definitions"}[Polymorphic definitions]:
   definitions, functions and datatypes' declarations with type
@@ -4363,8 +4365,8 @@ tag := "authoring-compatibility"
     for kernel program prefixes, including modules and `defn`. Holes in the datatype language
     and located diagnostics of its typing, with the types before their
     erasure: complete, by a pass of the host over the forms the expansion
-    writes. The typed enumerator tries local variables and declared datatype constructors
-    applied to locals, and checks all examples. Nested terms and function applications remain
+    writes. The typed enumerator tries local variables and nested datatype constructors, and
+    checks all examples. Search for function applications remains
 *
   * Navigation and its index
   * Complete for definitions, hover, outlines, workspace symbols, scoped
@@ -6030,10 +6032,12 @@ refutes nothing. The interface of a machine
 most general: the target is a type, and the result an inhabitant that
 the checker checks.
 
-`geb-author suggest MANIFEST BUDGET` tries up to `BUDGET` complete assignments to named holes
-in datatype source. A filling is a visible variable of the required type before erasure, or a
-visible constructor of the required datatype with one local variable of the required type for
-each field. A variadic field takes a local list. Each named hole has one source spelling across
+`geb-author suggest MANIFEST BUDGET [DEPTH]` tries up to `BUDGET` distinct complete assignments
+to named holes in datatype source. A filling is a visible variable or a visible constructor
+whose fields are themselves fillings of the required types before erasure. A variadic field
+takes a local list. The default maximum constructor depth is two. At depth zero only variables
+are tried, and at depth one each constructor field takes a variable. Deeper assignments follow
+the shallow ones. Each named hole has one source spelling across
 its occurrences. Each trial compiles the filled program and evaluates all examples in the
 manifest's sources. In a copy of `library/Optional.geb`, replacing the two
 bodies of `Optional.orElse` by `?present` and `?absent` gives `x` in the `some` branch and
@@ -6045,7 +6049,7 @@ The JSON result gives the number of assignments tried and a revision of the inpu
 `found` gives the suggested source edits, with one-based inclusive byte ranges and replacement
 text including any needed separators. `complete` reports a program that already checks with
 its examples. `no-match`
-exhausts the variable and constructor choices and `budget` leaves choices untried. A hole needs a
+exhausts the choices within the specified depth and `budget` leaves choices untried. A hole needs a
 declared or inferred target type for this search. The command leaves each input on disk
 as written.
 

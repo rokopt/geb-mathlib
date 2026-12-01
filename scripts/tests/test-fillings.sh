@@ -23,8 +23,9 @@ with tempfile.TemporaryDirectory() as directory:
     assert sketch.count('?present') == sketch.count('(hole absent)') == 1
     path.write_text(sketch)
 
-    def suggest(budget):
-        return json.loads(subprocess.check_output([author, 'suggest', manifest, str(budget)]))
+    def suggest(budget, *depth):
+        return json.loads(subprocess.check_output([author, 'suggest', manifest, str(budget),
+                                                   *map(str, depth)]))
 
     def apply(text, edits, file=path):
         data = text.encode()
@@ -172,5 +173,55 @@ with tempfile.TemporaryDirectory() as directory:
     use.write_text(apply(use.read_text(), result['edits'], use))
     assert suggest(0)['status'] == 'complete'
 
-print('test-fillings: variable and constructor fillings, example selection, bounds and edits passed')
+    # One spelling must work in both branches. Shadowing removes w from the second site.
+    pick.write_text('(module Pick (export Box box) (data (Box E) (box E)))')
+    nested = ('(module Use (import Pick as P) (export concrete) '
+              '(defn (wrap A) ((v A) (w A) (b T)) (P.Box (P.Box A)) '
+              '(if b ?out (let w Unit unit ?out))) '
+              '(note (example (rep Use.concrete) (quote (0 (0 (7)))))) '
+              '(def concrete (wrap T 7 9 0)))')
+    use.write_text(nested)
+    assert suggest(10, 1)['status'] == 'no-match'
+    result = suggest(1)
+    assert result['status'] == 'found' and result['tried'] == 1, result
+    assert [e['replacement'] for e in result['edits']] == ['(P.box (P.Box A) (P.box A v))'] * 2
+    use.write_text(apply(nested, result['edits'], use))
+    assert suggest(0)['status'] == 'complete'
+
+    # A recursive constructor consumes depth. Each assignment consumes budget once even if
+    # it can be formed at several depths.
+    recursive = ('(module Use (export concrete) (data Count (zero) (inc Count)) '
+                 '(note (example (rep Use.concrete) (quote (1 (1 (0)))))) '
+                 '(defn concrete () Count ?value))')
+    use.write_text(recursive)
+    assert suggest(0, 0)['status'] == 'no-match'
+    assert suggest(1)['status'] == 'budget'
+    shallow = suggest(2)
+    assert shallow['status'] == 'no-match' and shallow['tried'] == 2, shallow
+    assert suggest(2, 3)['status'] == 'budget'
+    result = suggest(3, 3)
+    assert result['status'] == 'found' and result['tried'] == 3, result
+    assert result['edits'][0]['replacement'] == '(inc (inc zero))'
+    use.write_text(apply(recursive, result['edits'], use))
+    assert suggest(0)['status'] == 'complete'
+
+    # The two fields make a product of nested choices. Only the second assignment passes.
+    paired = ('(module Use (export concrete) (data Bit (off) (on)) (data Bits (both Bit Bit)) '
+              '(note (example (rep Use.concrete) (quote (0 (1) (0))))) '
+              '(defn concrete () Bits ?bits))')
+    use.write_text(paired)
+    assert suggest(0)['status'] == 'budget'
+    assert suggest(1)['status'] == 'budget'
+    result = suggest(2)
+    assert result['status'] == 'found' and result['tried'] == 2, result
+    assert result['edits'][0]['replacement'] == '(both on off)'
+
+    # A private nullary constructor cannot terminate a nested chain at this occurrence.
+    pick.write_text('(module Pick (export Loop again Outer outer) '
+                    '(data Loop (hidden) (again Loop)) (data Outer (outer Loop)))')
+    use.write_text('(module Use (import Pick as P) (export concrete) (defn concrete () P.Outer ?v))')
+    empty = suggest(1, 6)
+    assert empty['status'] == 'no-match' and empty['tried'] == 0, empty
+
+print('test-fillings: variable and nested constructor fillings, example selection, bounds and edits passed')
 PY

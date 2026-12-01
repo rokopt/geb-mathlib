@@ -12,9 +12,9 @@ set_option doc.verso true
 /-!
 # Bounded search for fillings of datatype holes
 
-The search chooses a visible variable or a declared datatype constructor with visible variables
-for its fields. A named hole has one filling across its occurrences and instances. Each trial fills
-all the holes together, compiles the program and checks its examples. The result describes
+The search builds terms from visible variables and datatype constructors, in order of increasing
+constructor depth. A named hole has one filling across its occurrences and instances. Each trial
+fills all the holes together, compiles the program and checks its examples. The result describes
 edits to the input revision. The search writes no source files.
 
 ## Main definitions
@@ -40,13 +40,19 @@ abbrev Site := DatatypeTyping.Hole × String × Locate.Span
 def spell (name : String) : String :=
   String.ofList (({ Spelling.profile with plain := isPlainAscii } : Spelling).spell name.toList)
 
-/-- One head and the choices of local for each of its fields. The head includes any explicit
-type arguments. Keeping the fields separate avoids constructing their Cartesian product. -/
-structure Family where
-  /-- The constructor or variable followed by its explicit type arguments, in source spelling. -/
+/-- A source head with its explicit type arguments and one entry per constructor field. -/
+structure Family (α : Type) where
+  /-- The constructor followed by its explicit type arguments, in source spelling. -/
   head : List String
-  /-- Visible variable spellings for each field. -/
-  fields : List (List String)
+  /-- The fields in declaration order. -/
+  fields : List α
+
+/-- A finite family of candidate terms, indexed without expanding its Cartesian products. -/
+structure Candidates where
+  /-- Number of available indices, capped at one beyond the trial budget. -/
+  size : Nat
+  /-- The selected source term and its constructor depth. -/
+  term : Nat → Option (String × Nat)
 
 /-- Index a product in mixed radix, with its first coordinate varying fastest. -/
 def coordinates {α : Type} (xs : List α) (size : α → Nat) (index : Nat) : Option (List Nat) := do
@@ -57,21 +63,23 @@ def coordinates {α : Type} (xs : List α) (size : α → Nat) (index : Nat) : O
   guard (rest == 0)
   return digits.reverse
 
-/-- The number of fillings in a family. A nullary constructor has one. -/
-def Family.size (f : Family) : Nat := (f.fields.map List.length).prod
-
-/-- The filling at a position in the concatenated families of a hole. -/
-def filling (fs : List Family) (index : Nat) : Option String := do
-  let mut i := index
-  for f in fs do
-    if i < f.size then
-      let ds ← coordinates f.fields List.length i
-      let args ← (f.fields.zip ds).mapM fun (xs, d) ↦ xs[d]?
-      match f.head ++ args with
-      | [x] => return x
-      | xs => return "(" ++ " ".intercalate xs ++ ")"
-    i := i - f.size
-  none
+/-- Index the variables, followed by products of constructor fields in declaration order. -/
+def candidates (limit : Nat) (locals : List String) (fs : List (Family Candidates)) : Candidates :=
+  let counted := fs.map fun f ↦
+    (f.fields.foldl (fun n field ↦ min limit (n * field.size)) 1, f)
+  ⟨min limit (locals.length + (counted.map Prod.fst).sum), fun index ↦ do
+    if let some name := locals[index]? then return (name, 0)
+    let mut i := index - locals.length
+    for (size, f) in counted do
+      if i < size then
+        let ds ← coordinates f.fields Candidates.size i
+        let (args, depths) := (← (f.fields.zip ds).mapM fun (field, d) ↦ field.term d).unzip
+        let term := match f.head ++ args with
+          | [x] => x
+          | xs => "(" ++ " ".intercalate xs ++ ")"
+        return (term, depths.foldl max 0 + 1)
+      i := i - size
+    none⟩
 
 /-- Source scopes and the constructor names of each flat datatype instance in declaration order.
 Both come from the module elaborator used by navigation. -/
@@ -103,7 +111,7 @@ under their source prefix and checked under the prefix containing the reserved {
 def spellings (vis : Visible) (flatName : Ident) : List Ident :=
   let name := ("".intercalate ((String.ofList flatName).splitOn "%generic")).toList
   let names := vis.filterMap fun (n, fl) ↦ if fl == flatName || fl == name then some n else none
-  names.mergeSort fun a b ↦ a.length ≤ b.length
+  names.eraseDups.mergeSort fun a b ↦ a.length ≤ b.length
 
 /-- Print an explicit type argument at the source occurrence. An enclosing declaration's
 type parameters denote its instance arguments. Nested datatype instances encode their uses
@@ -124,14 +132,10 @@ def typeArgument (vis : Visible) (aliases : List (Ident × Ident)) (arg : SExp) 
   Nat.rec (motive := fun _ ↦ SExp → Option String) (fun _ ↦ none) (fun _ ↦ step)
     ((spellOf arg).length + 1) arg
 
-/-- Constructors of a hole's expected datatype. Field types, including a variadic field's
-list type, come from the compiled typing's marker. -/
-def constructors (index : Index) (site : Site) : List Family := Id.run do
+/-- Constructors visible at a source occurrence, indexed by the expanded type form of the
+requested result. The marker gives each fixed field's type and the variadic list element type. -/
+def constructors (index : Index) (site : Site) : Tree → List (Family Tree) := Id.run do
   let (h, path, span) := site
-  let some target := h.expected | return []
-  unless target.label == 5 do return []
-  let some dataName := target.children.head?.bind ofNameTree | return []
-  let some names := index.datatypes.lookup dataName | return []
   let vis := (index.scopes.focusAt path span.start).available
   -- The compiled aliases include the source parameters standing for opaque sorts. Module
   -- elaboration qualifies a declaration parameter under the name of its instance.
@@ -143,49 +147,72 @@ def constructors (index : Index) (site : Site) : List Family := Id.run do
       | _ => flatName
     let raw := spellOf (Authoring.sexpOfTree (DatatypeTyping.typeForm ty))
     return (spellings vis source).map (raw, ·)
-  let marker := GebBoot.«Typing.markerCtors» (GebBoot.«Typing.envMs» h.env)
-    (DatatypeTyping.typeForm target)
   let globalAliases := index.scopes.elaboration.abbrs.flatMap fun (n, ty) ↦
     (spellings vis n).map (spellOf ty, ·)
-  let args := ((useOf? dataName).map (·.2.1)).getD []
-  let some args := args.mapM (typeArgument vis (subs ++ globalAliases)) | return []
-  return (names.zip marker.2).flatMap fun (name, spec) ↦ Id.run do
-    let [_, fixed, rest, tail] := spec.children | return []
-    let head := ((useOf? name).map (·.1)).getD name
-    -- A marker stores the expanded type form of each field. It can refer to a private
-    -- datatype visible only through an alias at the hole.
-    let matching (raw : Tree) (variadic : Bool) := h.locals.filterMap fun (n, ty) ↦ do
-      let elem ← if variadic then DatatypeTyping.listElem ty else some ty
-      guard (DatatypeTyping.same raw (DatatypeTyping.typeForm elem))
-      return spell n
-    let fields := fixed.children.map (matching · false)
-    let fields := if rest.label == 0 then fields else fields ++ [matching tail true]
-    return (spellings vis head).filterMap fun n ↦
-      if h.locals.any (·.1.toList == n) then none else
-        some ⟨spell (String.ofList n) :: args, fields⟩
+  return fun raw ↦ Id.run do
+    unless raw.label == 1 do return []
+    let some dataName := ofNameTree (mk 0 raw.children) | return []
+    let some names := index.datatypes.lookup dataName | return []
+    let marker := GebBoot.«Typing.markerCtors» (GebBoot.«Typing.envMs» h.env) raw
+    let args := ((useOf? dataName).map (·.2.1)).getD []
+    let some args := args.mapM (typeArgument vis (subs ++ globalAliases)) | return []
+    return (names.zip marker.2).flatMap fun (name, spec) ↦ Id.run do
+      let [_, fixed, rest, tail] := spec.children | return []
+      let head := ((useOf? name).map (·.1)).getD name
+      let fields := if rest.label == 0 then fixed.children else
+        fixed.children ++ [mk 2 [mk 1 GebBoot.«Reader.kwList».children, tail]]
+      return (spellings vis head).filterMap fun n ↦
+        if h.locals.any (·.1.toList == n) then none else
+          some ⟨spell (String.ofList n) :: args, fields⟩
 
-/-- Intersect field choices before indexing any product. For constructor type arguments use
-each source occurrence's first (unspecialized) obligation. Compiling the complete edit checks
-all specializations of the same source. -/
-def choices (index : Index) (sites : List Site) : List (String × List Family) :=
-  (sites.map (·.1.name)).eraseDups.map fun name ↦ Id.run do
-    let occurrences := sites.filter (·.1.name == name)
-    let alternatives := (occurrences.eraseDupsBy (fun a b ↦ a.2 == b.2)).map fun site ↦
-      let contexts := (occurrences.filter (·.2 == site.2)).map (·.1.candidates)
-      let vars := (contexts.head?.getD []).filter fun n ↦ contexts.all (·.contains n)
-      vars.map (fun n ↦ ⟨[spell n], []⟩) ++ constructors index site
-    let common := (alternatives.head?.getD []).filterMap fun f ↦
-      (alternatives.drop 1).foldlM (fun acc fs ↦ do
-        let other ← fs.find? fun g ↦ g.head == acc.head && g.fields.length == acc.fields.length
-        let fields := acc.fields.zipWith (fun xs ys ↦ xs.filter ys.contains) other.fields
-        return { acc with fields }) f
-    return (name, common)
+/-- A common constructor spelling, with each field's expected types across its occurrences. -/
+def commonHeads (rules : List (List (Family Tree))) : List (Family (List Tree)) :=
+  (rules.head?.getD []).filterMap fun f ↦
+    (rules.drop 1).foldlM (fun acc fs ↦ do
+      let other ← fs.find? fun g ↦ g.head == f.head && g.fields.length == f.fields.length
+      return { acc with fields := acc.fields.zipWith (fun ts t ↦ ts ++ [t]) other.fields })
+      (⟨f.head, f.fields.map ([·])⟩ : Family (List Tree))
 
-/-- Index assignments across holes without materializing the product of their choices. -/
-def assignment (options : List (String × List Family)) (index : Nat) :
-    Option (List (String × String)) := do
-  let ds ← coordinates options (fun (_, fs) ↦ (fs.map Family.size).sum) index
-  (options.zip ds).mapM fun ((name, fs), i) ↦ do return (name, ← filling fs i)
+/-- Build one named hole's choices to a given constructor depth. Intersect the source grammar
+before counting products. The first obligation at a generic occurrence supplies the source type
+arguments, and the completed edit is checked in all its instances. -/
+def choices (index : Index) (sites : List Site) (limit : Nat) : Nat → Candidates := Id.run do
+  let occurrences := sites.eraseDupsBy (fun a b ↦ a.2 == b.2)
+  let heads := occurrences.map (constructors index)
+  let locals := occurrences.map fun s ↦
+    s.1.locals.map fun (n, ty) ↦ (spell n, DatatypeTyping.typeForm ty)
+  let commonLocals (names : List (List String)) :=
+    (names.head?.getD []).filter fun n ↦ names.all (·.contains n)
+  let rootVars := commonLocals (sites.map fun s ↦ s.1.candidates.map spell)
+  let some targets := occurrences.mapM (fun s ↦ s.1.expected.map DatatypeTyping.typeForm)
+    | return fun _ ↦ candidates limit [] []
+  let ctors (ts : List Tree) := commonHeads (heads.zipWith (fun f t ↦ f t) ts)
+  let fieldLocals (ts : List Tree) := commonLocals (locals.zipWith (fun ctx t ↦ ctx.filterMap
+    fun (n, ty) ↦ if DatatypeTyping.same ty t then some n else none) ts)
+  let Cache := List ((Nat × List Tree) × Candidates)
+  let expand (children : List Tree → StateM Cache Candidates) (ts : List Tree) :
+      StateM Cache (List (Family Candidates)) := do
+    (ctors ts).mapM fun f ↦ do return ⟨f.head, ← f.fields.mapM children⟩
+  let choicesAt := Nat.rec (motive := fun _ ↦ List Tree → StateM Cache Candidates)
+    (fun ts ↦ pure (candidates limit (fieldLocals ts) []))
+    (fun depth smaller ts ↦ do
+      if let some (_, saved) := (← get).find? (fun ((d, types), _) ↦
+          d == depth && types.isEqv ts DatatypeTyping.same) then return saved
+      let result := candidates limit (fieldLocals ts) (← expand smaller ts)
+      modify (((depth, ts), result) :: ·)
+      return result)
+  return fun depth ↦ match depth with
+    | 0 => candidates limit rootVars []
+    | d + 1 => candidates limit rootVars ((expand (choicesAt d) targets).run' [])
+
+/-- An assignment and its maximum constructor depth, indexed in the product of hole choices. -/
+def assignment (options : List (String × Candidates)) (index : Nat) :
+    Option (List (String × String) × Nat) := do
+  let ds ← coordinates options (fun (_, cs) ↦ cs.size) index
+  let (bindings, depths) := (← (options.zip ds).mapM fun ((name, cs), i) ↦ do
+    let (term, depth) ← cs.term i
+    return ((name, term), depth)).unzip
+  return (bindings, depths.foldl max 0)
 
 /-- Prepare each byte range once. In each trial, compile the exact replacements reported to the
 caller. When a parenthesized hole separates adjacent atoms its replacement needs whitespace. -/
@@ -222,7 +249,7 @@ def prepare (src : Compiler.Source) (doc : Doc) (sites : List Site) :
 
 /-- Check bounded fillings and report source edits as one-based inclusive byte ranges.
 The revision identifies the manifest, dependency manifests and sources read in this run. -/
-def suggest (manifest : System.FilePath) (budget : Nat) : IO Lean.Json := do
+def suggest (manifest : System.FilePath) (budget : Nat) (depth := 2) : IO Lean.Json := do
   let paths := Manifest.documentPaths manifest (← Manifest.read manifest)
   let inputs ← paths.mapM fun path ↦ do return (path, ← IO.FS.readBinFile path)
   let read (path : System.FilePath) := do
@@ -252,18 +279,27 @@ def suggest (manifest : System.FilePath) (budget : Nat) : IO Lean.Json := do
     return report "complete" 0
   let index ← if sites.any (fun s ↦ s.1.expected.any (·.label == 5)) then
       IO.ofExcept (indexSources sources) else pure {}
-  let options := choices index sites
+  let holes := (sites.map (·.1.name)).eraseDups.map fun name ↦
+    (name, choices index (sites.filter (·.1.name == name)) (budget + 1))
   let parts := sources.map fun (s, d) ↦ prepare s d sites
-  for i in [:budget] do
-    let some bindings := assignment options i | return report "no-match" i
-    let some trial := parts.mapM (· bindings) | continue
-    let filled := trial.foldl (fun acc (part, _) ↦ (acc ++ part).push 10) ByteArray.empty
-    let state := Layers.advance Layers.State.start filled
-    let bundle := state.bind Layers.State.bundle <|> Compiler.checkedBundle (ofBytes filled)
-    if let some b := bundle then
-      IO.ofExcept (m.checkEntries (Compiler.definedNames b))
-      if (← Authoring.firstFailedExample filled state notes).isNone then
-        return report "found" (i + 1) (trial.flatMap Prod.snd)
-  return report (if (assignment options budget).isSome then "budget" else "no-match") budget
+  let mut tried := 0
+  -- Try all shallow assignments first. Each subsequent level contributes exactly its depth.
+  for level in [min 1 depth : depth + 1] do
+    let options := holes.map fun (name, atDepth) ↦ (name, atDepth level)
+    if budget == 0 && options.all (0 < ·.2.size) then return report "budget" 0
+    for i in [:budget + 1] do
+      let some (bindings, used) := assignment options i | break
+      if level > 1 && used < level then continue
+      if tried == budget then return report "budget" tried
+      tried := tried + 1
+      let some trial := parts.mapM (· bindings) | continue
+      let filled := trial.foldl (fun acc (part, _) ↦ (acc ++ part).push 10) ByteArray.empty
+      let state := Layers.advance Layers.State.start filled
+      let bundle := state.bind Layers.State.bundle <|> Compiler.checkedBundle (ofBytes filled)
+      if let some b := bundle then
+        IO.ofExcept (m.checkEntries (Compiler.definedNames b))
+        if (← Authoring.firstFailedExample filled state notes).isNone then
+          return report "found" tried (trial.flatMap Prod.snd)
+  return report "no-match" tried
 
 end GebHost.Fillings

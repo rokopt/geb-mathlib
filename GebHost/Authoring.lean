@@ -114,7 +114,9 @@ the diagnostics of what was compiled from the sources given
 ({name}`GebHost.Compiler.rendered`). -/
 def compile (what : String) (sources : List Compiler.Source) (text : ByteArray) : IO Tree := do
   let input := ofBytes text
-  let b ← IO.ofExcept <| (Compiler.bundleResult input).mapError (Compiler.rendered what sources)
+  let ranges ← Compiler.editorRangesRequested
+  let b ← IO.ofExcept <| (Compiler.bundleResult input).mapError fun r ↦
+    Compiler.rendered what sources r ranges
   unless (unbundle b).isSome do throw <| IO.userError "compiler returned a malformed bundle"
   return b
 
@@ -143,12 +145,7 @@ def exampleLocation (path : System.FilePath) (index : Nat) : IO String := do
   if (readBasic text).isSome then return path.toString
   let .ok items := Locate.locate text | return path.toString
   let some sp := (exampleSpans items)[index]? | return path.toString
-  let lines := text.splitOn '\n'
-  let column (p : Locate.Pos) (after : Nat) :=
-    let count := p.col - 1 + after
-    let raw := bytesOf ((lines.getD (p.line - 1) []).take count)
-    (Locate.utf16Length? raw).getD count + 1
-  return s!"{path}:{sp.start.line}:{column sp.start 0}-{sp.stop.line}:{column sp.stop 1}: error"
+  return s!"{sp.editorLocation path.toString text}: error"
 
 /-- Check the examples of the supplied documents against the supplied program text, returning
 the source and index of the first failed example for the caller to locate. -/
