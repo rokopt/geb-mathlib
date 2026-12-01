@@ -12,7 +12,7 @@ set_option doc.verso true
 /-!
 # Bounded search for fillings of datatype holes
 
-The search builds terms from visible variables, datatype constructors and locally bound functions
+The search builds terms from visible variables, datatype constructors and functions
 in order of increasing application depth. A named hole has one filling across its occurrences and
 instances. Each trial fills all the holes together, compiles the program and checks its examples.
 The result describes edits to the input revision. The search writes no source files.
@@ -88,6 +88,31 @@ structure Index where
   scopes : Navigation.State := {}
   /-- Constructor names in marker order, indexed by the flat name of their datatype. -/
   datatypes : List (Ident × List Ident) := []
+  /-- The checked arrow types of named source definitions, in declaration order. -/
+  functions : List (Ident × Tree) := []
+
+/-- Index the checked types of the definitions. A hole's own typing environment contains only
+the names already mentioned by its declaration. Template checks have their own environments. -/
+def functionTypes (forms : List SExp) (names : List Ident) : List (Ident × Tree) := Id.run do
+  let tx : SExp → Tree := RoseTree.elim fun a cs ↦
+    match a with
+    | some n => mk 1 (nameTree n).children
+    | none => mk 2 cs
+  let expanded := GebBoot.«Datatype.expandTyped» (forms.map tx)
+  let check (env : DatatypeTyping.Env) (fs : List Tree) :=
+    (DatatypeTyping.rejectedFrom GebBoot.«Typing.checkStep» (·.2.label == 1) (fun s _ ↦ s.1)
+      fs (env, leaf 0)).1.1
+  let mut env := GebBoot.«Typing.env0»
+  let mut templates := []
+  for f in GebBoot.«Datatype.markersFirst» expanded.2 do
+    if f.label == 15 then
+      templates := ((check env f.children).2.1.drop env.2.1.length) :: templates
+    else env := check env [f]
+  let types := (env.2.1 ++ templates.flatten).filterMap fun e ↦ do
+    let [n, ty] := e.children | none
+    guard (DatatypeTyping.arrowParts ty).isSome
+    return (← ofNameTree n, ty)
+  return names.eraseDups.filterMap fun n ↦ (types.lookup n).map (n, ·)
 
 /-- Index the snapshot whose holes will be filled. -/
 def indexSources (sources : List (Compiler.Source × Doc)) : Except String Index := do
@@ -104,7 +129,10 @@ def indexSources (sources : List (Compiler.Source × Doc)) : Except String Index
     guard (f.children.head?.any (isKw · "data"))
     return (← (← f.children[1]?).label,
       (f.children.drop 2).filterMap fun c ↦ c.children.head?.bind (·.label))
-  return ⟨st, ds⟩
+  let defs := forms.filterMap fun f ↦ do
+    guard (f.children.head?.any fun k ↦ isKw k "def" || isKw k "defn")
+    return ← (← f.children[1]?).label
+  return ⟨st, ds, functionTypes st.elaboration.out defs⟩
 
 /-- Source spellings of a flat name in scope, shortest first. Template bodies are indexed
 under their source prefix and checked under the prefix containing the reserved {lit}`%generic`. -/
@@ -165,13 +193,12 @@ def constructors (index : Index) (site : Site) : Tree → List (Family Tree) := 
         if h.locals.any (·.1.toList == n) then none else
           some ⟨spell (String.ofList n) :: args, fields⟩
 
-/-- Each nonempty application prefix of a local function, with its result and argument types. -/
-def applications (h : DatatypeTyping.Hole) : List (Tree × Family Tree) :=
-  h.locals.flatMap fun (name, ty) ↦
-    let args := (DatatypeTyping.domains ty).map DatatypeTyping.typeForm
-    (List.range' 1 args.length).filterMap fun arity ↦ do
-      let result ← DatatypeTyping.codomainAfter ty arity
-      return (DatatypeTyping.typeForm result, ⟨[spell name], args.take arity⟩)
+/-- Each nonempty application prefix of a function, with its result and argument types. -/
+def applications (head : List String) (ty : Tree) : List (Tree × Family Tree) :=
+  let args := (DatatypeTyping.domains ty).map DatatypeTyping.typeForm
+  (List.range' 1 args.length).filterMap fun arity ↦ do
+    let result ← DatatypeTyping.codomainAfter ty arity
+    return (DatatypeTyping.typeForm result, ⟨head, args.take arity⟩)
 
 /-- A common head spelling, with each argument's expected types across its occurrences. -/
 def commonHeads (rules : List (List (Family Tree))) : List (Family (List Tree)) :=
@@ -181,14 +208,23 @@ def commonHeads (rules : List (List (Family Tree))) : List (Family (List Tree)) 
       return { acc with fields := acc.fields.zipWith (fun ts t ↦ ts ++ [t]) other.fields })
       (⟨f.head, f.fields.map ([·])⟩ : Family (List Tree))
 
+/-- The local and named functions available at a source occurrence, in search order. -/
+def functionRules (index : Index) (site : Site) : List (Tree × Family Tree) :=
+  let (h, path, span) := site
+  let vis := (index.scopes.focusAt path span.start).available
+  let bound := h.locals.flatMap fun (n, ty) ↦ applications [spell n] ty
+  bound ++ index.functions.flatMap fun (flatName, ty) ↦
+    (spellings vis flatName).flatMap fun n ↦
+      if h.locals.any (·.1.toList == n) then [] else applications [spell (String.ofList n)] ty
+
 /-- Build one named hole's choices to a given application depth. Intersect the source grammar
 before counting products. The first obligation at a generic occurrence supplies the source type
 arguments, and the completed edit is checked in all its instances. -/
 def choices (index : Index) (sites : List Site) (limit : Nat) : Nat → Candidates := Id.run do
   let occurrences := sites.eraseDupsBy (fun a b ↦ a.2 == b.2)
-  let heads := occurrences.map fun site ↦
+  let heads := occurrences.map fun (site : Site) ↦
     let ctors := constructors index site
-    let apps := applications site.1
+    let apps := functionRules index site
     fun t ↦ ctors t ++ apps.filterMap fun (result, f) ↦
       if DatatypeTyping.same result t then some f else none
   let locals := occurrences.map fun s ↦
@@ -289,9 +325,7 @@ def suggest (manifest : System.FilePath) (budget : Nat) (depth := 2) : IO Lean.J
     IO.ofExcept (m.checkEntries (Compiler.definedNames b))
     Authoring.checkExamples manifest m text none (some notes)
     return report "complete" 0
-  let needsConstructors := sites.any fun (h, _) ↦ h.expected.any (·.label == 5) ||
-    (depth > 1 && h.locals.any fun (_, ty) ↦ (DatatypeTyping.domains ty).any (·.label == 5))
-  let index ← if needsConstructors then IO.ofExcept (indexSources sources) else pure {}
+  let index ← if depth > 0 then IO.ofExcept (indexSources sources) else pure {}
   let holes := (sites.map (·.1.name)).eraseDups.map fun name ↦
     (name, choices index (sites.filter (·.1.name == name)) (budget + 1))
   let parts := sources.map fun (s, d) ↦ prepare s d sites

@@ -289,5 +289,43 @@ with tempfile.TemporaryDirectory() as directory:
     assert result['status'] == 'found' and result['tried'] == 1, result
     assert [e['replacement'] for e in result['edits']] == ['(g (f x))'] * 2
 
-print('test-fillings: variable, constructor and local function fillings, bounds and edits passed')
+    # A shadowed short spelling leaves its qualified spelling. A later definition and an
+    # unexported function cannot supply an argument, even when their types match exactly.
+    pick.write_text('(module Pick (export choose) (def hidden (lam ((x T)) (add x 2))) '
+                    '(def choose (lam ((x T)) (add x 1))))')
+    scoped = ('(module Use (import Pick) (export concrete) '
+              '(note (example (Use.concrete 7) 8)) '
+              '(defn concrete ((x T)) T (let choose Unit unit ?answer)) '
+              '(defn later ((x T)) T (add x 2)))')
+    use.write_text(scoped)
+    result = suggest(2, 1)
+    assert result['status'] == 'found' and result['edits'][0]['replacement'] == '(Pick.choose x)', result
+    use.write_text(scoped.replace('(Use.concrete 7) 8', '(Use.concrete 7) 9'))
+    result = suggest(10, 1)
+    assert result['status'] == 'no-match' and result['tried'] == 2, result
+
+    # Search the downstream manifest with its library layer, then check the applied byte edit.
+    client = Path(directory) / 'client'
+    template = Path('examples/client')
+    shutil.copytree('library', client / 'geb/library')
+    for source in template.glob('*.geb'):
+        shutil.copy(source, client)
+    manifest = client / 'client.manifest'
+    shutil.copy(template / 'client.manifest', manifest)
+
+    def recover(file, call):
+        original = file.read_text()
+        assert original.count(call) == 1
+        sketch = original.replace(call, '?missing')
+        file.write_text(sketch)
+        result = suggest(32, 1)
+        assert result['status'] == 'found' and file.read_text() == sketch, result
+        fixed = apply(sketch, result['edits'], file)
+        assert fixed == original, result
+        file.write_text(fixed)
+        assert suggest(0)['status'] == 'complete'
+
+    recover(client / 'Upgrade.geb', '(contents xs)')
+
+print('test-fillings: bounded typed fillings, example selection and downstream edits passed')
 PY
