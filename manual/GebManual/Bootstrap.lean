@@ -483,9 +483,11 @@ soundness at an application of `DatatypeApply.lean`, with the equations
 of the stages at an application as hypotheses, and
 `datatype-stages.proofs.geb` those equations and the soundness without
 them, `datatype-lam.proofs.geb` the soundness at an abstraction of
-`DatatypeApp.lean` and `DatatypeLam.lean`, and
+`DatatypeApp.lean` and `DatatypeLam.lean`,
 `datatype-assembly.proofs.geb` the soundness at a list headed by an atom
-that no keyword names or by a list, of `DatatypeAssembly.lean`. Each further port goes in
+that no keyword names or by a list, of `DatatypeAssembly.lean`, and
+`datatype-data.proofs.geb` the soundness at the representation of a
+datatype's member, of `DatatypeData.lean`. Each further port goes in
 a document that imports its predecessor. The section on the atom gives what the first port
 found of the proof runner's costs, a companion's default normal form and
 the preparation of a script's rules among them. For the bulk port,
@@ -6820,10 +6822,12 @@ soundness at an application of `DatatypeApply.lean` in
 equations of the stages at an application as hypotheses, which
 `datatype-stages.proofs.geb`, importing it, proves. The soundness at an
 abstraction of `DatatypeApp.lean` and `DatatypeLam.lean` is stated and
-proved in `datatype-lam.proofs.geb`, which imports that document, and the
+proved in `datatype-lam.proofs.geb`, which imports that document, the
 soundness at the lists headed by an atom that no keyword names and by a
 list, of `DatatypeAssembly.lean`, in `datatype-assembly.proofs.geb`,
-which imports that one. The syntax of
+which imports that one, and the soundness at the representation of a
+datatype's member, of `DatatypeData.lean`, in
+`datatype-data.proofs.geb`, which imports that one in turn. The syntax of
 statements and proof scripts
 is a step of the sequence ({ref "authoring-sequence"}[The sequence and its
 acceptance]). It adds no rule to the metalogic: a script is a program for
@@ -9599,8 +9603,15 @@ integrated in sequence.
   is a list or the checked node of a case analysis or of a structural
   recursion, and has its head's present where the head is a list; and,
   from the soundness at an application, the soundness at a list headed by
-  an atom that no keyword names and at a list headed by a list. The
-  deductions after the applications at lists remain to be ported. Proof documents state
+  an atom that no keyword names and at a list headed by a list. Its
+  successor, `bootstrap/proofs/datatype-data.proofs.geb`, proves the
+  development `datatype-data` of `DatatypeData.lean`: a value related at
+  a datatype is related at the type of trees; the reader resolves the
+  list of a term alone, which the erasure writes for the term's
+  representation, as the term, where no keyword of the reader names it;
+  and the soundness at the term gives the soundness at the
+  representation. The deductions after the representations remain to be
+  ported. Proof documents state
   theorems over the datatype language
   ({ref "typed-statements"}[Statements over the datatype language]), and
   the case analysis of a member of a datatype, which a proof about the

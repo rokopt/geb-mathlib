@@ -1526,6 +1526,44 @@ hypothesis at a keyword by evaluation. With the imported theorems cached,
 proving the document took 81 minutes and wrote a 23.5-megabyte certificate,
 whose replay took 54 minutes; both ran beside other builds and checks on the
 same machine.
+`bootstrap/proofs/datatype-data.proofs.geb` proves the soundness at the
+representation of a datatype's member, the development `datatype-data` of
+`GebTests/Prototypes/FreeTopos/DatatypeData.lean`. The typing gives the
+representation of a term the type of trees where the term's type is a
+datatype (`type-rep`), and the erasure writes it as the list of the term
+alone (`erase-rep`), which the reader resolves as the term's application to
+no arguments. The Lean development takes the soundness at that list from the
+soundness at an application, and so proves that no keyword of the typing, of
+the erasure or of the reader names the term as each reads it. The document
+takes from the application the reader's equation alone (`resolve-app`): the
+reader's application of an optional term to no arguments is the term, where
+it is present (`apply-no-arguments`), so that the resolution of the list is
+the term's (`resolve-single`) where no keyword of the reader names the term,
+a formula the document declares (`reader-unnamed`). The formula holds of the
+term's expansion, erased and with its numeral abbreviations expanded
+(`read-expansion-unnamed`), by the label of the term. An atom is its own
+expansion and erasure, and the typing gives no type to an atom that a keyword
+names. The Lean development decides the atom's name against each keyword; the
+document states the refutation once, at any name at whose atom the typing's
+test of keywords holds (`keyword-atom-unnamed`): where the atom's name is
+that name, by the soundness of the equality of trees the atom's characters
+are the name's, at which the typing computes to no type, and a use proves
+the test at a keyword by evaluation. The expansion of a list is a list or
+checked node, whose erasure with its numeral abbreviations expanded is a
+list, which no keyword names (`list-reader-unnamed`), and the expansion of a
+tree of any other label is the stages' default form, to which the typing
+gives no type (`expand-other-label`, `default-untyped`).
+A value related at a datatype is related at the type of trees
+(`data-related-tree`): where the typing's test of datatypes holds of a type,
+its label is a datatype's (`data-type-label`, stated without the hypothesis,
+as the equation of a conditional on the test), and the relation there holds
+of the quotation of a member, a tree's quotation. `representation-sound` is
+the soundness at a representation given that at its term. The equations of
+the typing's forms of the checked nodes, which the Lean development states
+for the typing's tests of keywords at the head of the application, have no
+use in the document. With the imported theorems cached, proving the document
+took 101 minutes and wrote a 24.3-megabyte certificate, whose replay took 59
+minutes; both ran beside other builds and checks on the same machine.
 
 # The cache of a development
 %%%
