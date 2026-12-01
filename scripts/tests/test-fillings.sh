@@ -84,8 +84,8 @@ with tempfile.TemporaryDirectory() as directory:
     # Restore Optional and ask for both Option constructors in the generic definition of nth.
     path.write_text(original)
     lists = root / 'Lists.geb'
-    nth = lists.read_text()
-    sketch_nth = nth.replace('      (none A)\n', '      ?empty\n').replace(
+    original_lists = lists.read_text()
+    sketch_nth = original_lists.replace('      (none A)\n', '      ?empty\n').replace(
         '(lam ((x A) (r (List A))) (some A x))', '(lam ((x A) (r (List A))) ?present)')
     assert sketch_nth.count('?empty') == sketch_nth.count('?present') == 1
     lists.write_text(sketch_nth)
@@ -93,8 +93,20 @@ with tempfile.TemporaryDirectory() as directory:
     assert short['status'] == 'budget' and short['tried'] == 1 and not short['edits'], short
     result = suggest(20)
     assert result['status'] == 'found' and lists.read_text() == sketch_nth, result
-    assert apply(sketch_nth, result['edits'], lists) == nth
-    lists.write_text(nth)
+    assert apply(sketch_nth, result['edits'], lists) == original_lists
+    lists.write_text(original_lists)
+    assert suggest(0)['status'] == 'complete'
+
+    # In the generic body of map, only f takes the head's type A to the required type B.
+    sketch_map = original_lists.replace('(cons (f x) r)', '(cons ?mapped r)')
+    assert sketch_map.count('?mapped') == 1
+    lists.write_text(sketch_map)
+    assert suggest(1, 0)['status'] == 'no-match'
+    result = suggest(1, 1)
+    assert result['status'] == 'found' and result['tried'] == 1, result
+    mapped = apply(sketch_map, result['edits'], lists)
+    assert mapped == original_lists and lists.read_text() == sketch_map
+    lists.write_text(mapped)
     assert suggest(0)['status'] == 'complete'
 
     # A client's examples constrain both choices in its dependency. The edits must preserve token
@@ -223,5 +235,59 @@ with tempfile.TemporaryDirectory() as directory:
     empty = suggest(1, 6)
     assert empty['status'] == 'no-match' and empty['tried'] == 0, empty
 
-print('test-fillings: variable and nested constructor fillings, example selection, bounds and edits passed')
+    # Curried functions can provide a value or a function waiting for its remaining argument.
+    curried = ('(module Use (export concrete) '
+               '(defn (call A B C) (("use f" (Arrow A (Arrow B C))) (x A) (y B)) C ?full) '
+               '(defn (part A B C) ((f (Arrow A (Arrow B C))) (x A)) (Arrow B C) ?partial) '
+               '(note (example Use.concrete 10)) '
+               '(def concrete (let plus (Arrow T (Arrow T T)) (lam ((x T) (y T)) (add x y)) '
+               '(add (call T T T plus 1 2) ((part T T T plus 3) 4)))))')
+    use.write_text(curried)
+    result = suggest(1, 1)
+    assert result['status'] == 'found' and result['tried'] == 1, result
+    assert {e['hole']: e['replacement'] for e in result['edits']} == {
+        'full': '("use f" x y)', 'partial': '(f x)'}
+    use.write_text(apply(curried, result['edits'], use))
+    assert suggest(0)['status'] == 'complete'
+
+    # A function can need a datatype constructor even when its own result is a kernel type.
+    pick.write_text('(module Pick (export Bit off on) (data Bit (off) (on)))')
+    mixed = ('(module Use (import Pick as P) (export concrete) '
+             '(defn select ((f (Arrow P.Bit T))) T ?out) '
+             '(note (example Use.concrete 1)) '
+             '(def concrete (select (lam ((b P.Bit)) (rep b)))))')
+    use.write_text(mixed)
+    assert suggest(2, 1)['status'] == 'no-match'
+    # Both P.off and Pick.off precede P.on and fail the example.
+    assert suggest(2)['status'] == 'budget'
+    result = suggest(3)
+    assert result['status'] == 'found' and result['tried'] == 3, result
+    assert result['edits'][0]['replacement'] == '(f P.on)', result
+    use.write_text(apply(mixed, result['edits'], use))
+    assert suggest(0)['status'] == 'complete'
+
+    # x fails the example. Both P.off and (f x) pass, and the constructor is tried first.
+    use.write_text('(module Use (import Pick as P) (export concrete) '
+                   '(note (example (rep (Use.concrete (lam ((b Pick.Bit)) Pick.off) Pick.on)) 0)) '
+                   '(defn concrete ((f (Arrow P.Bit P.Bit)) (x P.Bit)) P.Bit ?out))')
+    assert suggest(1, 1)['status'] == 'budget'
+    result = suggest(2, 1)
+    assert result['status'] == 'found' and result['tried'] == 2, result
+    assert result['edits'][0]['replacement'] == 'P.off', result
+
+    # Both occurrences need the same function in the argument of g.
+    composed = ('(module Use (export concrete) (defn (compose A B C) '
+                '((f (Arrow A B)) (g (Arrow B C)) (x A) (b T)) C '
+                '(if b ?out (let f Unit unit ?out))) '
+                '(note (example Use.concrete 8)) '
+                '(def concrete (compose T T T (lam ((n T)) (add n 1)) (lam ((n T)) n) 7 0)))')
+    use.write_text(composed)
+    empty = suggest(1)
+    assert empty['status'] == 'no-match' and empty['tried'] == 0, empty
+    use.write_text(composed.replace('let f Unit', 'let u Unit'))
+    result = suggest(1)
+    assert result['status'] == 'found' and result['tried'] == 1, result
+    assert [e['replacement'] for e in result['edits']] == ['(g (f x))'] * 2
+
+print('test-fillings: variable, constructor and local function fillings, bounds and edits passed')
 PY

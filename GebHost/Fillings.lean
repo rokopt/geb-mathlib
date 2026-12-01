@@ -12,10 +12,10 @@ set_option doc.verso true
 /-!
 # Bounded search for fillings of datatype holes
 
-The search builds terms from visible variables and datatype constructors, in order of increasing
-constructor depth. A named hole has one filling across its occurrences and instances. Each trial
-fills all the holes together, compiles the program and checks its examples. The result describes
-edits to the input revision. The search writes no source files.
+The search builds terms from visible variables, datatype constructors and locally bound functions
+in order of increasing application depth. A named hole has one filling across its occurrences and
+instances. Each trial fills all the holes together, compiles the program and checks its examples.
+The result describes edits to the input revision. The search writes no source files.
 
 ## Main definitions
 
@@ -40,18 +40,18 @@ abbrev Site := DatatypeTyping.Hole × String × Locate.Span
 def spell (name : String) : String :=
   String.ofList (({ Spelling.profile with plain := isPlainAscii } : Spelling).spell name.toList)
 
-/-- A source head with its explicit type arguments and one entry per constructor field. -/
+/-- A source head with its explicit type arguments and one entry per term argument. -/
 structure Family (α : Type) where
-  /-- The constructor followed by its explicit type arguments, in source spelling. -/
+  /-- The local function or constructor, including any explicit constructor type arguments. -/
   head : List String
-  /-- The fields in declaration order. -/
+  /-- The term arguments in source order. -/
   fields : List α
 
 /-- A finite family of candidate terms, indexed without expanding its Cartesian products. -/
 structure Candidates where
   /-- Number of available indices, capped at one beyond the trial budget. -/
   size : Nat
-  /-- The selected source term and its constructor depth. -/
+  /-- The selected source term and its application depth. -/
   term : Nat → Option (String × Nat)
 
 /-- Index a product in mixed radix, with its first coordinate varying fastest. -/
@@ -63,7 +63,7 @@ def coordinates {α : Type} (xs : List α) (size : α → Nat) (index : Nat) : O
   guard (rest == 0)
   return digits.reverse
 
-/-- Index the variables, followed by products of constructor fields in declaration order. -/
+/-- Index the variables, followed by the argument products for each head in order. -/
 def candidates (limit : Nat) (locals : List String) (fs : List (Family Candidates)) : Candidates :=
   let counted := fs.map fun f ↦
     (f.fields.foldl (fun n field ↦ min limit (n * field.size)) 1, f)
@@ -165,7 +165,15 @@ def constructors (index : Index) (site : Site) : Tree → List (Family Tree) := 
         if h.locals.any (·.1.toList == n) then none else
           some ⟨spell (String.ofList n) :: args, fields⟩
 
-/-- A common constructor spelling, with each field's expected types across its occurrences. -/
+/-- Each nonempty application prefix of a local function, with its result and argument types. -/
+def applications (h : DatatypeTyping.Hole) : List (Tree × Family Tree) :=
+  h.locals.flatMap fun (name, ty) ↦
+    let args := (DatatypeTyping.domains ty).map DatatypeTyping.typeForm
+    (List.range' 1 args.length).filterMap fun arity ↦ do
+      let result ← DatatypeTyping.codomainAfter ty arity
+      return (DatatypeTyping.typeForm result, ⟨[spell name], args.take arity⟩)
+
+/-- A common head spelling, with each argument's expected types across its occurrences. -/
 def commonHeads (rules : List (List (Family Tree))) : List (Family (List Tree)) :=
   (rules.head?.getD []).filterMap fun f ↦
     (rules.drop 1).foldlM (fun acc fs ↦ do
@@ -173,12 +181,16 @@ def commonHeads (rules : List (List (Family Tree))) : List (Family (List Tree)) 
       return { acc with fields := acc.fields.zipWith (fun ts t ↦ ts ++ [t]) other.fields })
       (⟨f.head, f.fields.map ([·])⟩ : Family (List Tree))
 
-/-- Build one named hole's choices to a given constructor depth. Intersect the source grammar
+/-- Build one named hole's choices to a given application depth. Intersect the source grammar
 before counting products. The first obligation at a generic occurrence supplies the source type
 arguments, and the completed edit is checked in all its instances. -/
 def choices (index : Index) (sites : List Site) (limit : Nat) : Nat → Candidates := Id.run do
   let occurrences := sites.eraseDupsBy (fun a b ↦ a.2 == b.2)
-  let heads := occurrences.map (constructors index)
+  let heads := occurrences.map fun site ↦
+    let ctors := constructors index site
+    let apps := applications site.1
+    fun t ↦ ctors t ++ apps.filterMap fun (result, f) ↦
+      if DatatypeTyping.same result t then some f else none
   let locals := occurrences.map fun s ↦
     s.1.locals.map fun (n, ty) ↦ (spell n, DatatypeTyping.typeForm ty)
   let commonLocals (names : List (List String)) :=
@@ -186,13 +198,13 @@ def choices (index : Index) (sites : List Site) (limit : Nat) : Nat → Candidat
   let rootVars := commonLocals (sites.map fun s ↦ s.1.candidates.map spell)
   let some targets := occurrences.mapM (fun s ↦ s.1.expected.map DatatypeTyping.typeForm)
     | return fun _ ↦ candidates limit [] []
-  let ctors (ts : List Tree) := commonHeads (heads.zipWith (fun f t ↦ f t) ts)
   let fieldLocals (ts : List Tree) := commonLocals (locals.zipWith (fun ctx t ↦ ctx.filterMap
     fun (n, ty) ↦ if DatatypeTyping.same ty t then some n else none) ts)
   let Cache := List ((Nat × List Tree) × Candidates)
   let expand (children : List Tree → StateM Cache Candidates) (ts : List Tree) :
       StateM Cache (List (Family Candidates)) := do
-    (ctors ts).mapM fun f ↦ do return ⟨f.head, ← f.fields.mapM children⟩
+    let shared := commonHeads (heads.zipWith (fun f t ↦ f t) ts)
+    shared.mapM fun f ↦ do return ⟨f.head, ← f.fields.mapM children⟩
   let choicesAt := Nat.rec (motive := fun _ ↦ List Tree → StateM Cache Candidates)
     (fun ts ↦ pure (candidates limit (fieldLocals ts) []))
     (fun depth smaller ts ↦ do
@@ -205,7 +217,7 @@ def choices (index : Index) (sites : List Site) (limit : Nat) : Nat → Candidat
     | 0 => candidates limit rootVars []
     | d + 1 => candidates limit rootVars ((expand (choicesAt d) targets).run' [])
 
-/-- An assignment and its maximum constructor depth, indexed in the product of hole choices. -/
+/-- An assignment and its maximum application depth, indexed in the product of hole choices. -/
 def assignment (options : List (String × Candidates)) (index : Nat) :
     Option (List (String × String) × Nat) := do
   let ds ← coordinates options (fun (_, cs) ↦ cs.size) index
@@ -277,8 +289,9 @@ def suggest (manifest : System.FilePath) (budget : Nat) (depth := 2) : IO Lean.J
     IO.ofExcept (m.checkEntries (Compiler.definedNames b))
     Authoring.checkExamples manifest m text none (some notes)
     return report "complete" 0
-  let index ← if sites.any (fun s ↦ s.1.expected.any (·.label == 5)) then
-      IO.ofExcept (indexSources sources) else pure {}
+  let needsConstructors := sites.any fun (h, _) ↦ h.expected.any (·.label == 5) ||
+    (depth > 1 && h.locals.any fun (_, ty) ↦ (DatatypeTyping.domains ty).any (·.label == 5))
+  let index ← if needsConstructors then IO.ofExcept (indexSources sources) else pure {}
   let holes := (sites.map (·.1.name)).eraseDups.map fun name ↦
     (name, choices index (sites.filter (·.1.name == name)) (budget + 1))
   let parts := sources.map fun (s, d) ↦ prepare s d sites
