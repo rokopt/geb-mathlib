@@ -1,0 +1,2924 @@
+; Datatype soundness for fold, para, iter, foldr and lcase from
+; GebTests/Prototypes/FreeTopos/DatatypeFolds.lean. A constant carries the annotations read by
+; the kernel reader. Its logical relation uses the types read by the datatype checker.
+
+(proofs 8 (program datatype-soundness) (import datatype-assembly.proofs.geb)
+  ; Evaluation uses the definitions in the first component of the relation context.
+  (abbreviation Ts (List T))
+  (abbreviation Ctx (Prod Ts Ts))
+  (abbreviation EvE (Arrow Ts T))
+  (abbreviation Ord (Sum Unit Bit))
+  (abbreviation vocabulary apply-closure nth-cons-succ add-one-folded cmp-succ-folded
+    lt-zero-succ-folded
+    (rebuild-tail-folded T)
+    (iter-succ-folded Ts)
+    eval-first
+    check-first
+    (para-first T)
+    (para-first EvE)
+    check-fold-node
+    eval-fold-node
+    equal-fold
+    equal-node
+    succ-not-0
+    succ-not-1
+    succ-not-2
+    succ-not-3
+    type-in-fold
+    next-fst
+    next-snd
+    level-succ
+    lambek
+    unfold-rebuild
+    map-id
+    check-node-var
+    check-node-lam
+    check-node-app
+    check-node-unit
+    check-node-pair
+    check-node-fst
+    check-node-snd
+    check-node-quote
+    check-node-cond
+    check-node-fold
+    check-node-iter
+    check-node-nil
+    check-node-cons
+    check-node-foldr
+    check-node-prim
+    check-node-ref
+    check-node-lcase
+    check-node-para
+    eval-step-var
+    eval-step-lam
+    eval-step-app
+    eval-step-unit
+    eval-step-pair
+    eval-step-fst
+    eval-step-snd
+    eval-step-quote
+    eval-step-cond
+    eval-step-fold
+    eval-step-iter
+    eval-step-nil
+    eval-step-cons
+    eval-step-foldr
+    eval-step-prim
+    eval-step-ref
+    eval-step-lcase
+    eval-step-para
+    typed-related-tree
+    related-unit
+    related-prod
+    typed-related-arrow
+    typed-related-list
+    rebuild-succ-normal
+    rebuild-add-normal
+    rebuild-succ
+    rebuild-pred
+    (rebuild-lcase Bit Ord)
+    (rebuild-lcase Bit Bits)
+    (folded (lib equal) Check.typeIn Check.checkNode Eval.evStep Eval.apStep Eval.next))
+  (abbreviation kit plus-zero plus-succ zero-plus succ-plus plus-assoc vocabulary (unfold all-of)
+    (rebuild-tail-folded Omega))
+  (abbreviation related-list-tail
+    (obtain cq list-cases (Bit) ((lib lab (Prelude.isSome (Eval.listOf (Eval.ofList annA ys)))))
+      (or-elim cq (q0 q1) (reduce-hypotheses full (q0) (absurd t1 full q0))
+        (exists-elim q1 (qb q2)
+          (exists-elim q2 (qs q3)
+            (reduce-hypotheses full (q3)
+              (with-rules (q3 kit)
+                (reduced full
+                  (and-intro (reduce full) (and-intro (matches h3 full) (matches t2 full)))))))))))
+  ; The evaluator builds a list with the reader’s annotation. Membership of its elements uses
+  ; the checker’s type.
+  (theorem typed-related-of-list
+    (internal ()
+      (forall ((annA T) (xs Ts))
+        (all Ctx
+          (lam ((R Ctx))
+            (all T
+              (lam ((A T))
+                (implies (all-of (typed-related R A) xs)
+                  ((typed-related R (Check.tyList A)) (Eval.ofList annA xs)))))))))
+    (by
+      (with-rules (kit)
+        (induction xs (y ys ih)
+          (all-intro R
+            (all-intro A (assume h (reduced full (and-intro (reduce full) (reduce full))))))
+          (holds ih (ihf)
+            (all-intro R
+              (all-intro A
+                (assume h
+                  (reduce-hypothesis h h2 full ()
+                    (and-elim h2 (h3 h4)
+                      (all-elim ihf R i1
+                        (all-elim i1 A i2
+                          (imp-elim i2 (matches h4 full) i3
+                            (reduce-hypothesis i3 i4 full ()
+                              (and-elim i4 (t1 t2) related-list-tail)))))))))))))))
+  (abbreviation n0 (lib bnil))
+  (abbreviation fold-step-type
+    (Check.tyArrow (node Bits (pair n0 (nil T))) (Check.tyArrow (Check.tyList A) A)))
+  ; A related step takes the label and the list of results at the children. Tree induction gives
+  ; convergence at every input.
+  (abbreviation fold-converges-at
+    (all Ctx
+      (lam ((R Ctx))
+        (all T
+          (lam ((A T))
+            (all T
+              (lam ((f T))
+                (implies ((typed-related R fold-step-type) f)
+                  (converges (lam ((k Nat)) (Eval.foldVal (snd (level-at (fst R) k)) annA f t))
+                    (typed-related R A))))))))))
+  (abbreviation collect-child-hypotheses
+    (with-rules (kit)
+      (induction cs (y ys ih) (assume h (reduce full))
+        (holds ih (ihf)
+          (assume h
+            (congruence h (g1 (z (List Omega)) (lib headD Omega (equal unit unit) z))
+              (reduce-hypotheses full (g1)
+                (holds g1 (g2)
+                  (holds g2 (g3)
+                    (congruence h (g4 (z (List Omega)) (lib tail Omega z))
+                      (reduce-hypotheses full (g4)
+                        (imp-elim ihf (matches g4 full) hall
+                          (reduced full
+                            (and-intro (matches g3 full) (matches hall full)))))))))))))))
+  (theorem typed-fold-converges-all
+    (internal ()
+      (forall ((annA T) (cs Ts))
+        (implies
+          (equal (list-rec (nil Omega) (t r) (cons Omega (equal fold-converges-at true) r) cs)
+            (list-rec (nil Omega) (t r) (cons Omega (equal unit unit) r) cs))
+          (all-of (lam ((t T)) fold-converges-at) cs))))
+    (by collect-child-hypotheses))
+  (abbreviation fold-align-levels
+    (obtain c1 stable-right ()
+      ((lam ((k Nat))
+         (Eval.allSomeT
+           (Eval.mapT (lam ((c T)) (Eval.foldVal (snd (level-at (fst R) k)) annA f c)) cs))) r N m1)
+      (matches sC full)
+      (obtain c2 stable-right ()
+        ((lam ((k Nat))
+           (Eval.allSomeT
+             (Eval.mapT (lam ((c T)) (Eval.foldVal (snd (level-at (fst R) k)) annA f c)) cs))) r
+         (plus N m1)
+         m2)
+        (matches c1 full)
+        (obtain d1 stable-left ()
+          ((lam ((k Nat))
+             ((snd (level-at (fst R) k)) f (Eval.valQuote (node Bits (pair l (nil T)))))) g m1 N)
+          (matches s1 full)
+          (obtain d2 stable-right ()
+            ((lam ((k Nat))
+               ((snd (level-at (fst R) k)) f (Eval.valQuote (node Bits (pair l (nil T)))))) g
+             (plus N m1)
+             m2)
+            (matches d1 full)
+            (obtain e1 stable-left ()
+              ((lam ((k Nat)) ((snd (level-at (fst R) k)) g (Eval.ofList annA (lib children r)))) w
+               m2
+               (plus N m1))
+              (matches s2 full)
+              (unfold-formula
+                (exists-intro (plus (plus N m1) m2)
+                  (exists-intro w
+                    (and-intro
+                      (all-intro k
+                        (all-elim c2 k x1
+                          (reduce-hypothesis x1 x1n full ()
+                            (all-elim d2 k x2
+                              (reduce-hypothesis x2 x2n full ()
+                                (all-elim e1 k x3
+                                  (reduce-hypothesis x3 x3n full () (reduce full x1n x2n x3n))))))))
+                      (matches rw full)))))))))))
+  (abbreviation fold-apply-children
+    (and-elim a5 (s1 rg)
+      (reduce-hypothesis rg rg2 full ()
+        (all-elim rg2 (Eval.ofList annA (lib children r)) b1
+          (imp-elim b1
+            (obtain rl typed-related-of-list () (annA (lib children r))
+              (all-elim rl R rl1
+                (all-elim rl1 A rl2 (imp-elim rl2 (matches rC full) rl3 (matches rl3 full)))))
+            b2
+            (unfold-hypothesis b2 b3
+              (exists-elim b3 (m2 b4)
+                (exists-elim b4 (w b5) (and-elim b5 (s2 rw) fold-align-levels)))))))))
+  (abbreviation fold-collect-results
+    (obtain ac all-converge () (cs)
+      (all-elim ac (lam ((k Nat) (c T)) (Eval.foldVal (snd (level-at (fst R) k)) annA f c)) ac1
+        (all-elim ac1 (typed-related R A) ac2
+          (imp-elim ac2 (matches hq full) ac3
+            (unfold-hypothesis ac3 ac4
+              (exists-elim ac4 (N ac5)
+                (exists-elim ac5 (r ac6)
+                  (and-elim ac6 (sC rC)
+                    (reduce-hypothesis hf hf2 full ()
+                      (all-elim hf2 (Eval.valQuote (node Bits (pair l (nil T)))) a1
+                        (imp-elim a1
+                          (reduced full (exists-intro (node Bits (pair l (nil T))) (reduce full)))
+                          a2
+                          (unfold-hypothesis a2 a3
+                            (exists-elim a3 (m1 a4)
+                              (exists-elim a4 (g a5) fold-apply-children)))))))))))))))
+  (abbreviation fold-specialize-children
+    (obtain mono all-of-monotone () (cs)
+      (all-elim mono (lam ((t T)) fold-converges-at) mono1
+        (all-elim mono1
+          (lam ((c T))
+            (converges (lam ((k Nat)) (Eval.foldVal (snd (level-at (fst R) k)) annA f c))
+              (typed-related R A)))
+          mono2
+          (imp-elim mono2 (matches hall full) mono3
+            (imp-elim mono3
+              (all-intro x
+                (assume hx
+                  (reduce-hypothesis hx hx2 full ()
+                    (all-elim hx2 R j1
+                      (all-elim j1 A j2
+                        (all-elim j2 f j3 (imp-elim j3 (matches hf full) j4 (matches j4 full))))))))
+              hq
+              fold-collect-results))))))
+  (theorem typed-fold-converges (internal () (forall ((annA T) (t T)) fold-converges-at))
+    (by
+      (with-rules (fold-val-children kit)
+        (tree-induction t (l cs ih)
+          (obtain ra typed-fold-converges-all () (annA cs)
+            (imp-elim ra (hypothesis ih) hall
+              (all-intro R (all-intro A (all-intro f (assume hf fold-specialize-children))))))))))
+  ; The paramorphism gives the step the original node as well as the results at its children.
+  (abbreviation para-converges-at
+    (all Ctx
+      (lam ((R Ctx))
+        (all T
+          (lam ((A T))
+            (all T
+              (lam ((f T))
+                (implies ((typed-related R fold-step-type) f)
+                  (converges (lam ((k Nat)) (Eval.paraVal (snd (level-at (fst R) k)) annA f t))
+                    (typed-related R A))))))))))
+  (theorem typed-para-converges-all
+    (internal ()
+      (forall ((annA T) (cs Ts))
+        (implies
+          (equal (list-rec (nil Omega) (t r) (cons Omega (equal para-converges-at true) r) cs)
+            (list-rec (nil Omega) (t r) (cons Omega (equal unit unit) r) cs))
+          (all-of (lam ((t T)) para-converges-at) cs))))
+    (by collect-child-hypotheses))
+  (abbreviation para-align-levels
+    (obtain c1 stable-right ()
+      ((lam ((k Nat))
+         (Eval.allSomeT
+           (Eval.mapT (lam ((c T)) (Eval.paraVal (snd (level-at (fst R) k)) annA f c)) cs))) r N m1)
+      (matches sC full)
+      (obtain c2 stable-right ()
+        ((lam ((k Nat))
+           (Eval.allSomeT
+             (Eval.mapT (lam ((c T)) (Eval.paraVal (snd (level-at (fst R) k)) annA f c)) cs))) r
+         (plus N m1)
+         m2)
+        (matches c1 full)
+        (obtain d1 stable-left ()
+          ((lam ((k Nat)) ((snd (level-at (fst R) k)) f (Eval.valQuote (node Bits (pair l cs))))) g
+           m1
+           N)
+          (matches s1 full)
+          (obtain d2 stable-right ()
+            ((lam ((k Nat)) ((snd (level-at (fst R) k)) f (Eval.valQuote (node Bits (pair l cs)))))
+             g
+             (plus N m1)
+             m2)
+            (matches d1 full)
+            (obtain e1 stable-left ()
+              ((lam ((k Nat)) ((snd (level-at (fst R) k)) g (Eval.ofList annA (lib children r)))) w
+               m2
+               (plus N m1))
+              (matches s2 full)
+              (unfold-formula
+                (exists-intro (plus (plus N m1) m2)
+                  (exists-intro w
+                    (and-intro
+                      (all-intro k
+                        (all-elim c2 k x1
+                          (reduce-hypothesis x1 x1n full ()
+                            (all-elim d2 k x2
+                              (reduce-hypothesis x2 x2n full ()
+                                (all-elim e1 k x3
+                                  (reduce-hypothesis x3 x3n full () (reduce full x1n x2n x3n))))))))
+                      (matches rw full)))))))))))
+  (abbreviation para-apply-children
+    (and-elim a5 (s1 rg)
+      (reduce-hypothesis rg rg2 full ()
+        (all-elim rg2 (Eval.ofList annA (lib children r)) b1
+          (imp-elim b1
+            (obtain rl typed-related-of-list () (annA (lib children r))
+              (all-elim rl R rl1
+                (all-elim rl1 A rl2 (imp-elim rl2 (matches rC full) rl3 (matches rl3 full)))))
+            b2
+            (unfold-hypothesis b2 b3
+              (exists-elim b3 (m2 b4)
+                (exists-elim b4 (w b5) (and-elim b5 (s2 rw) para-align-levels)))))))))
+  (abbreviation para-collect-results
+    (obtain ac all-converge () (cs)
+      (all-elim ac (lam ((k Nat) (c T)) (Eval.paraVal (snd (level-at (fst R) k)) annA f c)) ac1
+        (all-elim ac1 (typed-related R A) ac2
+          (imp-elim ac2 (matches hq full) ac3
+            (unfold-hypothesis ac3 ac4
+              (exists-elim ac4 (N ac5)
+                (exists-elim ac5 (r ac6)
+                  (and-elim ac6 (sC rC)
+                    (reduce-hypothesis hf hf2 full ()
+                      (all-elim hf2 (Eval.valQuote (node Bits (pair l cs))) a1
+                        (imp-elim a1
+                          (reduced full (exists-intro (node Bits (pair l cs)) (reduce full)))
+                          a2
+                          (unfold-hypothesis a2 a3
+                            (exists-elim a3 (m1 a4)
+                              (exists-elim a4 (g a5) para-apply-children)))))))))))))))
+  (abbreviation para-specialize-children
+    (obtain mono all-of-monotone () (cs)
+      (all-elim mono (lam ((t T)) para-converges-at) mono1
+        (all-elim mono1
+          (lam ((c T))
+            (converges (lam ((k Nat)) (Eval.paraVal (snd (level-at (fst R) k)) annA f c))
+              (typed-related R A)))
+          mono2
+          (imp-elim mono2 (matches hall full) mono3
+            (imp-elim mono3
+              (all-intro x
+                (assume hx
+                  (reduce-hypothesis hx hx2 full ()
+                    (all-elim hx2 R j1
+                      (all-elim j1 A j2
+                        (all-elim j2 f j3 (imp-elim j3 (matches hf full) j4 (matches j4 full))))))))
+              hq
+              para-collect-results))))))
+  (theorem typed-para-converges (internal () (forall ((annA T) (t T)) para-converges-at))
+    (by
+      (with-rules (para-val-children (para-first T) (para-children-first T) kit)
+        (tree-induction t (l cs ih)
+          (obtain ra typed-para-converges-all () (annA cs)
+            (imp-elim ra (hypothesis ih) hall
+              (all-intro R (all-intro A (all-intro f (assume hf para-specialize-children))))))))))
+  (abbreviation Sp (Prod T Ts))
+  (abbreviation n17 (lib b0 (lib b1 (lib b0 (lib b0 (lib bnil))))))
+  ; Applying a fold first returns its partial application. Applying that value to a tree uses
+  ; convergence of the corresponding recursion.
+  (theorem typed-related-fold
+    (internal ()
+      (forall ((annA T) (R Ctx) (A T))
+        ((typed-related R (Typing.foldTyOf A)) (node Bits (pair n17 (cons T annA (nil T)))))))
+    (by
+      (with-rules (apply-fold-0 apply-fold-1 (para-first Sp) kit)
+        (reduced full
+          (all-intro f
+            (assume hf
+              (unfold-formula
+                (exists-intro (succ zero)
+                  (exists-intro (Eval.valApp (node Bits (pair n17 (cons T annA (nil T)))) f)
+                    (and-intro (all-intro k (reduce full))
+                      (reduced full
+                        (all-intro x
+                          (assume hx
+                            (reduce-hypothesis hx hx2 full ()
+                              (exists-elim hx2 (t ex)
+                                (obtain fc typed-fold-converges () (annA t)
+                                  (all-elim fc R fc1
+                                    (all-elim fc1 A fc2
+                                      (all-elim fc2 f fc3
+                                        (imp-elim fc3 (matches hf full) fc4
+                                          (unfold-hypothesis fc4 fc5
+                                            (exists-elim fc5 (m fc6)
+                                              (exists-elim fc6 (w fc7)
+                                                (and-elim fc7 (s rw)
+                                                  (unfold-formula
+                                                    (exists-intro (succ m)
+                                                      (exists-intro w
+                                                        (and-intro
+                                                          (all-intro k
+                                                            (all-elim s k sk
+                                                              (reduce-hypothesis sk skn full ()
+                                                                (reduce full ex skn))))
+                                                          (matches rw
+                                                            full)))))))))))))))))))))))))))))
+  (abbreviation n25 (lib b0 (lib b1 (lib b0 (lib b1 (lib bnil))))))
+  (theorem typed-related-para
+    (internal ()
+      (forall ((annA T) (R Ctx) (A T))
+        ((typed-related R (Typing.foldTyOf A)) (node Bits (pair n25 (cons T annA (nil T)))))))
+    (by
+      (with-rules (apply-para-0 apply-para-1 (para-first Sp) kit)
+        (reduced full
+          (all-intro f
+            (assume hf
+              (unfold-formula
+                (exists-intro (succ zero)
+                  (exists-intro (Eval.valApp (node Bits (pair n25 (cons T annA (nil T)))) f)
+                    (and-intro (all-intro k (reduce full))
+                      (reduced full
+                        (all-intro x
+                          (assume hx
+                            (reduce-hypothesis hx hx2 full ()
+                              (exists-elim hx2 (t ex)
+                                (obtain fc typed-para-converges () (annA t)
+                                  (all-elim fc R fc1
+                                    (all-elim fc1 A fc2
+                                      (all-elim fc2 f fc3
+                                        (imp-elim fc3 (matches hf full) fc4
+                                          (unfold-hypothesis fc4 fc5
+                                            (exists-elim fc5 (m fc6)
+                                              (exists-elim fc6 (w fc7)
+                                                (and-elim fc7 (s rw)
+                                                  (unfold-formula
+                                                    (exists-intro (succ m)
+                                                      (exists-intro w
+                                                        (and-intro
+                                                          (all-intro k
+                                                            (all-elim s k sk
+                                                              (reduce-hypothesis sk skn full ()
+                                                                (reduce full ex skn))))
+                                                          (matches rw
+                                                            full)))))))))))))))))))))))))))))
+  ; Right folding uses induction on the list of values. Iteration uses induction on the bits of
+  ; the numeral.
+  (abbreviation foldr-converges-at
+    (all Ctx
+      (lam ((R Ctx))
+        (all T
+          (lam ((A T))
+            (all T
+              (lam ((B T))
+                (all T
+                  (lam ((g T))
+                    (all T
+                      (lam ((z T))
+                        (implies ((typed-related R (Check.tyArrow A (Check.tyArrow B B))) g)
+                          (implies ((typed-related R B) z)
+                            (implies (all-of (lam ((x T)) ((typed-related R A) x)) vs)
+                              (converges
+                                (lam ((k Nat)) (Eval.foldrVal (snd (level-at (fst R) k)) g z vs))
+                                (typed-related R B))))))))))))))))
+  (abbreviation foldr-align-levels
+    (obtain q1 stable-right ()
+      ((lam ((k Nat)) (Eval.foldrVal (snd (level-at (fst R) k)) g z ys)) a m1 m2)
+      (matches s1 full)
+      (obtain q2 stable-right ()
+        ((lam ((k Nat)) (Eval.foldrVal (snd (level-at (fst R) k)) g z ys)) a (plus m1 m2) m3)
+        (matches q1 full)
+        (obtain q3 stable-left () ((lam ((k Nat)) ((snd (level-at (fst R) k)) g y)) g1 m2 m1)
+          (matches s2 full)
+          (obtain q4 stable-right ()
+            ((lam ((k Nat)) ((snd (level-at (fst R) k)) g y)) g1 (plus m1 m2) m3)
+            (matches q3 full)
+            (obtain q5 stable-left ()
+              ((lam ((k Nat)) ((snd (level-at (fst R) k)) g1 a)) w m3 (plus m1 m2))
+              (matches s3 full)
+              (unfold-formula
+                (exists-intro (plus (plus m1 m2) m3)
+                  (exists-intro w
+                    (and-intro
+                      (all-intro k
+                        (all-elim q2 k qi0
+                          (reduce-hypothesis qi0 qn0 full ()
+                            (all-elim q4 k qi1
+                              (reduce-hypothesis qi1 qn1 full ()
+                                (all-elim q5 k qi2
+                                  (reduce-hypothesis qi2 qn2 full ()
+                                    (reduce full qn0 qn1 qn2))))))))
+                      (matches rw full)))))))))))
+  (abbreviation foldr-apply-tail
+    (unfold-hypothesis j2 e2a
+      (exists-elim e2a (m2 e2b)
+        (exists-elim e2b (g1 e2c)
+          (and-elim e2c (s2 rg)
+            (reduce-hypothesis rg rg2 full ()
+              (all-elim rg2 a j3
+                (imp-elim j3 (matches ra full) j4
+                  (unfold-hypothesis j4 e3a
+                    (exists-elim e3a (m3 e3b)
+                      (exists-elim e3b (w e3c) (and-elim e3c (s3 rw) foldr-align-levels))))))))))))
+  (abbreviation foldr-apply-step
+    (unfold-hypothesis i8 e1a
+      (exists-elim e1a (m1 e1b)
+        (exists-elim e1b (a e1c)
+          (and-elim e1c (s1 ra)
+            (reduce-hypothesis hg hg2 full ()
+              (all-elim hg2 y j1 (imp-elim j1 (matches hx full) j2 foldr-apply-tail))))))))
+  (theorem typed-foldr-converges (internal () (forall ((vs Ts)) foldr-converges-at))
+    (by
+      (with-rules (kit)
+        (induction vs (y ys ih)
+          (all-intro R
+            (all-intro A
+              (all-intro B
+                (all-intro g
+                  (all-intro z
+                    (assume hg
+                      (assume hz
+                        (assume hall
+                          (unfold-formula
+                            (exists-intro zero
+                              (exists-intro z
+                                (and-intro (all-intro k (reduce full)) (matches hz full)))))))))))))
+          (holds ih (ihf)
+            (all-intro R
+              (all-intro A
+                (all-intro B
+                  (all-intro g
+                    (all-intro z
+                      (assume hg
+                        (assume hz
+                          (assume hall
+                            (reduce-hypothesis hall hall2 full ()
+                              (and-elim hall2 (hx hr)
+                                (all-elim ihf R i1
+                                  (all-elim i1 A i2
+                                    (all-elim i2 B i3
+                                      (all-elim i3 g i4
+                                        (all-elim i4 z i5
+                                          (imp-elim i5 (matches hg full) i6
+                                            (imp-elim i6 (matches hz full) i7
+                                              (imp-elim i7 (matches hr full) i8
+                                                foldr-apply-step)))))))))))))))))))))))
+  (abbreviation iter-converges-at
+    (all Ctx
+      (lam ((R Ctx))
+        (all T
+          (lam ((A T))
+            (all T
+              (lam ((s T))
+                (all T
+                  (lam ((z T))
+                    (implies ((typed-related R (Check.tyArrow A A)) s)
+                      (implies ((typed-related R A) z)
+                        (converges
+                          (lam ((k Nat))
+                            (Eval.iterVal (snd (level-at (fst R) k)) s z
+                              (node Bits (pair n (nil T)))))
+                          (typed-related R A)))))))))))))
+  (abbreviation iter-zero-align-levels
+    (obtain obz1 stable-right ()
+      ((lam ((k Nat)) (Eval.iterVal (snd (level-at (fst R) k)) s z (node Bits (pair bs (nil T)))))
+       w1
+       m1
+       m2)
+      (matches s1 full)
+      (obtain obz2 stable-right ()
+        ((lam ((k Nat)) (Eval.iterVal (snd (level-at (fst R) k)) s z (node Bits (pair bs (nil T)))))
+         w1
+         (plus m1 m2)
+         m3)
+        (matches obz1 full)
+        (obtain obz3 stable-left ()
+          ((lam ((k Nat))
+             (Eval.iterVal (snd (level-at (fst R) k)) s w1 (node Bits (pair bs (nil T))))) w2 m2 m1)
+          (matches s2 full)
+          (obtain obz4 stable-right ()
+            ((lam ((k Nat))
+               (Eval.iterVal (snd (level-at (fst R) k)) s w1 (node Bits (pair bs (nil T))))) w2
+             (plus m1 m2)
+             m3)
+            (matches obz3 full)
+            (obtain obz5 stable-left ()
+              ((lam ((k Nat)) ((snd (level-at (fst R) k)) s w2)) w3 m3 (plus m1 m2))
+              (matches s3 full)
+              (unfold-formula
+                (exists-intro (plus (plus m1 m2) m3)
+                  (exists-intro w3
+                    (and-intro
+                      (all-intro k
+                        (all-elim obz2 k obzi0
+                          (reduce-hypothesis obzi0 obzn0 full ()
+                            (all-elim obz4 k obzi1
+                              (reduce-hypothesis obzi1 obzn1 full ()
+                                (all-elim obz5 k obzi2
+                                  (reduce-hypothesis obzi2 obzn2 full ()
+                                    (reduce full bz obzn0 obzn1 obzn2))))))))
+                      (matches r3 full)))))))))))
+  (abbreviation iter-one-align-levels
+    (obtain tbo1 stable-right ()
+      ((lam ((k Nat)) (Eval.iterVal (snd (level-at (fst R) k)) s z (node Bits (pair bs (nil T)))))
+       w1
+       m1
+       m2)
+      (matches s1 full)
+      (obtain tbo2 stable-right ()
+        ((lam ((k Nat)) (Eval.iterVal (snd (level-at (fst R) k)) s z (node Bits (pair bs (nil T)))))
+         w1
+         (plus m1 m2)
+         m3)
+        (matches tbo1 full)
+        (obtain tbo3 stable-right ()
+          ((lam ((k Nat))
+             (Eval.iterVal (snd (level-at (fst R) k)) s z (node Bits (pair bs (nil T))))) w1
+           (plus (plus m1 m2) m3)
+           m4)
+          (matches tbo2 full)
+          (obtain tbo4 stable-left ()
+            ((lam ((k Nat))
+               (Eval.iterVal (snd (level-at (fst R) k)) s w1 (node Bits (pair bs (nil T))))) w2 m2
+             m1)
+            (matches s2 full)
+            (obtain tbo5 stable-right ()
+              ((lam ((k Nat))
+                 (Eval.iterVal (snd (level-at (fst R) k)) s w1 (node Bits (pair bs (nil T))))) w2
+               (plus m1 m2)
+               m3)
+              (matches tbo4 full)
+              (obtain tbo6 stable-right ()
+                ((lam ((k Nat))
+                   (Eval.iterVal (snd (level-at (fst R) k)) s w1 (node Bits (pair bs (nil T))))) w2
+                 (plus (plus m1 m2) m3)
+                 m4)
+                (matches tbo5 full)
+                (obtain tbo7 stable-left ()
+                  ((lam ((k Nat)) ((snd (level-at (fst R) k)) s w2)) w3 m3 (plus m1 m2))
+                  (matches s3 full)
+                  (obtain tbo8 stable-right ()
+                    ((lam ((k Nat)) ((snd (level-at (fst R) k)) s w2)) w3 (plus (plus m1 m2) m3) m4)
+                    (matches tbo7 full)
+                    (obtain tbo9 stable-left ()
+                      ((lam ((k Nat)) ((snd (level-at (fst R) k)) s w3)) w4 m4
+                       (plus (plus m1 m2) m3))
+                      (matches s4 full)
+                      (unfold-formula
+                        (exists-intro (plus (plus (plus m1 m2) m3) m4)
+                          (exists-intro w4
+                            (and-intro
+                              (all-intro k
+                                (all-elim tbo3 k tboi0
+                                  (reduce-hypothesis tboi0 tbon0 full ()
+                                    (all-elim tbo6 k tboi1
+                                      (reduce-hypothesis tboi1 tbon1 full ()
+                                        (all-elim tbo8 k tboi2
+                                          (reduce-hypothesis tboi2 tbon2 full ()
+                                            (all-elim tbo9 k tboi3
+                                              (reduce-hypothesis tboi3 tbon3 full ()
+                                                (reduce full bo tbon0 tbon1 tbon2 tbon3))))))))))
+                              (matches r4 full)))))))))))))))
+  (abbreviation iter-decide-bit
+    (obtain cb bit-cases () (b)
+      (or-elim cb (bz bo)
+        (reduce-hypothesis hs pbz1 full ()
+          (all-elim pbz1 w2 pbz2
+            (imp-elim pbz2 (matches r2 full) pbz3
+              (unfold-hypothesis pbz3 pbzea
+                (exists-elim pbzea (m3 pbzeb)
+                  (exists-elim pbzeb (w3 pbzec)
+                    (and-elim pbzec (s3 r3) iter-zero-align-levels)))))))
+        (reduce-hypothesis hs vbo1 full ()
+          (all-elim vbo1 w2 vbo2
+            (imp-elim vbo2 (matches r2 full) vbo3
+              (unfold-hypothesis vbo3 vboea
+                (exists-elim vboea (m3 vboeb)
+                  (exists-elim vboeb (w3 vboec)
+                    (and-elim vboec (s3 r3)
+                      (reduce-hypothesis hs ubo1 full ()
+                        (all-elim ubo1 w3 ubo2
+                          (imp-elim ubo2 (matches r3 full) ubo3
+                            (unfold-hypothesis ubo3 uboea
+                              (exists-elim uboea (m4 uboeb)
+                                (exists-elim uboeb (w4 uboec)
+                                  (and-elim uboec (s4 r4) iter-one-align-levels)))))))))))))))))
+  (abbreviation iter-repeat-tail
+    (unfold-hypothesis x6 xea
+      (exists-elim xea (m1 xeb)
+        (exists-elim xeb (w1 xec)
+          (and-elim xec (s1 r1)
+            (all-elim ihf R y1
+              (all-elim y1 A y2
+                (all-elim y2 s y3
+                  (all-elim y3 w1 y4
+                    (imp-elim y4 (matches hs full) y5
+                      (imp-elim y5 (matches r1 full) y6
+                        (unfold-hypothesis y6 yea
+                          (exists-elim yea (m2 yeb)
+                            (exists-elim yeb (w2 yec)
+                              (and-elim yec (s2 r2) iter-decide-bit)))))))))))))))
+  (theorem typed-iter-converges (internal () (forall ((n Bits)) iter-converges-at))
+    (by
+      (with-rules (kit)
+        (induction n (b bs ih)
+          (all-intro R
+            (all-intro A
+              (all-intro s
+                (all-intro z
+                  (assume hs
+                    (assume hz
+                      (unfold-formula
+                        (exists-intro zero
+                          (exists-intro z
+                            (and-intro (all-intro k (reduce full)) (matches hz full)))))))))))
+          (holds ih (ihf)
+            (all-intro R
+              (all-intro A
+                (all-intro s
+                  (all-intro z
+                    (assume hs
+                      (assume hz
+                        (all-elim ihf R x1
+                          (all-elim x1 A x2
+                            (all-elim x2 s x3
+                              (all-elim x3 z x4
+                                (imp-elim x4 (matches hs full) x5
+                                  (imp-elim x5 (matches hz full) x6
+                                    iter-repeat-tail)))))))))))))))))
+  (abbreviation foldr-apply-convergence
+    (obtain fr typed-foldr-converges () ((lib children (Prelude.get (Eval.listOf xs))))
+      (all-elim fr R fra0
+        (all-elim fra0 A fra1
+          (all-elim fra1 B fra2
+            (all-elim fra2 g fra3
+              (all-elim fra3 z fra4
+                (imp-elim fra4 (matches hg full) fri0
+                  (imp-elim fri0 (matches hz full) fri1
+                    (imp-elim fri1 (matches t2 full) fri2
+                      (unfold-hypothesis fri2 frea
+                        (exists-elim frea (m freb)
+                          (exists-elim freb (w frec)
+                            (and-elim frec (sq rw)
+                              (unfold-formula
+                                (exists-intro (succ m)
+                                  (exists-intro w
+                                    (and-intro
+                                      (all-intro k
+                                        (all-elim sq k frfi0
+                                          (reduce-hypothesis frfi0 frfn0 full ()
+                                            (reduce full q3 frfn0))))
+                                      (matches rw full)))))))))))))))))))
+  (abbreviation foldr-read-list
+    (obtain cq list-cases (Bit) ((lib lab (Prelude.isSome (Eval.listOf xs))))
+      (or-elim cq (q0 q1) (reduce-hypotheses full (q0) (absurd t1 full q0))
+        (exists-elim q1 (qb q2)
+          (exists-elim q2 (qs q3) (reduce-hypotheses full (q3) foldr-apply-convergence))))))
+  (theorem typed-related-foldr
+    (internal ()
+      (forall ((annA T) (annB T) (R Ctx) (A T) (B T))
+        ((typed-related R (Typing.foldrTyOf A B))
+         (node Bits
+           (pair (lib b0 (lib b1 (lib b1 (lib b0 (lib bnil)))))
+             (cons T annA (cons T annB (nil T))))))))
+    (by
+      (with-rules (apply-foldr-0 apply-foldr-1 apply-foldr-2 (para-first Sp) kit)
+        (reduced full
+          (all-intro g
+            (assume hg
+              (unfold-formula
+                (exists-intro (succ zero)
+                  (exists-intro
+                    (Eval.valApp
+                      (node Bits
+                        (pair (lib b0 (lib b1 (lib b1 (lib b0 (lib bnil)))))
+                          (cons T annA (cons T annB (nil T)))))
+                      g)
+                    (and-intro (all-intro k (reduce full))
+                      (reduced full
+                        (all-intro z
+                          (assume hz
+                            (unfold-formula
+                              (exists-intro (succ zero)
+                                (exists-intro
+                                  (Eval.valApp
+                                    (Eval.valApp
+                                      (node Bits
+                                        (pair (lib b0 (lib b1 (lib b1 (lib b0 (lib bnil)))))
+                                          (cons T annA (cons T annB (nil T)))))
+                                      g)
+                                    z)
+                                  (and-intro (all-intro k (reduce full))
+                                    (reduced full
+                                      (all-intro xs
+                                        (assume hxs
+                                          (reduce-hypothesis hxs hxs2 full ()
+                                            (and-elim hxs2 (t1 t2)
+                                              foldr-read-list))))))))))))))))))))))
+  (abbreviation iter-apply-convergence
+    (obtain ir typed-iter-converges () ((lib lab t))
+      (all-elim ir R ira0
+        (all-elim ira0 A ira1
+          (all-elim ira1 s ira2
+            (all-elim ira2 z ira3
+              (imp-elim ira3 (matches hs full) iri0
+                (imp-elim iri0 (matches hz full) iri1
+                  (unfold-hypothesis iri1 irea
+                    (exists-elim irea (m ireb)
+                      (exists-elim ireb (w irec)
+                        (and-elim irec (sq rw)
+                          (unfold-formula
+                            (exists-intro (succ m)
+                              (exists-intro w
+                                (and-intro
+                                  (all-intro k
+                                    (all-elim sq k irfi0
+                                      (reduce-hypothesis irfi0 irfn0 full ()
+                                        (reduce full ex irfn0))))
+                                  (matches rw full)))))))))))))))))
+  (theorem typed-related-iter
+    (internal ()
+      (forall ((annA T) (R Ctx) (A T))
+        ((typed-related R (Typing.iterTyOf A))
+         (node Bits (pair (lib b1 (lib b1 (lib b0 (lib b0 (lib bnil))))) (cons T annA (nil T)))))))
+    (by
+      (with-rules (apply-iter-0 apply-iter-1 apply-iter-2 (para-first Sp) kit)
+        (reduced full
+          (all-intro s
+            (assume hs
+              (unfold-formula
+                (exists-intro (succ zero)
+                  (exists-intro
+                    (Eval.valApp
+                      (node Bits
+                        (pair (lib b1 (lib b1 (lib b0 (lib b0 (lib bnil))))) (cons T annA (nil T))))
+                      s)
+                    (and-intro (all-intro k (reduce full))
+                      (reduced full
+                        (all-intro z
+                          (assume hz
+                            (unfold-formula
+                              (exists-intro (succ zero)
+                                (exists-intro
+                                  (Eval.valApp
+                                    (Eval.valApp
+                                      (node Bits
+                                        (pair (lib b1 (lib b1 (lib b0 (lib b0 (lib bnil)))))
+                                          (cons T annA (nil T))))
+                                      s)
+                                    z)
+                                  (and-intro (all-intro k (reduce full))
+                                    (reduced full
+                                      (all-intro x
+                                        (assume hx
+                                          (reduce-hypothesis hx hx2 full ()
+                                            (exists-elim hx2 (t ex)
+                                              iter-apply-convergence))))))))))))))))))))))
+  (abbreviation n19 (lib b0 (lib b0 (lib b1 (lib b0 (lib bnil))))))
+  (abbreviation n20 (lib b1 (lib b0 (lib b1 (lib b0 (lib bnil))))))
+  (abbreviation lcase-align-levels
+    (obtain lf1 stable-right () ((lam ((k Nat)) ((snd (level-at (fst R) k)) c h)) g m1 m2)
+      (matches s1 full)
+      (obtain lf2 stable-left () ((lam ((k Nat)) ((snd (level-at (fst R) k)) g tl)) w m2 m1)
+        (matches s2 full)
+        (unfold-formula
+          (exists-intro (succ (plus m1 m2))
+            (exists-intro w
+              (and-intro
+                (all-intro k
+                  (all-elim lf1 k lfi0
+                    (reduce-hypothesis lfi0 lfn0 full ()
+                      (all-elim lf2 k lfi1
+                        (reduce-hypothesis lfi1 lfn1 full ()
+                          (reduce full ex hl kc03 kc13 kc20 q3 lfn0 lfn1))))))
+                (matches rw full))))))))
+  (abbreviation lcase-read-tail
+    (obtain cq list-cases (Bit) ((lib lab (Prelude.isSome (Eval.listOf tl))))
+      (or-elim cq (q0 q1) (reduce-hypotheses full (q0) (absurd t1 full ex hl kc03 kc13 kc20 q0))
+        (exists-elim q1 (qb q2)
+          (exists-elim q2 (qs q3)
+            (reduce-hypotheses full (q3)
+              (reduce-hypothesis t2 t3 full (ex hl kc03 kc13 kc20 q3)
+                (and-elim t3 (hh ht)
+                  (reduce-hypothesis hc hc2 full ()
+                    (all-elim hc2 h c1
+                      (imp-elim c1 (matches hh full) c2
+                        (unfold-hypothesis c2 le1a
+                          (exists-elim le1a (m1 le1b)
+                            (exists-elim le1b (g le1c)
+                              (and-elim le1c (s1 rg)
+                                (reduce-hypothesis rg rg2 full ()
+                                  (all-elim rg2 tl c3
+                                    (imp-elim c3
+                                      (reduced full
+                                        (and-intro (reduce full q3) (matches ht full q3)))
+                                      c4
+                                      (unfold-hypothesis c4 le2a
+                                        (exists-elim le2a (m2 le2b)
+                                          (exists-elim le2b (w le2c)
+                                            (and-elim le2c (s2 rw)
+                                              lcase-align-levels))))))))))))))))))))))
+  (abbreviation lcase-cons-children
+    (obtain kcc0 list-cases (T) (cs)
+      (or-elim kcc0 (kc00 kc01) (reduce-hypotheses full (kc00) (absurd t1 full ex hl kc00))
+        (exists-elim kc01 (h kc02)
+          (exists-elim kc02 (cs1 kc03)
+            (reduce-hypotheses full (kc03)
+              (obtain kcc1 list-cases (T) (cs1)
+                (or-elim kcc1 (kc10 kc11)
+                  (reduce-hypotheses full (kc10) (absurd t1 full ex hl kc03 kc10))
+                  (exists-elim kc11 (tl kc12)
+                    (exists-elim kc12 (cs2 kc13)
+                      (reduce-hypotheses full (kc13)
+                        (obtain kcc2 list-cases (T) (cs2)
+                          (or-elim kcc2 (kc20 kc21) (reduce-hypotheses full (kc20) lcase-read-tail)
+                            (exists-elim kc21 (further kc22)
+                              (exists-elim kc22 (cs3 kc23)
+                                (reduce-hypotheses full (kc23)
+                                  (absurd t1 full ex hl kc03 kc13 kc23)))))))))))))))))
+  (abbreviation lcase-nil-children
+    (obtain knc0 list-cases (T) (cs)
+      (or-elim knc0 (kn00 kn01) (reduce-hypotheses full (kn00) (absurd t1 full ex hl2 kn00))
+        (exists-elim kn01 (a kn02)
+          (exists-elim kn02 (cs1 kn03)
+            (reduce-hypotheses full (kn03)
+              (obtain knc1 list-cases (T) (cs1)
+                (or-elim knc1 (kn10 kn11)
+                  (reduce-hypotheses full (kn10)
+                    (unfold-formula
+                      (exists-intro (succ zero)
+                        (exists-intro z
+                          (and-intro (all-intro k (reduce full ex hl2 kn03 kn10))
+                            (matches hz full))))))
+                  (exists-elim kn11 (further kn12)
+                    (exists-elim kn12 (cs2 kn13)
+                      (reduce-hypotheses full (kn13) (absurd t1 full ex hl2 kn03 kn13))))))))))))
+  (abbreviation lcase-decide-tag
+    (obtain cn list-cases (Bit) ((lib eqB l n19))
+      (or-elim cn (u0 u1)
+        (reduce-hypotheses full (u0)
+          (obtain cc list-cases (Bit) ((lib eqB l n20))
+            (or-elim cc (d0 d1) (reduce-hypotheses full (d0) (absurd t1 full ex u0 d0))
+              (exists-elim d1 (db d2)
+                (exists-elim d2 (ds d3)
+                  (reduce-hypotheses full (d3)
+                    (obtain sb eq-bits-sound () (n20)
+                      (all-elim sb l hb
+                        (imp-elim hb (reduce full d3) hl lcase-cons-children)))))))))
+        (exists-elim u1 (ub u2)
+          (exists-elim u2 (us u3)
+            (reduce-hypotheses full (u3)
+              (obtain sb2 eq-bits-sound () (n19)
+                (all-elim sb2 l hb2 (imp-elim hb2 (reduce full u3) hl2 lcase-nil-children)))))))))
+  (abbreviation lcase-inspect-list
+    (obtain nx tree-node () (xs)
+      (exists-elim nx (l e1)
+        (exists-elim e1 (cs ex) (reduce-hypotheses full (ex) lcase-decide-tag)))))
+  (theorem typed-related-lcase
+    (internal ()
+      (forall ((annA T) (annB T) (R Ctx) (A T) (B T))
+        ((typed-related R (Typing.lcaseTyOf A B))
+         (node Bits
+           (pair (lib b1 (lib b0 (lib b0 (lib b1 (lib bnil)))))
+             (cons T annA (cons T annB (nil T))))))))
+    (by
+      (with-rules (apply-lcase-0 apply-lcase-1 apply-lcase-2 (para-first Sp) kit)
+        (reduced full
+          (all-intro xs
+            (assume hxs
+              (unfold-formula
+                (exists-intro (succ zero)
+                  (exists-intro
+                    (Eval.valApp
+                      (node Bits
+                        (pair (lib b1 (lib b0 (lib b0 (lib b1 (lib bnil)))))
+                          (cons T annA (cons T annB (nil T)))))
+                      xs)
+                    (and-intro (all-intro k (reduce full))
+                      (reduced full
+                        (all-intro z
+                          (assume hz
+                            (unfold-formula
+                              (exists-intro (succ zero)
+                                (exists-intro
+                                  (Eval.valApp
+                                    (Eval.valApp
+                                      (node Bits
+                                        (pair (lib b1 (lib b0 (lib b0 (lib b1 (lib bnil)))))
+                                          (cons T annA (cons T annB (nil T)))))
+                                      xs)
+                                    z)
+                                  (and-intro (all-intro k (reduce full))
+                                    (reduced full
+                                      (all-intro c
+                                        (assume hc
+                                          (reduce-hypothesis hxs hxs2 full ()
+                                            (and-elim hxs2 (t1 t2)
+                                              lcase-inspect-list))))))))))))))))))))))
+  ; The compiler stages take the typing environment, the source names and the datatype
+  ; declarations.
+  (abbreviation Env (Prod Ts (Prod Ts (Prod Ts (Prod Ts (Prod Ts Ts))))))
+  (abbreviation n1 (lib b0 (lib bnil)))
+  (abbreviation n2 (lib b1 (lib bnil)))
+  (abbreviation kept
+    (folded (lib equal) Check.typeIn Check.checkNode Eval.evStep Eval.apStep Eval.next
+      Reader.resolveAtom
+      Reader.resolveList
+      Typing.synAtom
+      Typing.synList
+      Datatype.expandCase
+      Datatype.expandCata
+      Datatype.expandExpr
+      Typing.synCase
+      Typing.synCata
+      Typing.synIn
+      Datatype.eraseCase
+      Datatype.eraseCata
+      Datatype.eraseExpr
+      Reader.expandNums
+      Reader.resolve
+      Reader.lookupAbbrev
+      Reader.indexOf
+      Reader.numeral
+      Typing.lookupName
+      Typing.hasName
+      srcForm
+      charsFixed
+      Typing.keywordTx
+      Typing.boundNames
+      Reader.primNames
+      Reader.reservedNames
+      Typing.memberOf
+      Typing.nameOk
+      "(Option.allJust Typing.Tx)"
+      Datatype.curried
+      Reader.readDatum
+      Reader.readType
+      Typing.readTy
+      Eval.listOf))
+  (abbreviation tree-rules lambek unfold-rebuild map-id kept)
+  (abbreviation compute-trees lambek unfold-rebuild map-id
+    (folded Check.typeIn Check.checkNode Eval.evStep Eval.apStep Eval.next Reader.resolveAtom
+      Reader.resolveList
+      Typing.synAtom
+      Typing.synList
+      Datatype.expandCase
+      Datatype.expandCata
+      Datatype.expandExpr
+      Typing.synCase
+      Typing.synCata
+      Typing.synIn
+      Datatype.eraseCase
+      Datatype.eraseCata
+      Datatype.eraseExpr
+      Reader.expandNums
+      Reader.resolve
+      Reader.lookupAbbrev
+      Reader.indexOf
+      Reader.numeral
+      Typing.lookupName
+      Typing.hasName
+      srcForm
+      charsFixed
+      Typing.keywordTx
+      Typing.boundNames
+      Reader.primNames
+      Reader.reservedNames
+      Typing.memberOf
+      Typing.nameOk))
+  (abbreviation nums-rules lambek unfold-rebuild map-id
+    (folded Check.typeIn Check.checkNode Eval.evStep Eval.apStep Eval.next Reader.resolveAtom
+      Reader.resolveList
+      Typing.synAtom
+      Typing.synList
+      Datatype.expandCase
+      Datatype.expandCata
+      Datatype.expandExpr
+      Typing.synCase
+      Typing.synCata
+      Typing.synIn
+      Datatype.eraseCase
+      Datatype.eraseCata
+      Datatype.eraseExpr
+      Reader.resolve
+      Reader.lookupAbbrev
+      Reader.indexOf
+      Reader.numeral
+      Typing.lookupName
+      Typing.hasName
+      srcForm
+      charsFixed
+      Typing.keywordTx
+      Typing.boundNames
+      Reader.primNames
+      Reader.reservedNames
+      Typing.memberOf
+      Typing.nameOk))
+  (abbreviation stage-values "(Option.allJust Typing.Tx)")
+  (abbreviation Syn (Arrow Ts T))
+  (abbreviation TyResult (Prod T Syn))
+  (abbreviation TySusp (Arrow Unit TyResult))
+  (abbreviation kept-core (lib equal) Check.typeIn Check.checkNode Eval.evStep Eval.apStep Eval.next
+    Reader.resolveAtom
+    Typing.synAtom
+    Datatype.expandCase
+    Datatype.expandCata
+    Typing.synCase
+    Typing.synCata
+    Reader.lookupAbbrev
+    Reader.indexOf
+    Reader.numeral
+    Typing.lookupName
+    Typing.hasName
+    srcForm
+    charsFixed
+    Typing.boundNames
+    Reader.primNames
+    Reader.reservedNames
+    Typing.memberOf
+    Typing.nameOk
+    "(Option.allJust Typing.Tx)"
+    Datatype.curried
+    Reader.readDatum
+    Reader.readType
+    Typing.readTy
+    Eval.listOf
+    Reader.named
+    Datatype.eraseCase
+    Datatype.eraseCata)
+  (abbreviation kept-lists kept-core Reader.resolveList Typing.synList Typing.keywordTx)
+  (abbreviation stage-functions Datatype.expandExpr Datatype.eraseExpr Typing.synIn
+    Reader.expandNums
+    Reader.resolve)
+  (abbreviation tree-lemmas lambek unfold-rebuild map-id)
+  (abbreviation kept-typing
+    (folded kept-lists stage-functions Typing.srForms Typing.srFrom Typing.applyTy))
+  (abbreviation kept-resolution
+    (folded kept-core Typing.synList Typing.keywordTx stage-functions Reader.resolveList
+      Reader.allSome
+      Reader.rrApply
+      Reader.appsOpt))
+  (abbreviation first-of (kernel (lam ((e T)) (child e 0))))
+  (abbreviation expansions (list-rec (nil T) (c r) (cons T (Datatype.expandExpr ds c) r) args))
+  (abbreviation the-scope (list-rec (nil T) (p r) (cons T (expName nums (first-of p)) r) cx))
+  ; After skipping the keyword and its annotations, the typing fold synthesizes the types of the
+  ; remaining arguments in order.
+  (theorem types-after-1-annotations
+    (internal ()
+      (forall ((E Env) (cx Ts) (initial TyResult) (rA TyResult) (args Ts))
+        (equal
+          (Typing.srFrom
+            (cons TyResult initial
+              (cons TyResult rA
+                (list-rec (nil TyResult) (c r) (cons TyResult (typing-result E c) r) args)))
+            (node Bits (pair (lib b1 (lib bnil)) (nil T)))
+            cx)
+          (list-rec (nil T) (c r) (cons T (Typing.synIn E cx c) r) args))))
+    (by
+      (with-rules (synthesis-from-result walk-head walk-tail tree-rules)
+        (induction args (y ys ih) (reduce full) (reduce-hypotheses full (ih) (reduce full ih)))))
+    (normal full kept-typing))
+  (theorem arity-above-1
+    (internal () (forall ((w Bits)) (equal (lib ltB n1 (lib succ (lib succ w))) n1)))
+    (by (bits-cases w 4 (reduce full)))
+    (normal full tree-rules))
+  (theorem types-after-2-annotations
+    (internal ()
+      (forall ((E Env) (cx Ts) (initial TyResult) (rA TyResult) (rB TyResult) (args Ts))
+        (equal
+          (Typing.srFrom
+            (cons TyResult initial
+              (cons TyResult rA
+                (cons TyResult rB
+                  (list-rec (nil TyResult) (c r) (cons TyResult (typing-result E c) r) args))))
+            (node Bits (pair (lib b0 (lib b0 (lib bnil))) (nil T)))
+            cx)
+          (list-rec (nil T) (c r) (cons T (Typing.synIn E cx c) r) args))))
+    (by
+      (with-rules (synthesis-from-result walk-head walk-tail tree-rules)
+        (induction args (y ys ih) (reduce full) (reduce-hypotheses full (ih) (reduce full ih)))))
+    (normal full kept-typing))
+  (theorem arity-above-2
+    (internal () (forall ((w Bits)) (equal (lib ltB n2 (lib succ (lib succ (lib succ w)))) n1)))
+    (by (bits-cases w 4 (reduce full)))
+    (normal full tree-rules))
+  (abbreviation expand-numerals (lam ((t T)) (Reader.expandNums nums t)))
+  (abbreviation expanded-arguments (snd (stage-values expansions)))
+  (abbreviation argument-types
+    (list-rec (nil T) (c r) (cons T (Typing.synIn E cx c) r) expanded-arguments))
+  (abbreviation resolved-arguments
+    (some-fold
+      (list-rec (nil T) (c r) (cons T (Reader.resolve tys names c the-scope) r)
+        (list-rec (nil T) (c r) (cons T (Reader.expandNums nums c) r)
+          (list-rec (nil T) (c r) (cons T (Datatype.eraseExpr c) r) expanded-arguments)))))
+  (abbreviation sound-arguments (all-of (lam ((v T)) (typing-sound-at v)) args))
+  (abbreviation environment-hypotheses (hypothesis hG) (hypothesis hE) (hypothesis hN)
+    (hypothesis hD)
+    (hypothesis hW)
+    (hypothesis hM)
+    (hypothesis hR)
+    (hypothesis hB))
+  (abbreviation expanded-a (Prelude.get (Datatype.expandExpr ds a)))
+  (abbreviation checker-reads-a (Typing.readTy E (fst (typing-result E expanded-a))))
+  (abbreviation reader-reads-a
+    (Reader.readType tys (Reader.expandNums nums (Datatype.eraseExpr expanded-a))))
+  (abbreviation expanded-b (Prelude.get (Datatype.expandExpr ds b)))
+  (abbreviation checker-reads-b (Typing.readTy E (fst (typing-result E expanded-b))))
+  (abbreviation reader-reads-b
+    (Reader.readType tys (Reader.expandNums nums (Datatype.eraseExpr expanded-b))))
+  (abbreviation decide-keyword
+    (with-rules (compute-trees) (reduce-hypotheses full (named) (reduce full named))))
+  (abbreviation first-annotation-expanded expansion-a-present unabbreviated)
+  (abbreviation one-annotation-expanded-spine arguments-cons first-annotation-expanded)
+  (abbreviation one-annotation-typed-a typing-a-present one-annotation-expanded-spine)
+  (abbreviation one-annotation-read-a reading-a-present one-annotation-typed-a)
+  (abbreviation one-annotation-resolved resolution-cons one-annotation-read-a)
+  (abbreviation two-annotation-expanded-b expansion-b-present first-annotation-expanded)
+  (abbreviation two-annotation-expanded-spine arguments-cons two-annotation-expanded-b)
+  (abbreviation two-annotation-typed-a typing-a-present two-annotation-expanded-spine)
+  (abbreviation two-annotation-typed-b typing-b-present two-annotation-typed-a)
+  (abbreviation two-annotation-read-a reading-a-present two-annotation-typed-b)
+  (abbreviation two-annotation-read-b reading-b-present two-annotation-read-a)
+  (abbreviation two-annotation-resolved resolution-cons two-annotation-read-b)
+  (abbreviation n18 (lib b1 (lib b1 (lib b0 (lib b0 (lib bnil))))))
+  (abbreviation n21 (lib b0 (lib b1 (lib b1 (lib b0 (lib bnil))))))
+  (abbreviation n24 (lib b1 (lib b0 (lib b0 (lib b1 (lib bnil))))))
+  ; A convergent, related constant supplies the head premise of spine-sound. The remaining
+  ; premises concern its arguments and the kernel type of their application.
+  (theorem constant-spine
+    (internal ()
+      (forall
+        ((gt Ts) (kc Ts) (ds Ts) (E Env) (cx Ts) (tys Ts) (nums Ts) (names Ts) (env Ts) (R Ctx)
+         (args Ts)
+         (s T)
+         (g T))
+        (assuming (hG (typed-globals-related R E names)) (hE (typed-env-related R cx env))
+          (hN (numerals-coherent E nums))
+          (hD (names-coherent names))
+          (hW (keywords-coherent nums))
+          (hM (equal (snd R) (Typing.envMs E)))
+          (hR (recognizers-related R E names))
+          (hB (context-named E cx))
+          (head
+            (converges (lam ((k Nat)) ((fst (level-at (fst R) k)) env g))
+              (typed-related R (Prelude.get s))))
+          (sound (all-of (lam ((a T)) (typing-sound-at a)) args))
+          (pres (lib cond Omega (lib lab (fst (stage-values expansions))) true false))
+          (src
+            (lib cond Omega
+              (lib lab (srcForm expand-numerals (node Bits (pair n2 expanded-arguments))))
+              true
+              false))
+          (typ
+            (lib cond Omega (lib lab (Prelude.isSome (Typing.applyTy s argument-types))) true
+              false))
+          (res (lib cond Omega (lib lab (fst resolved-arguments)) true false))
+          (ker
+            (lib cond Omega
+              (lib lab
+                (Prelude.isSome (Check.typeIn gt kc (Reader.apps g (snd resolved-arguments)))))
+              true
+              false))
+          (converges
+            (lam ((k Nat))
+              ((fst (level-at (fst R) k)) env (Reader.apps g (snd resolved-arguments))))
+            (typed-related R (Prelude.get (Typing.applyTy s argument-types)))))))
+    (by
+      (obtain spine spine-sound () (gt kc ds E cx tys nums names env R args) environment-hypotheses
+        (all-elim spine s at-s
+          (all-elim at-s g p0
+            (imp-elim p0 (assume present-head (assume typed-head (hypothesis head))) p1
+              (imp-elim p1 (hypothesis sound) p2
+                (imp-elim p2 (hypothesis pres) p3
+                  (imp-elim p3 (hypothesis src) p4
+                    (imp-elim p4 (hypothesis typ) p5
+                      (imp-elim p5 (hypothesis res) p6
+                        (imp-elim p6 (hypothesis ker) proved (hypothesis proved))))))))))))
+    (normal full tree-rules))
+  ; A fold reads one annotation. Its step takes the node label and the list of results at the
+  ; children.
+  (abbreviation fold-keyword (node Bits (pair n1 (lib children Reader.kwFold))))
+  (theorem reserved-fold
+    (internal ()
+      (equal (lib lab (Prelude.isSome (Reader.indexOf Reader.kwFold Reader.reservedNames))) n1))
+    (by (reduce full))
+    (normal full tree-rules))
+  (theorem nums-keyword-fold
+    (internal ()
+      (forall ((nums Ts))
+        (equal (Reader.expandNums nums fold-keyword)
+          (lib cond T (lib lab (Prelude.isSome (Reader.lookupAbbrev Reader.kwFold nums)))
+            (Prelude.get (Reader.lookupAbbrev Reader.kwFold nums))
+            fold-keyword))))
+    (by (reduce weak nums-rules))
+    (normal full tree-rules))
+  (theorem erase-keyword-fold
+    (internal ()
+      (forall ((args Ts))
+        (equal (Datatype.eraseExpr (node Bits (pair n2 (cons T fold-keyword args))))
+          (node Bits
+            (pair n2
+              (cons T fold-keyword
+                (list-rec (nil T) (c r) (cons T (Datatype.eraseExpr c) r) args)))))))
+    (by
+      (with-rules (erase-atom tree-rules)
+        (obtain erased erase-app () (fold-keyword args) (reduce full compute-trees)
+          (reduce full compute-trees)
+          (reduce full compute-trees)
+          (matches erased full))))
+    (normal full tree-rules))
+  (theorem curry-keyword-fold
+    (internal ()
+      (forall ((args Ts))
+        (equal (Datatype.curried (node Bits (pair n2 (cons T fold-keyword args))))
+          (Prelude.some (node Bits (pair n2 (cons T fold-keyword args)))))))
+    (by (reduce weak compute-trees))
+    (normal full tree-rules))
+  (theorem expand-keyword-fold
+    (internal ()
+      (forall ((ds Ts) (args Ts))
+        (equal (Datatype.expandExpr ds (node Bits (pair n2 (cons T fold-keyword args))))
+          (lib cond T (lib lab (fst (stage-values expansions)))
+            (Prelude.some (node Bits (pair n2 (cons T fold-keyword expanded-arguments))))
+            Prelude.none))))
+    (by
+      (with-rules (expand-atom collect-cons curry-keyword-fold tree-rules)
+        (obtain e expand-app () (ds fold-keyword args)
+          (obtain named expand-head-named () (fold-keyword Datatype.kwCase) decide-keyword)
+          (obtain named expand-head-named () (fold-keyword Datatype.kwCata) decide-keyword)
+          (obtain named expand-head-named () (fold-keyword Datatype.kwDecode) decide-keyword)
+          (obtain named expand-head-named () (fold-keyword Datatype.kwDatum) decide-keyword)
+          (matches e full))))
+    (normal full tree-rules))
+  (theorem type-list-fold
+    (internal ()
+      (forall ((E Env) (cx Ts) (initial TyResult) (rA TyResult) (fs Ts) (rs (List TyResult)))
+        (equal
+          (Typing.synList E (cons T fold-keyword (cons T (fst rA) fs))
+            (cons TyResult initial (cons TyResult rA rs))
+            cx)
+          (Typing.then1 (Typing.readTy E (fst rA))
+            (lam ((A T))
+              (Typing.applyTy (Prelude.some (Typing.foldTyOf A))
+                (Typing.srFrom (cons TyResult initial (cons TyResult rA rs))
+                  (node Bits (pair (lib b1 (lib bnil)) (nil T)))
+                  cx)))))))
+    (by
+      (reduce full length-cons-nonzero add-one-folded arity-above-1 succ-not-0 walk-head walk-tail
+        tree-lemmas
+        (folded stage-functions Check.typeIn Typing.readTy Typing.then1 Typing.both2 Typing.when
+          Typing.sameTy
+          Typing.binderName
+          Typing.atomName
+          Typing.applyTy
+          Typing.srFrom
+          Typing.synCase
+          Typing.synCata
+          Reader.indexOf)))
+    (normal full kept-typing))
+  (theorem typing-form-fold
+    (internal () (forall ((E Env)) (equal (fst (typing-result E fold-keyword)) fold-keyword)))
+    (by
+      (reduce full (unfold typing-result) (para-first TySusp) (para-children-first TySusp)
+        (para-children-forced TyResult)
+        walk-head
+        tree-rules))
+    (normal full tree-rules))
+  (theorem type-keyword-fold
+    (internal ()
+      (forall ((E Env) (cx Ts) (a T) (args Ts))
+        (equal (Typing.synIn E cx (node Bits (pair n2 (cons T fold-keyword (cons T a args)))))
+          (Typing.then1 (Typing.readTy E (fst (typing-result E a)))
+            (lam ((A T))
+              (Typing.applyTy (Prelude.some (Typing.foldTyOf A))
+                (list-rec (nil T) (c r) (cons T (Typing.synIn E cx c) r) args)))))))
+    (by
+      (reduce full synthesis-list-app typing-form-fold type-list-fold types-after-1-annotations
+        tree-lemmas
+        (folded stage-functions Reader.resolveList Typing.synList Typing.readTy Typing.srFrom
+          Typing.applyTy)))
+    (normal full kept-typing))
+  (theorem resolve-keyword-fold
+    (internal ()
+      (forall ((tys Ts) (names Ts) (sc Ts) (a T) (args Ts))
+        (equal
+          (Reader.resolve tys names (node Bits (pair n2 (cons T fold-keyword (cons T a args)))) sc)
+          (lib cond T (lib lab (Prelude.isSome (Reader.readType tys a)))
+            (Reader.appsOpt
+              (Prelude.some
+                (node Bits (pair n17 (cons T (Prelude.get (Reader.readType tys a)) (nil T)))))
+              (Reader.allSome
+                (list-rec (nil T) (c r) (cons T (Reader.resolve tys names c sc) r) args)))
+            Prelude.none))))
+    (by
+      (reduce full (rebuild-lcase (Prod T (Arrow Ts T)) (List (Prod T (Arrow Ts T)))) arity-above-1
+        length-cons-nonzero
+        add-one-folded
+        succ-not-0
+        walk-head
+        walk-tail
+        resolve-is-fold
+        resolve-first
+        resolve-fold-node
+        resolve-kids
+        resolve-apply-kids
+        tree-lemmas
+        (folded stage-functions Reader.readType Reader.appsOpt Reader.allSome Reader.rrApply)))
+    (normal full kept-resolution))
+  (abbreviation fold-type (Typing.foldTyOf (Prelude.get checker-reads-a)))
+  (abbreviation fold-term (node Bits (pair n17 (cons T (Prelude.get reader-reads-a) (nil T)))))
+  (abbreviation fold-rules expand-keyword-fold type-keyword-fold erase-keyword-fold nums-list
+    nums-keyword-fold
+    resolve-keyword-fold
+    collect-cons
+    collect-empty
+    all-some-fold
+    walk-head
+    walk-tail
+    tree-rules)
+  ; At the first positive evaluator level the constant returns itself, with the annotations read
+  ; by the kernel reader.
+  (theorem fold-constant-converges
+    (internal ()
+      (forall ((R Ctx) (env Ts) (annA T) (A T))
+        (converges
+          (lam ((k Nat))
+            ((fst (level-at (fst R) k)) env (node Bits (pair n17 (cons T annA (nil T))))))
+          (typed-related R (Typing.foldTyOf A)))))
+    (by
+      (unfold-formula
+        (exists-intro (succ zero)
+          (exists-intro (node Bits (pair n17 (cons T annA (nil T))))
+            (and-intro
+              (all-intro k
+                (reduce full succ-plus zero-plus eval-first eval-step-fold eval-fold-node next-fst
+                  level-succ
+                  walk-head
+                  tree-rules))
+              (use typed-related-fold () (annA R A)))))))
+    (normal full tree-rules))
+  (abbreviation fold-after-resolution
+    (obtain source-0 source-list-tail ()
+      (expand-numerals fold-keyword (cons T expanded-a expanded-arguments))
+      (matches hS full one-annotation-resolved)
+      (obtain src-args source-list-tail () (expand-numerals expanded-a expanded-arguments)
+        (matches source-0 full one-annotation-resolved)
+        (obtain result constant-spine ()
+          (gt kc ds E cx tys nums names env R args (Prelude.some fold-type) fold-term)
+          environment-hypotheses
+          (obtain stable-constant fold-constant-converges ()
+            (R env (Prelude.get reader-reads-a) (Prelude.get checker-reads-a))
+            (matches stable-constant full one-annotation-resolved))
+          (hypothesis sound-args)
+          (reduce full one-annotation-resolved)
+          (hypothesis src-args)
+          (matches hT full one-annotation-resolved)
+          (reduce full one-annotation-resolved)
+          (matches hC full one-annotation-resolved)
+          (matches result full one-annotation-resolved)))))
+  (abbreviation fold-after-reading-a
+    (obtain test-resolution list-cases (Bit) ((lib lab (fst resolved-arguments)))
+      (or-elim test-resolution (no-resolution yes-resolution)
+        (reduce-hypothesis no-resolution no full (one-annotation-read-a)
+          (absurd hK full no one-annotation-read-a))
+        (exists-elim yes-resolution (bit-resolution tail-resolution)
+          (exists-elim tail-resolution (bits-resolution eq-resolution)
+            (reduce-hypothesis eq-resolution resolution-cons full (one-annotation-read-a)
+              fold-after-resolution))))))
+  (abbreviation fold-after-typing-a
+    (obtain test-reading-a some-test-label () (reader-reads-a)
+      (or-elim test-reading-a (no-reading-a yes-reading-a)
+        (reduce-hypothesis no-reading-a no full (one-annotation-typed-a)
+          (absurd hK full no one-annotation-typed-a))
+        (reduce-hypothesis yes-reading-a reading-a-present full (one-annotation-typed-a)
+          fold-after-reading-a))))
+  (abbreviation fold-after-arguments
+    (obtain test-typing-a some-test-label () (checker-reads-a)
+      (or-elim test-typing-a (no-typing-a yes-typing-a)
+        (reduce-hypothesis no-typing-a no full (one-annotation-expanded-spine)
+          (absurd hT full no one-annotation-expanded-spine))
+        (reduce-hypothesis yes-typing-a typing-a-present full (one-annotation-expanded-spine)
+          fold-after-typing-a))))
+  (abbreviation fold-after-expansion-a
+    (obtain test-arguments list-cases (Bit) ((lib lab (fst (stage-values expansions))))
+      (or-elim test-arguments (no-arguments yes-arguments)
+        (reduce-hypothesis no-arguments no full (first-annotation-expanded)
+          (absurd hX full no first-annotation-expanded))
+        (exists-elim yes-arguments (bit-arguments tail-arguments)
+          (exists-elim tail-arguments (bits-arguments eq-arguments)
+            (reduce-hypothesis eq-arguments arguments-cons full (first-annotation-expanded)
+              fold-after-arguments))))))
+  ; With the annotations present, the relation for the constant supplies the head of the
+  ; application spine.
+  (theorem fold-application-sound
+    (internal ()
+      (forall ((a T) (args Ts))
+        (assuming (sound-args sound-arguments)
+          (typing-sound-at (node Bits (pair n2 (cons T fold-keyword (cons T a args))))))))
+    (by
+      (with-rules (fold-rules)
+        (unfold-formula
+          (all-intro gt
+            (all-intro kc
+              (all-intro ds
+                (all-intro E
+                  (all-intro cx
+                    (all-intro tys
+                      (all-intro nums
+                        (all-intro names
+                          (all-intro env
+                            (all-intro R
+                              (assume hG
+                                (assume hE
+                                  (assume hN
+                                    (assume hD
+                                      (assume hS
+                                        (assume hX
+                                          (assume hT
+                                            (assume hK
+                                              (assume hC
+                                                (assume hW
+                                                  (assume hM
+                                                    (assume hR
+                                                      (assume hB
+                                                        (obtain plain reserved-unabbreviated ()
+                                                          (nums Reader.kwFold)
+                                                          (hypothesis hW)
+                                                          (use reserved-fold () ())
+                                                          (reduce-hypothesis plain unabbreviated
+                                                            full
+                                                            ()
+                                                            (obtain test-expansion-a some-test-label
+                                                              ()
+                                                              ((Datatype.expandExpr ds a))
+                                                              (or-elim test-expansion-a
+                                                                (no-expansion-a yes-expansion-a)
+                                                                (reduce-hypothesis no-expansion-a no
+                                                                  full
+                                                                  (unabbreviated)
+                                                                  (absurd hX full no unabbreviated))
+                                                                (reduce-hypothesis yes-expansion-a
+                                                                  expansion-a-present
+                                                                  full
+                                                                  (unabbreviated)
+                                                                  fold-after-expansion-a)))))))))))))))))))))))))))))))
+    (normal full tree-rules))
+  ; If the form lacks a required annotation the datatype checker returns none.
+  (theorem type-fold-short-0
+    (internal ()
+      (forall ((E Env) (cx Ts))
+        (equal (Typing.synIn E cx (node Bits (pair n2 (cons T fold-keyword (nil T)))))
+          Prelude.none)))
+    (by
+      (reduce full synthesis-list-app typing-form-fold walk-head walk-tail tree-lemmas
+        (folded stage-functions Reader.resolveList Typing.readTy Typing.applyTy)))
+    (normal full kept-typing))
+  (abbreviation reject-missing-annotations
+    (unfold-formula
+      (all-intro gt
+        (all-intro kc
+          (all-intro ds
+            (all-intro E
+              (all-intro cx
+                (all-intro tys
+                  (all-intro nums
+                    (all-intro names
+                      (all-intro env
+                        (all-intro R
+                          (assume hG
+                            (assume hE
+                              (assume hN
+                                (assume hD
+                                  (assume hS
+                                    (assume hX
+                                      (assume hT
+                                        (assume hK
+                                          (assume hC
+                                            (assume hW
+                                              (assume hM
+                                                (assume hR
+                                                  (assume hB
+                                                    (absurd hT full))))))))))))))))))))))))))
+  (theorem fold-short-0
+    (internal () (typing-sound-at (node Bits (pair n2 (cons T fold-keyword (nil T))))))
+    (by
+      (with-rules
+        (expand-keyword-fold type-fold-short-0 collect-cons collect-empty walk-head tree-rules)
+        reject-missing-annotations))
+    (normal full tree-rules))
+  ; Split the source arguments at the annotations. Soundness of every element supplies soundness
+  ; of the remaining arguments.
+  (theorem fold-sound
+    (internal ()
+      (forall ((args Ts))
+        (assuming (sound sound-arguments)
+          (typing-sound-at (node Bits (pair n2 (cons T fold-keyword args)))))))
+    (by
+      (revert-cases sound args (a xs) (use fold-short-0 () ())
+        (reduce-hypothesis sound all-split full ((unfold all-of) tree-rules)
+          (and-elim all-split (element-0 tail-sound)
+            (use fold-application-sound () (a xs)
+              (matches tail-sound full (unfold all-of) tree-rules))))))
+    (normal full tree-rules))
+  ; A paramorphism has the type of a fold. Its step receives the original node.
+  (abbreviation para-keyword (node Bits (pair n1 (lib children Reader.kwPara))))
+  (theorem reserved-para
+    (internal ()
+      (equal (lib lab (Prelude.isSome (Reader.indexOf Reader.kwPara Reader.reservedNames))) n1))
+    (by (reduce full))
+    (normal full tree-rules))
+  (theorem nums-keyword-para
+    (internal ()
+      (forall ((nums Ts))
+        (equal (Reader.expandNums nums para-keyword)
+          (lib cond T (lib lab (Prelude.isSome (Reader.lookupAbbrev Reader.kwPara nums)))
+            (Prelude.get (Reader.lookupAbbrev Reader.kwPara nums))
+            para-keyword))))
+    (by (reduce weak nums-rules))
+    (normal full tree-rules))
+  (theorem erase-keyword-para
+    (internal ()
+      (forall ((args Ts))
+        (equal (Datatype.eraseExpr (node Bits (pair n2 (cons T para-keyword args))))
+          (node Bits
+            (pair n2
+              (cons T para-keyword
+                (list-rec (nil T) (c r) (cons T (Datatype.eraseExpr c) r) args)))))))
+    (by
+      (with-rules (erase-atom tree-rules)
+        (obtain erased erase-app () (para-keyword args) (reduce full compute-trees)
+          (reduce full compute-trees)
+          (reduce full compute-trees)
+          (matches erased full))))
+    (normal full tree-rules))
+  (theorem curry-keyword-para
+    (internal ()
+      (forall ((args Ts))
+        (equal (Datatype.curried (node Bits (pair n2 (cons T para-keyword args))))
+          (Prelude.some (node Bits (pair n2 (cons T para-keyword args)))))))
+    (by (reduce weak compute-trees))
+    (normal full tree-rules))
+  (theorem expand-keyword-para
+    (internal ()
+      (forall ((ds Ts) (args Ts))
+        (equal (Datatype.expandExpr ds (node Bits (pair n2 (cons T para-keyword args))))
+          (lib cond T (lib lab (fst (stage-values expansions)))
+            (Prelude.some (node Bits (pair n2 (cons T para-keyword expanded-arguments))))
+            Prelude.none))))
+    (by
+      (with-rules (expand-atom collect-cons curry-keyword-para tree-rules)
+        (obtain e expand-app () (ds para-keyword args)
+          (obtain named expand-head-named () (para-keyword Datatype.kwCase) decide-keyword)
+          (obtain named expand-head-named () (para-keyword Datatype.kwCata) decide-keyword)
+          (obtain named expand-head-named () (para-keyword Datatype.kwDecode) decide-keyword)
+          (obtain named expand-head-named () (para-keyword Datatype.kwDatum) decide-keyword)
+          (matches e full))))
+    (normal full tree-rules))
+  (theorem type-list-para
+    (internal ()
+      (forall ((E Env) (cx Ts) (initial TyResult) (rA TyResult) (fs Ts) (rs (List TyResult)))
+        (equal
+          (Typing.synList E (cons T para-keyword (cons T (fst rA) fs))
+            (cons TyResult initial (cons TyResult rA rs))
+            cx)
+          (Typing.then1 (Typing.readTy E (fst rA))
+            (lam ((A T))
+              (Typing.applyTy (Prelude.some (Typing.foldTyOf A))
+                (Typing.srFrom (cons TyResult initial (cons TyResult rA rs))
+                  (node Bits (pair (lib b1 (lib bnil)) (nil T)))
+                  cx)))))))
+    (by
+      (reduce full length-cons-nonzero add-one-folded arity-above-1 succ-not-0 walk-head walk-tail
+        tree-lemmas
+        (folded stage-functions Check.typeIn Typing.readTy Typing.then1 Typing.both2 Typing.when
+          Typing.sameTy
+          Typing.binderName
+          Typing.atomName
+          Typing.applyTy
+          Typing.srFrom
+          Typing.synCase
+          Typing.synCata
+          Reader.indexOf)))
+    (normal full kept-typing))
+  (theorem typing-form-para
+    (internal () (forall ((E Env)) (equal (fst (typing-result E para-keyword)) para-keyword)))
+    (by
+      (reduce full (unfold typing-result) (para-first TySusp) (para-children-first TySusp)
+        (para-children-forced TyResult)
+        walk-head
+        tree-rules))
+    (normal full tree-rules))
+  (theorem type-keyword-para
+    (internal ()
+      (forall ((E Env) (cx Ts) (a T) (args Ts))
+        (equal (Typing.synIn E cx (node Bits (pair n2 (cons T para-keyword (cons T a args)))))
+          (Typing.then1 (Typing.readTy E (fst (typing-result E a)))
+            (lam ((A T))
+              (Typing.applyTy (Prelude.some (Typing.foldTyOf A))
+                (list-rec (nil T) (c r) (cons T (Typing.synIn E cx c) r) args)))))))
+    (by
+      (reduce full synthesis-list-app typing-form-para type-list-para types-after-1-annotations
+        tree-lemmas
+        (folded stage-functions Reader.resolveList Typing.synList Typing.readTy Typing.srFrom
+          Typing.applyTy)))
+    (normal full kept-typing))
+  (theorem resolve-keyword-para
+    (internal ()
+      (forall ((tys Ts) (names Ts) (sc Ts) (a T) (args Ts))
+        (equal
+          (Reader.resolve tys names (node Bits (pair n2 (cons T para-keyword (cons T a args)))) sc)
+          (lib cond T (lib lab (Prelude.isSome (Reader.readType tys a)))
+            (Reader.appsOpt
+              (Prelude.some
+                (node Bits (pair n25 (cons T (Prelude.get (Reader.readType tys a)) (nil T)))))
+              (Reader.allSome
+                (list-rec (nil T) (c r) (cons T (Reader.resolve tys names c sc) r) args)))
+            Prelude.none))))
+    (by
+      (reduce full (rebuild-lcase (Prod T (Arrow Ts T)) (List (Prod T (Arrow Ts T)))) arity-above-1
+        length-cons-nonzero
+        add-one-folded
+        succ-not-0
+        walk-head
+        walk-tail
+        resolve-is-fold
+        resolve-first
+        resolve-fold-node
+        resolve-kids
+        resolve-apply-kids
+        tree-lemmas
+        (folded stage-functions Reader.readType Reader.appsOpt Reader.allSome Reader.rrApply)))
+    (normal full kept-resolution))
+  (abbreviation para-type (Typing.foldTyOf (Prelude.get checker-reads-a)))
+  (abbreviation para-term (node Bits (pair n25 (cons T (Prelude.get reader-reads-a) (nil T)))))
+  (abbreviation para-rules expand-keyword-para type-keyword-para erase-keyword-para nums-list
+    nums-keyword-para
+    resolve-keyword-para
+    collect-cons
+    collect-empty
+    all-some-fold
+    walk-head
+    walk-tail
+    tree-rules)
+  (theorem para-constant-converges
+    (internal ()
+      (forall ((R Ctx) (env Ts) (annA T) (A T))
+        (converges
+          (lam ((k Nat))
+            ((fst (level-at (fst R) k)) env (node Bits (pair n25 (cons T annA (nil T))))))
+          (typed-related R (Typing.foldTyOf A)))))
+    (by
+      (unfold-formula
+        (exists-intro (succ zero)
+          (exists-intro (node Bits (pair n25 (cons T annA (nil T))))
+            (and-intro
+              (all-intro k
+                (reduce full succ-plus zero-plus eval-first eval-step-para eval-fold-node next-fst
+                  level-succ
+                  walk-head
+                  tree-rules))
+              (use typed-related-para () (annA R A)))))))
+    (normal full tree-rules))
+  (abbreviation para-after-resolution
+    (obtain source-0 source-list-tail ()
+      (expand-numerals para-keyword (cons T expanded-a expanded-arguments))
+      (matches hS full one-annotation-resolved)
+      (obtain src-args source-list-tail () (expand-numerals expanded-a expanded-arguments)
+        (matches source-0 full one-annotation-resolved)
+        (obtain result constant-spine ()
+          (gt kc ds E cx tys nums names env R args (Prelude.some para-type) para-term)
+          environment-hypotheses
+          (obtain stable-constant para-constant-converges ()
+            (R env (Prelude.get reader-reads-a) (Prelude.get checker-reads-a))
+            (matches stable-constant full one-annotation-resolved))
+          (hypothesis sound-args)
+          (reduce full one-annotation-resolved)
+          (hypothesis src-args)
+          (matches hT full one-annotation-resolved)
+          (reduce full one-annotation-resolved)
+          (matches hC full one-annotation-resolved)
+          (matches result full one-annotation-resolved)))))
+  (abbreviation para-after-reading-a
+    (obtain test-resolution list-cases (Bit) ((lib lab (fst resolved-arguments)))
+      (or-elim test-resolution (no-resolution yes-resolution)
+        (reduce-hypothesis no-resolution no full (one-annotation-read-a)
+          (absurd hK full no one-annotation-read-a))
+        (exists-elim yes-resolution (bit-resolution tail-resolution)
+          (exists-elim tail-resolution (bits-resolution eq-resolution)
+            (reduce-hypothesis eq-resolution resolution-cons full (one-annotation-read-a)
+              para-after-resolution))))))
+  (abbreviation para-after-typing-a
+    (obtain test-reading-a some-test-label () (reader-reads-a)
+      (or-elim test-reading-a (no-reading-a yes-reading-a)
+        (reduce-hypothesis no-reading-a no full (one-annotation-typed-a)
+          (absurd hK full no one-annotation-typed-a))
+        (reduce-hypothesis yes-reading-a reading-a-present full (one-annotation-typed-a)
+          para-after-reading-a))))
+  (abbreviation para-after-arguments
+    (obtain test-typing-a some-test-label () (checker-reads-a)
+      (or-elim test-typing-a (no-typing-a yes-typing-a)
+        (reduce-hypothesis no-typing-a no full (one-annotation-expanded-spine)
+          (absurd hT full no one-annotation-expanded-spine))
+        (reduce-hypothesis yes-typing-a typing-a-present full (one-annotation-expanded-spine)
+          para-after-typing-a))))
+  (abbreviation para-after-expansion-a
+    (obtain test-arguments list-cases (Bit) ((lib lab (fst (stage-values expansions))))
+      (or-elim test-arguments (no-arguments yes-arguments)
+        (reduce-hypothesis no-arguments no full (first-annotation-expanded)
+          (absurd hX full no first-annotation-expanded))
+        (exists-elim yes-arguments (bit-arguments tail-arguments)
+          (exists-elim tail-arguments (bits-arguments eq-arguments)
+            (reduce-hypothesis eq-arguments arguments-cons full (first-annotation-expanded)
+              para-after-arguments))))))
+  (theorem para-application-sound
+    (internal ()
+      (forall ((a T) (args Ts))
+        (assuming (sound-args sound-arguments)
+          (typing-sound-at (node Bits (pair n2 (cons T para-keyword (cons T a args))))))))
+    (by
+      (with-rules (para-rules)
+        (unfold-formula
+          (all-intro gt
+            (all-intro kc
+              (all-intro ds
+                (all-intro E
+                  (all-intro cx
+                    (all-intro tys
+                      (all-intro nums
+                        (all-intro names
+                          (all-intro env
+                            (all-intro R
+                              (assume hG
+                                (assume hE
+                                  (assume hN
+                                    (assume hD
+                                      (assume hS
+                                        (assume hX
+                                          (assume hT
+                                            (assume hK
+                                              (assume hC
+                                                (assume hW
+                                                  (assume hM
+                                                    (assume hR
+                                                      (assume hB
+                                                        (obtain plain reserved-unabbreviated ()
+                                                          (nums Reader.kwPara)
+                                                          (hypothesis hW)
+                                                          (use reserved-para () ())
+                                                          (reduce-hypothesis plain unabbreviated
+                                                            full
+                                                            ()
+                                                            (obtain test-expansion-a some-test-label
+                                                              ()
+                                                              ((Datatype.expandExpr ds a))
+                                                              (or-elim test-expansion-a
+                                                                (no-expansion-a yes-expansion-a)
+                                                                (reduce-hypothesis no-expansion-a no
+                                                                  full
+                                                                  (unabbreviated)
+                                                                  (absurd hX full no unabbreviated))
+                                                                (reduce-hypothesis yes-expansion-a
+                                                                  expansion-a-present
+                                                                  full
+                                                                  (unabbreviated)
+                                                                  para-after-expansion-a)))))))))))))))))))))))))))))))
+    (normal full tree-rules))
+  (theorem type-para-short-0
+    (internal ()
+      (forall ((E Env) (cx Ts))
+        (equal (Typing.synIn E cx (node Bits (pair n2 (cons T para-keyword (nil T)))))
+          Prelude.none)))
+    (by
+      (reduce full synthesis-list-app typing-form-para walk-head walk-tail tree-lemmas
+        (folded stage-functions Reader.resolveList Typing.readTy Typing.applyTy)))
+    (normal full kept-typing))
+  (theorem para-short-0
+    (internal () (typing-sound-at (node Bits (pair n2 (cons T para-keyword (nil T))))))
+    (by
+      (with-rules
+        (expand-keyword-para type-para-short-0 collect-cons collect-empty walk-head tree-rules)
+        reject-missing-annotations))
+    (normal full tree-rules))
+  (theorem para-sound
+    (internal ()
+      (forall ((args Ts))
+        (assuming (sound sound-arguments)
+          (typing-sound-at (node Bits (pair n2 (cons T para-keyword args)))))))
+    (by
+      (revert-cases sound args (a xs) (use para-short-0 () ())
+        (reduce-hypothesis sound all-split full ((unfold all-of) tree-rules)
+          (and-elim all-split (element-0 tail-sound)
+            (use para-application-sound () (a xs)
+              (matches tail-sound full (unfold all-of) tree-rules))))))
+    (normal full tree-rules))
+  ; Iteration reads one annotation for its accumulator type.
+  (abbreviation iter-keyword (node Bits (pair n1 (lib children Reader.kwIter))))
+  (theorem reserved-iter
+    (internal ()
+      (equal (lib lab (Prelude.isSome (Reader.indexOf Reader.kwIter Reader.reservedNames))) n1))
+    (by (reduce full))
+    (normal full tree-rules))
+  (theorem nums-keyword-iter
+    (internal ()
+      (forall ((nums Ts))
+        (equal (Reader.expandNums nums iter-keyword)
+          (lib cond T (lib lab (Prelude.isSome (Reader.lookupAbbrev Reader.kwIter nums)))
+            (Prelude.get (Reader.lookupAbbrev Reader.kwIter nums))
+            iter-keyword))))
+    (by (reduce weak nums-rules))
+    (normal full tree-rules))
+  (theorem erase-keyword-iter
+    (internal ()
+      (forall ((args Ts))
+        (equal (Datatype.eraseExpr (node Bits (pair n2 (cons T iter-keyword args))))
+          (node Bits
+            (pair n2
+              (cons T iter-keyword
+                (list-rec (nil T) (c r) (cons T (Datatype.eraseExpr c) r) args)))))))
+    (by
+      (with-rules (erase-atom tree-rules)
+        (obtain erased erase-app () (iter-keyword args) (reduce full compute-trees)
+          (reduce full compute-trees)
+          (reduce full compute-trees)
+          (matches erased full))))
+    (normal full tree-rules))
+  (theorem curry-keyword-iter
+    (internal ()
+      (forall ((args Ts))
+        (equal (Datatype.curried (node Bits (pair n2 (cons T iter-keyword args))))
+          (Prelude.some (node Bits (pair n2 (cons T iter-keyword args)))))))
+    (by (reduce weak compute-trees))
+    (normal full tree-rules))
+  (theorem expand-keyword-iter
+    (internal ()
+      (forall ((ds Ts) (args Ts))
+        (equal (Datatype.expandExpr ds (node Bits (pair n2 (cons T iter-keyword args))))
+          (lib cond T (lib lab (fst (stage-values expansions)))
+            (Prelude.some (node Bits (pair n2 (cons T iter-keyword expanded-arguments))))
+            Prelude.none))))
+    (by
+      (with-rules (expand-atom collect-cons curry-keyword-iter tree-rules)
+        (obtain e expand-app () (ds iter-keyword args)
+          (obtain named expand-head-named () (iter-keyword Datatype.kwCase) decide-keyword)
+          (obtain named expand-head-named () (iter-keyword Datatype.kwCata) decide-keyword)
+          (obtain named expand-head-named () (iter-keyword Datatype.kwDecode) decide-keyword)
+          (obtain named expand-head-named () (iter-keyword Datatype.kwDatum) decide-keyword)
+          (matches e full))))
+    (normal full tree-rules))
+  (theorem type-list-iter
+    (internal ()
+      (forall ((E Env) (cx Ts) (initial TyResult) (rA TyResult) (fs Ts) (rs (List TyResult)))
+        (equal
+          (Typing.synList E (cons T iter-keyword (cons T (fst rA) fs))
+            (cons TyResult initial (cons TyResult rA rs))
+            cx)
+          (Typing.then1 (Typing.readTy E (fst rA))
+            (lam ((A T))
+              (Typing.applyTy (Prelude.some (Typing.iterTyOf A))
+                (Typing.srFrom (cons TyResult initial (cons TyResult rA rs))
+                  (node Bits (pair (lib b1 (lib bnil)) (nil T)))
+                  cx)))))))
+    (by
+      (reduce full length-cons-nonzero add-one-folded arity-above-1 succ-not-0 walk-head walk-tail
+        tree-lemmas
+        (folded stage-functions Check.typeIn Typing.readTy Typing.then1 Typing.both2 Typing.when
+          Typing.sameTy
+          Typing.binderName
+          Typing.atomName
+          Typing.applyTy
+          Typing.srFrom
+          Typing.synCase
+          Typing.synCata
+          Reader.indexOf)))
+    (normal full kept-typing))
+  (theorem typing-form-iter
+    (internal () (forall ((E Env)) (equal (fst (typing-result E iter-keyword)) iter-keyword)))
+    (by
+      (reduce full (unfold typing-result) (para-first TySusp) (para-children-first TySusp)
+        (para-children-forced TyResult)
+        walk-head
+        tree-rules))
+    (normal full tree-rules))
+  (theorem type-keyword-iter
+    (internal ()
+      (forall ((E Env) (cx Ts) (a T) (args Ts))
+        (equal (Typing.synIn E cx (node Bits (pair n2 (cons T iter-keyword (cons T a args)))))
+          (Typing.then1 (Typing.readTy E (fst (typing-result E a)))
+            (lam ((A T))
+              (Typing.applyTy (Prelude.some (Typing.iterTyOf A))
+                (list-rec (nil T) (c r) (cons T (Typing.synIn E cx c) r) args)))))))
+    (by
+      (reduce full synthesis-list-app typing-form-iter type-list-iter types-after-1-annotations
+        tree-lemmas
+        (folded stage-functions Reader.resolveList Typing.synList Typing.readTy Typing.srFrom
+          Typing.applyTy)))
+    (normal full kept-typing))
+  (theorem resolve-keyword-iter
+    (internal ()
+      (forall ((tys Ts) (names Ts) (sc Ts) (a T) (args Ts))
+        (equal
+          (Reader.resolve tys names (node Bits (pair n2 (cons T iter-keyword (cons T a args)))) sc)
+          (lib cond T (lib lab (Prelude.isSome (Reader.readType tys a)))
+            (Reader.appsOpt
+              (Prelude.some
+                (node Bits (pair n18 (cons T (Prelude.get (Reader.readType tys a)) (nil T)))))
+              (Reader.allSome
+                (list-rec (nil T) (c r) (cons T (Reader.resolve tys names c sc) r) args)))
+            Prelude.none))))
+    (by
+      (reduce full (rebuild-lcase (Prod T (Arrow Ts T)) (List (Prod T (Arrow Ts T)))) arity-above-1
+        length-cons-nonzero
+        add-one-folded
+        succ-not-0
+        walk-head
+        walk-tail
+        resolve-is-fold
+        resolve-first
+        resolve-fold-node
+        resolve-kids
+        resolve-apply-kids
+        tree-lemmas
+        (folded stage-functions Reader.readType Reader.appsOpt Reader.allSome Reader.rrApply)))
+    (normal full kept-resolution))
+  (abbreviation iter-type (Typing.iterTyOf (Prelude.get checker-reads-a)))
+  (abbreviation iter-term (node Bits (pair n18 (cons T (Prelude.get reader-reads-a) (nil T)))))
+  (abbreviation iter-rules expand-keyword-iter type-keyword-iter erase-keyword-iter nums-list
+    nums-keyword-iter
+    resolve-keyword-iter
+    collect-cons
+    collect-empty
+    all-some-fold
+    walk-head
+    walk-tail
+    tree-rules)
+  (theorem iter-constant-converges
+    (internal ()
+      (forall ((R Ctx) (env Ts) (annA T) (A T))
+        (converges
+          (lam ((k Nat))
+            ((fst (level-at (fst R) k)) env (node Bits (pair n18 (cons T annA (nil T))))))
+          (typed-related R (Typing.iterTyOf A)))))
+    (by
+      (unfold-formula
+        (exists-intro (succ zero)
+          (exists-intro (node Bits (pair n18 (cons T annA (nil T))))
+            (and-intro
+              (all-intro k
+                (reduce full succ-plus zero-plus eval-first eval-step-iter eval-fold-node next-fst
+                  level-succ
+                  walk-head
+                  tree-rules))
+              (use typed-related-iter () (annA R A)))))))
+    (normal full tree-rules))
+  (abbreviation iter-after-resolution
+    (obtain source-0 source-list-tail ()
+      (expand-numerals iter-keyword (cons T expanded-a expanded-arguments))
+      (matches hS full one-annotation-resolved)
+      (obtain src-args source-list-tail () (expand-numerals expanded-a expanded-arguments)
+        (matches source-0 full one-annotation-resolved)
+        (obtain result constant-spine ()
+          (gt kc ds E cx tys nums names env R args (Prelude.some iter-type) iter-term)
+          environment-hypotheses
+          (obtain stable-constant iter-constant-converges ()
+            (R env (Prelude.get reader-reads-a) (Prelude.get checker-reads-a))
+            (matches stable-constant full one-annotation-resolved))
+          (hypothesis sound-args)
+          (reduce full one-annotation-resolved)
+          (hypothesis src-args)
+          (matches hT full one-annotation-resolved)
+          (reduce full one-annotation-resolved)
+          (matches hC full one-annotation-resolved)
+          (matches result full one-annotation-resolved)))))
+  (abbreviation iter-after-reading-a
+    (obtain test-resolution list-cases (Bit) ((lib lab (fst resolved-arguments)))
+      (or-elim test-resolution (no-resolution yes-resolution)
+        (reduce-hypothesis no-resolution no full (one-annotation-read-a)
+          (absurd hK full no one-annotation-read-a))
+        (exists-elim yes-resolution (bit-resolution tail-resolution)
+          (exists-elim tail-resolution (bits-resolution eq-resolution)
+            (reduce-hypothesis eq-resolution resolution-cons full (one-annotation-read-a)
+              iter-after-resolution))))))
+  (abbreviation iter-after-typing-a
+    (obtain test-reading-a some-test-label () (reader-reads-a)
+      (or-elim test-reading-a (no-reading-a yes-reading-a)
+        (reduce-hypothesis no-reading-a no full (one-annotation-typed-a)
+          (absurd hK full no one-annotation-typed-a))
+        (reduce-hypothesis yes-reading-a reading-a-present full (one-annotation-typed-a)
+          iter-after-reading-a))))
+  (abbreviation iter-after-arguments
+    (obtain test-typing-a some-test-label () (checker-reads-a)
+      (or-elim test-typing-a (no-typing-a yes-typing-a)
+        (reduce-hypothesis no-typing-a no full (one-annotation-expanded-spine)
+          (absurd hT full no one-annotation-expanded-spine))
+        (reduce-hypothesis yes-typing-a typing-a-present full (one-annotation-expanded-spine)
+          iter-after-typing-a))))
+  (abbreviation iter-after-expansion-a
+    (obtain test-arguments list-cases (Bit) ((lib lab (fst (stage-values expansions))))
+      (or-elim test-arguments (no-arguments yes-arguments)
+        (reduce-hypothesis no-arguments no full (first-annotation-expanded)
+          (absurd hX full no first-annotation-expanded))
+        (exists-elim yes-arguments (bit-arguments tail-arguments)
+          (exists-elim tail-arguments (bits-arguments eq-arguments)
+            (reduce-hypothesis eq-arguments arguments-cons full (first-annotation-expanded)
+              iter-after-arguments))))))
+  (theorem iter-application-sound
+    (internal ()
+      (forall ((a T) (args Ts))
+        (assuming (sound-args sound-arguments)
+          (typing-sound-at (node Bits (pair n2 (cons T iter-keyword (cons T a args))))))))
+    (by
+      (with-rules (iter-rules)
+        (unfold-formula
+          (all-intro gt
+            (all-intro kc
+              (all-intro ds
+                (all-intro E
+                  (all-intro cx
+                    (all-intro tys
+                      (all-intro nums
+                        (all-intro names
+                          (all-intro env
+                            (all-intro R
+                              (assume hG
+                                (assume hE
+                                  (assume hN
+                                    (assume hD
+                                      (assume hS
+                                        (assume hX
+                                          (assume hT
+                                            (assume hK
+                                              (assume hC
+                                                (assume hW
+                                                  (assume hM
+                                                    (assume hR
+                                                      (assume hB
+                                                        (obtain plain reserved-unabbreviated ()
+                                                          (nums Reader.kwIter)
+                                                          (hypothesis hW)
+                                                          (use reserved-iter () ())
+                                                          (reduce-hypothesis plain unabbreviated
+                                                            full
+                                                            ()
+                                                            (obtain test-expansion-a some-test-label
+                                                              ()
+                                                              ((Datatype.expandExpr ds a))
+                                                              (or-elim test-expansion-a
+                                                                (no-expansion-a yes-expansion-a)
+                                                                (reduce-hypothesis no-expansion-a no
+                                                                  full
+                                                                  (unabbreviated)
+                                                                  (absurd hX full no unabbreviated))
+                                                                (reduce-hypothesis yes-expansion-a
+                                                                  expansion-a-present
+                                                                  full
+                                                                  (unabbreviated)
+                                                                  iter-after-expansion-a)))))))))))))))))))))))))))))))
+    (normal full tree-rules))
+  (theorem type-iter-short-0
+    (internal ()
+      (forall ((E Env) (cx Ts))
+        (equal (Typing.synIn E cx (node Bits (pair n2 (cons T iter-keyword (nil T)))))
+          Prelude.none)))
+    (by
+      (reduce full synthesis-list-app typing-form-iter walk-head walk-tail tree-lemmas
+        (folded stage-functions Reader.resolveList Typing.readTy Typing.applyTy)))
+    (normal full kept-typing))
+  (theorem iter-short-0
+    (internal () (typing-sound-at (node Bits (pair n2 (cons T iter-keyword (nil T))))))
+    (by
+      (with-rules
+        (expand-keyword-iter type-iter-short-0 collect-cons collect-empty walk-head tree-rules)
+        reject-missing-annotations))
+    (normal full tree-rules))
+  (theorem iter-sound
+    (internal ()
+      (forall ((args Ts))
+        (assuming (sound sound-arguments)
+          (typing-sound-at (node Bits (pair n2 (cons T iter-keyword args)))))))
+    (by
+      (revert-cases sound args (a xs) (use iter-short-0 () ())
+        (reduce-hypothesis sound all-split full ((unfold all-of) tree-rules)
+          (and-elim all-split (element-0 tail-sound)
+            (use iter-application-sound () (a xs)
+              (matches tail-sound full (unfold all-of) tree-rules))))))
+    (normal full tree-rules))
+  ; A right fold reads separate annotations for the element and accumulator types.
+  (abbreviation foldr-keyword (node Bits (pair n1 (lib children Reader.kwFoldr))))
+  (theorem reserved-foldr
+    (internal ()
+      (equal (lib lab (Prelude.isSome (Reader.indexOf Reader.kwFoldr Reader.reservedNames))) n1))
+    (by (reduce full))
+    (normal full tree-rules))
+  (theorem nums-keyword-foldr
+    (internal ()
+      (forall ((nums Ts))
+        (equal (Reader.expandNums nums foldr-keyword)
+          (lib cond T (lib lab (Prelude.isSome (Reader.lookupAbbrev Reader.kwFoldr nums)))
+            (Prelude.get (Reader.lookupAbbrev Reader.kwFoldr nums))
+            foldr-keyword))))
+    (by (reduce weak nums-rules))
+    (normal full tree-rules))
+  (theorem erase-keyword-foldr
+    (internal ()
+      (forall ((args Ts))
+        (equal (Datatype.eraseExpr (node Bits (pair n2 (cons T foldr-keyword args))))
+          (node Bits
+            (pair n2
+              (cons T foldr-keyword
+                (list-rec (nil T) (c r) (cons T (Datatype.eraseExpr c) r) args)))))))
+    (by
+      (with-rules (erase-atom tree-rules)
+        (obtain erased erase-app () (foldr-keyword args) (reduce full compute-trees)
+          (reduce full compute-trees)
+          (reduce full compute-trees)
+          (matches erased full))))
+    (normal full tree-rules))
+  (theorem curry-keyword-foldr
+    (internal ()
+      (forall ((args Ts))
+        (equal (Datatype.curried (node Bits (pair n2 (cons T foldr-keyword args))))
+          (Prelude.some (node Bits (pair n2 (cons T foldr-keyword args)))))))
+    (by (reduce weak compute-trees))
+    (normal full tree-rules))
+  (theorem expand-keyword-foldr
+    (internal ()
+      (forall ((ds Ts) (args Ts))
+        (equal (Datatype.expandExpr ds (node Bits (pair n2 (cons T foldr-keyword args))))
+          (lib cond T (lib lab (fst (stage-values expansions)))
+            (Prelude.some (node Bits (pair n2 (cons T foldr-keyword expanded-arguments))))
+            Prelude.none))))
+    (by
+      (with-rules (expand-atom collect-cons curry-keyword-foldr tree-rules)
+        (obtain e expand-app () (ds foldr-keyword args)
+          (obtain named expand-head-named () (foldr-keyword Datatype.kwCase) decide-keyword)
+          (obtain named expand-head-named () (foldr-keyword Datatype.kwCata) decide-keyword)
+          (obtain named expand-head-named () (foldr-keyword Datatype.kwDecode) decide-keyword)
+          (obtain named expand-head-named () (foldr-keyword Datatype.kwDatum) decide-keyword)
+          (matches e full))))
+    (normal full tree-rules))
+  (theorem type-list-foldr
+    (internal ()
+      (forall
+        ((E Env) (cx Ts) (initial TyResult) (rA TyResult) (rB TyResult) (fs Ts)
+         (rs (List TyResult)))
+        (equal
+          (Typing.synList E (cons T foldr-keyword (cons T (fst rA) (cons T (fst rB) fs)))
+            (cons TyResult initial (cons TyResult rA (cons TyResult rB rs)))
+            cx)
+          (Typing.both2 (Typing.readTy E (fst rA)) (Typing.readTy E (fst rB))
+            (lam ((A T) (B T))
+              (Typing.applyTy (Prelude.some (Typing.foldrTyOf A B))
+                (Typing.srFrom (cons TyResult initial (cons TyResult rA (cons TyResult rB rs)))
+                  (node Bits (pair (lib b0 (lib b0 (lib bnil))) (nil T)))
+                  cx)))))))
+    (by
+      (reduce full length-cons-nonzero add-one-folded arity-above-2 succ-not-0 walk-head walk-tail
+        tree-lemmas
+        (folded stage-functions Check.typeIn Typing.readTy Typing.then1 Typing.both2 Typing.when
+          Typing.sameTy
+          Typing.binderName
+          Typing.atomName
+          Typing.applyTy
+          Typing.srFrom
+          Typing.synCase
+          Typing.synCata
+          Reader.indexOf)))
+    (normal full kept-typing))
+  (theorem typing-form-foldr
+    (internal () (forall ((E Env)) (equal (fst (typing-result E foldr-keyword)) foldr-keyword)))
+    (by
+      (reduce full (unfold typing-result) (para-first TySusp) (para-children-first TySusp)
+        (para-children-forced TyResult)
+        walk-head
+        tree-rules))
+    (normal full tree-rules))
+  (theorem type-keyword-foldr
+    (internal ()
+      (forall ((E Env) (cx Ts) (a T) (b T) (args Ts))
+        (equal
+          (Typing.synIn E cx
+            (node Bits (pair n2 (cons T foldr-keyword (cons T a (cons T b args))))))
+          (Typing.both2 (Typing.readTy E (fst (typing-result E a)))
+            (Typing.readTy E (fst (typing-result E b)))
+            (lam ((A T) (B T))
+              (Typing.applyTy (Prelude.some (Typing.foldrTyOf A B))
+                (list-rec (nil T) (c r) (cons T (Typing.synIn E cx c) r) args)))))))
+    (by
+      (reduce full synthesis-list-app typing-form-foldr type-list-foldr types-after-2-annotations
+        tree-lemmas
+        (folded stage-functions Reader.resolveList Typing.synList Typing.readTy Typing.srFrom
+          Typing.applyTy)))
+    (normal full kept-typing))
+  (theorem resolve-keyword-foldr
+    (internal ()
+      (forall ((tys Ts) (names Ts) (sc Ts) (a T) (b T) (args Ts))
+        (equal
+          (Reader.resolve tys names
+            (node Bits (pair n2 (cons T foldr-keyword (cons T a (cons T b args)))))
+            sc)
+          (lib cond T
+            (lib lab
+              (Prelude.isSome
+                (Reader.some2 (node Bits (pair n21 (nil T))) (Reader.readType tys a)
+                  (Reader.readType tys b))))
+            (Reader.appsOpt
+              (Reader.some2 (node Bits (pair n21 (nil T))) (Reader.readType tys a)
+                (Reader.readType tys b))
+              (Reader.allSome
+                (list-rec (nil T) (c r) (cons T (Reader.resolve tys names c sc) r) args)))
+            Prelude.none))))
+    (by
+      (reduce full (rebuild-lcase (Prod T (Arrow Ts T)) (List (Prod T (Arrow Ts T)))) arity-above-2
+        length-cons-nonzero
+        add-one-folded
+        succ-not-0
+        walk-head
+        walk-tail
+        resolve-is-fold
+        resolve-first
+        resolve-fold-node
+        resolve-kids
+        resolve-apply-kids
+        tree-lemmas
+        (folded stage-functions Reader.readType Reader.appsOpt Reader.allSome Reader.rrApply)))
+    (normal full kept-resolution))
+  (abbreviation foldr-type
+    (Typing.foldrTyOf (Prelude.get checker-reads-a) (Prelude.get checker-reads-b)))
+  (abbreviation foldr-term
+    (node Bits
+      (pair n21
+        (cons T (Prelude.get reader-reads-a) (cons T (Prelude.get reader-reads-b) (nil T))))))
+  (abbreviation foldr-rules expand-keyword-foldr type-keyword-foldr erase-keyword-foldr nums-list
+    nums-keyword-foldr
+    resolve-keyword-foldr
+    collect-cons
+    collect-empty
+    all-some-fold
+    walk-head
+    walk-tail
+    tree-rules)
+  (theorem foldr-constant-converges
+    (internal ()
+      (forall ((R Ctx) (env Ts) (annA T) (annB T) (A T) (B T))
+        (converges
+          (lam ((k Nat))
+            ((fst (level-at (fst R) k)) env
+             (node Bits (pair n21 (cons T annA (cons T annB (nil T)))))))
+          (typed-related R (Typing.foldrTyOf A B)))))
+    (by
+      (unfold-formula
+        (exists-intro (succ zero)
+          (exists-intro (node Bits (pair n21 (cons T annA (cons T annB (nil T)))))
+            (and-intro
+              (all-intro k
+                (reduce full succ-plus zero-plus eval-first eval-step-foldr eval-fold-node next-fst
+                  level-succ
+                  walk-head
+                  tree-rules))
+              (use typed-related-foldr () (annA annB R A B)))))))
+    (normal full tree-rules))
+  (abbreviation foldr-after-resolution
+    (obtain source-0 source-list-tail ()
+      (expand-numerals foldr-keyword (cons T expanded-a (cons T expanded-b expanded-arguments)))
+      (matches hS full two-annotation-resolved)
+      (obtain source-1 source-list-tail ()
+        (expand-numerals expanded-a (cons T expanded-b expanded-arguments))
+        (matches source-0 full two-annotation-resolved)
+        (obtain src-args source-list-tail () (expand-numerals expanded-b expanded-arguments)
+          (matches source-1 full two-annotation-resolved)
+          (obtain result constant-spine ()
+            (gt kc ds E cx tys nums names env R args (Prelude.some foldr-type) foldr-term)
+            environment-hypotheses
+            (obtain stable-constant foldr-constant-converges ()
+              (R env (Prelude.get reader-reads-a) (Prelude.get reader-reads-b)
+                (Prelude.get checker-reads-a)
+                (Prelude.get checker-reads-b))
+              (matches stable-constant full two-annotation-resolved))
+            (hypothesis sound-args)
+            (reduce full two-annotation-resolved)
+            (hypothesis src-args)
+            (matches hT full two-annotation-resolved)
+            (reduce full two-annotation-resolved)
+            (matches hC full two-annotation-resolved)
+            (matches result full two-annotation-resolved))))))
+  (abbreviation foldr-after-reading-b
+    (obtain test-resolution list-cases (Bit) ((lib lab (fst resolved-arguments)))
+      (or-elim test-resolution (no-resolution yes-resolution)
+        (reduce-hypothesis no-resolution no full (two-annotation-read-b)
+          (absurd hK full no two-annotation-read-b))
+        (exists-elim yes-resolution (bit-resolution tail-resolution)
+          (exists-elim tail-resolution (bits-resolution eq-resolution)
+            (reduce-hypothesis eq-resolution resolution-cons full (two-annotation-read-b)
+              foldr-after-resolution))))))
+  (abbreviation foldr-after-reading-a
+    (obtain test-reading-b some-test-label () (reader-reads-b)
+      (or-elim test-reading-b (no-reading-b yes-reading-b)
+        (reduce-hypothesis no-reading-b no full (two-annotation-read-a)
+          (absurd hK full no two-annotation-read-a))
+        (reduce-hypothesis yes-reading-b reading-b-present full (two-annotation-read-a)
+          foldr-after-reading-b))))
+  (abbreviation foldr-after-typing-b
+    (obtain test-reading-a some-test-label () (reader-reads-a)
+      (or-elim test-reading-a (no-reading-a yes-reading-a)
+        (reduce-hypothesis no-reading-a no full (two-annotation-typed-b)
+          (absurd hK full no two-annotation-typed-b))
+        (reduce-hypothesis yes-reading-a reading-a-present full (two-annotation-typed-b)
+          foldr-after-reading-a))))
+  (abbreviation foldr-after-typing-a
+    (obtain test-typing-b some-test-label () (checker-reads-b)
+      (or-elim test-typing-b (no-typing-b yes-typing-b)
+        (reduce-hypothesis no-typing-b no full (two-annotation-typed-a)
+          (absurd hT full no two-annotation-typed-a))
+        (reduce-hypothesis yes-typing-b typing-b-present full (two-annotation-typed-a)
+          foldr-after-typing-b))))
+  (abbreviation foldr-after-arguments
+    (obtain test-typing-a some-test-label () (checker-reads-a)
+      (or-elim test-typing-a (no-typing-a yes-typing-a)
+        (reduce-hypothesis no-typing-a no full (two-annotation-expanded-spine)
+          (absurd hT full no two-annotation-expanded-spine))
+        (reduce-hypothesis yes-typing-a typing-a-present full (two-annotation-expanded-spine)
+          foldr-after-typing-a))))
+  (abbreviation foldr-after-expansion-b
+    (obtain test-arguments list-cases (Bit) ((lib lab (fst (stage-values expansions))))
+      (or-elim test-arguments (no-arguments yes-arguments)
+        (reduce-hypothesis no-arguments no full (two-annotation-expanded-b)
+          (absurd hX full no two-annotation-expanded-b))
+        (exists-elim yes-arguments (bit-arguments tail-arguments)
+          (exists-elim tail-arguments (bits-arguments eq-arguments)
+            (reduce-hypothesis eq-arguments arguments-cons full (two-annotation-expanded-b)
+              foldr-after-arguments))))))
+  (abbreviation foldr-after-expansion-a
+    (obtain test-expansion-b some-test-label () ((Datatype.expandExpr ds b))
+      (or-elim test-expansion-b (no-expansion-b yes-expansion-b)
+        (reduce-hypothesis no-expansion-b no full (first-annotation-expanded)
+          (absurd hX full no first-annotation-expanded))
+        (reduce-hypothesis yes-expansion-b expansion-b-present full (first-annotation-expanded)
+          foldr-after-expansion-b))))
+  (theorem foldr-application-sound
+    (internal ()
+      (forall ((a T) (b T) (args Ts))
+        (assuming (sound-args sound-arguments)
+          (typing-sound-at
+            (node Bits (pair n2 (cons T foldr-keyword (cons T a (cons T b args)))))))))
+    (by
+      (with-rules (foldr-rules)
+        (unfold-formula
+          (all-intro gt
+            (all-intro kc
+              (all-intro ds
+                (all-intro E
+                  (all-intro cx
+                    (all-intro tys
+                      (all-intro nums
+                        (all-intro names
+                          (all-intro env
+                            (all-intro R
+                              (assume hG
+                                (assume hE
+                                  (assume hN
+                                    (assume hD
+                                      (assume hS
+                                        (assume hX
+                                          (assume hT
+                                            (assume hK
+                                              (assume hC
+                                                (assume hW
+                                                  (assume hM
+                                                    (assume hR
+                                                      (assume hB
+                                                        (obtain plain reserved-unabbreviated ()
+                                                          (nums Reader.kwFoldr)
+                                                          (hypothesis hW)
+                                                          (use reserved-foldr () ())
+                                                          (reduce-hypothesis plain unabbreviated
+                                                            full
+                                                            ()
+                                                            (obtain test-expansion-a some-test-label
+                                                              ()
+                                                              ((Datatype.expandExpr ds a))
+                                                              (or-elim test-expansion-a
+                                                                (no-expansion-a yes-expansion-a)
+                                                                (reduce-hypothesis no-expansion-a no
+                                                                  full
+                                                                  (unabbreviated)
+                                                                  (absurd hX full no unabbreviated))
+                                                                (reduce-hypothesis yes-expansion-a
+                                                                  expansion-a-present
+                                                                  full
+                                                                  (unabbreviated)
+                                                                  foldr-after-expansion-a)))))))))))))))))))))))))))))))
+    (normal full tree-rules))
+  (theorem type-foldr-short-0
+    (internal ()
+      (forall ((E Env) (cx Ts))
+        (equal (Typing.synIn E cx (node Bits (pair n2 (cons T foldr-keyword (nil T)))))
+          Prelude.none)))
+    (by
+      (reduce full synthesis-list-app typing-form-foldr walk-head walk-tail tree-lemmas
+        (folded stage-functions Reader.resolveList Typing.readTy Typing.applyTy)))
+    (normal full kept-typing))
+  (theorem foldr-short-0
+    (internal () (typing-sound-at (node Bits (pair n2 (cons T foldr-keyword (nil T))))))
+    (by
+      (with-rules
+        (expand-keyword-foldr type-foldr-short-0 collect-cons collect-empty walk-head tree-rules)
+        reject-missing-annotations))
+    (normal full tree-rules))
+  (theorem type-foldr-short-1
+    (internal ()
+      (forall ((E Env) (cx Ts) (a T))
+        (equal (Typing.synIn E cx (node Bits (pair n2 (cons T foldr-keyword (cons T a (nil T))))))
+          Prelude.none)))
+    (by
+      (reduce full synthesis-list-app typing-form-foldr walk-head walk-tail tree-lemmas
+        (folded stage-functions Reader.resolveList Typing.readTy Typing.applyTy)))
+    (normal full kept-typing))
+  (abbreviation reject-single-annotation
+    (unfold-formula
+      (all-intro gt
+        (all-intro kc
+          (all-intro ds
+            (all-intro E
+              (all-intro cx
+                (all-intro tys
+                  (all-intro nums
+                    (all-intro names
+                      (all-intro env
+                        (all-intro R
+                          (assume hG
+                            (assume hE
+                              (assume hN
+                                (assume hD
+                                  (assume hS
+                                    (assume hX
+                                      (assume hT
+                                        (assume hK
+                                          (assume hC
+                                            (assume hW
+                                              (assume hM
+                                                (assume hR
+                                                  (assume hB
+                                                    (obtain tested some-test-label ()
+                                                      ((Datatype.expandExpr ds a))
+                                                      (or-elim tested (missing present)
+                                                        (reduce-hypothesis missing absent full ()
+                                                          (absurd hX full absent))
+                                                        (reduce-hypothesis present found full ()
+                                                          (absurd hT full
+                                                            found)))))))))))))))))))))))))))))
+  (theorem foldr-short-1
+    (internal ()
+      (forall ((a T))
+        (typing-sound-at (node Bits (pair n2 (cons T foldr-keyword (cons T a (nil T))))))))
+    (by
+      (with-rules
+        (expand-keyword-foldr type-foldr-short-1 collect-cons collect-empty walk-head tree-rules)
+        reject-single-annotation))
+    (normal full tree-rules))
+  (theorem foldr-sound
+    (internal ()
+      (forall ((args Ts))
+        (assuming (sound sound-arguments)
+          (typing-sound-at (node Bits (pair n2 (cons T foldr-keyword args)))))))
+    (by
+      (revert-cases sound args (a xs) (use foldr-short-0 () ())
+        (revert-cases sound xs (b ys) (use foldr-short-1 () (a))
+          (reduce-hypothesis sound all-split full ((unfold all-of) tree-rules)
+            (and-elim all-split (element-0 rest-1)
+              (and-elim rest-1 (element-1 tail-sound)
+                (use foldr-application-sound () (a b ys)
+                  (matches tail-sound full (unfold all-of) tree-rules))))))))
+    (normal full tree-rules))
+  ; List case analysis reads separate annotations for the element and result types.
+  (abbreviation lcase-keyword (node Bits (pair n1 (lib children Reader.kwLcase))))
+  (theorem reserved-lcase
+    (internal ()
+      (equal (lib lab (Prelude.isSome (Reader.indexOf Reader.kwLcase Reader.reservedNames))) n1))
+    (by (reduce full))
+    (normal full tree-rules))
+  (theorem nums-keyword-lcase
+    (internal ()
+      (forall ((nums Ts))
+        (equal (Reader.expandNums nums lcase-keyword)
+          (lib cond T (lib lab (Prelude.isSome (Reader.lookupAbbrev Reader.kwLcase nums)))
+            (Prelude.get (Reader.lookupAbbrev Reader.kwLcase nums))
+            lcase-keyword))))
+    (by (reduce weak nums-rules))
+    (normal full tree-rules))
+  (theorem erase-keyword-lcase
+    (internal ()
+      (forall ((args Ts))
+        (equal (Datatype.eraseExpr (node Bits (pair n2 (cons T lcase-keyword args))))
+          (node Bits
+            (pair n2
+              (cons T lcase-keyword
+                (list-rec (nil T) (c r) (cons T (Datatype.eraseExpr c) r) args)))))))
+    (by
+      (with-rules (erase-atom tree-rules)
+        (obtain erased erase-app () (lcase-keyword args) (reduce full compute-trees)
+          (reduce full compute-trees)
+          (reduce full compute-trees)
+          (matches erased full))))
+    (normal full tree-rules))
+  (theorem curry-keyword-lcase
+    (internal ()
+      (forall ((args Ts))
+        (equal (Datatype.curried (node Bits (pair n2 (cons T lcase-keyword args))))
+          (Prelude.some (node Bits (pair n2 (cons T lcase-keyword args)))))))
+    (by (reduce weak compute-trees))
+    (normal full tree-rules))
+  (theorem expand-keyword-lcase
+    (internal ()
+      (forall ((ds Ts) (args Ts))
+        (equal (Datatype.expandExpr ds (node Bits (pair n2 (cons T lcase-keyword args))))
+          (lib cond T (lib lab (fst (stage-values expansions)))
+            (Prelude.some (node Bits (pair n2 (cons T lcase-keyword expanded-arguments))))
+            Prelude.none))))
+    (by
+      (with-rules (expand-atom collect-cons curry-keyword-lcase tree-rules)
+        (obtain e expand-app () (ds lcase-keyword args)
+          (obtain named expand-head-named () (lcase-keyword Datatype.kwCase) decide-keyword)
+          (obtain named expand-head-named () (lcase-keyword Datatype.kwCata) decide-keyword)
+          (obtain named expand-head-named () (lcase-keyword Datatype.kwDecode) decide-keyword)
+          (obtain named expand-head-named () (lcase-keyword Datatype.kwDatum) decide-keyword)
+          (matches e full))))
+    (normal full tree-rules))
+  (theorem type-list-lcase
+    (internal ()
+      (forall
+        ((E Env) (cx Ts) (initial TyResult) (rA TyResult) (rB TyResult) (fs Ts)
+         (rs (List TyResult)))
+        (equal
+          (Typing.synList E (cons T lcase-keyword (cons T (fst rA) (cons T (fst rB) fs)))
+            (cons TyResult initial (cons TyResult rA (cons TyResult rB rs)))
+            cx)
+          (Typing.both2 (Typing.readTy E (fst rA)) (Typing.readTy E (fst rB))
+            (lam ((A T) (B T))
+              (Typing.applyTy (Prelude.some (Typing.lcaseTyOf A B))
+                (Typing.srFrom (cons TyResult initial (cons TyResult rA (cons TyResult rB rs)))
+                  (node Bits (pair (lib b0 (lib b0 (lib bnil))) (nil T)))
+                  cx)))))))
+    (by
+      (reduce full length-cons-nonzero add-one-folded arity-above-2 succ-not-0 walk-head walk-tail
+        tree-lemmas
+        (folded stage-functions Check.typeIn Typing.readTy Typing.then1 Typing.both2 Typing.when
+          Typing.sameTy
+          Typing.binderName
+          Typing.atomName
+          Typing.applyTy
+          Typing.srFrom
+          Typing.synCase
+          Typing.synCata
+          Reader.indexOf)))
+    (normal full kept-typing))
+  (theorem typing-form-lcase
+    (internal () (forall ((E Env)) (equal (fst (typing-result E lcase-keyword)) lcase-keyword)))
+    (by
+      (reduce full (unfold typing-result) (para-first TySusp) (para-children-first TySusp)
+        (para-children-forced TyResult)
+        walk-head
+        tree-rules))
+    (normal full tree-rules))
+  (theorem type-keyword-lcase
+    (internal ()
+      (forall ((E Env) (cx Ts) (a T) (b T) (args Ts))
+        (equal
+          (Typing.synIn E cx
+            (node Bits (pair n2 (cons T lcase-keyword (cons T a (cons T b args))))))
+          (Typing.both2 (Typing.readTy E (fst (typing-result E a)))
+            (Typing.readTy E (fst (typing-result E b)))
+            (lam ((A T) (B T))
+              (Typing.applyTy (Prelude.some (Typing.lcaseTyOf A B))
+                (list-rec (nil T) (c r) (cons T (Typing.synIn E cx c) r) args)))))))
+    (by
+      (reduce full synthesis-list-app typing-form-lcase type-list-lcase types-after-2-annotations
+        tree-lemmas
+        (folded stage-functions Reader.resolveList Typing.synList Typing.readTy Typing.srFrom
+          Typing.applyTy)))
+    (normal full kept-typing))
+  (theorem resolve-keyword-lcase
+    (internal ()
+      (forall ((tys Ts) (names Ts) (sc Ts) (a T) (b T) (args Ts))
+        (equal
+          (Reader.resolve tys names
+            (node Bits (pair n2 (cons T lcase-keyword (cons T a (cons T b args)))))
+            sc)
+          (lib cond T
+            (lib lab
+              (Prelude.isSome
+                (Reader.some2 (node Bits (pair n24 (nil T))) (Reader.readType tys a)
+                  (Reader.readType tys b))))
+            (Reader.appsOpt
+              (Reader.some2 (node Bits (pair n24 (nil T))) (Reader.readType tys a)
+                (Reader.readType tys b))
+              (Reader.allSome
+                (list-rec (nil T) (c r) (cons T (Reader.resolve tys names c sc) r) args)))
+            Prelude.none))))
+    (by
+      (reduce full (rebuild-lcase (Prod T (Arrow Ts T)) (List (Prod T (Arrow Ts T)))) arity-above-2
+        length-cons-nonzero
+        add-one-folded
+        succ-not-0
+        walk-head
+        walk-tail
+        resolve-is-fold
+        resolve-first
+        resolve-fold-node
+        resolve-kids
+        resolve-apply-kids
+        tree-lemmas
+        (folded stage-functions Reader.readType Reader.appsOpt Reader.allSome Reader.rrApply)))
+    (normal full kept-resolution))
+  (abbreviation lcase-type
+    (Typing.lcaseTyOf (Prelude.get checker-reads-a) (Prelude.get checker-reads-b)))
+  (abbreviation lcase-term
+    (node Bits
+      (pair n24
+        (cons T (Prelude.get reader-reads-a) (cons T (Prelude.get reader-reads-b) (nil T))))))
+  (abbreviation lcase-rules expand-keyword-lcase type-keyword-lcase erase-keyword-lcase nums-list
+    nums-keyword-lcase
+    resolve-keyword-lcase
+    collect-cons
+    collect-empty
+    all-some-fold
+    walk-head
+    walk-tail
+    tree-rules)
+  (theorem lcase-constant-converges
+    (internal ()
+      (forall ((R Ctx) (env Ts) (annA T) (annB T) (A T) (B T))
+        (converges
+          (lam ((k Nat))
+            ((fst (level-at (fst R) k)) env
+             (node Bits (pair n24 (cons T annA (cons T annB (nil T)))))))
+          (typed-related R (Typing.lcaseTyOf A B)))))
+    (by
+      (unfold-formula
+        (exists-intro (succ zero)
+          (exists-intro (node Bits (pair n24 (cons T annA (cons T annB (nil T)))))
+            (and-intro
+              (all-intro k
+                (reduce full succ-plus zero-plus eval-first eval-step-lcase eval-fold-node next-fst
+                  level-succ
+                  walk-head
+                  tree-rules))
+              (use typed-related-lcase () (annA annB R A B)))))))
+    (normal full tree-rules))
+  (abbreviation lcase-after-resolution
+    (obtain source-0 source-list-tail ()
+      (expand-numerals lcase-keyword (cons T expanded-a (cons T expanded-b expanded-arguments)))
+      (matches hS full two-annotation-resolved)
+      (obtain source-1 source-list-tail ()
+        (expand-numerals expanded-a (cons T expanded-b expanded-arguments))
+        (matches source-0 full two-annotation-resolved)
+        (obtain src-args source-list-tail () (expand-numerals expanded-b expanded-arguments)
+          (matches source-1 full two-annotation-resolved)
+          (obtain result constant-spine ()
+            (gt kc ds E cx tys nums names env R args (Prelude.some lcase-type) lcase-term)
+            environment-hypotheses
+            (obtain stable-constant lcase-constant-converges ()
+              (R env (Prelude.get reader-reads-a) (Prelude.get reader-reads-b)
+                (Prelude.get checker-reads-a)
+                (Prelude.get checker-reads-b))
+              (matches stable-constant full two-annotation-resolved))
+            (hypothesis sound-args)
+            (reduce full two-annotation-resolved)
+            (hypothesis src-args)
+            (matches hT full two-annotation-resolved)
+            (reduce full two-annotation-resolved)
+            (matches hC full two-annotation-resolved)
+            (matches result full two-annotation-resolved))))))
+  (abbreviation lcase-after-reading-b
+    (obtain test-resolution list-cases (Bit) ((lib lab (fst resolved-arguments)))
+      (or-elim test-resolution (no-resolution yes-resolution)
+        (reduce-hypothesis no-resolution no full (two-annotation-read-b)
+          (absurd hK full no two-annotation-read-b))
+        (exists-elim yes-resolution (bit-resolution tail-resolution)
+          (exists-elim tail-resolution (bits-resolution eq-resolution)
+            (reduce-hypothesis eq-resolution resolution-cons full (two-annotation-read-b)
+              lcase-after-resolution))))))
+  (abbreviation lcase-after-reading-a
+    (obtain test-reading-b some-test-label () (reader-reads-b)
+      (or-elim test-reading-b (no-reading-b yes-reading-b)
+        (reduce-hypothesis no-reading-b no full (two-annotation-read-a)
+          (absurd hK full no two-annotation-read-a))
+        (reduce-hypothesis yes-reading-b reading-b-present full (two-annotation-read-a)
+          lcase-after-reading-b))))
+  (abbreviation lcase-after-typing-b
+    (obtain test-reading-a some-test-label () (reader-reads-a)
+      (or-elim test-reading-a (no-reading-a yes-reading-a)
+        (reduce-hypothesis no-reading-a no full (two-annotation-typed-b)
+          (absurd hK full no two-annotation-typed-b))
+        (reduce-hypothesis yes-reading-a reading-a-present full (two-annotation-typed-b)
+          lcase-after-reading-a))))
+  (abbreviation lcase-after-typing-a
+    (obtain test-typing-b some-test-label () (checker-reads-b)
+      (or-elim test-typing-b (no-typing-b yes-typing-b)
+        (reduce-hypothesis no-typing-b no full (two-annotation-typed-a)
+          (absurd hT full no two-annotation-typed-a))
+        (reduce-hypothesis yes-typing-b typing-b-present full (two-annotation-typed-a)
+          lcase-after-typing-b))))
+  (abbreviation lcase-after-arguments
+    (obtain test-typing-a some-test-label () (checker-reads-a)
+      (or-elim test-typing-a (no-typing-a yes-typing-a)
+        (reduce-hypothesis no-typing-a no full (two-annotation-expanded-spine)
+          (absurd hT full no two-annotation-expanded-spine))
+        (reduce-hypothesis yes-typing-a typing-a-present full (two-annotation-expanded-spine)
+          lcase-after-typing-a))))
+  (abbreviation lcase-after-expansion-b
+    (obtain test-arguments list-cases (Bit) ((lib lab (fst (stage-values expansions))))
+      (or-elim test-arguments (no-arguments yes-arguments)
+        (reduce-hypothesis no-arguments no full (two-annotation-expanded-b)
+          (absurd hX full no two-annotation-expanded-b))
+        (exists-elim yes-arguments (bit-arguments tail-arguments)
+          (exists-elim tail-arguments (bits-arguments eq-arguments)
+            (reduce-hypothesis eq-arguments arguments-cons full (two-annotation-expanded-b)
+              lcase-after-arguments))))))
+  (abbreviation lcase-after-expansion-a
+    (obtain test-expansion-b some-test-label () ((Datatype.expandExpr ds b))
+      (or-elim test-expansion-b (no-expansion-b yes-expansion-b)
+        (reduce-hypothesis no-expansion-b no full (first-annotation-expanded)
+          (absurd hX full no first-annotation-expanded))
+        (reduce-hypothesis yes-expansion-b expansion-b-present full (first-annotation-expanded)
+          lcase-after-expansion-b))))
+  (theorem lcase-application-sound
+    (internal ()
+      (forall ((a T) (b T) (args Ts))
+        (assuming (sound-args sound-arguments)
+          (typing-sound-at
+            (node Bits (pair n2 (cons T lcase-keyword (cons T a (cons T b args)))))))))
+    (by
+      (with-rules (lcase-rules)
+        (unfold-formula
+          (all-intro gt
+            (all-intro kc
+              (all-intro ds
+                (all-intro E
+                  (all-intro cx
+                    (all-intro tys
+                      (all-intro nums
+                        (all-intro names
+                          (all-intro env
+                            (all-intro R
+                              (assume hG
+                                (assume hE
+                                  (assume hN
+                                    (assume hD
+                                      (assume hS
+                                        (assume hX
+                                          (assume hT
+                                            (assume hK
+                                              (assume hC
+                                                (assume hW
+                                                  (assume hM
+                                                    (assume hR
+                                                      (assume hB
+                                                        (obtain plain reserved-unabbreviated ()
+                                                          (nums Reader.kwLcase)
+                                                          (hypothesis hW)
+                                                          (use reserved-lcase () ())
+                                                          (reduce-hypothesis plain unabbreviated
+                                                            full
+                                                            ()
+                                                            (obtain test-expansion-a some-test-label
+                                                              ()
+                                                              ((Datatype.expandExpr ds a))
+                                                              (or-elim test-expansion-a
+                                                                (no-expansion-a yes-expansion-a)
+                                                                (reduce-hypothesis no-expansion-a no
+                                                                  full
+                                                                  (unabbreviated)
+                                                                  (absurd hX full no unabbreviated))
+                                                                (reduce-hypothesis yes-expansion-a
+                                                                  expansion-a-present
+                                                                  full
+                                                                  (unabbreviated)
+                                                                  lcase-after-expansion-a)))))))))))))))))))))))))))))))
+    (normal full tree-rules))
+  (theorem type-lcase-short-0
+    (internal ()
+      (forall ((E Env) (cx Ts))
+        (equal (Typing.synIn E cx (node Bits (pair n2 (cons T lcase-keyword (nil T)))))
+          Prelude.none)))
+    (by
+      (reduce full synthesis-list-app typing-form-lcase walk-head walk-tail tree-lemmas
+        (folded stage-functions Reader.resolveList Typing.readTy Typing.applyTy)))
+    (normal full kept-typing))
+  (theorem lcase-short-0
+    (internal () (typing-sound-at (node Bits (pair n2 (cons T lcase-keyword (nil T))))))
+    (by
+      (with-rules
+        (expand-keyword-lcase type-lcase-short-0 collect-cons collect-empty walk-head tree-rules)
+        reject-missing-annotations))
+    (normal full tree-rules))
+  (theorem type-lcase-short-1
+    (internal ()
+      (forall ((E Env) (cx Ts) (a T))
+        (equal (Typing.synIn E cx (node Bits (pair n2 (cons T lcase-keyword (cons T a (nil T))))))
+          Prelude.none)))
+    (by
+      (reduce full synthesis-list-app typing-form-lcase walk-head walk-tail tree-lemmas
+        (folded stage-functions Reader.resolveList Typing.readTy Typing.applyTy)))
+    (normal full kept-typing))
+  (theorem lcase-short-1
+    (internal ()
+      (forall ((a T))
+        (typing-sound-at (node Bits (pair n2 (cons T lcase-keyword (cons T a (nil T))))))))
+    (by
+      (with-rules
+        (expand-keyword-lcase type-lcase-short-1 collect-cons collect-empty walk-head tree-rules)
+        reject-single-annotation))
+    (normal full tree-rules))
+  (theorem lcase-sound
+    (internal ()
+      (forall ((args Ts))
+        (assuming (sound sound-arguments)
+          (typing-sound-at (node Bits (pair n2 (cons T lcase-keyword args)))))))
+    (by
+      (revert-cases sound args (a xs) (use lcase-short-0 () ())
+        (revert-cases sound xs (b ys) (use lcase-short-1 () (a))
+          (reduce-hypothesis sound all-split full ((unfold all-of) tree-rules)
+            (and-elim all-split (element-0 rest-1)
+              (and-elim rest-1 (element-1 tail-sound)
+                (use lcase-application-sound () (a b ys)
+                  (matches tail-sound full (unfold all-of) tree-rules))))))))
+    (normal full tree-rules)))

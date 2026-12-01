@@ -1564,6 +1564,15 @@ for the typing's tests of keywords at the head of the application, have no
 use in the document. With the imported theorems cached, proving the document
 took 101 minutes and wrote a 24.3-megabyte certificate, whose replay took 59
 minutes; both ran beside other builds and checks on the same machine.
+`bootstrap/proofs/datatype-folds.proofs.geb` imports the assembly
+document. Its theorems `fold-sound`, `para-sound`, `iter-sound`,
+`foldr-sound` and `lcase-sound` apply to a list with any number of
+arguments. The first three constants take one type annotation and the last
+two take two. A form with fewer annotations fails to synthesize a type.
+With its annotations present, the head evaluates to a constant carrying
+the kernel reader's annotations. The logical relation for that value
+uses the datatype checker's types. Soundness at an application spine
+then supplies soundness for the remaining arguments.
 
 # The cache of a development
 %%%
