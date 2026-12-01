@@ -789,10 +789,10 @@ Extension:
   documents, elaborated definitions and certificate. The first literate
   inclusion renders its documentation. The next work follows
   {ref "downstream-authoring"}[A Geb library and its downstream application].
-  Bounded search fills datatype holes with terms built from local variables and nested
-  constructors, checking the module's examples
-  ({ref "search-synthesis"}[Search and synthesis]). Search for function applications and
-  fillings against specifications remains. Geb-native refinement search follows the bootstrap.
+  Bounded search fills datatype holes with local variables and nested applications of constructors
+  and locally bound functions, checking the module's examples
+  ({ref "search-synthesis"}[Search and synthesis]). Applications of named top-level functions
+  and fillings against specifications remain. Geb-native refinement search follows the bootstrap.
 * Complete. {ref "polymorphic-definitions"}[Polymorphic definitions]:
   definitions, functions and datatypes' declarations with type
   parameters of their own, checked at opaque arguments where they are
@@ -4365,8 +4365,9 @@ tag := "authoring-compatibility"
     for kernel program prefixes, including modules and `defn`. Holes in the datatype language
     and located diagnostics of its typing, with the types before their
     erasure: complete, by a pass of the host over the forms the expansion
-    writes. The typed enumerator tries local variables and nested datatype constructors, and
-    checks all examples. Search for function applications remains
+    writes. The typed enumerator tries local variables and nested applications of datatype
+    constructors and locally bound functions, and checks all examples. Applications of named
+    top-level functions remain
 *
   * Navigation and its index
   * Complete for definitions, hover, outlines, workspace symbols, scoped
@@ -6033,17 +6034,21 @@ most general: the target is a type, and the result an inhabitant that
 the checker checks.
 
 `geb-author suggest MANIFEST BUDGET [DEPTH]` tries up to `BUDGET` distinct complete assignments
-to named holes in datatype source. A filling is a visible variable or a visible constructor
-whose fields are themselves fillings of the required types before erasure. A variadic field
-takes a local list. The default maximum constructor depth is two. At depth zero only variables
-are tried, and at depth one each constructor field takes a variable. Deeper assignments follow
-the shallow ones. Each named hole has one source spelling across
+to named holes in datatype source. A filling is a visible variable, a visible datatype constructor
+with its fields, or a locally bound function applied to one or more arguments. Each argument is
+itself a filling of the type required before erasure. A variadic field takes a list. The default
+maximum depth is two. Variables have depth zero. A constructor or local function call adds one
+level, regardless of its arity. Deeper assignments follow the shallow ones.
+Each named hole has one source spelling across
 its occurrences. Each trial compiles the filled program and evaluates all examples in the
 manifest's sources. In a copy of `library/Optional.geb`, replacing the two
 bodies of `Optional.orElse` by `?present` and `?absent` gives `x` in the `some` branch and
 `d` in the `none` branch. Returning `d` in both branches fails the example for `some 7`.
 For `Lists.nth` the two branch results both have type `(Option A)`. The existing examples
 select `(none A)` for an empty list and `(some A x)` where the branch binds its head `x`.
+In the body of `Lists.map`, the head `x` has type `A` and `f` has type `(Arrow A B)`.
+Replacing `(f x)` with `?mapped` leaves a hole of type `B`. At depth one the search recovers
+`(f x)` and checks the example mapping seven and eight to eight and nine.
 
 The JSON result gives the number of assignments tried and a revision of the input files.
 `found` gives the suggested source edits, with one-based inclusive byte ranges and replacement
