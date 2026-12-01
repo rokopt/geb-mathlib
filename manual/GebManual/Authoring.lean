@@ -1479,6 +1479,53 @@ is proved by deciding each test, since normalization does not carry a function
 into the branches of a conditional it is applied to. With the imported
 theorems cached, proving the document took 77 minutes and wrote a
 22.7-megabyte certificate, whose replay took 50 minutes.
+`bootstrap/proofs/datatype-assembly.proofs.geb` proves the soundness at the
+lists whose head no keyword names, the developments `datatype-expansion` and
+`datatype-assembly` of
+`GebTests/Prototypes/FreeTopos/DatatypeAssembly.lean`. The expansion of a
+list, where it is present, is a list or the checked node of a case analysis
+or of a structural recursion, the theorem `expansion-list-like`. The Lean
+development proves it by deciding each test that the expansion's step at a
+list is blocked on. The document decides none. It declares the label of an
+optional form, read as a list's where the form is absent or a checked node
+(`expansion-label`), and proves that this label of a conditional between two
+optional forms is the conditional between their labels
+(`expansion-label-cond`), as the label of a conditional between two trees is
+(`label-of-cond`). A reduction that rewrites by those equations computes the
+label at each branch of the step's conditionals, where it is a list's, and a
+conditional between two terms of one value is that value (`cond-same`), so
+that the label of the expansion of a list is a list's
+(`list-expansion-label`). The erasure of a list and of each checked node is a
+list by the same reduction. A lemma about a tree whose label is one of a
+given few is stated without that hypothesis, as the equation of nested
+conditionals on the tests of the label, whose branch at each test is the
+lemma's left side and whose last branch and right side are its value
+(`erase-label-cases`, `nums-label-cases`): `tree-cases` and `bits-cases`
+prove it at every label, and under the hypothesis of a label the
+conditionals reduce to the branch at its test. The erasure of a
+list or checked node is so a list (`erased-list-like`), as is a list with its
+numeral abbreviations expanded (`nums-list-label`), and no keyword names
+either (`list-unnamed`, `list-like-unnamed`), a name being an atom's.
+`applied-instance` instantiates the statement of the soundness at an
+application, `applied-sound-at`, whose hypotheses are those of
+`typing-sound-at` and that no keyword names the head as the typing, the
+erasure and the reader read it. `list-application-sound` is the soundness at
+a list headed by a list: the head's expansion is present where the list's is
+(`expansion-head-present`), and is a list or checked node, which gives each
+of those hypotheses. `atom-application-sound` is the soundness at a list
+headed by an atom, given that no keyword of the typing or of the expansion
+names the atom: the atom's expansion and erasure are the atom, its
+characters are fixed by the expansion of numeral abbreviations, as the
+list's test of source forms gives (`head-chars-fixed`), and the atom with
+its numeral abbreviations expanded is the atom or, by the coherence of the
+abbreviations, the atom of a numeral's characters (`atom-reading-unnamed`).
+That no name of a numeral's characters is a keyword is stated once, at any
+name whose characters are no numeral's (`numeral-unnamed`), where the Lean
+development states it at each keyword of the reader; a use proves the
+hypothesis at a keyword by evaluation. With the imported theorems cached,
+proving the document took 81 minutes and wrote a 23.5-megabyte certificate,
+whose replay took 54 minutes; both ran beside other builds and checks on the
+same machine.
 
 # The cache of a development
 %%%
