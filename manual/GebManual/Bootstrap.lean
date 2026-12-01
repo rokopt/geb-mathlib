@@ -792,8 +792,8 @@ Extension:
   inclusion renders its documentation. The next work follows
   {ref "downstream-authoring"}[A Geb library and its downstream application].
   Bounded search fills datatype holes with local variables and nested applications of constructors
-  and locally bound functions, checking the module's examples
-  ({ref "search-synthesis"}[Search and synthesis]). Applications of named top-level functions
+  and functions, checking the module's examples
+  ({ref "search-synthesis"}[Search and synthesis]). Applications of generic top-level functions
   and fillings against specifications remain. Geb-native refinement search follows the bootstrap.
 * Complete. {ref "polymorphic-definitions"}[Polymorphic definitions]:
   definitions, functions and datatypes' declarations with type
@@ -4368,7 +4368,7 @@ tag := "authoring-compatibility"
     and located diagnostics of its typing, with the types before their
     erasure: complete, by a pass of the host over the forms the expansion
     writes. The typed enumerator tries local variables and nested applications of datatype
-    constructors and locally bound functions, and checks all examples. Applications of named
+    constructors and functions, and checks all examples. Applications of generic
     top-level functions remain
 *
   * Navigation and its index
@@ -6037,9 +6037,10 @@ the checker checks.
 
 `geb-author suggest MANIFEST BUDGET [DEPTH]` tries up to `BUDGET` distinct complete assignments
 to named holes in datatype source. A filling is a visible variable, a visible datatype constructor
-with its fields, or a locally bound function applied to one or more arguments. Each argument is
+with its fields, or a function applied to one or more arguments. The function may be bound locally
+or be a visible definition without type parameters. Each argument is
 itself a filling of the type required before erasure. A variadic field takes a list. The default
-maximum depth is two. Variables have depth zero. A constructor or local function call adds one
+maximum depth is two. Variables have depth zero. A constructor or function call adds one
 level, regardless of its arity. Deeper assignments follow the shallow ones.
 Each named hole has one source spelling across
 its occurrences. Each trial compiles the filled program and evaluates all examples in the
@@ -6051,6 +6052,8 @@ select `(none A)` for an empty list and `(some A x)` where the branch binds its 
 In the body of `Lists.map`, the head `x` has type `A` and `f` has type `(Arrow A B)`.
 Replacing `(f x)` with `?mapped` leaves a hole of type `B`. At depth one the search recovers
 `(f x)` and checks the example mapping seven and eight to eight and nine.
+In the downstream client's `Upgrade.after`, the example for `Upgrade.migrate` selects
+`(contents xs)`, an application of the imported library function `Requests.contents`.
 
 The JSON result gives the number of assignments tried and a revision of the input files.
 `found` gives the suggested source edits, with one-based inclusive byte ranges and replacement
