@@ -1,0 +1,652 @@
+; The soundness of the datatype language's typing at the representation of a datatype's member, the
+; development datatype-data of GebTests/Prototypes/FreeTopos/DatatypeData.lean. The typing gives the
+; representation of a term the type of trees where the term's type is a datatype, and the erasure
+; writes it as the list of the term alone, which the reader resolves as the term's application to no
+; arguments: the term's own resolution, where no keyword of the reader names the term as the reader
+; reads it. A value related at a datatype, the quotation of a member, is related at the type of
+; trees, so the soundness at the representation follows from that at the term's expansion.
+;
+; That no keyword of the reader names the term's expansion, erased and with its numeral
+; abbreviations expanded, is by the label of the term. An atom is its own expansion and erasure. The
+; typing gives no type to an atom that a keyword names: by the soundness of the equality of trees
+; the atom's characters are the keyword's, at which the typing's test of keywords computes. The
+; atom's characters are fixed by the expansion of numeral abbreviations, as the test of source forms
+; gives, so the reader reads the atom or an abbreviation's numeral. The expansion of a list is a
+; list or a checked node, whose erasure is a list, as is that erasure with its numeral abbreviations
+; expanded. The expansion of a tree of any other label is the stages' default form, to which the
+; typing gives no type.
+
+(proofs 8 (program datatype-soundness) (import datatype-assembly.proofs.geb)
+  ; The types of lists of trees, of the typing's environments as the kernel reads them, of the
+  ; relation's contexts and of the typing's suspended results at a form; the numerals of the labels
+  ; of a name, of an atom, of a list and of a datatype's type; the first child of a tree as a
+  ; function; and the expansion's collection of optional forms.
+  (abbreviation Ts (List T))
+  (abbreviation Env (Prod Ts (Prod Ts (Prod Ts (Prod Ts (Prod Ts Ts))))))
+  (abbreviation Ctx (Prod Ts Ts))
+  (abbreviation TySusp (Arrow Unit (Prod T (Arrow Ts T))))
+  (abbreviation n0 (lib bnil))
+  (abbreviation n1 (lib b0 (lib bnil)))
+  (abbreviation n2 (lib b1 (lib bnil)))
+  (abbreviation n5 (lib b0 (lib b1 (lib bnil))))
+  (abbreviation first-of (kernel (lam ((e T)) (child e 0))))
+  (abbreviation stage-values "(Option.allJust Typing.Tx)")
+  ; The definitions the reductions keep folded: the stages' functions and their helpers, with the
+  ; equality of trees, the typing of an atom and of a list, the tests of keywords and of datatypes,
+  ; and the reader's application; without the test of a name, where the equality of a name with a
+  ; keyword is decided; without the typing of an atom as well, where the typing at a keyword's
+  ; characters is computed; without the equality of trees, where a test at a keyword's characters is
+  ; computed; and without the typing of a list, where its step at a representation is computed.
+  (abbreviation name-tests Check.typeIn Check.checkNode Eval.evStep Eval.apStep Eval.next
+    Reader.resolveAtom
+    Reader.resolveList
+    Datatype.expandCase
+    Datatype.expandCata
+    Datatype.expandExpr
+    Typing.synCase
+    Typing.synCata
+    Typing.synIn
+    Datatype.eraseCase
+    Datatype.eraseCata
+    Datatype.eraseExpr
+    Reader.expandNums
+    Reader.resolve
+    Reader.lookupAbbrev
+    Reader.indexOf
+    Reader.numeral
+    Typing.lookupName
+    Typing.hasName
+    srcForm
+    charsFixed
+    Typing.boundNames
+    Reader.primNames
+    Reader.reservedNames
+    Typing.memberOf
+    Typing.nameOk)
+  (abbreviation kept
+    (folded (lib equal) name-tests Typing.synList Typing.synAtom Typing.keywordTx Reader.named
+      stage-values
+      Datatype.curried
+      Typing.isData
+      Reader.appsOpt
+      Reader.allSome))
+  (abbreviation kept-equal
+    (folded (lib equal) name-tests Typing.synList Typing.synAtom Typing.keywordTx))
+  (abbreviation kept-untyped (folded (lib equal) name-tests Typing.synList Typing.keywordTx))
+  (abbreviation kept-computing (folded name-tests Typing.synList Typing.synAtom))
+  (abbreviation typing-open
+    (folded name-tests Typing.synAtom Typing.keywordTx Typing.then1 Typing.both2 Typing.when
+      Typing.sameTy
+      Typing.isData))
+  ; The lemmas of trees.
+  (abbreviation tree-lemmas lambek unfold-rebuild map-id)
+  ; An atom of characters cs; the keyword of a representation and the representation of a form x;
+  ; the list of a form hd alone; the function of the expansion of numeral abbreviations; and the
+  ; scope the reader resolves in.
+  (abbreviation the-atom (node Bits (pair n1 cs)))
+  (abbreviation rep-keyword (node Bits (pair n1 (lib children Typing.kwRep))))
+  (abbreviation rep-form (node Bits (pair n2 (cons T rep-keyword (cons T x (nil T))))))
+  (abbreviation single-list (node Bits (pair n2 (cons T hd (nil T)))))
+  (abbreviation nums-expansion (lam ((t T)) (Reader.expandNums nums t)))
+  (abbreviation the-scope (list-rec (nil T) (p r) (cons T (expName nums (first-of p)) r) cx))
+  ; The expansion of a form x; the expansion as the reader reads it, erased and with its numeral
+  ; abbreviations expanded; and its optional type and optional resolved term.
+  (abbreviation x-expanded (Prelude.get (Datatype.expandExpr ds x)))
+  (abbreviation x-read (Reader.expandNums nums (Datatype.eraseExpr x-expanded)))
+  (abbreviation x-type (Typing.synIn E cx x-expanded))
+  (abbreviation x-term (Reader.resolve tys names x-read the-scope))
+  ; A type the typing's test of datatypes accepts has the label of a datatype's type, by the case
+  ; analysis of its label.
+  (theorem data-type-label
+    (internal ()
+      (forall ((y T)) (equal (lib cond Bits (lib lab (Typing.isData y)) (lib lab y) n5) n5)))
+    (by
+      (with-rules (tree-lemmas kept-equal)
+        (tree-cases y (l ks) lambek (bits-cases l 4 (reduce full)))))
+    (normal full tree-lemmas kept))
+  ; A value related at a datatype is related at the type of trees: the type is a node whose label
+  ; the test decides, and the relation there holds of the quotation of a member, a tree's quotation.
+  (theorem data-related-tree
+    (internal ()
+      (forall ((R Ctx) (A T) (w T))
+        (assuming (is-data (lib cond Omega (lib lab (Typing.isData A)) true false))
+          (rel-w ((typed-related R A) w))
+          ((typed-related R Typing.tyT) w))))
+    (by
+      (with-rules (tree-lemmas kept)
+        (obtain syntax tree-node () (A)
+          (exists-elim syntax (l has-kids)
+            (exists-elim has-kids (ks node-A)
+              (reduce-hypothesis node-A rw-A full ()
+                (obtain shape data-type-label () ((node Bits (pair l ks)))
+                  (obtain c-data list-cases (Bit)
+                    ((lib lab (Typing.isData (node Bits (pair l ks)))))
+                    (or-elim c-data (z-data u-data)
+                      (reduce-hypothesis z-data refuted full () (absurd is-data full refuted rw-A))
+                      (exists-elim u-data (b-data v-data)
+                        (exists-elim v-data (s-data t-data)
+                          (reduce-hypothesis t-data decided full ()
+                            (reduce-hypothesis shape rw-label full (decided)
+                              (reduce-hypothesis rel-w membership full
+                                ((unfold typed-related) rw-label rw-A)
+                                (exists-elim membership (t both)
+                                  (and-elim both (quoted is-member)
+                                    (obtain q typed-quote () (R t)
+                                      (matches q full quoted))))))))))))))))))
+    (normal full tree-lemmas kept))
+  ; A function of the fuel that converges to a value related at a datatype converges to one related
+  ; at the type of trees.
+  (theorem representation-converges
+    (internal ()
+      (forall ((R Ctx) (F (Arrow Nat T)) (A T))
+        (assuming (is-data (lib cond Omega (lib lab (Typing.isData A)) true false))
+          (ha (converges F (typed-related R A)))
+          (converges F (typed-related R Typing.tyT)))))
+    (by
+      (with-rules (tree-lemmas kept)
+        (unfold-hypothesis ha cv
+          (exists-elim cv (n has-w)
+            (exists-elim has-w (w info)
+              (and-elim info (settled rel-w)
+                (obtain as-tree data-related-tree () (R A w) (hypothesis is-data) (hypothesis rel-w)
+                  (unfold-formula
+                    (exists-intro n
+                      (exists-intro w
+                        (and-intro (hypothesis settled) (hypothesis as-tree))))))))))))
+    (normal full tree-lemmas kept))
+  ; The stages at a representation. The expansion is the representation of the term's expansion,
+  ; where that is present: the expansion of a list whose head none of the expansion's keywords
+  ; names, and no abstraction. The typing gives it the type of trees where the term's type is a
+  ; datatype. The erasure is the list of the term's erasure alone.
+  (theorem expand-rep
+    (internal ()
+      (forall ((ds Ts) (x T))
+        (equal (Datatype.expandExpr ds rep-form)
+          (lib cond T (lib lab (Prelude.isSome (Datatype.expandExpr ds x)))
+            (Prelude.some (node Bits (pair n2 (cons T rep-keyword (cons T x-expanded (nil T))))))
+            Prelude.none))))
+    (by
+      (with-rules (expand-atom collect-cons collect-empty tree-lemmas kept)
+        (obtain at-list expand-app () (ds rep-keyword (cons T x (nil T)))
+          (obtain en expand-head-named () (rep-keyword Datatype.kwCase)
+            (with-rules (tree-lemmas kept-computing)
+              (reduce-hypotheses full (en) (reduce full en))))
+          (obtain en expand-head-named () (rep-keyword Datatype.kwCata)
+            (with-rules (tree-lemmas kept-computing)
+              (reduce-hypotheses full (en) (reduce full en))))
+          (obtain en expand-head-named () (rep-keyword Datatype.kwDecode)
+            (with-rules (tree-lemmas kept-computing)
+              (reduce-hypotheses full (en) (reduce full en))))
+          (obtain en expand-head-named () (rep-keyword Datatype.kwDatum)
+            (with-rules (tree-lemmas kept-computing)
+              (reduce-hypotheses full (en) (reduce full en))))
+          (obtain cur curried-app () (rep-keyword (cons T x-expanded (nil T)))
+            (with-rules (tree-lemmas kept-computing) (reduce full))
+            (reduce-hypotheses full (at-list cur)
+              (obtain c-x some-test-label () ((Datatype.expandExpr ds x))
+                (or-elim c-x (z-x o-x)
+                  (reduce-hypothesis z-x absent full () (reduce full at-list absent))
+                  (reduce-hypothesis o-x present full () (reduce full at-list cur present)))))))))
+    (normal full tree-lemmas kept))
+  (theorem type-rep
+    (internal ()
+      (forall ((E Env) (cx Ts) (x T))
+        (equal (Typing.synIn E cx rep-form)
+          (Typing.then1 (Typing.synIn E cx x)
+            (lam ((a T)) (Typing.when (Typing.isData a) Typing.tyT))))))
+    (by
+      (with-rules
+        (synthesis-list-app form-of-list binder-atom-form synthesis-from-result walk-tail walk-head
+          tree-lemmas
+          typing-open)
+        (reduce full)))
+    (normal full tree-lemmas kept))
+  (theorem erase-rep
+    (internal ()
+      (forall ((x T))
+        (equal (Datatype.eraseExpr rep-form)
+          (node Bits (pair n2 (cons T (Datatype.eraseExpr x) (nil T)))))))
+    (by
+      (reduce full erase-node erase-step-at erase-fold-back (para-children-forced T) erase-atom
+        walk-head
+        walk-tail
+        tree-lemmas
+        kept-computing))
+    (normal full tree-lemmas kept))
+  ; The reader's application of an optional term to no arguments is the term, where it is present.
+  (theorem apply-no-arguments
+    (internal ()
+      (forall ((m T))
+        (equal (Reader.appsOpt m (Reader.allSome (nil T)))
+          (lib cond T (lib lab (Prelude.isSome m)) (Prelude.some (Prelude.get m)) Prelude.none))))
+    (by
+      (with-rules (tree-lemmas kept-equal)
+        (obtain c-m some-test-label () (m)
+          (or-elim c-m (z-m o-m) (reduce-hypothesis z-m absent full () (reduce full absent))
+            (reduce-hypothesis o-m present full () (reduce full present))))))
+    (normal full tree-lemmas kept))
+  ; That no keyword of the reader names a tree; and the reader's resolution of the list of such a
+  ; tree alone, the tree's resolution where it is present: the resolution of an application, to no
+  ; arguments.
+  (definition reader-unnamed ((t T)) Omega
+    (and (equal (lib lab (Reader.named t Reader.kwLam)) n0)
+      (and (equal (lib lab (Reader.named t Reader.kwLet)) n0)
+        (and (equal (lib lab (Reader.named t Reader.kwPair)) n0)
+          (and (equal (lib lab (Reader.named t Reader.kwFst)) n0)
+            (and (equal (lib lab (Reader.named t Reader.kwSnd)) n0)
+              (and (equal (lib lab (Reader.named t Reader.kwIf)) n0)
+                (and (equal (lib lab (Reader.named t Reader.kwQuote)) n0)
+                  (and (equal (lib lab (Reader.named t Reader.kwCons)) n0)
+                    (and (equal (lib lab (Reader.named t Reader.kwNil)) n0)
+                      (and (equal (lib lab (Reader.named t Reader.kwFold)) n0)
+                        (and (equal (lib lab (Reader.named t Reader.kwPara)) n0)
+                          (and (equal (lib lab (Reader.named t Reader.kwIter)) n0)
+                            (and (equal (lib lab (Reader.named t Reader.kwFoldr)) n0)
+                              (equal (lib lab (Reader.named t Reader.kwLcase)) n0)))))))))))))))
+  (theorem resolve-single
+    (internal ()
+      (forall ((tys Ts) (names Ts) (sc Ts) (hd T))
+        (assuming (unnamed-hd (reader-unnamed hd))
+          (equal (Reader.resolve tys names single-list sc)
+            (lib cond T (lib lab (Prelude.isSome (Reader.resolve tys names hd sc)))
+              (Prelude.some (Prelude.get (Reader.resolve tys names hd sc)))
+              Prelude.none)))))
+    (by
+      (with-rules (apply-no-arguments tree-lemmas kept)
+        (unfold-hypothesis unnamed-hd facts
+          (and-elim facts (nr-lam rest-nr-lam)
+            (and-elim rest-nr-lam (nr-let rest-nr-let)
+              (and-elim rest-nr-let (nr-pair rest-nr-pair)
+                (and-elim rest-nr-pair (nr-fst rest-nr-fst)
+                  (and-elim rest-nr-fst (nr-snd rest-nr-snd)
+                    (and-elim rest-nr-snd (nr-if rest-nr-if)
+                      (and-elim rest-nr-if (nr-quote rest-nr-quote)
+                        (and-elim rest-nr-quote (nr-cons rest-nr-cons)
+                          (and-elim rest-nr-cons (nr-nil rest-nr-nil)
+                            (and-elim rest-nr-nil (nr-fold rest-nr-fold)
+                              (and-elim rest-nr-fold (nr-para rest-nr-para)
+                                (and-elim rest-nr-para (nr-iter rest-nr-iter)
+                                  (and-elim rest-nr-iter (nr-foldr nr-lcase)
+                                    (obtain applied resolve-app () (tys names sc hd (nil T))
+                                      (hypothesis nr-lam)
+                                      (hypothesis nr-let)
+                                      (hypothesis nr-pair)
+                                      (hypothesis nr-fst)
+                                      (hypothesis nr-snd)
+                                      (hypothesis nr-if)
+                                      (hypothesis nr-quote)
+                                      (hypothesis nr-cons)
+                                      (hypothesis nr-nil)
+                                      (hypothesis nr-fold)
+                                      (hypothesis nr-para)
+                                      (hypothesis nr-iter)
+                                      (hypothesis nr-foldr)
+                                      (hypothesis nr-lcase)
+                                      (reduce-hypothesis applied rw-applied full ()
+                                        (reduce full rw-applied)))))))))))))))))))
+    (normal full tree-lemmas kept))
+  ; No keyword of the reader names a list.
+  (theorem list-reader-unnamed
+    (internal () (forall ((t T)) (assuming (is-list (equal (lib lab t) n2)) (reader-unnamed t))))
+    (by
+      (unfold-formula
+        (and-intro (use list-unnamed () (t Reader.kwLam) (hypothesis is-list))
+          (and-intro (use list-unnamed () (t Reader.kwLet) (hypothesis is-list))
+            (and-intro (use list-unnamed () (t Reader.kwPair) (hypothesis is-list))
+              (and-intro (use list-unnamed () (t Reader.kwFst) (hypothesis is-list))
+                (and-intro (use list-unnamed () (t Reader.kwSnd) (hypothesis is-list))
+                  (and-intro (use list-unnamed () (t Reader.kwIf) (hypothesis is-list))
+                    (and-intro (use list-unnamed () (t Reader.kwQuote) (hypothesis is-list))
+                      (and-intro (use list-unnamed () (t Reader.kwCons) (hypothesis is-list))
+                        (and-intro (use list-unnamed () (t Reader.kwNil) (hypothesis is-list))
+                          (and-intro (use list-unnamed () (t Reader.kwFold) (hypothesis is-list))
+                            (and-intro (use list-unnamed () (t Reader.kwPara) (hypothesis is-list))
+                              (and-intro
+                                (use list-unnamed () (t Reader.kwIter) (hypothesis is-list))
+                                (and-intro
+                                  (use list-unnamed () (t Reader.kwFoldr) (hypothesis is-list))
+                                  (use list-unnamed () (t Reader.kwLcase)
+                                    (hypothesis is-list)))))))))))))))))
+    (normal full tree-lemmas kept))
+  ; An atom the typing gives a type is named by no name at whose atom the typing's test of keywords
+  ; holds: the equality of the atom's name with that name is decided, and where it holds, by the
+  ; soundness of the equality of trees, the atom's characters are that name's, at which the typing
+  ; gives no type.
+  (theorem keyword-atom-unnamed
+    (internal ()
+      (forall ((E Env) (cx Ts) (cs Ts) (kw T))
+        (assuming
+          (typed
+            (lib cond Omega (lib lab (Prelude.isSome (Typing.synIn E cx the-atom))) true false))
+          (keyword (equal (lib lab (Typing.keywordTx (node Bits (pair n1 (lib children kw))))) n1))
+          (equal (lib lab (Reader.named the-atom kw)) n0))))
+    (by
+      (with-rules (tree-lemmas kept-equal)
+        (obtain c-same list-cases (Bit) ((lib equal (node Bits (pair n0 cs)) kw))
+          (or-elim c-same (z-same u-same)
+            (reduce-hypothesis z-same differ full () (reduce full differ))
+            (exists-elim u-same (b-same v-same)
+              (exists-elim v-same (s-same t-same)
+                (reduce-hypothesis t-same agree full ()
+                  (obtain sound-equal equal-sound () ((node Bits (pair n0 cs)))
+                    (all-elim sound-equal kw at-kw
+                      (imp-elim at-kw (reduce full agree) same-name
+                        (congruence same-name (same-chars (z T) (lib children z))
+                          (reduce-hypotheses full (same-chars keyword)
+                            (with-rules (same-chars keyword syn-atom tree-lemmas kept-untyped)
+                              (absurd typed full))))))))))))))
+    (normal full tree-lemmas kept))
+  ; No keyword of the reader names an atom the typing gives a type, with its numeral abbreviations
+  ; expanded, where the atom is a source form: its characters are fixed by the expansion; the
+  ; typing's test of keywords holds at the atom of each keyword of the reader, so that none names
+  ; the atom; and the characters of none are a numeral's.
+  (theorem read-atom-unnamed
+    (internal ()
+      (forall ((E Env) (cx Ts) (nums Ts) (cs Ts))
+        (assuming (hN (numerals-coherent E nums))
+          (source (lib cond Omega (lib lab (srcForm nums-expansion the-atom)) true false))
+          (typed
+            (lib cond Omega (lib lab (Prelude.isSome (Typing.synIn E cx the-atom))) true false))
+          (reader-unnamed (Reader.expandNums nums the-atom)))))
+    (by
+      (with-rules (tree-lemmas kept)
+        (obtain cf chars-fixed () (nums cs)
+          (imp-elim cf (matches source full src-atom) fixed
+            (unfold-formula
+              (and-intro
+                (use atom-reading-unnamed () (E nums cs Reader.kwLam) (hypothesis hN)
+                  (hypothesis fixed)
+                  (use keyword-atom-unnamed () (E cx cs Reader.kwLam) (hypothesis typed)
+                    (with-rules (tree-lemmas kept-computing) (reduce full)))
+                  (with-rules (tree-lemmas) (reduce full)))
+                (and-intro
+                  (use atom-reading-unnamed () (E nums cs Reader.kwLet) (hypothesis hN)
+                    (hypothesis fixed)
+                    (use keyword-atom-unnamed () (E cx cs Reader.kwLet) (hypothesis typed)
+                      (with-rules (tree-lemmas kept-computing) (reduce full)))
+                    (with-rules (tree-lemmas) (reduce full)))
+                  (and-intro
+                    (use atom-reading-unnamed () (E nums cs Reader.kwPair) (hypothesis hN)
+                      (hypothesis fixed)
+                      (use keyword-atom-unnamed () (E cx cs Reader.kwPair) (hypothesis typed)
+                        (with-rules (tree-lemmas kept-computing) (reduce full)))
+                      (with-rules (tree-lemmas) (reduce full)))
+                    (and-intro
+                      (use atom-reading-unnamed () (E nums cs Reader.kwFst) (hypothesis hN)
+                        (hypothesis fixed)
+                        (use keyword-atom-unnamed () (E cx cs Reader.kwFst) (hypothesis typed)
+                          (with-rules (tree-lemmas kept-computing) (reduce full)))
+                        (with-rules (tree-lemmas) (reduce full)))
+                      (and-intro
+                        (use atom-reading-unnamed () (E nums cs Reader.kwSnd) (hypothesis hN)
+                          (hypothesis fixed)
+                          (use keyword-atom-unnamed () (E cx cs Reader.kwSnd) (hypothesis typed)
+                            (with-rules (tree-lemmas kept-computing) (reduce full)))
+                          (with-rules (tree-lemmas) (reduce full)))
+                        (and-intro
+                          (use atom-reading-unnamed () (E nums cs Reader.kwIf) (hypothesis hN)
+                            (hypothesis fixed)
+                            (use keyword-atom-unnamed () (E cx cs Reader.kwIf) (hypothesis typed)
+                              (with-rules (tree-lemmas kept-computing) (reduce full)))
+                            (with-rules (tree-lemmas) (reduce full)))
+                          (and-intro
+                            (use atom-reading-unnamed () (E nums cs Reader.kwQuote) (hypothesis hN)
+                              (hypothesis fixed)
+                              (use keyword-atom-unnamed () (E cx cs Reader.kwQuote)
+                                (hypothesis typed)
+                                (with-rules (tree-lemmas kept-computing) (reduce full)))
+                              (with-rules (tree-lemmas) (reduce full)))
+                            (and-intro
+                              (use atom-reading-unnamed () (E nums cs Reader.kwCons) (hypothesis hN)
+                                (hypothesis fixed)
+                                (use keyword-atom-unnamed () (E cx cs Reader.kwCons)
+                                  (hypothesis typed)
+                                  (with-rules (tree-lemmas kept-computing) (reduce full)))
+                                (with-rules (tree-lemmas) (reduce full)))
+                              (and-intro
+                                (use atom-reading-unnamed () (E nums cs Reader.kwNil)
+                                  (hypothesis hN)
+                                  (hypothesis fixed)
+                                  (use keyword-atom-unnamed () (E cx cs Reader.kwNil)
+                                    (hypothesis typed)
+                                    (with-rules (tree-lemmas kept-computing) (reduce full)))
+                                  (with-rules (tree-lemmas) (reduce full)))
+                                (and-intro
+                                  (use atom-reading-unnamed () (E nums cs Reader.kwFold)
+                                    (hypothesis hN)
+                                    (hypothesis fixed)
+                                    (use keyword-atom-unnamed () (E cx cs Reader.kwFold)
+                                      (hypothesis typed)
+                                      (with-rules (tree-lemmas kept-computing) (reduce full)))
+                                    (with-rules (tree-lemmas) (reduce full)))
+                                  (and-intro
+                                    (use atom-reading-unnamed () (E nums cs Reader.kwPara)
+                                      (hypothesis hN)
+                                      (hypothesis fixed)
+                                      (use keyword-atom-unnamed () (E cx cs Reader.kwPara)
+                                        (hypothesis typed)
+                                        (with-rules (tree-lemmas kept-computing) (reduce full)))
+                                      (with-rules (tree-lemmas) (reduce full)))
+                                    (and-intro
+                                      (use atom-reading-unnamed () (E nums cs Reader.kwIter)
+                                        (hypothesis hN)
+                                        (hypothesis fixed)
+                                        (use keyword-atom-unnamed () (E cx cs Reader.kwIter)
+                                          (hypothesis typed)
+                                          (with-rules (tree-lemmas kept-computing) (reduce full)))
+                                        (with-rules (tree-lemmas) (reduce full)))
+                                      (and-intro
+                                        (use atom-reading-unnamed () (E nums cs Reader.kwFoldr)
+                                          (hypothesis hN)
+                                          (hypothesis fixed)
+                                          (use keyword-atom-unnamed () (E cx cs Reader.kwFoldr)
+                                            (hypothesis typed)
+                                            (with-rules (tree-lemmas kept-computing) (reduce full)))
+                                          (with-rules (tree-lemmas) (reduce full)))
+                                        (use atom-reading-unnamed () (E nums cs Reader.kwLcase)
+                                          (hypothesis hN)
+                                          (hypothesis fixed)
+                                          (use keyword-atom-unnamed () (E cx cs Reader.kwLcase)
+                                            (hypothesis typed)
+                                            (with-rules (tree-lemmas kept-computing) (reduce full)))
+                                          (with-rules (tree-lemmas)
+                                            (reduce full)))))))))))))))))))))
+    (normal full tree-lemmas kept))
+  ; The typing gives no type to the stages' default form, the form of label zero, and the expansion
+  ; of a tree that is neither an atom nor a list is that form, by the case analysis of the tree's
+  ; label.
+  (theorem default-untyped
+    (internal () (forall ((E Env) (cx Ts)) (equal (Typing.synIn E cx Typing.tx0) Prelude.none)))
+    (by
+      (reduce full synthesis-of-form (unfold typing-result) (para-first TySusp)
+        (para-children-first TySusp)
+        tree-lemmas
+        kept-equal))
+    (normal full tree-lemmas kept))
+  (theorem expand-other-label
+    (internal ()
+      (forall ((ds Ts) (x T))
+        (equal
+          (lib cond T (lib eqB (lib lab x) n1) (Prelude.some Typing.tx0)
+            (lib cond T (lib eqB (lib lab x) n2) (Prelude.some Typing.tx0)
+              (Datatype.expandExpr ds x)))
+          (Prelude.some Typing.tx0))))
+    (by
+      (with-rules (expand-node expand-step-at tree-lemmas kept)
+        (tree-cases x (l ks) lambek (bits-cases l 2 (reduce full)))))
+    (normal full tree-lemmas kept))
+  ; No keyword of the reader names the expansion of a form the typing gives a type, erased and with
+  ; its numeral abbreviations expanded, where the expansion is present and a source form. The form
+  ; is a node, and its label is decided: an atom is its own expansion and erasure; the expansion of
+  ; a list is a list or a checked node, whose erasure is a list, as is that with its numeral
+  ; abbreviations expanded; and at any other label the typing gives the expansion no type.
+  (theorem read-expansion-unnamed
+    (internal ()
+      (forall ((E Env) (cx Ts) (ds Ts) (nums Ts) (x T))
+        (assuming (hN (numerals-coherent E nums))
+          (present
+            (lib cond Omega (lib lab (Prelude.isSome (Datatype.expandExpr ds x))) true false))
+          (source (lib cond Omega (lib lab (srcForm nums-expansion x-expanded)) true false))
+          (typed (lib cond Omega (lib lab (Prelude.isSome x-type)) true false))
+          (reader-unnamed x-read))))
+    (by
+      (with-rules (tree-lemmas kept)
+        (obtain syntax tree-node () (x)
+          (exists-elim syntax (l has-kids)
+            (exists-elim has-kids (ks node-x)
+              (reduce-hypothesis node-x rw-x full ()
+                (obtain c-is-atom list-cases (Bit) ((lib eqB l n1))
+                  (or-elim c-is-atom (z-is-atom u-is-atom)
+                    (reduce-hypothesis z-is-atom is-atom full ()
+                      (obtain c-is-list list-cases (Bit) ((lib eqB l n2))
+                        (or-elim c-is-list (z-is-list u-is-list)
+                          (reduce-hypothesis z-is-list is-list full (is-atom)
+                            (obtain other expand-other-label () (ds (node Bits (pair l ks)))
+                              (reduce-hypothesis other rw-other full (is-list is-atom)
+                                (absurd typed full default-untyped rw-other rw-x))))
+                          (exists-elim u-is-list (b-is-list v-is-list)
+                            (exists-elim v-is-list (s-is-list t-is-list)
+                              (reduce-hypothesis t-is-list is-list full (is-atom)
+                                (obtain tag-sound eq-bits-sound () (n2)
+                                  (all-elim tag-sound l at-tag
+                                    (imp-elim at-tag (reduce full is-list) label-x
+                                      (reduce-hypothesis label-x rw-label full (is-list)
+                                        (obtain ll expansion-list-like () (ds ks)
+                                          (matches present full rw-label rw-x)
+                                          (obtain el erased-list-like ()
+                                            ((Prelude.get
+                                               (Datatype.expandExpr ds (node Bits (pair n2 ks)))))
+                                            (hypothesis ll)
+                                            (obtain nl nums-list-label ()
+                                              (nums
+                                                (Datatype.eraseExpr
+                                                  (Prelude.get
+                                                    (Datatype.expandExpr ds
+                                                      (node Bits (pair n2 ks))))))
+                                              (hypothesis el)
+                                              (obtain unnamed list-reader-unnamed ()
+                                                ((Reader.expandNums nums
+                                                   (Datatype.eraseExpr
+                                                     (Prelude.get
+                                                       (Datatype.expandExpr ds
+                                                         (node Bits (pair n2 ks)))))))
+                                                (hypothesis nl)
+                                                (matches unnamed full rw-label rw-x)))))))))))))))
+                    (exists-elim u-is-atom (b-is-atom v-is-atom)
+                      (exists-elim v-is-atom (s-is-atom t-is-atom)
+                        (reduce-hypothesis t-is-atom is-atom full ()
+                          (obtain tag-sound eq-bits-sound () (n1)
+                            (all-elim tag-sound l at-tag
+                              (imp-elim at-tag (reduce full is-atom) label-x
+                                (reduce-hypothesis label-x rw-label full (is-atom)
+                                  (obtain unnamed read-atom-unnamed () (E cx nums ks)
+                                    (hypothesis hN)
+                                    (matches source full expand-atom erase-atom rw-label rw-x)
+                                    (matches typed full expand-atom erase-atom rw-label rw-x)
+                                    (matches unnamed full expand-atom erase-atom rw-label
+                                      rw-x)))))))))))))))))
+    (normal full tree-lemmas kept))
+  ; The soundness at a representation, given that at its term. The term's expansion is present, else
+  ; the representation's is not; the soundness at the expansion is that at the term, and the
+  ; expansion is a source form, the representation's being one. The expansion's type is present and
+  ; a datatype's, else the representation has no type, and no keyword of the reader names the
+  ; expansion as the reader reads it, so that the representation's resolved term is the expansion's,
+  ; which is present. The hypotheses of the soundness at the expansion are then the statement's, and
+  ; its value, related at the datatype, is related at the type of trees. The rules the script
+  ; accumulates are each the equation its name gives before the list of the step before, and each
+  ; part of the script is an abbreviation that ends with the part after it, so the parts are
+  ; declared in the reverse of their order.
+  (abbreviation rep-rules expand-rep type-rep erase-rep nums-list walk-head tree-lemmas kept)
+  (abbreviation after-typed typed expanded)
+  (abbreviation after-data is-data after-typed)
+  (abbreviation after-single rw-single after-data)
+  (abbreviation after-resolved resolved after-single)
+  (abbreviation rep-proof-term
+    (obtain conv-x expanded-instance () (x-expanded gt kc E cx tys nums names env R)
+      (hypothesis s-expanded)
+      (hypothesis hG)
+      (hypothesis hE)
+      (hypothesis hN)
+      (hypothesis hD)
+      (hypothesis source-x)
+      (reduce full after-resolved)
+      (reduce full after-resolved)
+      (matches hC full after-resolved)
+      (hypothesis hW)
+      (hypothesis hM)
+      (hypothesis hR)
+      (hypothesis hB)
+      (obtain conv-tree representation-converges ()
+        (R (lam ((k Nat)) ((fst (level-at (fst R) k)) env (Prelude.get x-term)))
+          (Prelude.get x-type))
+        (reduce full after-resolved)
+        (hypothesis conv-x)
+        (matches conv-tree full after-resolved))))
+  (abbreviation rep-proof-resolve
+    (obtain single resolve-single () (tys names the-scope x-read) (hypothesis unnamed)
+      (reduce-hypothesis single rw-single full (after-data)
+        (obtain c-resolved some-test-label () (x-term)
+          (or-elim c-resolved (z-resolved o-resolved)
+            (reduce-hypothesis z-resolved resolved full (after-single)
+              (absurd hK full resolved after-single))
+            (reduce-hypothesis o-resolved resolved full (after-single) rep-proof-term))))))
+  (abbreviation rep-proof-type
+    (obtain c-typed some-test-label () (x-type)
+      (or-elim c-typed (z-typed o-typed)
+        (reduce-hypothesis z-typed typed full (expanded) (absurd hT full typed expanded))
+        (reduce-hypothesis o-typed typed full (expanded)
+          (obtain unnamed read-expansion-unnamed () (E cx ds nums x) (hypothesis hN)
+            (reduce full after-typed)
+            (hypothesis source-x)
+            (reduce full after-typed)
+            (obtain c-is-data list-cases (Bit) ((lib lab (Typing.isData (Prelude.get x-type))))
+              (or-elim c-is-data (z-is-data u-is-data)
+                (reduce-hypothesis z-is-data is-data full (after-typed)
+                  (absurd hT full is-data after-typed))
+                (exists-elim u-is-data (b-is-data v-is-data)
+                  (exists-elim v-is-data (s-is-data t-is-data)
+                    (reduce-hypothesis t-is-data is-data full (after-typed)
+                      rep-proof-resolve))))))))))
+  (abbreviation rep-proof-expand
+    (obtain c-expanded some-test-label () ((Datatype.expandExpr ds x))
+      (or-elim c-expanded (z-expanded o-expanded)
+        (reduce-hypothesis z-expanded expanded full () (absurd hX full expanded))
+        (reduce-hypothesis o-expanded expanded full ()
+          (obtain s-expanded expansion-sound () (x ds) (hypothesis sound-x) (reduce full expanded)
+            (obtain sources source-list-tail ()
+              (nums-expansion rep-keyword (cons T x-expanded (nil T)))
+              (matches hS full expanded)
+              (obtain source-x source-list-head () (nums-expansion x-expanded (nil T))
+                (hypothesis sources)
+                rep-proof-type)))))))
+  (theorem representation-sound
+    (internal ()
+      (forall ((x T)) (assuming (sound-x (typing-sound-at x)) (typing-sound-at rep-form))))
+    (by
+      (with-rules (rep-rules)
+        (unfold-formula
+          (all-intro gt
+            (all-intro kc
+              (all-intro ds
+                (all-intro E
+                  (all-intro cx
+                    (all-intro tys
+                      (all-intro nums
+                        (all-intro names
+                          (all-intro env
+                            (all-intro R
+                              (assume hG
+                                (assume hE
+                                  (assume hN
+                                    (assume hD
+                                      (assume hS
+                                        (assume hX
+                                          (assume hT
+                                            (assume hK
+                                              (assume hC
+                                                (assume hW
+                                                  (assume hM
+                                                    (assume hR
+                                                      (assume hB
+                                                        rep-proof-expand))))))))))))))))))))))))))
+    (normal full tree-lemmas kept)))
