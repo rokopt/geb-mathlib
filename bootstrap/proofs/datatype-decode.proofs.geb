@@ -1,0 +1,841 @@
+; Lemmas and stage equations for decoding, from DatatypeDecode.lean. The representation
+; document supplies read-expansion-unnamed, the source-form lemma used by the decoding.
+
+(proofs 8 (program datatype-soundness) (import datatype-data.proofs.geb) (abbreviation Ts (List T))
+  (abbreviation n0 (lib bnil))
+  (abbreviation n1 (lib b0 n0))
+  (abbreviation n2 (lib b1 n0))
+  (abbreviation trees lambek unfold-rebuild map-id)
+  (abbreviation name-rules (folded (lib equal) Typing.recognizerName))
+  ; The typing environment contains the recognizer of every datatype it names. Induction on the
+  ; names keeps the queried name universally quantified.
+  (abbreviation found-name (lib cond Omega (lib lab (Typing.hasName x xs)) true false))
+  (abbreviation found-recognizer
+    (lib cond Omega (lib lab (Typing.isRecognizer xs (Typing.recognizerName x))) true false))
+  (theorem recognizer-in
+    (internal () (forall ((xs Ts)) (all T (lam ((x T)) (implies found-name found-recognizer)))))
+    (by
+      (with-rules (trees name-rules)
+        (induction xs (y ys ih) (all-intro x (assume present (absurd present full)))
+          (all-intro x
+            (assume present
+              (obtain choices list-cases (Bit) ((lib equal y x))
+                (or-elim choices (e-empty nonzero)
+                  (reduce-hypotheses full (e-empty)
+                    (holds ih (at-rest)
+                      (all-elim at-rest x next
+                        (imp-elim next (matches present full e-empty) rest
+                          (obtain rec-choices list-cases (Bit)
+                            ((lib equal (Typing.recognizerName x) (Typing.recognizerName y)))
+                            (or-elim rec-choices (rz rn)
+                              (reduce-hypotheses full (rz) (matches rest full rz))
+                              (exists-elim rn (b bs)
+                                (exists-elim bs (tail rc)
+                                  (reduce-hypotheses full (rc) (reduce full rc))))))))))
+                  (exists-elim nonzero (b more)
+                    (exists-elim more (tail eq-test)
+                      (obtain sound equal-sound () (y)
+                        (all-elim sound x eq-at
+                          (imp-elim eq-at (reduce full eq-test) same
+                            (obtain eq-self equal-reflexive () ((Typing.recognizerName x))
+                              (obtain rc list-cases (Bit)
+                                ((lib equal (Typing.recognizerName x) (Typing.recognizerName x)))
+                                (or-elim rc (rz rn)
+                                  (reduce-hypotheses full (rz) (absurd eq-self full rz))
+                                  (exists-elim rn (bb more-bits)
+                                    (exists-elim more-bits (tt rr)
+                                      (reduce-hypotheses full (rr same)
+                                        (reduce full same rr)))))))))))))))))))
+    (normal full trees name-rules))
+  ; Failure of an index lookup gives a failed equality test for each name in the list. At a cons,
+  ; a successful lookup in the tail would also succeed in the whole list.
+  (abbreviation no-index
+    (implies (lib cond Omega (lib lab (Prelude.isSome (Reader.indexOf x xs))) true false) false))
+  (abbreviation differs (lam ((y T)) (equal (lib equal x y) n0)))
+  (theorem index-absent
+    (internal () (forall ((xs Ts)) (all T (lam ((x T)) (implies no-index (all-of differs xs))))))
+    (by
+      (with-rules
+        (index-of-cons index-after-nil index-after-cons trees (folded Reader.indexOf (lib equal)))
+        (induction xs (y ys ih) (all-intro x (assume absent (reduce full (unfold all-of))))
+          (all-intro x
+            (assume absent
+              (obtain cmp-cases list-cases (Bit) ((lib equal x y))
+                (or-elim cmp-cases (cmp-empty cmp-nonempty)
+                  (reduce-hypotheses full (cmp-empty)
+                    (holds ih (ih-form)
+                      (all-elim ih-form x ih-at
+                        (imp-elim ih-at
+                          (assume in-tail
+                            (obtain in-cons index-of-skip () (x y ys) (hypothesis in-tail)
+                              (imp-elim absent (hypothesis in-cons) contradiction
+                                (hypothesis contradiction))))
+                          all-rest
+                          (with-rules ((unfold all-of) trees (folded (lib equal) Reader.indexOf))
+                            (reduced full
+                              (and-intro (reduce full cmp-empty)
+                                (matches all-rest full (unfold all-of)))))))))
+                  (exists-elim cmp-nonempty (cmp-bit cmp-more)
+                    (exists-elim cmp-more (cmp-bits cmp-cons)
+                      (reduce-hypotheses full (cmp-cons)
+                        (imp-elim absent (reduce full cmp-cons) contradiction
+                          (false-elim (hypothesis contradiction)))))))))))))
+    (normal full trees name-rules))
+  ; Specializing the list gives all the reader's reserved-name comparisons in their declared
+  ; order.
+  (theorem reserved-unequal
+    (internal ()
+      (forall ((x T))
+        (assuming
+          (absent
+            (implies
+              (lib cond Omega (lib lab (Prelude.isSome (Reader.indexOf x Reader.reservedNames)))
+                true
+                false)
+              false))
+          (all-of differs Reader.reservedNames))))
+    (by
+      (obtain all-names index-absent () (Reader.reservedNames)
+        (all-elim all-names x at-name
+          (imp-elim at-name (hypothesis absent) unequal (hypothesis unequal)))))
+    (normal full trees name-rules))
+  (abbreviation Env (Prod Ts (Prod Ts (Prod Ts (Prod Ts (Prod Ts Ts))))))
+  ; The six stages at (decode D t f c). Expansion collects the expanded operands and expands type
+  ; aliases in D. Typing checks f and c with the decoded tree in scope.
+  (abbreviation decode-keyword (node Bits (pair n1 (lib children Typing.kwDecode))))
+  (abbreviation decode-args (cons T D (cons T t (cons T f (cons T c (nil T))))))
+  (abbreviation decode-form (node Bits (pair n2 (cons T decode-keyword decode-args))))
+  (abbreviation stages Datatype.expandExpr Datatype.eraseExpr Typing.synIn Reader.expandNums
+    Reader.resolve
+    srcForm)
+  (abbreviation keep-stages
+    (folded stages (lib equal) Typing.synList Typing.synAtom Reader.resolveList Reader.resolveAtom
+      Reader.indexOf
+      Reader.lookupAbbrev
+      Reader.numeral
+      Typing.readTy
+      Typing.namesData
+      Typing.hasName
+      Reader.appsOpt
+      Reader.allSome))
+  (abbreviation collected
+    ("(Option.allJust Typing.Tx)"
+      (cons T (Prelude.some decode-keyword)
+        (cons T (Datatype.expandExpr ds D)
+          (cons T (Datatype.expandExpr ds t)
+            (cons T (Datatype.expandExpr ds f) (cons T (Datatype.expandExpr ds c) (nil T))))))))
+  (abbreviation expand-open
+    (folded stages Datatype.curried Datatype.typeExpanded "(Option.allJust Typing.Tx)"))
+  (theorem expand-decode
+    (internal ()
+      (forall ((ds Ts) (D T) (t T) (f T) (c T))
+        (equal (Datatype.expandExpr ds decode-form)
+          (lib cond T (lib lab (fst collected))
+            (Datatype.curried
+              (node Bits
+                (pair n2 (Datatype.typeExpanded ds decode-keyword (kernel 5) (snd collected)))))
+            Prelude.none))))
+    (by
+      (reduce full expand-node expand-step-at expand-form-back expand-fold-back expand-atom
+        walk-head
+        walk-tail
+        trees
+        expand-open))
+    (normal full trees keep-stages))
+  (abbreviation extended (cons T (Typing.abbr (Typing.boundName Typing.kwDecoded) Typing.tyT) cx))
+  (abbreviation D-form (fst (typing-result E D)))
+  (theorem type-decode
+    (internal ()
+      (forall ((E Env) (cx Ts) (D T) (t T) (f T) (c T))
+        (equal (Typing.synIn E cx decode-form)
+          (Typing.then1 (Typing.readTy E D-form)
+            (lam ((A T))
+              (Typing.then1 (Typing.synIn E cx t)
+                (lam ((B T))
+                  (Typing.both2 (Typing.synIn E extended f) (Typing.synIn E extended c)
+                    (lam ((G T) (C T))
+                      (Typing.when
+                        (Prelude.and (Typing.namesData E A D-form)
+                          (Prelude.and (Typing.sameTy B Typing.tyT)
+                            (Typing.sameTy G (Typing.tyArrow A C))))
+                        C))))))))))
+    (by
+      (reduce full synthesis-list-app form-of-list binder-atom-form synthesis-from-result walk-tail
+        walk-head
+        trees
+        (folded stages Typing.namesData Typing.readTy Typing.then1 Typing.both2 Typing.when
+          Typing.sameTy
+          Typing.synAtom
+          Reader.indexOf)))
+    (normal full trees keep-stages))
+  (theorem erase-decode
+    (internal ()
+      (forall ((D T) (t T) (f T) (c T))
+        (equal (Datatype.eraseExpr decode-form)
+          (Datatype.sLet Datatype.aE Datatype.aT (Datatype.eraseExpr t)
+            (Datatype.sIf (Datatype.sx2 (Datatype.memberAtom (Datatype.eraseExpr D)) Datatype.aE)
+              (Datatype.sx2 (Datatype.eraseExpr f) Datatype.aE)
+              (Datatype.eraseExpr c))))))
+    (by
+      (reduce full erase-node erase-step-at erase-fold-back (para-children-forced T) erase-atom
+        walk-tail
+        walk-head
+        trees
+        (folded stages)))
+    (normal full trees keep-stages))
+  (theorem nums-decode
+    (internal ()
+      (forall ((nums Ts) (D T) (t T) (f T) (c T))
+        (equal (Reader.expandNums nums decode-form)
+          (node Bits
+            (pair n2
+              (cons T (Reader.expandNums nums decode-keyword)
+                (cons T (Reader.expandNums nums D)
+                  (cons T (Reader.expandNums nums t)
+                    (cons T (Reader.expandNums nums f)
+                      (cons T (Reader.expandNums nums c) (nil T)))))))))))
+    (by (reduce full nums-list trees keep-stages))
+    (normal full trees keep-stages))
+  (abbreviation different-keyword (reduce full trees (folded stages)))
+  ; The kernel reader treats decode as an ordinary head when it is given the unerased form.
+  (theorem resolve-decode
+    (internal ()
+      (forall ((tys Ts) (ns Ts) (sc Ts) (D T) (t T) (f T) (c T))
+        (equal (Reader.resolve tys ns decode-form sc)
+          (Reader.appsOpt (Reader.resolve tys ns decode-keyword sc)
+            (Reader.allSome
+              (cons T (Reader.resolve tys ns D sc)
+                (cons T (Reader.resolve tys ns t sc)
+                  (cons T (Reader.resolve tys ns f sc)
+                    (cons T (Reader.resolve tys ns c sc) (nil T))))))))))
+    (by
+      (obtain applied resolve-app () (tys ns sc decode-keyword decode-args) different-keyword
+        different-keyword
+        different-keyword
+        different-keyword
+        different-keyword
+        different-keyword
+        different-keyword
+        different-keyword
+        different-keyword
+        different-keyword
+        different-keyword
+        different-keyword
+        different-keyword
+        different-keyword
+        (matches applied full trees keep-stages)))
+    (normal full trees keep-stages))
+  (theorem source-decode
+    (internal ()
+      (forall ((expand-num (Arrow T T)) (D T) (t T) (f T) (c T))
+        (equal (srcForm expand-num decode-form)
+          (Prelude.and (srcForm expand-num decode-keyword)
+            (Prelude.and (srcForm expand-num D)
+              (Prelude.and (srcForm expand-num t)
+                (Prelude.and (srcForm expand-num f)
+                  (Prelude.and (srcForm expand-num c) (kernel 1)))))))))
+    (by (reduce full source-list-empty source-list-cons trees keep-stages))
+    (normal full trees keep-stages))
+  (abbreviation n5 (lib b0 (lib b1 (lib bnil))))
+  ; A datatype type carries the declared name as its first child. Success of namesData identifies
+  ; this name with the source atom's name.
+  (abbreviation first-child (lib headD T (kernel 0) (lib children A)))
+  (abbreviation form-name (node Bits (pair n0 (lib children x))))
+  (abbreviation recognizer (Typing.recognizerName form-name))
+  (abbreviation name-checks Reader.indexOf Reader.reservedNames Reader.numeral Typing.hasName
+    Typing.recognizerName
+    (lib equal))
+  (abbreviation name-tests (folded name-checks Typing.namesData Typing.readAsName))
+  (theorem datatype-name-test
+    (internal ()
+      (forall ((E Env) (A T) (x T))
+        (equal (Typing.namesData E A x)
+          (lib cond T (lib eqB (lib lab A) n5)
+            (Prelude.and (Typing.hasName first-child (Typing.envNoms E))
+              (Prelude.and (Typing.isAtomTx x)
+                (Prelude.and (Typing.sameName first-child (Typing.atomName x))
+                  (Typing.readAsName E (Typing.recognizerName first-child)))))
+            (kernel 0)))))
+    (by
+      (with-rules
+        (trees
+          (folded name-checks Typing.isAtomTx Typing.sameName Typing.atomName Typing.readAsName
+            Prelude.and))
+        (tree-cases A (lbl ks) lambek
+          (cases ks (hd tl) (bits-cases lbl 4 (reduce full)) (bits-cases lbl 4 (reduce full))))))
+    (normal full trees name-tests))
+  (theorem atom-name-at-label
+    (internal ()
+      (forall ((x T))
+        (assuming (atom-label (equal (lib lab x) n1)) (equal (Typing.atomName x) form-name))))
+    (by (reduce full atom-label trees))
+    (normal full trees name-tests))
+  (theorem atom-label-test
+    (internal () (forall ((x T)) (equal (lib lab (Typing.isAtomTx x)) (lib eqB (lib lab x) n1))))
+    (by (with-rules (trees) (tree-cases x (lbl ks) lambek (bits-cases lbl 2 (reduce full)))))
+    (normal full trees name-tests))
+  ; The negative tests in readAsName let the erasure use the recognizer's name literally.
+  (abbreviation not-reserved
+    (implies
+      (lib cond Omega (lib lab (Prelude.isSome (Reader.indexOf n Reader.reservedNames))) true false)
+      false))
+  (abbreviation not-impl (implies (lib cond Omega (lib lab (implName n)) true false) false))
+  (abbreviation not-numeral
+    (implies
+      (lib cond Omega (lib lab (Prelude.isSome (Reader.numeral (lib children n)))) true false)
+      false))
+  (abbreviation not-abbreviated
+    (implies (lib cond Omega (lib lab (Typing.hasName n (Typing.envNums E))) true false) false))
+  (abbreviation false-name-test
+    (assume h
+      (absurd h full test-reserved-empty test-internal-empty test-numeric-empty
+        test-abbreviated-empty)))
+  (abbreviation check-abbreviation
+    (obtain test-abbreviated-cases list-cases (Bit)
+      ((lib lab (Typing.hasName n (Typing.envNums E))))
+      (or-elim test-abbreviated-cases (test-abbreviated-empty test-abbreviated-nonempty)
+        (reduce-hypotheses full (test-abbreviated-empty)
+          (and-intro false-name-test
+            (and-intro false-name-test (and-intro false-name-test false-name-test))))
+        (exists-elim test-abbreviated-nonempty (test-abbreviated-bit test-abbreviated-more)
+          (exists-elim test-abbreviated-more (test-abbreviated-bits test-abbreviated-cons)
+            (reduce-hypotheses full (test-abbreviated-cons)
+              (absurd readable full test-reserved-empty test-internal-empty test-numeric-empty
+                test-abbreviated-cons)))))))
+  (abbreviation check-numeral
+    (obtain test-numeric-cases list-cases (Bit)
+      ((lib lab (Prelude.isSome (Reader.numeral (lib children n)))))
+      (or-elim test-numeric-cases (test-numeric-empty test-numeric-nonempty)
+        (reduce-hypotheses full (test-numeric-empty) check-abbreviation)
+        (exists-elim test-numeric-nonempty (test-numeric-bit test-numeric-more)
+          (exists-elim test-numeric-more (test-numeric-bits test-numeric-cons)
+            (reduce-hypotheses full (test-numeric-cons)
+              (absurd readable full test-reserved-empty test-internal-empty test-numeric-cons)))))))
+  (theorem read-as-name-parts
+    (internal ()
+      (forall ((E Env) (n T))
+        (assuming (readable (lib cond Omega (lib lab (Typing.readAsName E n)) true false))
+          (and not-reserved (and not-impl (and not-numeral not-abbreviated))))))
+    (by
+      (with-rules (trees (folded name-checks))
+        (obtain test-reserved-cases list-cases (Bit)
+          ((lib lab (Prelude.isSome (Reader.indexOf n Reader.reservedNames))))
+          (or-elim test-reserved-cases (test-reserved-empty test-reserved-nonempty)
+            (reduce-hypotheses full (test-reserved-empty)
+              (obtain test-internal-cases list-cases (Bit) ((lib lab (implName n)))
+                (or-elim test-internal-cases (test-internal-empty test-internal-nonempty)
+                  (reduce-hypotheses full (test-internal-empty) check-numeral)
+                  (exists-elim test-internal-nonempty (test-internal-bit test-internal-more)
+                    (exists-elim test-internal-more (test-internal-bits test-internal-cons)
+                      (reduce-hypotheses full (test-internal-cons)
+                        (absurd readable full test-reserved-empty test-internal-cons)))))))
+            (exists-elim test-reserved-nonempty (test-reserved-bit test-reserved-more)
+              (exists-elim test-reserved-more (test-reserved-bits test-reserved-cons)
+                (reduce-hypotheses full (test-reserved-cons)
+                  (absurd readable full test-reserved-cons))))))))
+    (normal full trees name-tests))
+  ; Transport readability and membership in the list of declared datatypes along the equality of
+  ; the two names.
+  (abbreviation use-recognizer-name
+    (obtain reads read-as-name-parts () (E (Typing.recognizerName first-child))
+      (matches named full type-tag-cons declared-cons atom-tag-cons compared-cons atom-name)
+      (obtain s equal-sound () (first-child)
+        (all-elim s form-name test
+          (imp-elim test (reduce full compared-cons) same-name
+            (reduce-hypotheses full (same-name)
+              (reduce-hypothesis declared-cons renamed full (same-name)
+                (and-intro (hypothesis atom-label)
+                  (and-intro (reduce full renamed) (matches reads full same-name))))))))))
+  (abbreviation compare-datatype-name
+    (obtain compared-cases list-cases (Bit) ((lib equal first-child form-name))
+      (or-elim compared-cases (compared-empty compared-nonempty)
+        (reduce-hypotheses full (compared-empty)
+          (absurd named full type-tag-cons declared-cons atom-tag-cons compared-empty atom-name))
+        (exists-elim compared-nonempty (compared-bit compared-more)
+          (exists-elim compared-more (compared-bits compared-cons)
+            (reduce-hypotheses full (compared-cons) use-recognizer-name))))))
+  (abbreviation identify-atom
+    (obtain atom-tag-sound eq-bits-sound () (n1)
+      (all-elim atom-tag-sound (lib lab x) is-one
+        (imp-elim is-one (reduce full atom-tag-cons) atom-label
+          (obtain atom-name atom-name-at-label () (x) (hypothesis atom-label)
+            compare-datatype-name)))))
+  (theorem datatype-name-parts
+    (internal ()
+      (forall ((E Env) (A T) (x T))
+        (assuming (named (lib cond Omega (lib lab (Typing.namesData E A x)) true false))
+          (and (equal (lib lab x) n1)
+            (and (lib cond Omega (lib lab (Typing.hasName form-name (Typing.envNoms E))) true false)
+              (and
+                (implies
+                  (lib cond Omega
+                    (lib lab (Prelude.isSome (Reader.indexOf recognizer Reader.reservedNames)))
+                    true
+                    false)
+                  false)
+                (and (implies (lib cond Omega (lib lab (implName recognizer)) true false) false)
+                  (and
+                    (implies
+                      (lib cond Omega
+                        (lib lab (Prelude.isSome (Reader.numeral (lib children recognizer))))
+                        true
+                        false)
+                      false)
+                    (implies
+                      (lib cond Omega (lib lab (Typing.hasName recognizer (Typing.envNums E))) true
+                        false)
+                      false)))))))))
+    (by
+      (with-rules
+        (datatype-name-test atom-label-test trees
+          (folded name-checks Typing.namesData Typing.readAsName))
+        (obtain type-tag-cases list-cases (Bit) ((lib eqB (lib lab A) n5))
+          (or-elim type-tag-cases (type-tag-empty type-tag-nonempty)
+            (reduce-hypotheses full (type-tag-empty) (absurd named full type-tag-empty))
+            (exists-elim type-tag-nonempty (type-tag-bit type-tag-more)
+              (exists-elim type-tag-more (type-tag-bits type-tag-cons)
+                (reduce-hypotheses full (type-tag-cons)
+                  (obtain declared-cases list-cases (Bit)
+                    ((lib lab (Typing.hasName first-child (Typing.envNoms E))))
+                    (or-elim declared-cases (declared-empty declared-nonempty)
+                      (reduce-hypotheses full (declared-empty)
+                        (absurd named full type-tag-cons declared-empty))
+                      (exists-elim declared-nonempty (declared-bit declared-more)
+                        (exists-elim declared-more (declared-bits declared-cons)
+                          (reduce-hypotheses full (declared-cons)
+                            (obtain atom-tag-cases list-cases (Bit) ((lib eqB (lib lab x) n1))
+                              (or-elim atom-tag-cases (atom-tag-empty atom-tag-nonempty)
+                                (reduce-hypotheses full (atom-tag-empty)
+                                  (absurd named full type-tag-cons declared-cons atom-tag-empty))
+                                (exists-elim atom-tag-nonempty (atom-tag-bit atom-tag-more)
+                                  (exists-elim atom-tag-more (atom-tag-bits atom-tag-cons)
+                                    (reduce-hypotheses full (atom-tag-cons)
+                                      identify-atom)))))))))))))))))
+    (normal full trees name-tests))
+  ; The resolved erasure applies an abstraction over the tree to t. Its body applies the
+  ; recognizer and, in the member branch, f to variable zero.
+  (abbreviation tree-type (kernel 0))
+  (abbreviation bound-tree
+    (node Bits (pair (lib b1 (lib b0 (lib b0 n0))) (cons T (kernel 0) (nil T)))))
+  (abbreviation apply-f
+    (node Bits (pair (lib b1 (lib b1 (lib b0 n0))) (cons T f (cons T bound-tree (nil T))))))
+  (abbreviation apply-rec
+    (node Bits (pair (lib b1 (lib b1 (lib b0 n0))) (cons T a (cons T bound-tree (nil T))))))
+  (abbreviation kernel-body
+    (node Bits
+      (pair (lib b1 (lib b0 (lib b0 (lib b0 n0))))
+        (cons T apply-rec (cons T apply-f (cons T c (nil T)))))))
+  (abbreviation kernel-lambda
+    (node Bits
+      (pair (lib b0 (lib b1 (lib b0 n0))) (cons T tree-type (cons T kernel-body (nil T))))))
+  (abbreviation kernel-decoding
+    (node Bits (pair (lib b1 (lib b1 (lib b0 n0))) (cons T kernel-lambda (cons T t (nil T))))))
+  (abbreviation inner (cons T tree-type kc))
+  ; Typing an application requires both operands to type. Typing an abstraction requires its body
+  ; to type in the extended context. Typing a conditional requires both branches to type.
+  (abbreviation kernel-typing cond-same type-in-fold check-first check-fold-node walk-head walk-tail
+    check-node-app
+    check-node-cond
+    check-node-lam
+    trees
+    (folded Check.typeIn Check.checkNode (lib equal)))
+  (theorem typed-application-function
+    (internal ()
+      (forall ((gt Ts) (kc Ts) (f T) (x T))
+        (assuming
+          (compound
+            (lib cond Omega
+              (lib lab
+                (Prelude.isSome
+                  (Check.typeIn gt kc
+                    (node Bits
+                      (pair (lib b1 (lib b1 (lib b0 n0))) (cons T f (cons T x (nil T))))))))
+              true
+              false))
+          (lib cond Omega (lib lab (Prelude.isSome (Check.typeIn gt kc f))) true false))))
+    (by
+      (with-rules (kernel-typing)
+        (obtain operand-cases some-test-label () ((Check.typeIn gt kc f))
+          (or-elim operand-cases (operand-absent operand-present)
+            (reduce-hypotheses full (operand-absent) (absurd compound full operand-absent))
+            (reduce-hypotheses full (operand-present) (reduce full operand-present))))))
+    (normal full trees keep-stages))
+  (theorem typed-application-argument
+    (internal ()
+      (forall ((gt Ts) (kc Ts) (f T) (x T))
+        (assuming
+          (compound
+            (lib cond Omega
+              (lib lab
+                (Prelude.isSome
+                  (Check.typeIn gt kc
+                    (node Bits
+                      (pair (lib b1 (lib b1 (lib b0 n0))) (cons T f (cons T x (nil T))))))))
+              true
+              false))
+          (lib cond Omega (lib lab (Prelude.isSome (Check.typeIn gt kc x))) true false))))
+    (by
+      (with-rules (kernel-typing)
+        (obtain operand-cases some-test-label () ((Check.typeIn gt kc x))
+          (or-elim operand-cases (operand-absent operand-present)
+            (reduce-hypotheses full (operand-absent)
+              (obtain check-f some-test-label () ((Check.typeIn gt kc f))
+                (or-elim check-f (absent-f present-f)
+                  (reduce-hypotheses full (absent-f) (absurd compound full operand-absent absent-f))
+                  (reduce-hypotheses full (present-f)
+                    (absurd compound full operand-absent present-f)))))
+            (reduce-hypotheses full (operand-present) (reduce full operand-present))))))
+    (normal full trees keep-stages))
+  (theorem typed-tree-lambda-body
+    (internal ()
+      (forall ((gt Ts) (kc Ts) (b T))
+        (assuming
+          (compound
+            (lib cond Omega
+              (lib lab
+                (Prelude.isSome
+                  (Check.typeIn gt kc
+                    (node Bits
+                      (pair (lib b0 (lib b1 (lib b0 n0))) (cons T tree-type (cons T b (nil T))))))))
+              true
+              false))
+          (lib cond Omega (lib lab (Prelude.isSome (Check.typeIn gt inner b))) true false))))
+    (by
+      (with-rules (kernel-typing)
+        (obtain operand-cases some-test-label () ((Check.typeIn gt inner b))
+          (or-elim operand-cases (operand-absent operand-present)
+            (reduce-hypotheses full (operand-absent) (absurd compound full operand-absent))
+            (reduce-hypotheses full (operand-present) (reduce full operand-present))))))
+    (normal full trees keep-stages))
+  (theorem typed-conditional-then
+    (internal ()
+      (forall ((gt Ts) (kc Ts) (a T) (b T) (c T))
+        (assuming
+          (compound
+            (lib cond Omega
+              (lib lab
+                (Prelude.isSome
+                  (Check.typeIn gt kc
+                    (node Bits
+                      (pair (lib b1 (lib b0 (lib b0 (lib b0 n0))))
+                        (cons T a (cons T b (cons T c (nil T)))))))))
+              true
+              false))
+          (lib cond Omega (lib lab (Prelude.isSome (Check.typeIn gt kc b))) true false))))
+    (by
+      (with-rules (kernel-typing)
+        (obtain operand-cases some-test-label () ((Check.typeIn gt kc b))
+          (or-elim operand-cases (operand-absent operand-present)
+            (reduce-hypotheses full (operand-absent)
+              (obtain check-a some-test-label () ((Check.typeIn gt kc a))
+                (or-elim check-a (absent-a present-a)
+                  (reduce-hypotheses full (absent-a) (absurd compound full operand-absent absent-a))
+                  (reduce-hypotheses full (present-a)
+                    (absurd compound full operand-absent present-a)))))
+            (reduce-hypotheses full (operand-present) (reduce full operand-present))))))
+    (normal full trees keep-stages))
+  (theorem typed-conditional-else
+    (internal ()
+      (forall ((gt Ts) (kc Ts) (a T) (b T) (c T))
+        (assuming
+          (compound
+            (lib cond Omega
+              (lib lab
+                (Prelude.isSome
+                  (Check.typeIn gt kc
+                    (node Bits
+                      (pair (lib b1 (lib b0 (lib b0 (lib b0 n0))))
+                        (cons T a (cons T b (cons T c (nil T)))))))))
+              true
+              false))
+          (lib cond Omega (lib lab (Prelude.isSome (Check.typeIn gt kc c))) true false))))
+    (by
+      (with-rules (kernel-typing)
+        (obtain operand-cases some-test-label () ((Check.typeIn gt kc c))
+          (or-elim operand-cases (operand-absent operand-present)
+            (reduce-hypotheses full (operand-absent)
+              (obtain check-a some-test-label () ((Check.typeIn gt kc a))
+                (or-elim check-a (absent-a present-a)
+                  (reduce-hypotheses full (absent-a) (absurd compound full operand-absent absent-a))
+                  (reduce-hypotheses full (present-a)
+                    (obtain check-b some-test-label () ((Check.typeIn gt kc b))
+                      (or-elim check-b (absent-b present-b)
+                        (reduce-hypotheses full (absent-b)
+                          (absurd compound full operand-absent present-a absent-b))
+                        (reduce-hypotheses full (present-b)
+                          (absurd compound full operand-absent present-a present-b))))))))
+            (reduce-hypotheses full (operand-present) (reduce full operand-present))))))
+    (normal full trees keep-stages))
+  (theorem decode-typed
+    (internal ()
+      (forall ((gt Ts) (kc Ts) (a T) (f T) (c T) (t T))
+        (assuming
+          (typed-decode
+            (lib cond Omega (lib lab (Prelude.isSome (Check.typeIn gt kc kernel-decoding))) true
+              false))
+          (and (lib cond Omega (lib lab (Prelude.isSome (Check.typeIn gt inner f))) true false)
+            (and (lib cond Omega (lib lab (Prelude.isSome (Check.typeIn gt inner c))) true false)
+              (lib cond Omega (lib lab (Prelude.isSome (Check.typeIn gt kc t))) true false))))))
+    (by
+      (obtain lambda-ok typed-application-function () (gt kc kernel-lambda t)
+        (hypothesis typed-decode)
+        (obtain body-ok typed-tree-lambda-body () (gt kc kernel-body) (hypothesis lambda-ok)
+          (obtain branch-ok typed-conditional-then () (gt inner apply-rec apply-f c)
+            (hypothesis body-ok)
+            (and-intro
+              (use typed-application-function () (gt inner f bound-tree) (hypothesis branch-ok))
+              (and-intro
+                (use typed-conditional-else () (gt inner apply-rec apply-f c) (hypothesis body-ok))
+                (use typed-application-argument () (gt kc kernel-lambda t)
+                  (hypothesis typed-decode))))))))
+    (normal full trees keep-stages))
+  (abbreviation Ctx (Prod Ts Ts))
+  (abbreviation Pred (Arrow T Omega))
+  (abbreviation evaluation succ-plus zero-plus plus-succ eval-first eval-fold-node next-fst
+    level-succ
+    trees
+    (folded Eval.next Eval.evStep Eval.apStep Typing.memberOf (lib equal)))
+  (abbreviation with-value (cons T x env))
+  ; Variable zero evaluates to the head of the extended environment. Shift the two stability
+  ; thresholds to their sum so that evaluation of the function and application of its value can be
+  ; used at consecutive levels.
+  (theorem apply-bound-converges
+    (internal ()
+      (forall ((R Ctx) (env Ts) (x T) (f T) (g T) (nf Nat) (Pr Pred))
+        (assuming
+          (fun-stable
+            (all Nat
+              (lam ((k Nat))
+                (equal ((lam ((k Nat)) ((fst (level-at (fst R) k)) (cons T x env) f)) (plus nf k))
+                  (Prelude.some g)))))
+          (applied (converges (lam ((k Nat)) ((snd (level-at (fst R) k)) g x)) Pr))
+          (converges (lam ((k Nat)) ((fst (level-at (fst R) k)) (cons T x env) apply-f)) Pr))))
+    (by
+      (with-rules
+        (eval-step-app eval-step-var add-one-folded lt-zero-succ-folded walk-head evaluation)
+        (unfold-hypothesis applied conv-result
+          (exists-elim conv-result (n-result value-result)
+            (exists-elim value-result (v-result info-result)
+              (and-elim info-result (stable-result prop-result)
+                (obtain aligned-first stable-right ()
+                  ((lam ((k Nat)) ((fst (level-at (fst R) k)) (cons T x env) f)) g nf n-result)
+                  (hypothesis fun-stable)
+                  (obtain aligned-second stable-left ()
+                    ((lam ((k Nat)) ((snd (level-at (fst R) k)) g x)) v-result n-result nf)
+                    (hypothesis stable-result)
+                    (unfold-formula
+                      (exists-intro (succ (plus nf n-result))
+                        (exists-intro v-result
+                          (and-intro
+                            (all-intro k
+                              (all-elim aligned-first (succ k) first-at
+                                (all-elim aligned-second k second-at
+                                  (reduce-hypotheses full (first-at second-at)
+                                    (reduce full first-at second-at)))))
+                            (hypothesis prop-result)))))))))))))
+    (normal full evaluation))
+  ; A stable quoted test selects a branch by the label of the quoted tree. Each proof uses the
+  ; stability threshold of the selected branch.
+  (abbreviation conditional
+    (node Bits
+      (pair (lib b1 (lib b0 (lib b0 (lib b0 n0)))) (cons T a (cons T b (cons T c (nil T)))))))
+  (theorem conditional-false-converges
+    (internal ()
+      (forall ((R Ctx) (env Ts) (a T) (b T) (c T) (u T) (na Nat) (Pr Pred))
+        (assuming
+          (guard-stable
+            (all Nat
+              (lam ((k Nat))
+                (equal ((lam ((k Nat)) ((fst (level-at (fst R) k)) env a)) (plus na k))
+                  (Prelude.some (Eval.valQuote u))))))
+          (branch (equal (lib lab u) n0))
+          (branch-conv (converges (lam ((k Nat)) ((fst (level-at (fst R) k)) env c)) Pr))
+          (converges (lam ((k Nat)) ((fst (level-at (fst R) k)) env conditional)) Pr))))
+    (by
+      (with-rules (eval-step-cond evaluation)
+        (unfold-hypothesis branch-conv conv-result
+          (exists-elim conv-result (n-result value-result)
+            (exists-elim value-result (v-result info-result)
+              (and-elim info-result (stable-result prop-result)
+                (reduce-hypotheses full (branch)
+                  (obtain aligned-first stable-right ()
+                    ((lam ((k Nat)) ((fst (level-at (fst R) k)) env a)) (Eval.valQuote u) na
+                     n-result)
+                    (hypothesis guard-stable)
+                    (obtain aligned-second stable-left ()
+                      ((lam ((k Nat)) ((fst (level-at (fst R) k)) env c)) v-result n-result na)
+                      (hypothesis stable-result)
+                      (unfold-formula
+                        (exists-intro (succ (plus na n-result))
+                          (exists-intro v-result
+                            (and-intro
+                              (all-intro k
+                                (all-elim aligned-first (succ k) first-at
+                                  (all-elim aligned-second (succ k) second-at
+                                    (reduce-hypotheses full (first-at second-at)
+                                      (reduce full first-at second-at branch)))))
+                              (hypothesis prop-result))))))))))))))
+    (normal full evaluation))
+  (theorem conditional-true-converges
+    (internal ()
+      (forall ((R Ctx) (env Ts) (a T) (b T) (c T) (u T) (na Nat) (Pr Pred))
+        (assuming
+          (guard-stable
+            (all Nat
+              (lam ((k Nat))
+                (equal ((lam ((k Nat)) ((fst (level-at (fst R) k)) env a)) (plus na k))
+                  (Prelude.some (Eval.valQuote u))))))
+          (branch (lib cond Omega (lib lab u) true false))
+          (branch-conv (converges (lam ((k Nat)) ((fst (level-at (fst R) k)) env b)) Pr))
+          (converges (lam ((k Nat)) ((fst (level-at (fst R) k)) env conditional)) Pr))))
+    (by
+      (with-rules (eval-step-cond evaluation)
+        (unfold-hypothesis branch-conv conv-result
+          (exists-elim conv-result (n-result value-result)
+            (exists-elim value-result (v-result info-result)
+              (and-elim info-result (stable-result prop-result)
+                (obtain guard-cases list-cases (Bit) ((lib lab u))
+                  (or-elim guard-cases (guard-empty guard-nonempty)
+                    (reduce-hypotheses full (guard-empty) (absurd branch full guard-empty))
+                    (exists-elim guard-nonempty (guard-bit guard-more)
+                      (exists-elim guard-more (guard-bits guard-cons)
+                        (reduce-hypotheses full (guard-cons)
+                          (obtain aligned-first stable-right ()
+                            ((lam ((k Nat)) ((fst (level-at (fst R) k)) env a)) (Eval.valQuote u) na
+                             n-result)
+                            (hypothesis guard-stable)
+                            (obtain aligned-second stable-left ()
+                              ((lam ((k Nat)) ((fst (level-at (fst R) k)) env b)) v-result n-result
+                               na)
+                              (hypothesis stable-result)
+                              (unfold-formula
+                                (exists-intro (succ (plus na n-result))
+                                  (exists-intro v-result
+                                    (and-intro
+                                      (all-intro k
+                                        (all-elim aligned-first (succ k) first-at
+                                          (all-elim aligned-second (succ k) second-at
+                                            (reduce-hypotheses full (first-at second-at)
+                                              (reduce full first-at second-at guard-cons)))))
+                                      (hypothesis prop-result))))))))))))))))))
+    (normal full evaluation))
+  ; The recognizer's value at a quotation converges to a quoted test. Its truth is equivalent to
+  ; membership of the original tree in the named datatype.
+  (abbreviation member-at (Typing.memberOf (snd R) (node Bits (pair n1 (lib children nm))) t))
+  (abbreviation decision-result
+    (lam ((w T))
+      (exists T
+        (lam ((u T))
+          (and (equal w (Eval.valQuote u))
+            (and
+              (implies (lib cond Omega (lib lab u) true false)
+                (lib cond Omega (lib lab member-at) true false))
+              (implies (lib cond Omega (lib lab member-at) true false)
+                (lib cond Omega (lib lab u) true false))))))))
+  (abbreviation decision-function
+    (lam ((g T))
+      (all T
+        (lam ((t T))
+          (converges (lam ((k Nat)) ((snd (level-at (fst R) k)) g (Eval.valQuote t)))
+            decision-result)))))
+  (abbreviation result-predicate (typed-related R C))
+  (abbreviation bound-related ((typed-related R Typing.tyT) x))
+  ; In the member branch the quotation is related at the datatype. The arrow relation then gives
+  ; convergence of the function applied to that value.
+  (abbreviation apply-member-function
+    (use apply-bound-converges () (R env x f v-fun n-fun result-predicate) (hypothesis stable-fun)
+      (reduce-hypothesis prop-fun arrow-at full (typed-related-arrow)
+        (all-elim arrow-at x at-member
+          (imp-elim at-member (matches data-related full x-quoted) app-result
+            (matches app-result full (unfold converges)))))))
+  (abbreviation select-member-branch
+    (use conditional-true-converges () (R with-value apply-rec apply-f c u n-guard result-predicate)
+      (matches stable-guard full guard-quoted)
+      (reduce full decision-cons)
+      (imp-elim to-member (reduce full decision-cons) is-member
+        (all-elim quoted-member t at-t
+          (imp-elim at-t (hypothesis is-member) data-related
+            (all-elim on-member x inst-on-member
+              (imp-elim inst-on-member (hypothesis value-related) fun-conv
+                (unfold-hypothesis fun-conv conv-fun
+                  (exists-elim conv-fun (n-fun value-fun)
+                    (exists-elim value-fun (v-fun info-fun)
+                      (and-elim info-fun (stable-fun prop-fun) apply-member-function)))))))))))
+  (abbreviation select-default-branch
+    (use conditional-false-converges ()
+      (R with-value apply-rec apply-f c u n-guard result-predicate)
+      (matches stable-guard full guard-quoted)
+      (reduce full decision-empty)
+      (all-elim on-default x inst-on-default
+        (imp-elim inst-on-default (hypothesis value-related) default-conv
+          (hypothesis default-conv)))))
+  (abbreviation select-decode-branch
+    (obtain decision-cases list-cases (Bit) ((lib lab u))
+      (or-elim decision-cases (decision-empty decision-nonempty)
+        (reduce-hypotheses full (decision-empty) select-default-branch)
+        (exists-elim decision-nonempty (decision-bit decision-more)
+          (exists-elim decision-more (decision-bits decision-cons)
+            (reduce-hypotheses full (decision-cons) select-member-branch))))))
+  (abbreviation read-recognizer-result
+    (unfold-hypothesis guard-converges conv-guard
+      (exists-elim conv-guard (n-guard value-guard)
+        (exists-elim value-guard (v-guard info-guard)
+          (and-elim info-guard (stable-guard prop-guard)
+            (reduce-hypothesis prop-guard gives-decision weak ()
+              (exists-elim gives-decision (u equivalence)
+                (and-elim equivalence (guard-quoted directions)
+                  (and-elim directions (to-member from-member) select-decode-branch)))))))))
+  (abbreviation apply-recognizer
+    (obtain guard-converges apply-bound-converges () (R env x a v-rec n-rec decision-result)
+      (hypothesis stable-rec)
+      (matches at-tree full x-quoted)
+      read-recognizer-result))
+  ; At each tree-related value, run the recognizer at the tree it quotes and use the selected
+  ; branch's convergence at the result type.
+  (theorem decode-body
+    (internal ()
+      (forall ((R Ctx) (C T) (A T) (nm T) (a T) (c T) (f T) (env Ts))
+        (assuming
+          (on-member
+            (all T
+              (lam ((x T))
+                (implies bound-related
+                  (converges (lam ((k Nat)) ((fst (level-at (fst R) k)) (cons T x env) f))
+                    (typed-related R (Typing.tyArrow A C)))))))
+          (on-default
+            (all T
+              (lam ((x T))
+                (implies bound-related
+                  (converges (lam ((k Nat)) ((fst (level-at (fst R) k)) (cons T x env) c))
+                    result-predicate)))))
+          (recognizes
+            (all T
+              (lam ((x T))
+                (implies bound-related
+                  (converges (lam ((k Nat)) ((fst (level-at (fst R) k)) (cons T x env) a))
+                    decision-function)))))
+          (quoted-member
+            (all T
+              (lam ((t T))
+                (implies (lib cond Omega (lib lab member-at) true false)
+                  ((typed-related R A) (Eval.valQuote t))))))
+          (all T
+            (lam ((x T))
+              (implies bound-related
+                (converges (lam ((k Nat)) ((fst (level-at (fst R) k)) (cons T x env) kernel-body))
+                  result-predicate)))))))
+    (by
+      (with-rules (evaluation)
+        (all-intro x
+          (assume value-related
+            (reduce-hypothesis value-related is-quote full (typed-related-tree)
+              (exists-elim is-quote (t x-quoted)
+                (all-elim recognizes x inst-recognizes
+                  (imp-elim inst-recognizes (hypothesis value-related) rec-conv
+                    (unfold-hypothesis rec-conv conv-rec
+                      (exists-elim conv-rec (n-rec value-rec)
+                        (exists-elim value-rec (v-rec info-rec)
+                          (and-elim info-rec (stable-rec prop-rec)
+                            (reduce-hypothesis prop-rec decision-at weak ()
+                              (all-elim decision-at t at-tree apply-recognizer))))))))))))))
+    (normal full evaluation)))

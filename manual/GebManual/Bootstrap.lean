@@ -492,7 +492,9 @@ datatype's member, of `DatatypeData.lean`. Its successor,
 `DatatypeDatum.lean`. Like the representation
 document, `datatype-folds.proofs.geb` imports the assembly document. It
 proves the cases of `DatatypeFolds.lean` for `fold`, `para`, `iter`,
-`foldr` and `lcase`. Each further port goes in a document that imports
+`foldr` and `lcase`. The decoding lemmas in `datatype-decode.proofs.geb`
+import the representation document for its theorem that no reader keyword names
+a typed source form's erased expansion. Each further port goes in a document that imports
 the developments it uses. The section on the atom gives what the first port
 found of the proof runner's costs, a companion's default normal form and
 the preparation of a script's rules among them. For the bulk port,
@@ -9630,6 +9632,12 @@ integrated in sequence.
   relation at the datatype language's types rebuilds the type it reads,
   so that a member's quotation is related at the datatype a form names;
   and the soundness at a datum.
+  `bootstrap/proofs/datatype-decode.proofs.geb` also imports the representation document
+  and reuses its `read-expansion-unnamed`. It proves the stage equations at `decode`,
+  the conditions on the recognizer's name, the kernel typing of the operands and convergence
+  of the conditional that the erasure writes. The remaining `decode-case` deduction can
+  now use the datum document's `datum-related` to establish the member-quotation
+  hypothesis of `decode-body`.
   `bootstrap/proofs/datatype-folds.proofs.geb` also imports the assembly
   document and proves the `datatype-folds` development of
   `DatatypeFolds.lean`. It relates the constants carrying the kernel

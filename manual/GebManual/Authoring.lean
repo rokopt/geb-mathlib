@@ -1628,6 +1628,16 @@ With its annotations present, the head evaluates to a constant carrying
 the kernel reader's annotations. The logical relation for that value
 uses the datatype checker's types. Soundness at an application spine
 then supplies soundness for the remaining arguments.
+`bootstrap/proofs/datatype-decode.proofs.geb` imports the representation document.
+Its stage equations describe how the compiler processes `(decode D t f c)`.
+The erasure binds the tree once and tests it with the recognizer for `D`.
+`datatype-name-parts` gives the conditions under which the reader resolves that
+recognizer's name as written. Given the kernel typing of the erasure's resolved term,
+`decode-typed` recovers the typing of `t` in the original context and the typings of
+both branches in the context extended by the decoded tree.
+`decode-body` proves convergence at the result type. On a positive test it uses the
+hypothesis that a member's quotation is related at `D` to apply `f` to the bound value.
+On a negative test it uses convergence of `c`.
 
 # The cache of a development
 %%%
