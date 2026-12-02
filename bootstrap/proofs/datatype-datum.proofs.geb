@@ -1,0 +1,1064 @@
+; The soundness of the datatype language's typing at a datum, the form of a datatype's member
+; written as a datum, the developments datatype-datum and datum-case of
+; GebTests/Prototypes/FreeTopos/DatatypeDatum.lean. The typing gives the form the type its first
+; operand reads as, where the operand names that type as a datatype, the reader reads the second
+; operand as a datum, the typing's test of a datum holds of it and the datum read is a member of the
+; datatype; the erasure writes the quotation of the second operand's erasure. The reader so reads,
+; from the erased form, the datum the typing read: the typing's form of a source form is the form,
+; and the erasure and the expansion of numeral abbreviations fix a source form at which the typing's
+; test of a datum holds, each by induction on trees. The value, at the first level, is the datum's
+; quotation, which is related at the datatype: the relation's fold rebuilds the type it reads, so
+; that the relation at a datatype's type holds of the quotations of the members of the datatype its
+; name gives.
+
+(proofs 8 (program datatype-soundness) (import datatype-data.proofs.geb)
+  ; The types of lists of trees, of the typing's environments as the kernel reads them, of the
+  ; relation's contexts, of predicates on values and of the values of the relation's fold, and of
+  ; the typing's results and suspended results at a form; the numerals of the labels of the types,
+  ; the first of them the labels of a name, of an atom and of a list as well, and of the checked
+  ; nodes of a case analysis and of a structural recursion; and the first child of a tree as a
+  ; function.
+  (abbreviation Ts (List T))
+  (abbreviation Env (Prod Ts (Prod Ts (Prod Ts (Prod Ts (Prod Ts Ts))))))
+  (abbreviation Ctx (Prod Ts Ts))
+  (abbreviation Pred (Arrow T Omega))
+  (abbreviation RelC (Prod T (Arrow Ctx Pred)))
+  (abbreviation TyResult (Prod T (Arrow Ts T)))
+  (abbreviation TySusp (Arrow Unit TyResult))
+  (abbreviation n0 (lib bnil))
+  (abbreviation n1 (lib b0 (lib bnil)))
+  (abbreviation n2 (lib b1 (lib bnil)))
+  (abbreviation n3 (lib b0 (lib b0 (lib bnil))))
+  (abbreviation n4 (lib b1 (lib b0 (lib bnil))))
+  (abbreviation n5 (lib b0 (lib b1 (lib bnil))))
+  (abbreviation n6 (lib b1 (lib b1 (lib bnil))))
+  (abbreviation n13 (lib b0 (lib b1 (lib b1 (lib bnil)))))
+  (abbreviation n14 (lib b1 (lib b1 (lib b1 (lib bnil)))))
+  (abbreviation first-of (kernel (lam ((e T)) (child e 0))))
+  ; The definitions the reductions keep folded (kept): the stages' functions and their helpers, the
+  ; equality of trees, the typing's tests of a datum and that a form names a datatype, the readings
+  ; of a name, of a type and of a datum, the forms of a list of results, and the typing of an atom
+  ; and of a list with the tests of keywords. The lists after it leave unfolded what a proof
+  ; computes: the tests of an atom and of a list as data (kept-open); every test of a datum (kept-
+  ; unfolded); the test that a form names a datatype (kept-naming); the forms of a list of results
+  ; (kept-forms); the equality of trees, those forms and the tests of keywords, where the
+  ; expansion's and the erasure's steps at a datum are computed (kept-computing); and the typing of
+  ; a list as well, where its step at a datum is computed, the functions its rule composes folded
+  ; (typing-open).
+  (abbreviation name-tests Check.typeIn Check.checkNode Eval.evStep Eval.apStep Eval.next
+    Reader.resolveAtom
+    Reader.resolveList
+    Datatype.expandCase
+    Datatype.expandCata
+    Datatype.expandExpr
+    Typing.synCase
+    Typing.synCata
+    Typing.synIn
+    Datatype.eraseCase
+    Datatype.eraseCata
+    Datatype.eraseExpr
+    Reader.expandNums
+    Reader.resolve
+    Reader.lookupAbbrev
+    Reader.indexOf
+    Reader.numeral
+    Typing.lookupName
+    Typing.hasName
+    srcForm
+    charsFixed
+    Typing.boundNames
+    Reader.primNames
+    Reader.reservedNames
+    Typing.memberOf
+    Typing.nameOk)
+  (abbreviation datum-tests Typing.plainDatum Typing.datumAtom Typing.datumKids Typing.datumList)
+  (abbreviation readings Typing.readAsName Typing.recognizerName Typing.readTy
+    Datatype.expandAliases
+    Reader.readDatum)
+  (abbreviation list-typing Typing.synList Typing.synAtom Typing.keywordTx Reader.named)
+  (abbreviation kept
+    (folded (lib equal) name-tests datum-tests Typing.namesData readings Typing.srForms
+      list-typing))
+  (abbreviation kept-open
+    (folded (lib equal) name-tests Typing.plainDatum Typing.datumKids Typing.namesData readings
+      Typing.srForms
+      list-typing))
+  (abbreviation kept-unfolded
+    (folded (lib equal) name-tests Typing.namesData readings Typing.srForms list-typing))
+  (abbreviation kept-naming
+    (folded (lib equal) name-tests datum-tests readings Typing.srForms list-typing))
+  (abbreviation kept-forms
+    (folded (lib equal) name-tests datum-tests Typing.namesData readings list-typing))
+  (abbreviation kept-computing
+    (folded name-tests datum-tests Typing.namesData readings Typing.synList Typing.synAtom))
+  (abbreviation typing-open
+    (folded name-tests datum-tests Typing.namesData readings Typing.synAtom Typing.keywordTx
+      Typing.then1
+      Typing.both2
+      Typing.when
+      Typing.sameTy
+      Typing.isData))
+  ; The lemmas of trees.
+  (abbreviation tree-lemmas lambek unfold-rebuild map-id)
+  ; The function of the expansion of numeral abbreviations; the maps over the children cs of the
+  ; erasure, of the expansion of numeral abbreviations, of the typing's test of a datum and of the
+  ; typing's form; and the typing's results at the children.
+  (abbreviation nums-expansion (lam ((t T)) (Reader.expandNums nums t)))
+  (abbreviation erased-children (list-rec (nil T) (c r) (cons T (Datatype.eraseExpr c) r) cs))
+  (abbreviation numbered-children (list-rec (nil T) (c r) (cons T (Reader.expandNums nums c) r) cs))
+  (abbreviation tested-children (list-rec (nil T) (c r) (cons T (Typing.plainDatum E c) r) cs))
+  (abbreviation typed-children (list-rec (nil T) (c r) (cons T (fst (typing-result E c)) r) cs))
+  (abbreviation typing-results
+    (list-rec (nil TyResult) (c r) (cons TyResult (typing-result E c) r) cs))
+  ; The typing's tests of a datum. The test of the children at the empty list and at a construction;
+  ; the test of a datum at an atom, the test of an atom's characters, and at a list, the test of a
+  ; list at the children's tests; the test of a list at a construction, that the first test is the
+  ; numeral 2 and that the children's test holds.
+  (theorem datum-kids-nil
+    (internal () (equal (Typing.datumKids (nil T)) (node Bits (pair n1 (nil T)))))
+    (by (reduce full tree-lemmas (folded (lib equal) name-tests)))
+    (normal full tree-lemmas kept))
+  (theorem datum-kids-cons
+    (internal ()
+      (forall ((r T) (rs Ts))
+        (equal (Typing.datumKids (cons T r rs)) (Prelude.and r (Typing.datumKids rs)))))
+    (by (reduce full tree-lemmas (folded (lib equal) name-tests)))
+    (normal full tree-lemmas kept))
+  (theorem plain-datum-atom
+    (internal ()
+      (forall ((E Env) (cs Ts))
+        (equal (Typing.plainDatum E (node Bits (pair n1 cs))) (Typing.datumAtom E cs))))
+    (by
+      (reduce full (para-children-first (Arrow Unit T)) tree-lemmas
+        (folded (lib equal) name-tests Typing.datumAtom Typing.datumKids Typing.datumList)))
+    (normal full tree-lemmas kept))
+  (theorem plain-datum-list
+    (internal ()
+      (forall ((E Env) (cs Ts))
+        (equal (Typing.plainDatum E (node Bits (pair n2 cs))) (Typing.datumList tested-children))))
+    (by
+      (reduce full (para-children-first (Arrow Unit T)) (para-children-forced T) tree-lemmas
+        (folded (lib equal) name-tests Typing.datumAtom Typing.datumKids Typing.datumList)))
+    (normal full tree-lemmas kept))
+  (theorem datum-list-cons
+    (internal ()
+      (forall ((r T) (rs Ts))
+        (equal (Typing.datumList (cons T r rs))
+          (lib cond T (lib eqB (lib lab r) n2)
+            (lib cond T (lib lab (Typing.datumKids (cons T r rs))) (node Bits (pair n1 (nil T)))
+              (node Bits (pair n0 (nil T))))
+            (node Bits (pair n0 (nil T)))))))
+    (by
+      (with-rules (tree-lemmas kept-open)
+        (obtain c-two list-cases (Bit) ((lib eqB (lib lab r) n2))
+          (or-elim c-two (z-two u-two) (reduce-hypothesis z-two two full () (reduce full two))
+            (exists-elim u-two (b-two v-two)
+              (exists-elim v-two (s-two t-two)
+                (reduce-hypothesis t-two two full () (reduce full two))))))))
+    (normal full tree-lemmas kept))
+  ; A conditional between the numerals 1 and 0 is not the numeral 2, by the case analysis of its
+  ; test. So the label of the typing's test of a datum is 2 only at an atom the test of whose
+  ; characters is 2, by the case analysis of the tree's label: the test of a list is 1 or 0, and
+  ; that of a tree of any other label is 0.
+  (theorem cond-not-two
+    (internal () (forall ((c Bits)) (equal (lib eqB (lib cond Bits c n1 n0) n2) (nil Bit))))
+    (by (induction c (b bs ih) (reduce weak) (sum-cases b (w) (reduce weak) (reduce weak))))
+    (normal full tree-lemmas kept))
+  (theorem datum-two-shape
+    (internal ()
+      (forall ((E Env) (x T))
+        (equal (lib eqB (lib lab (Typing.plainDatum E x)) n2)
+          (lib cond Bits (lib eqB (lib lab x) n1)
+            (lib eqB (lib lab (Typing.datumAtom E (lib children x))) n2)
+            (nil Bit)))))
+    (by
+      (with-rules
+        ((para-children-first (Arrow Unit T)) (para-children-forced T) label-of-cond cond-not-two
+         tree-lemmas
+         kept-unfolded)
+        (tree-cases x (l ks) lambek (bits-cases l 2 (reduce full)))))
+    (normal full tree-lemmas kept))
+  ; No keyword whose characters are no numeral's names a tree at which the typing's test of a datum
+  ; is 2. The tree is a node, whose label is decided: it is an atom, whose name is none of the
+  ; environment's numeral abbreviations and whose characters are a numeral's, each other case
+  ; refuting the test; and no name whose characters are no numeral's names the atom of a numeral's
+  ; characters.
+  (theorem datum-head-unnamed
+    (internal ()
+      (forall ((E Env) (hd T) (kw T))
+        (assuming (two (lib cond Omega (lib eqB (lib lab (Typing.plainDatum E hd)) n2) true false))
+          (not-num (equal (lib lab (Prelude.isSome (Reader.numeral (lib children kw)))) n0))
+          (equal (lib lab (Reader.named hd kw)) n0))))
+    (by
+      (with-rules (tree-lemmas kept)
+        (obtain syntax-hd tree-node () (hd)
+          (exists-elim syntax-hd (l kids-hd)
+            (exists-elim kids-hd (ks node-hd)
+              (reduce-hypothesis node-hd rw-hd full ()
+                (obtain shape datum-two-shape () (E (node Bits (pair l ks)))
+                  (obtain c-is-atom list-cases (Bit) ((lib eqB l n1))
+                    (or-elim c-is-atom (z-is-atom u-is-atom)
+                      (reduce-hypothesis z-is-atom is-atom full ()
+                        (reduce-hypothesis shape rw-shape full (is-atom)
+                          (absurd two full rw-shape rw-hd)))
+                      (exists-elim u-is-atom (b-is-atom v-is-atom)
+                        (exists-elim v-is-atom (s-is-atom t-is-atom)
+                          (reduce-hypothesis t-is-atom is-atom full ()
+                            (obtain tag-sound eq-bits-sound () (n1)
+                              (all-elim tag-sound l at-tag
+                                (imp-elim at-tag (reduce full is-atom) label-x
+                                  (reduce-hypothesis label-x rw-label full (is-atom)
+                                    (reduce-hypothesis shape rw-atom full (is-atom rw-label)
+                                      (obtain c-has list-cases (Bit)
+                                        ((lib lab
+                                           (Typing.hasName (node Bits (pair n0 ks))
+                                             (Typing.envNums E))))
+                                        (or-elim c-has (z-has u-has)
+                                          (reduce-hypothesis z-has has full ()
+                                            (obtain c-num some-test-label () ((Reader.numeral ks))
+                                              (or-elim c-num (z-num o-num)
+                                                (reduce-hypothesis z-num num full ()
+                                                  (with-rules
+                                                    (rw-atom rw-label rw-hd tree-lemmas kept-open)
+                                                    (absurd two full has num)))
+                                                (reduce-hypothesis o-num num full ()
+                                                  (obtain nu numeral-unnamed () (ks kw)
+                                                    (reduce full num)
+                                                    (hypothesis not-num)
+                                                    (reduce-hypotheses full (nu)
+                                                      (reduce full rw-hd rw-label nu)))))))
+                                          (exists-elim u-has (b-has v-has)
+                                            (exists-elim v-has (s-has t-has)
+                                              (reduce-hypothesis t-has has full ()
+                                                (with-rules
+                                                  (rw-atom rw-label rw-hd tree-lemmas kept-open)
+                                                  (absurd two full has))))))))))))))))))))))))
+    (normal full tree-lemmas kept))
+  ; The erasure of a list whose head the erasure fixes and at whose head the typing's test of a
+  ; datum is 2 is the list of the erasures of its elements: no keyword of the forms the erasure
+  ; rewrites names the head.
+  (theorem erase-datum-list
+    (internal ()
+      (forall ((E Env) (hd T) (cs Ts))
+        (assuming (two (lib cond Omega (lib eqB (lib lab (Typing.plainDatum E hd)) n2) true false))
+          (he (equal (Datatype.eraseExpr hd) hd))
+          (equal (Datatype.eraseExpr (node Bits (pair n2 (cons T hd cs))))
+            (node Bits (pair n2 (cons T (Datatype.eraseExpr hd) erased-children)))))))
+    (by
+      (with-rules (tree-lemmas kept)
+        (reduce-hypothesis he rw-he full ()
+          (obtain ea erase-app () (hd cs)
+            (obtain u datum-head-unnamed () (E hd Datatype.kwRep) (hypothesis two)
+              (with-rules (tree-lemmas) (reduce full))
+              (reduce-hypotheses full (u) (reduce full rw-he u)))
+            (obtain u datum-head-unnamed () (E hd Datatype.kwDecode) (hypothesis two)
+              (with-rules (tree-lemmas) (reduce full))
+              (reduce-hypotheses full (u) (reduce full rw-he u)))
+            (obtain u datum-head-unnamed () (E hd Datatype.kwDatum) (hypothesis two)
+              (with-rules (tree-lemmas) (reduce full))
+              (reduce-hypotheses full (u) (reduce full rw-he u)))
+            (matches ea full)))))
+    (normal full tree-lemmas kept))
+  ; The erasure and the expansion of numeral abbreviations fix a datum (datum-fixed-at): at every
+  ; typing environment and numeral abbreviations coherent with it, a source form whose atoms'
+  ; characters the expansion fixes and at which the typing's test of a datum holds is its own
+  ; erasure and its own expansion. Where that holds of each child of a node, the list of the
+  ; children is a source form and the children's test holds of the tests at the children, the maps
+  ; of the erasure and of the expansion over the children are the children; by induction on the
+  ; children, the head's test decided.
+  (abbreviation datum-fixed-at
+    (all Env
+      (lam ((E Env))
+        (all Ts
+          (lam ((nums Ts))
+            (implies (numerals-coherent E nums)
+              (implies (lib cond Omega (lib lab (srcForm nums-expansion t)) true false)
+                (implies (lib cond Omega (lib lab (Typing.plainDatum E t)) true false)
+                  (and (equal (Datatype.eraseExpr t) t)
+                    (equal (Reader.expandNums nums t) t))))))))))
+  (abbreviation datum-children-fixed-step
+    (all-elim at-y E y1
+      (all-elim y1 nums y2
+        (imp-elim y2 (matches hN full) y3
+          (imp-elim y3 (matches src-y full) y4
+            (imp-elim y4 (reduce full plain-y) fixed-y
+              (imp-elim ihf (matches at-ys full) rest
+                (all-elim rest E r1
+                  (all-elim r1 nums r2
+                    (imp-elim r2 (matches hN full) r3
+                      (imp-elim r3 (matches src-ys full) r4
+                        (imp-elim r4 (matches hK full plain-y) fixed-ys
+                          (and-elim fixed-y (ey ny)
+                            (and-elim fixed-ys (es ns)
+                              (reduce-hypotheses full (ey ny es ns)
+                                (reduced full
+                                  (and-intro (reduce full ey es)
+                                    (reduce full ny ns))))))))))))))))))
+  (theorem datum-children-fixed
+    (internal ()
+      (forall ((cs Ts))
+        (implies (all-of (lam ((t T)) datum-fixed-at) cs)
+          (all Env
+            (lam ((E Env))
+              (all Ts
+                (lam ((nums Ts))
+                  (implies (numerals-coherent E nums)
+                    (implies
+                      (lib cond Omega (lib lab (srcForm nums-expansion (node Bits (pair n2 cs))))
+                        true
+                        false)
+                      (implies
+                        (lib cond Omega (lib lab (Typing.datumKids tested-children)) true false)
+                        (and (equal erased-children cs) (equal numbered-children cs))))))))))))
+    (by
+      (with-rules (datum-kids-cons datum-kids-nil (unfold all-of) tree-lemmas kept)
+        (induction cs (y ys ih)
+          (assume hall
+            (all-intro E
+              (all-intro nums
+                (assume hN
+                  (assume hS (assume hK (reduced full (and-intro (reduce full) (reduce full)))))))))
+          (holds ih (ihf)
+            (assume hall
+              (all-intro E
+                (all-intro nums
+                  (assume hN
+                    (assume hS
+                      (assume hK
+                        (reduce-hypothesis hall parts full ()
+                          (and-elim parts (at-y at-ys)
+                            (obtain src-y source-list-head () (nums-expansion y ys)
+                              (matches hS full)
+                              (obtain src-ys source-list-tail () (nums-expansion y ys)
+                                (matches hS full)
+                                (obtain c-plain-y list-cases (Bit)
+                                  ((lib lab (Typing.plainDatum E y)))
+                                  (or-elim c-plain-y (z-plain-y u-plain-y)
+                                    (reduce-hypothesis z-plain-y plain-y full ()
+                                      (absurd hK full plain-y))
+                                    (exists-elim u-plain-y (b-plain-y v-plain-y)
+                                      (exists-elim v-plain-y (s-plain-y t-plain-y)
+                                        (reduce-hypothesis t-plain-y plain-y full ()
+                                          datum-children-fixed-step)))))))))))))))))))
+    (normal full tree-lemmas kept))
+  ; The hypothesis the induction on trees gives at a node, the equation of the list of the formula's
+  ; truths at the children with the list of truths, is the formula at every child; by induction on
+  ; the children, the script (collect-child-hypotheses) an abbreviation, which proves the same of
+  ; the formula of the typing's form below.
+  (abbreviation collect-child-hypotheses
+    (with-rules ((unfold all-of) (rebuild-tail-folded Omega) tree-lemmas kept)
+      (induction cs (y ys ih) (assume h (reduce full))
+        (holds ih (ihf)
+          (assume h
+            (congruence h (g1 (z (List Omega)) (lib headD Omega (equal unit unit) z))
+              (reduce-hypotheses full (g1)
+                (holds g1 (g2)
+                  (holds g2 (g3)
+                    (congruence h (g4 (z (List Omega)) (lib tail Omega z))
+                      (reduce-hypotheses full (g4)
+                        (imp-elim ihf (matches g4 full) hall
+                          (reduced full
+                            (and-intro (matches g3 full) (matches hall full)))))))))))))))
+  (theorem datum-fixed-collect
+    (internal ()
+      (forall ((cs Ts))
+        (implies
+          (equal (list-rec (nil Omega) (t r) (cons Omega (equal datum-fixed-at true) r) cs)
+            (list-rec (nil Omega) (t r) (cons Omega (equal unit unit) r) cs))
+          (all-of (lam ((t T)) datum-fixed-at) cs))))
+    (by collect-child-hypotheses)
+    (normal full tree-lemmas kept))
+  ; The erasure and the expansion of numeral abbreviations fix a datum, by induction on trees, the
+  ; node's label decided. At an atom the erasure is the atom, and the expansion fixes its
+  ; characters, the atom being a source form; were its name a numeral abbreviation, the coherence
+  ; would make it the name of one of the environment's, at which the typing's test of an atom is 0.
+  ; At a list the head's test and the children's are decided, each failure refuting the test; the
+  ; children are fixed, and the erasure of the list is the list of its elements' erasures. At a node
+  ; of any other label the test is 0.
+  (abbreviation datum-fixed-atom
+    (obtain cf chars-fixed () (nums cs)
+      (imp-elim cf (matches hS full src-atom) fixed
+        (reduce-hypothesis fixed rw-chars full ()
+          (reduced full
+            (and-intro (reduce full erase-atom)
+              (obtain c-abbr some-test-label ()
+                ((Reader.lookupAbbrev (node Bits (pair n0 cs)) nums))
+                (or-elim c-abbr (z-abbr o-abbr)
+                  (reduce-hypothesis z-abbr abbr full () (reduce full nums-atom rw-chars abbr))
+                  (reduce-hypothesis o-abbr abbr full ()
+                    (unfold-hypothesis hN coherent
+                      (all-elim coherent (node Bits (pair n0 cs)) at-name
+                        (and-elim at-name (to-numeral from-abbr)
+                          (imp-elim from-abbr (reduce full abbr) numeral-name
+                            (obtain c-has list-cases (Bit)
+                              ((lib lab
+                                 (Typing.hasName (node Bits (pair n0 cs)) (Typing.envNums E))))
+                              (or-elim c-has (z-has u-has)
+                                (reduce-hypothesis z-has has full () (absurd numeral-name full has))
+                                (exists-elim u-has (b-has v-has)
+                                  (exists-elim v-has (s-has t-has)
+                                    (reduce-hypothesis t-has has full ()
+                                      (with-rules (plain-datum-atom has tree-lemmas kept-open)
+                                        (absurd hP full))))))))))))))))))))
+  (abbreviation datum-fixed-cons
+    (obtain c-two list-cases (Bit) ((lib eqB (lib lab (Typing.plainDatum E hd)) n2))
+      (or-elim c-two (z-two u-two)
+        (reduce-hypothesis z-two two full ()
+          (absurd hP full plain-datum-list datum-list-cons two rw-cs))
+        (exists-elim u-two (b-two v-two)
+          (exists-elim v-two (s-two t-two)
+            (reduce-hypothesis t-two two full ()
+              (obtain c-kids-ok list-cases (Bit)
+                ((lib lab
+                   (Typing.datumKids
+                     (cons T (Typing.plainDatum E hd)
+                       (list-rec (nil T) (c r) (cons T (Typing.plainDatum E c) r) tl)))))
+                (or-elim c-kids-ok (z-kids-ok u-kids-ok)
+                  (reduce-hypothesis z-kids-ok kids-ok full (two)
+                    (absurd hP full plain-datum-list datum-list-cons kids-ok two rw-cs))
+                  (exists-elim u-kids-ok (b-kids-ok v-kids-ok)
+                    (exists-elim v-kids-ok (s-kids-ok t-kids-ok)
+                      (reduce-hypothesis t-kids-ok kids-ok full (two)
+                        (obtain kids datum-children-fixed () (cs)
+                          (imp-elim kids (matches hall full) kf
+                            (all-elim kf E kf1
+                              (all-elim kf1 nums kf2
+                                (imp-elim kf2 (matches hN full) kf3
+                                  (imp-elim kf3 (matches hS full) kf4
+                                    (imp-elim kf4 (reduce full kids-ok rw-cs) kf5
+                                      (and-elim kf5 (ke kn)
+                                        (reduce-hypothesis ke rw-ke full (rw-cs)
+                                          (reduce-hypothesis kn rw-kn full (rw-cs)
+                                            (congruence rw-ke
+                                              (he (z Ts)
+                                                (lib headD T (node Bits (pair n0 (nil T))) z))
+                                              (reduce-hypothesis he rw-he full ()
+                                                (obtain el erase-datum-list () (E hd tl)
+                                                  (reduce full two)
+                                                  (matches rw-he full)
+                                                  (reduce-hypothesis el rw-el full ()
+                                                    (reduced full
+                                                      (and-intro (reduce full rw-el rw-ke rw-cs)
+                                                        (reduce full nums-list rw-kn
+                                                          rw-cs))))))))))))))))))))))))))))
+  (abbreviation datum-fixed-list
+    (obtain split list-cases (T) (cs)
+      (or-elim split (is-nil is-cons)
+        (reduce-hypothesis is-nil rw-nil full ()
+          (with-rules (plain-datum-list rw-nil tree-lemmas kept-open) (absurd hP full)))
+        (exists-elim is-cons (hd has-tail)
+          (exists-elim has-tail (tl is-construction)
+            (reduce-hypothesis is-construction rw-cs full () datum-fixed-cons))))))
+  (theorem datum-fixed (internal () (forall ((t T)) datum-fixed-at))
+    (by
+      (with-rules (tree-lemmas kept)
+        (tree-induction t (l cs ih)
+          (obtain collected datum-fixed-collect () (cs)
+            (imp-elim collected (hypothesis ih) hall
+              (bits-cases l 2
+                (reduced head
+                  (all-intro E
+                    (all-intro nums
+                      (assume hN
+                        (assume hS
+                          (assume hP
+                            (with-rules
+                              ((para-children-first (Arrow Unit T)) tree-lemmas kept-unfolded)
+                              (absurd hP full))))))))
+                (1)
+                (reduced head
+                  (all-intro E
+                    (all-intro nums (assume hN (assume hS (assume hP datum-fixed-atom))))))
+                (2)
+                (reduced head
+                  (all-intro E
+                    (all-intro nums (assume hN (assume hS (assume hP datum-fixed-list))))))))))))
+    (normal full tree-lemmas kept))
+  ; The typing's forms of the results at a list of children are the typing's forms of the children,
+  ; by induction on the children; the typing's form of a checked node, of a case analysis or of a
+  ; structural recursion, is the node of the forms of the results at its children, as that of a list
+  ; is; and the test of source forms at a checked node is the test at the list of its children.
+  (theorem forms-of-results
+    (internal () (forall ((E Env) (cs Ts)) (equal (Typing.srForms typing-results) typed-children)))
+    (by
+      (with-rules (tree-lemmas kept-forms)
+        (induction cs (y ys ih) (reduce full) (reduce-hypotheses full (ih) (reduce full ih)))))
+    (normal full tree-lemmas kept))
+  (theorem form-of-case
+    (internal ()
+      (forall ((E Env) (cs Ts))
+        (equal (fst (typing-result E (node Bits (pair n13 cs))))
+          (node Bits (pair n13 (Typing.srForms typing-results))))))
+    (by
+      (with-rules
+        ((unfold typing-result) (para-first TySusp) (para-children-first TySusp) walk-head
+         (para-children-forced TyResult)
+         tree-lemmas
+         kept)
+        (reduce full)))
+    (normal full tree-lemmas kept))
+  (theorem form-of-cata
+    (internal ()
+      (forall ((E Env) (cs Ts))
+        (equal (fst (typing-result E (node Bits (pair n14 cs))))
+          (node Bits (pair n14 (Typing.srForms typing-results))))))
+    (by
+      (with-rules
+        ((unfold typing-result) (para-first TySusp) (para-children-first TySusp) walk-head
+         (para-children-forced TyResult)
+         tree-lemmas
+         kept)
+        (reduce full)))
+    (normal full tree-lemmas kept))
+  (theorem source-case
+    (internal ()
+      (forall ((f (Arrow T T)) (cs Ts))
+        (equal (srcForm f (node Bits (pair n13 cs))) (srcForm f (node Bits (pair n2 cs))))))
+    (by (reduce full src-is-fold src-kids src-fold-node tree-lemmas kept))
+    (normal full tree-lemmas kept))
+  (theorem source-cata
+    (internal ()
+      (forall ((f (Arrow T T)) (cs Ts))
+        (equal (srcForm f (node Bits (pair n14 cs))) (srcForm f (node Bits (pair n2 cs))))))
+    (by (reduce full src-is-fold src-kids src-fold-node tree-lemmas kept))
+    (normal full tree-lemmas kept))
+  ; The typing's form of a source form is the form (typed-fixed-at): at every typing environment and
+  ; numeral abbreviations, a source form is its own typing's form. Where that holds of each child of
+  ; a node and the list of the children is a source form, the typing's forms of the children are the
+  ; children; by induction on the children.
+  (abbreviation typed-fixed-at
+    (all Env
+      (lam ((E Env))
+        (all Ts
+          (lam ((nums Ts))
+            (implies (lib cond Omega (lib lab (srcForm nums-expansion t)) true false)
+              (equal (fst (typing-result E t)) t)))))))
+  (theorem typed-children-fixed
+    (internal ()
+      (forall ((cs Ts))
+        (implies (all-of (lam ((t T)) typed-fixed-at) cs)
+          (all Env
+            (lam ((E Env))
+              (all Ts
+                (lam ((nums Ts))
+                  (implies
+                    (lib cond Omega (lib lab (srcForm nums-expansion (node Bits (pair n2 cs)))) true
+                      false)
+                    (equal typed-children cs)))))))))
+    (by
+      (with-rules ((unfold all-of) tree-lemmas kept)
+        (induction cs (y ys ih)
+          (assume hall (all-intro E (all-intro nums (assume hS (reduce full)))))
+          (holds ih (ihf)
+            (assume hall
+              (all-intro E
+                (all-intro nums
+                  (assume hS
+                    (reduce-hypothesis hall parts full ()
+                      (and-elim parts (at-y at-ys)
+                        (obtain src-y source-list-head () (nums-expansion y ys) (matches hS full)
+                          (obtain src-ys source-list-tail () (nums-expansion y ys) (matches hS full)
+                            (all-elim at-y E y1
+                              (all-elim y1 nums y2
+                                (imp-elim y2 (matches src-y full) fixed-y
+                                  (imp-elim ihf (matches at-ys full) rest
+                                    (all-elim rest E r1
+                                      (all-elim r1 nums r2
+                                        (imp-elim r2 (matches src-ys full) fixed-ys
+                                          (reduce-hypotheses full (fixed-y fixed-ys)
+                                            (reduce full fixed-y fixed-ys)))))))))))))))))))))
+    (normal full tree-lemmas kept))
+  ; The hypothesis the induction on trees gives at a node is that formula at every child, by the
+  ; script of the fixing of a datum.
+  (theorem typed-fixed-collect
+    (internal ()
+      (forall ((cs Ts))
+        (implies
+          (equal (list-rec (nil Omega) (t r) (cons Omega (equal typed-fixed-at true) r) cs)
+            (list-rec (nil Omega) (t r) (cons Omega (equal unit unit) r) cs))
+          (all-of (lam ((t T)) typed-fixed-at) cs))))
+    (by collect-child-hypotheses)
+    (normal full tree-lemmas kept))
+  ; The typing's form of a source form is the form, by induction on trees, the node's label decided:
+  ; at an atom the typing's form is the atom; at a list or a checked node, whose test of source
+  ; forms is the list's, it is the node of the children's forms, the children; and at a node of any
+  ; other label the test of source forms is 0.
+  (theorem typed-fixed (internal () (forall ((t T)) typed-fixed-at))
+    (by
+      (with-rules (tree-lemmas kept)
+        (tree-induction t (l cs ih)
+          (obtain collected typed-fixed-collect () (cs)
+            (imp-elim collected (hypothesis ih) hall
+              (bits-cases l 4
+                (reduced head
+                  (all-intro E
+                    (all-intro nums
+                      (assume hS (absurd hS full src-is-fold src-kids src-fold-node)))))
+                (1)
+                (reduced head
+                  (all-intro E (all-intro nums (assume hS (reduce full binder-atom-form)))))
+                (2 13 14)
+                (reduced head
+                  (all-intro E
+                    (all-intro nums
+                      (assume hS
+                        (obtain kids typed-children-fixed () (cs)
+                          (imp-elim kids (matches hall full) kf
+                            (all-elim kf E kf1
+                              (all-elim kf1 nums kf2
+                                (imp-elim kf2 (matches hS full source-case source-cata) kf3
+                                  (reduce-hypotheses full (kf3)
+                                    (reduce full form-of-list form-of-case form-of-cata
+                                      forms-of-results
+                                      kf3)))))))))))))))))
+    (normal full tree-lemmas kept))
+  ; The first components of a function's values at a list are the list of the first components of
+  ; its values, by induction on the list. The relation's fold, by its step as the relation's
+  ; definition writes it (relation-step, relation-fold), rebuilds the type it reads: its first
+  ; component at a tree is the tree, by the uniqueness of the fold of trees, the first component and
+  ; the identity each the fold that rebuilds a node from the results at its children.
+  (theorem first-of-values
+    (internal (X)
+      (forall ((f (Arrow T (Prod T X))) (cs Ts))
+        (equal
+          (list-rec (nil T) (c r) (cons T (fst c) r)
+            (list-rec (nil (Prod T X)) (t r) (cons (Prod T X) (f t) r) cs))
+          (list-rec (nil T) (t r) (cons T (fst (f t)) r) cs))))
+    (by
+      (with-rules (tree-lemmas kept)
+        (induction cs (y ys ih) (reduce full) (reduce-hypotheses full (ih) (reduce full ih)))))
+    (normal full tree-lemmas kept))
+  (abbreviation relc-false (pair (node Bits (pair (lib bnil) (nil T))) (lam ((d Ctx) (x T)) false)))
+  (abbreviation relc-kids (list-rec (pair relc-false relc-false) (y r) (pair y (fst r)) (snd n)))
+  (abbreviation relation-step
+    (pair (node Bits (pair (fst n) (list-rec (nil T) (c r) (cons T (fst c) r) (snd n))))
+      (lam ((d Ctx) (x T))
+        (lib cond Omega (lib eqB (fst n) n0) (exists T (lam ((t T)) (equal x (Eval.valQuote t))))
+          (lib cond Omega (lib eqB (fst n) n1) (equal x Eval.valUnit)
+            (lib cond Omega (lib eqB (fst n) n2)
+              (exists T
+                (lam ((a T))
+                  (exists T
+                    (lam ((b T))
+                      (and (equal x (Eval.valPair a b))
+                        (and ((snd (fst relc-kids)) d a) ((snd (snd relc-kids)) d b)))))))
+              (lib cond Omega (lib eqB (fst n) n3)
+                (all T
+                  (lam ((a T))
+                    (implies ((snd (fst relc-kids)) d a)
+                      (converges (lam ((k Nat)) ((snd (level-at (fst d) k)) x a))
+                        (lam ((w T)) ((snd (snd relc-kids)) d w))))))
+                (lib cond Omega (lib eqB (fst n) n4)
+                  (and (lib cond Omega (lib lab (Prelude.isSome (Eval.listOf x))) true false)
+                    (all-of (lam ((a T)) ((snd (fst relc-kids)) d a))
+                      (lib children (Prelude.get (Eval.listOf x)))))
+                  (lib cond Omega (lib eqB (fst n) n5)
+                    (exists T
+                      (lam ((t T))
+                        (and (equal x (Eval.valQuote t))
+                          (lib cond Omega
+                            (lib lab
+                              (Typing.memberOf (snd d)
+                                (node Bits (pair n1 (lib children (fst (fst relc-kids)))))
+                                t))
+                            true
+                            false))))
+                    (lib cond Omega (lib eqB (fst n) n6)
+                      (exists T (lam ((t T)) (equal x (Eval.valQuote t))))
+                      false))))))))))
+  (abbreviation relation-fold (rose-rec RelC (n) relation-step t))
+  (theorem related-first (internal () (forall ((t T)) (equal (fst relation-fold) t)))
+    (by
+      (with-rules (tree-lemmas kept)
+        (tree-fold-uniqueness t (l cs rs) (node Bits (pair l rs))
+          (obtain fused first-of-values ((Arrow Ctx Pred)) ((lam ((t T)) relation-fold) cs)
+            (reduce-hypotheses full (fused) (reduce full fused))))))
+    (normal full tree-lemmas kept))
+  ; The relation at a datatype's type holds of the quotations of the members of the datatype of the
+  ; atom whose characters are those of the type's first child, the type's name: the relation
+  ; unfolded at the children none and at a construction, the fold's first component at the name the
+  ; name.
+  (abbreviation the-name (first-of (node Bits (pair n5 ky))))
+  (theorem related-at-datatype
+    (internal ()
+      (forall ((R Ctx) (w T) (ky Ts))
+        (equal ((typed-related R (node Bits (pair n5 ky))) w)
+          (exists T
+            (lam ((s T))
+              (and (equal w (Eval.valQuote s))
+                (lib cond Omega
+                  (lib lab
+                    (Typing.memberOf (snd R) (node Bits (pair n1 (lib children the-name))) s))
+                  true
+                  false)))))))
+    (by
+      (with-rules ((unfold typed-related) related-first tree-lemmas kept)
+        (induction ky (m ks ih) (reduce full) (reduce full))))
+    (normal full tree-lemmas kept))
+  ; The typing's test that a form names a datatype. A type at which it holds has the label of a
+  ; datatype's type, and a form at which it holds that of an atom, each by the case analysis of the
+  ; labels; and at such a type and an atom it is the conjunction that the environment declares the
+  ; type's name, that the name is the name of the atom's characters, and that the name of its
+  ; recognizer is read as a name.
+  (theorem names-data-type-label
+    (internal ()
+      (forall ((E Env) (f T) (y T))
+        (equal (lib cond Bits (lib lab (Typing.namesData E y f)) (lib lab y) n5) n5)))
+    (by
+      (with-rules (label-of-cond (cond-same Bits) (cond-same T) tree-lemmas kept-naming)
+        (tree-cases y (l ks) lambek (bits-cases l 4 (reduce full)))))
+    (normal full tree-lemmas kept))
+  (theorem names-data-form-label
+    (internal ()
+      (forall ((E Env) (y T) (f T))
+        (equal (lib cond Bits (lib lab (Typing.namesData E y f)) (lib lab f) n1) n1)))
+    (by
+      (with-rules (label-of-cond (cond-same Bits) (cond-same T) walk-head tree-lemmas kept-naming)
+        (tree-cases y (l ks) lambek
+          (bits-cases l 4
+            (first (reduce full) (tree-cases f (lf kf) lambek (bits-cases lf 2 (reduce full))))))))
+    (normal full tree-lemmas kept))
+  (theorem names-data-at
+    (internal ()
+      (forall ((E Env) (ky Ts) (kf Ts))
+        (equal (Typing.namesData E (node Bits (pair n5 ky)) (node Bits (pair n1 kf)))
+          (Prelude.and (Typing.hasName the-name (Typing.envNoms E))
+            (Prelude.and (node Bits (pair (lib equal the-name (node Bits (pair n0 kf))) (nil T)))
+              (Typing.readAsName E (Typing.recognizerName the-name)))))))
+    (by (reduce full walk-head tree-lemmas kept-naming))
+    (normal full tree-lemmas kept))
+  ; A type and a form at which the test holds: the type has the label of a datatype's type and the
+  ; form that of an atom, and the type's first child is the name of the form's characters, by the
+  ; soundness of the equality of trees; the tests of the conjunction decided, each failure refuting
+  ; the test.
+  (abbreviation named-datatype-tests
+    (obtain c-declared list-cases (Bit) ((lib lab (Typing.hasName the-name (Typing.envNoms E))))
+      (or-elim c-declared (z-declared u-declared)
+        (reduce-hypothesis z-declared declared full ()
+          (absurd naming full names-data-at declared rw-lf rw-ly rw-f rw-y))
+        (exists-elim u-declared (b-declared v-declared)
+          (exists-elim v-declared (s-declared t-declared)
+            (reduce-hypothesis t-declared declared full ()
+              (obtain c-same list-cases (Bit) ((lib equal the-name (node Bits (pair n0 kf))))
+                (or-elim c-same (z-same u-same)
+                  (reduce-hypothesis z-same same full (declared)
+                    (absurd naming full names-data-at same declared rw-lf rw-ly rw-f rw-y))
+                  (exists-elim u-same (b-same v-same)
+                    (exists-elim v-same (s-same t-same)
+                      (reduce-hypothesis t-same same full (declared)
+                        (obtain sound equal-sound () (the-name)
+                          (all-elim sound (node Bits (pair n0 kf)) at-name
+                            (imp-elim at-name (reduce full same) name-equation
+                              (reduce-hypothesis name-equation rw-name full ()
+                                (and-intro (reduce full rw-ly rw-y)
+                                  (and-intro (reduce full rw-lf rw-f)
+                                    (reduce full rw-name rw-lf rw-ly rw-f rw-y))))))))))))))))))
+  (theorem named-datatype
+    (internal ()
+      (forall ((E Env) (y T) (f T))
+        (assuming (naming (lib cond Omega (lib lab (Typing.namesData E y f)) true false))
+          (and (equal (lib lab y) n5)
+            (and (equal (lib lab f) n1)
+              (equal (first-of y) (node Bits (pair n0 (lib children f)))))))))
+    (by
+      (with-rules (tree-lemmas kept)
+        (obtain syntax-y tree-node () (y)
+          (exists-elim syntax-y (ly kids-y)
+            (exists-elim kids-y (ky node-y)
+              (reduce-hypothesis node-y rw-y full ()
+                (obtain syntax-f tree-node () (f)
+                  (exists-elim syntax-f (lf kids-f)
+                    (exists-elim kids-f (kf node-f)
+                      (reduce-hypothesis node-f rw-f full ()
+                        (obtain type-shape names-data-type-label ()
+                          (E (node Bits (pair lf kf)) (node Bits (pair ly ky)))
+                          (obtain form-shape names-data-form-label ()
+                            (E (node Bits (pair ly ky)) (node Bits (pair lf kf)))
+                            (obtain c-named list-cases (Bit)
+                              ((lib lab
+                                 (Typing.namesData E (node Bits (pair ly ky))
+                                   (node Bits (pair lf kf)))))
+                              (or-elim c-named (z-named u-named)
+                                (reduce-hypothesis z-named named full ()
+                                  (absurd naming full named rw-f rw-y))
+                                (exists-elim u-named (b-named v-named)
+                                  (exists-elim v-named (s-named t-named)
+                                    (reduce-hypothesis t-named named full ()
+                                      (reduce-hypothesis type-shape rw-ly full (named)
+                                        (reduce-hypothesis form-shape rw-lf full (named)
+                                          named-datatype-tests)))))))))))))))))))
+    (normal full tree-lemmas kept))
+  ; A member's quotation is related at the datatype a form names: where the relation's markers are
+  ; the typing environment's, the typing's test that the form names the type holds, and a tree is a
+  ; member of the datatype the form names, the tree's quotation is related at the type. The type is
+  ; a datatype's whose name is the name of the form's characters, the form an atom, and the relation
+  ; there holds of the quotations of the members of that atom's datatype, the tree its witness.
+  (theorem datum-related
+    (internal ()
+      (forall ((R Ctx) (E Env) (y T) (f T) (t T))
+        (assuming (hM (equal (snd R) (Typing.envMs E)))
+          (naming (lib cond Omega (lib lab (Typing.namesData E y f)) true false))
+          (member (lib cond Omega (lib lab (Typing.memberOf (Typing.envMs E) f t)) true false))
+          ((typed-related R y) (Eval.valQuote t)))))
+    (by
+      (with-rules (tree-lemmas kept)
+        (obtain named named-datatype () (E y f) (hypothesis naming)
+          (and-elim named (label-y others)
+            (and-elim others (label-f first-y)
+              (obtain syntax-y tree-node () (y)
+                (exists-elim syntax-y (ly kids-y)
+                  (exists-elim kids-y (ky node-y)
+                    (reduce-hypothesis node-y rw-y full ()
+                      (obtain syntax-f tree-node () (f)
+                        (exists-elim syntax-f (lf kids-f)
+                          (exists-elim kids-f (kf node-f)
+                            (reduce-hypothesis node-f rw-f full ()
+                              (reduce-hypothesis label-y rw-ly full (rw-y)
+                                (reduce-hypothesis label-f rw-lf full (rw-f)
+                                  (reduce-hypothesis first-y rw-first full (rw-ly rw-y rw-lf rw-f)
+                                    (reduce-hypothesis hM markers full ()
+                                      (with-rules
+                                        (related-at-datatype rw-first markers rw-ly rw-y rw-lf rw-f
+                                          tree-lemmas
+                                          kept)
+                                        (reduced full
+                                          (exists-intro t
+                                            (and-intro (reduce full)
+                                              (matches member full))))))))))))))))))))))
+    (normal full tree-lemmas kept))
+  ; The stages at a datum. The expansion is the datum of the type operand's expansion, its type
+  ; abbreviations expanded, and of the datum operand's expansion, where both are present. The typing
+  ; reads the type operand's form as a type, and gives that type where the form names it as a
+  ; datatype, the reader reads the datum operand's form as a datum, the typing's test of a datum
+  ; holds of it and the datum read is a member of the datatype. The erasure is the quotation of the
+  ; datum operand's erasure.
+  (abbreviation datum-keyword (node Bits (pair n1 (lib children Typing.kwDatum))))
+  (abbreviation quote-keyword (node Bits (pair n1 (lib children Reader.kwQuote))))
+  (abbreviation datum-form
+    (node Bits (pair n2 (cons T datum-keyword (cons T dt (cons T x (nil T)))))))
+  (abbreviation dt-expanded (Prelude.get (Datatype.expandExpr ds dt)))
+  (abbreviation x-expanded (Prelude.get (Datatype.expandExpr ds x)))
+  (abbreviation dt-aliased (Datatype.expandAliases ds dt-expanded))
+  (theorem expand-datum
+    (internal ()
+      (forall ((ds Ts) (dt T) (x T))
+        (equal (Datatype.expandExpr ds datum-form)
+          (lib cond T (lib lab (Prelude.isSome (Datatype.expandExpr ds dt)))
+            (lib cond T (lib lab (Prelude.isSome (Datatype.expandExpr ds x)))
+              (Prelude.some
+                (node Bits
+                  (pair n2 (cons T datum-keyword (cons T dt-aliased (cons T x-expanded (nil T)))))))
+              Prelude.none)
+            Prelude.none))))
+    (by
+      (with-rules
+        (expand-node expand-step-at expand-fold-back (para-children-forced (Prod T (Arrow Ts T)))
+          expand-children
+          expand-atom
+          collect-cons
+          collect-empty
+          walk-head
+          walk-tail
+          tree-lemmas
+          kept-computing)
+        (obtain c-expanded-dt some-test-label () ((Datatype.expandExpr ds dt))
+          (or-elim c-expanded-dt (z-expanded-dt o-expanded-dt)
+            (reduce-hypothesis z-expanded-dt expanded-dt full ()
+              (obtain c-expanded-x some-test-label () ((Datatype.expandExpr ds x))
+                (or-elim c-expanded-x (z-expanded-x o-expanded-x)
+                  (reduce-hypothesis z-expanded-x expanded-x full ()
+                    (reduce full expanded-dt expanded-x))
+                  (reduce-hypothesis o-expanded-x expanded-x full ()
+                    (reduce full expanded-dt expanded-x)))))
+            (reduce-hypothesis o-expanded-dt expanded-dt full ()
+              (obtain c-expanded-x some-test-label () ((Datatype.expandExpr ds x))
+                (or-elim c-expanded-x (z-expanded-x o-expanded-x)
+                  (reduce-hypothesis z-expanded-x expanded-x full ()
+                    (reduce full expanded-dt expanded-x))
+                  (reduce-hypothesis o-expanded-x expanded-x full ()
+                    (reduce full expanded-dt expanded-x)))))))))
+    (normal full tree-lemmas kept))
+  (abbreviation dt-typed (fst (typing-result E dt)))
+  (abbreviation x-typed (fst (typing-result E x)))
+  (theorem type-datum
+    (internal ()
+      (forall ((E Env) (cx Ts) (dt T) (x T))
+        (equal (Typing.synIn E cx datum-form)
+          (Typing.then1 (Typing.readTy E dt-typed)
+            (lam ((d T))
+              (Typing.when
+                (Prelude.and (Typing.namesData E d dt-typed)
+                  (Prelude.and (Prelude.isSome (Reader.readDatum x-typed))
+                    (Prelude.and (Typing.plainDatum E x-typed)
+                      (Typing.memberOf (Typing.envMs E) dt-typed
+                        (Prelude.get (Reader.readDatum x-typed))))))
+                d))))))
+    (by
+      (with-rules
+        (synthesis-list-app form-of-list binder-atom-form synthesis-from-result walk-tail walk-head
+          tree-lemmas
+          typing-open)
+        (reduce full)))
+    (normal full tree-lemmas kept))
+  (theorem erase-datum
+    (internal ()
+      (forall ((dt T) (x T))
+        (equal (Datatype.eraseExpr datum-form)
+          (node Bits (pair n2 (cons T quote-keyword (cons T (Datatype.eraseExpr x) (nil T))))))))
+    (by
+      (reduce full erase-node erase-step-at erase-fold-back (para-children-forced T) erase-atom
+        walk-head
+        walk-tail
+        tree-lemmas
+        kept-computing))
+    (normal full tree-lemmas kept))
+  ; The soundness at a datum. The operands' expansions are present, else the datum's is not, and the
+  ; datum operand's expansion is a source form, the datum's being one, so that its typing's form is
+  ; itself. The typing's reading of the type is present and the tests of the typing's rule hold,
+  ; each absence or failure refuting the typing: that the form names the type as a datatype, decided
+  ; before the reader's reading of the datum as the rule's conjunction reads it, that reading's
+  ; presence, the test of a datum and the membership. The erasure and the expansion of numeral
+  ; abbreviations fix the datum operand's expansion, and the quotation's keyword is no numeral
+  ; abbreviation, so that the reader reads the datum the typing read. The value, at the first level,
+  ; is the datum's quotation, related at the datatype. The lists of rules the script accumulates
+  ; (after-expanded to after-fixed) are each the equations of a step before the list of the step
+  ; before, and each part of the script is an abbreviation that ends with the part after it, so the
+  ; parts are declared in the reverse of their order.
+  (abbreviation type-form (fst (typing-result E dt-aliased)))
+  (abbreviation the-datatype (Prelude.get (Typing.readTy E type-form)))
+  (abbreviation the-datum (Prelude.get (Reader.readDatum x-expanded)))
+  (abbreviation datum-rules expand-datum type-datum erase-datum nums-list nums-keyword-quote
+    resolve-quote
+    succ-plus
+    zero-plus
+    eval-first
+    eval-step-quote
+    eval-fold-node
+    next-fst
+    level-succ
+    plus-zero
+    plus-succ
+    walk-head
+    tree-lemmas
+    kept)
+  (abbreviation after-expanded expanded-x expanded-dt)
+  (abbreviation after-form rw-form after-expanded)
+  (abbreviation after-type read-type after-form)
+  (abbreviation after-naming naming after-type)
+  (abbreviation after-read read after-naming)
+  (abbreviation after-plain plain after-read)
+  (abbreviation after-member member after-plain)
+  (abbreviation after-fixed rw-numbered rw-erased unabbr after-member)
+  (abbreviation datum-proof-value
+    (unfold-formula
+      (exists-intro (succ zero)
+        (exists-intro (Eval.valQuote the-datum)
+          (and-intro (all-intro k (reduce full after-fixed))
+            (obtain rel datum-related () (R E the-datatype type-form the-datum) (hypothesis hM)
+              (reduce full after-naming)
+              (reduce full after-member)
+              (matches rel full after-fixed)))))))
+  (abbreviation datum-proof-fixed
+    (obtain df datum-fixed () (x-expanded)
+      (all-elim df E df1
+        (all-elim df1 nums df2
+          (imp-elim df2 (matches hN full) df3
+            (imp-elim df3 (matches source-x full) df4
+              (imp-elim df4 (reduce full plain) df5
+                (and-elim df5 (erased numbered)
+                  (reduce-hypothesis erased rw-erased full ()
+                    (reduce-hypothesis numbered rw-numbered full ()
+                      (obtain plain-keyword reserved-unabbreviated () (nums Reader.kwQuote)
+                        (hypothesis hW)
+                        (use reserved-quote () ())
+                        (reduce-hypothesis plain-keyword unabbr full ()
+                          datum-proof-value))))))))))))
+  (abbreviation datum-proof-member
+    (obtain c-member list-cases (Bit)
+      ((lib lab (Typing.memberOf (Typing.envMs E) type-form the-datum)))
+      (or-elim c-member (z-member u-member)
+        (reduce-hypothesis z-member member full (after-plain) (absurd hT full member after-plain))
+        (exists-elim u-member (b-member v-member)
+          (exists-elim v-member (s-member t-member)
+            (reduce-hypothesis t-member member full (after-plain) datum-proof-fixed))))))
+  (abbreviation datum-proof-plain
+    (obtain c-plain list-cases (Bit) ((lib lab (Typing.plainDatum E x-expanded)))
+      (or-elim c-plain (z-plain u-plain)
+        (reduce-hypothesis z-plain plain full (after-read) (absurd hT full plain after-read))
+        (exists-elim u-plain (b-plain v-plain)
+          (exists-elim v-plain (s-plain t-plain)
+            (reduce-hypothesis t-plain plain full (after-read) datum-proof-member))))))
+  (abbreviation datum-proof-read
+    (obtain c-read some-test-label () ((Reader.readDatum x-expanded))
+      (or-elim c-read (z-read o-read)
+        (reduce-hypothesis z-read read full (after-naming) (absurd hT full read after-naming))
+        (reduce-hypothesis o-read read full (after-naming) datum-proof-plain))))
+  (abbreviation datum-proof-naming
+    (obtain c-naming list-cases (Bit) ((lib lab (Typing.namesData E the-datatype type-form)))
+      (or-elim c-naming (z-naming u-naming)
+        (reduce-hypothesis z-naming naming full (after-type) (absurd hT full naming after-type))
+        (exists-elim u-naming (b-naming v-naming)
+          (exists-elim v-naming (s-naming t-naming)
+            (reduce-hypothesis t-naming naming full (after-type) datum-proof-read))))))
+  (abbreviation datum-proof-type
+    (obtain tf typed-fixed () (x-expanded)
+      (all-elim tf E tf1
+        (all-elim tf1 nums tf2
+          (imp-elim tf2 (matches source-x full) fixed-form
+            (reduce-hypothesis fixed-form rw-form full (after-expanded)
+              (obtain c-read-type some-test-label () ((Typing.readTy E type-form))
+                (or-elim c-read-type (z-read-type o-read-type)
+                  (reduce-hypothesis z-read-type read-type full (after-form)
+                    (absurd hT full read-type after-form))
+                  (reduce-hypothesis o-read-type read-type full (after-form)
+                    datum-proof-naming)))))))))
+  (abbreviation datum-proof-sources
+    (obtain operands source-list-tail ()
+      (nums-expansion datum-keyword (cons T dt-aliased (cons T x-expanded (nil T))))
+      (matches hS full after-expanded)
+      (obtain last-operand source-list-tail ()
+        (nums-expansion dt-aliased (cons T x-expanded (nil T)))
+        (hypothesis operands)
+        (obtain source-x source-list-head () (nums-expansion x-expanded (nil T))
+          (hypothesis last-operand)
+          datum-proof-type))))
+  (abbreviation datum-proof-expand
+    (obtain c-expanded-dt some-test-label () ((Datatype.expandExpr ds dt))
+      (or-elim c-expanded-dt (z-expanded-dt o-expanded-dt)
+        (reduce-hypothesis z-expanded-dt expanded-dt full () (absurd hX full expanded-dt))
+        (reduce-hypothesis o-expanded-dt expanded-dt full ()
+          (obtain c-expanded-x some-test-label () ((Datatype.expandExpr ds x))
+            (or-elim c-expanded-x (z-expanded-x o-expanded-x)
+              (reduce-hypothesis z-expanded-x expanded-x full (expanded-dt)
+                (absurd hX full expanded-x expanded-dt))
+              (reduce-hypothesis o-expanded-x expanded-x full (expanded-dt)
+                datum-proof-sources)))))))
+  (theorem datum-sound (internal () (forall ((dt T) (x T)) (typing-sound-at datum-form)))
+    (by
+      (with-rules (datum-rules)
+        (unfold-formula
+          (all-intro gt
+            (all-intro kc
+              (all-intro ds
+                (all-intro E
+                  (all-intro cx
+                    (all-intro tys
+                      (all-intro nums
+                        (all-intro names
+                          (all-intro env
+                            (all-intro R
+                              (assume hG
+                                (assume hE
+                                  (assume hN
+                                    (assume hD
+                                      (assume hS
+                                        (assume hX
+                                          (assume hT
+                                            (assume hK
+                                              (assume hC
+                                                (assume hW
+                                                  (assume hM
+                                                    (assume hR
+                                                      (assume hB
+                                                        datum-proof-expand))))))))))))))))))))))))))
+    (normal full tree-lemmas kept)))
