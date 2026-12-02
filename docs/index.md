@@ -4070,12 +4070,15 @@ import-direction rules above are enforced by
   where it is present, is a list or the checked node of a case analysis
   or of a structural recursion, and the soundness at an application
   gives the soundness at a list headed by an atom that no keyword names
-  and at a list headed by a list. Its successor,
-  `datatype-data.proofs.geb`, proves the development of
+  and at a list headed by a list. `datatype-data.proofs.geb` imports
+  the assembly document and proves the development of
   `DatatypeData.lean`: a value related at a datatype is related at the
   type of trees, and the soundness at a term gives the soundness at the
   representation of the term, which the erasure writes as the list of
-  the term alone.
+  the term alone. `datatype-folds.proofs.geb` also imports the assembly
+  document and derives soundness at the five fold and list constants of
+  `DatatypeFolds.lean` from their logical relations and soundness at an
+  application spine.
   `scripts/proofs.sh` proves and replays them all, and
   `slow-checks.yml` runs it. Statements over the datatype language's
   datatypes remain to be exposed.

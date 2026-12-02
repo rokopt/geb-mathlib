@@ -487,8 +487,11 @@ them, `datatype-lam.proofs.geb` the soundness at an abstraction of
 `datatype-assembly.proofs.geb` the soundness at a list headed by an atom
 that no keyword names or by a list, of `DatatypeAssembly.lean`, and
 `datatype-data.proofs.geb` the soundness at the representation of a
-datatype's member, of `DatatypeData.lean`. Each further port goes in
-a document that imports its predecessor. The section on the atom gives what the first port
+datatype's member, of `DatatypeData.lean`. Like the representation
+document, `datatype-folds.proofs.geb` imports the assembly document. It
+proves the cases of `DatatypeFolds.lean` for `fold`, `para`, `iter`,
+`foldr` and `lcase`. Each further port goes in a document that imports
+the developments it uses. The section on the atom gives what the first port
 found of the proof runner's costs, a companion's default normal form and
 the preparation of a script's rules among them. For the bulk port,
 {ref "searches-remaining"}[The searches' remaining time] gives the cost
@@ -6827,7 +6830,10 @@ soundness at the lists headed by an atom that no keyword names and by a
 list, of `DatatypeAssembly.lean`, in `datatype-assembly.proofs.geb`,
 which imports that one, and the soundness at the representation of a
 datatype's member, of `DatatypeData.lean`, in
-`datatype-data.proofs.geb`, which imports that one in turn. The syntax of
+`datatype-data.proofs.geb`, which imports the assembly document.
+`datatype-folds.proofs.geb` also imports the assembly document and proves
+soundness at the fold constants of `DatatypeFolds.lean`, using soundness
+at an application spine for their further arguments. The syntax of
 statements and proof scripts
 is a step of the sequence ({ref "authoring-sequence"}[The sequence and its
 acceptance]). It adds no rule to the metalogic: a script is a program for
@@ -9603,14 +9609,21 @@ integrated in sequence.
   is a list or the checked node of a case analysis or of a structural
   recursion, and has its head's present where the head is a list; and,
   from the soundness at an application, the soundness at a list headed by
-  an atom that no keyword names and at a list headed by a list. Its
-  successor, `bootstrap/proofs/datatype-data.proofs.geb`, proves the
+  an atom that no keyword names and at a list headed by a list.
+  `bootstrap/proofs/datatype-data.proofs.geb` imports the assembly
+  document and proves the
   development `datatype-data` of `DatatypeData.lean`: a value related at
   a datatype is related at the type of trees; the reader resolves the
   list of a term alone, which the erasure writes for the term's
   representation, as the term, where no keyword of the reader names it;
   and the soundness at the term gives the soundness at the
-  representation. The deductions after the representations remain to be
+  representation.
+  `bootstrap/proofs/datatype-folds.proofs.geb` also imports the assembly
+  document and proves the `datatype-folds` development of
+  `DatatypeFolds.lean`. It relates the constants carrying the kernel
+  reader's annotations at the datatype checker's types and derives
+  soundness for any number of further arguments. The deduction at every
+  list in `DatatypeLists.lean` uses both developments and remains to be
   ported. Proof documents state
   theorems over the datatype language
   ({ref "typed-statements"}[Statements over the datatype language]), and
