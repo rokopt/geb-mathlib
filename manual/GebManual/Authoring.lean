@@ -1564,6 +1564,61 @@ for the typing's tests of keywords at the head of the application, have no
 use in the document. With the imported theorems cached, proving the document
 took 101 minutes and wrote a 24.3-megabyte certificate, whose replay took 59
 minutes; both ran beside other builds and checks on the same machine.
+`bootstrap/proofs/datatype-datum.proofs.geb` imports the representation
+document and proves the soundness at a datum, the developments
+`datatype-datum` and `datum-case` of
+`GebTests/Prototypes/FreeTopos/DatatypeDatum.lean`. The typing reads the
+form of the first operand as a type and gives that type where the form
+names it as a datatype, the reader reads the form of the second operand as
+a datum, the typing's test of a datum holds of that form and the datum read
+is a member of the datatype (`type-datum`); the erasure writes the quotation
+of the second operand's erasure (`erase-datum`). The reader therefore reads
+the datum the typing read where the typing's form, the erasure and the
+expansion of numeral abbreviations each fix the operand's expansion, which
+two inductions on trees prove. Each is a `tree-induction` whose script
+decides the node's label by `bits-cases` and introduces the formula's
+hypotheses after the split, so that the script at a label reads them at
+that label. The hypothesis the tactic gives at a node is the equation of the
+list of the formula's truths at the children with a list of truths, which a
+lemma converts to the formula at every child (`datum-fixed-collect`,
+`typed-fixed-collect`); the Lean development generates that lemma from the
+formula, and the two lemmas of the document share their script, an
+abbreviation, as those of the folds document do. `typed-fixed` is that the
+typing's form of a source form is the form. `datum-fixed` is that the
+erasure and the expansion of numeral abbreviations fix a source form at
+which the typing's test of a datum holds. At a list that test requires the
+test at the head to be the numeral 2, which it is only at an atom whose
+characters are a numeral's and whose name is none of the environment's
+numeral abbreviations. `datum-two-shape` states without a hypothesis that
+it is that numeral only at an atom, as the equation of the test of the
+numeral with a conditional on the test of the tree's label, proved by
+`tree-cases` and `bits-cases`.
+No keyword of the erasure then names the head (`datum-head-unnamed`, by the
+assembly document's `numeral-unnamed`), and the erasure of the list is the
+list of its elements' erasures (`erase-datum-list`, by the stages
+document's `erase-app`).
+The relation at a datatype's type reads the type's name from the first
+component of its fold's value at the type's first child, so the document
+proves that the fold rebuilds the tree it reads (`related-first`). The
+statement names the fold's step, which the atom document's definition of the
+relation does not name apart from the relation, so the document repeats the
+step as an abbreviation (`relation-step`); the proof is by the uniqueness of
+the fold of trees (`tree-fold-uniqueness`), where the Lean development's is
+by induction on trees. `datum-related` is that a member's quotation is
+related at the datatype a form names. That the type has the label of a
+datatype's and the form that of an atom is stated without a hypothesis, as
+equations of conditionals on the typing's test of the naming
+(`names-data-type-label`, `names-data-form-label`), and `named-datatype`
+derives from that test the two labels and the equation of the type's name
+with the name of the atom's characters, by the soundness of the equality of
+trees. `datum-sound` is the soundness at a datum. Its script decides the
+tests of the typing's rule in the order of the Lean development's, with the
+reader's reading of a datum folded, as that development folds it: with the
+reading unfolded the script, checked apart from the document, did not end
+in 25 minutes, and with it folded it ends in under 5. With the imported
+theorems cached, proving the document took 116 minutes and wrote a
+25.6-megabyte certificate, whose replay took 64 minutes; both ran beside
+other builds and checks on the same machine.
 `bootstrap/proofs/datatype-folds.proofs.geb` imports the assembly
 document. Its theorems `fold-sound`, `para-sound`, `iter-sound`,
 `foldr-sound` and `lcase-sound` apply to a list with any number of

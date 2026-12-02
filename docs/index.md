@@ -4075,7 +4075,13 @@ import-direction rules above are enforced by
   `DatatypeData.lean`: a value related at a datatype is related at the
   type of trees, and the soundness at a term gives the soundness at the
   representation of the term, which the erasure writes as the list of
-  the term alone. `datatype-folds.proofs.geb` also imports the assembly
+  the term alone. `datatype-datum.proofs.geb` imports that document and
+  proves the developments of `DatatypeDatum.lean`: the typing's form of a
+  source form is the form, the erasure and the expansion of numeral
+  abbreviations fix a source form at which the typing's test of a datum
+  holds, a member's quotation is related at the datatype a form names,
+  and the soundness at a datum. `datatype-folds.proofs.geb` also imports
+  the assembly
   document and derives soundness at the five fold and list constants of
   `DatatypeFolds.lean` from their logical relations and soundness at an
   application spine.

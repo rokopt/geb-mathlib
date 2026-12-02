@@ -187,7 +187,9 @@ and proves the soundness at a list headed by an atom that no keyword
 names or by a list, of `DatatypeAssembly.lean`.
 `bootstrap/proofs/datatype-data.proofs.geb` imports that and proves the
 soundness at the representation of a datatype's member, of
-`DatatypeData.lean`. `bootstrap/proofs/datatype-folds.proofs.geb` also
+`DatatypeData.lean`. `bootstrap/proofs/datatype-datum.proofs.geb` imports
+that and proves the soundness at a datum, of `DatatypeDatum.lean`.
+`bootstrap/proofs/datatype-folds.proofs.geb` also
 imports the assembly document and proves soundness at lists headed by
 `fold`, `para`, `iter`, `foldr` or `lcase`, of `DatatypeFolds.lean`.
 The deduction at every list in `DatatypeLists.lean` uses both

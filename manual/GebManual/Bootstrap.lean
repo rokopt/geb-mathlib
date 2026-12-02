@@ -487,7 +487,9 @@ them, `datatype-lam.proofs.geb` the soundness at an abstraction of
 `datatype-assembly.proofs.geb` the soundness at a list headed by an atom
 that no keyword names or by a list, of `DatatypeAssembly.lean`, and
 `datatype-data.proofs.geb` the soundness at the representation of a
-datatype's member, of `DatatypeData.lean`. Like the representation
+datatype's member, of `DatatypeData.lean`. Its successor,
+`datatype-datum.proofs.geb`, proves the soundness at a datum, of
+`DatatypeDatum.lean`. Like the representation
 document, `datatype-folds.proofs.geb` imports the assembly document. It
 proves the cases of `DatatypeFolds.lean` for `fold`, `para`, `iter`,
 `foldr` and `lcase`. Each further port goes in a document that imports
@@ -6830,7 +6832,9 @@ soundness at the lists headed by an atom that no keyword names and by a
 list, of `DatatypeAssembly.lean`, in `datatype-assembly.proofs.geb`,
 which imports that one, and the soundness at the representation of a
 datatype's member, of `DatatypeData.lean`, in
-`datatype-data.proofs.geb`, which imports the assembly document.
+`datatype-data.proofs.geb`, which imports the assembly document. The
+soundness at a datum, of `DatatypeDatum.lean`, is stated and proved in
+`datatype-datum.proofs.geb`, which imports the representation document.
 `datatype-folds.proofs.geb` also imports the assembly document and proves
 soundness at the fold constants of `DatatypeFolds.lean`, using soundness
 at an application spine for their further arguments. The syntax of
@@ -9618,6 +9622,14 @@ integrated in sequence.
   representation, as the term, where no keyword of the reader names it;
   and the soundness at the term gives the soundness at the
   representation.
+  `bootstrap/proofs/datatype-datum.proofs.geb` imports that document and
+  proves the developments `datatype-datum` and `datum-case` of
+  `DatatypeDatum.lean`: the typing's form of a source form is the form;
+  the erasure and the expansion of numeral abbreviations fix a source
+  form at which the typing's test of a datum holds; the fold of the
+  relation at the datatype language's types rebuilds the type it reads,
+  so that a member's quotation is related at the datatype a form names;
+  and the soundness at a datum.
   `bootstrap/proofs/datatype-folds.proofs.geb` also imports the assembly
   document and proves the `datatype-folds` development of
   `DatatypeFolds.lean`. It relates the constants carrying the kernel
