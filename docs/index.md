@@ -4084,7 +4084,9 @@ import-direction rules above are enforced by
   the assembly
   document and derives soundness at the five fold and list constants of
   `DatatypeFolds.lean` from their logical relations and soundness at an
-  application spine.
+  application spine. `datatype-decode.proofs.geb` imports the representation
+  document and proves the decoding lemmas of `DatatypeDecode.lean`, including
+  convergence of the recognizer conditional and typing of its operands.
   `scripts/proofs.sh` proves and replays them all, and
   `slow-checks.yml` runs it. Statements over the datatype language's
   datatypes remain to be exposed.
