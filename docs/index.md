@@ -4093,6 +4093,10 @@ import-direction rules above are enforced by
   that at its elements, at their children and at the lists headed by
   `datum`, `decode`, `case` and `cata`, the label of the list's head and
   the keyword that names an atom decided.
+  `datatype-sound.proofs.geb` imports the list document. Its theorem
+  `every-tree-sound` proves soundness at every tree under the four keyword
+  hypotheses of `DatatypeSound.lean`, by induction on the tree with
+  soundness at its children in the induction motive.
   `datatype-decode.proofs.geb` imports the representation
   document and proves the decoding lemmas of `DatatypeDecode.lean`, including
   convergence of the recognizer conditional and typing of its operands.

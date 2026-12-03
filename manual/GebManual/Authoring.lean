@@ -1671,6 +1671,17 @@ it applies where none names the atom. With the imported theorems cached,
 proving the document took 117 minutes and wrote a 35.5-megabyte
 certificate, whose replay took 70 minutes; both ran beside other builds
 and checks on the same machine.
+`bootstrap/proofs/datatype-sound.proofs.geb` imports the list document.
+Its theorem `every-tree-sound` retains the four keyword hypotheses of
+`every-list-sound` and proves soundness at every tree. The motive of
+`tree-induction` is an implication. Under the keyword hypotheses, the
+node and each of its children satisfy `typing-sound-at`.
+`rose-hypothesis-all` reads the induction hypothesis as a predicate
+holding at every child. Under the same keyword hypotheses,
+`split-child-hypotheses` then gives soundness at every child and at
+each child's children. These are the two premises needed at a list node.
+At an atom the proof uses `atom-sound`. A node whose label denotes
+neither an atom nor a list expands to the default form, which has no type.
 `bootstrap/proofs/datatype-decode.proofs.geb` imports the representation document.
 Its stage equations describe how the compiler processes `(decode D t f c)`.
 The erasure binds the tree once and tests it with the recognizer for `D`.
