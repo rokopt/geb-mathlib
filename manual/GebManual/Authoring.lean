@@ -1628,6 +1628,49 @@ With its annotations present, the head evaluates to a constant carrying
 the kernel reader's annotations. The logical relation for that value
 uses the datatype checker's types. Soundness at an application spine
 then supplies soundness for the remaining arguments.
+`bootstrap/proofs/datatype-lists.proofs.geb` imports the representation
+and folds documents and proves the soundness at every list, the
+development `datatype-lists` of
+`GebTests/Prototypes/FreeTopos/DatatypeLists.lean`. For each keyword whose
+form a document before proves sound, it proves that the expansion of a
+list the keyword heads is that of an application (`expand-keyword-let`
+and the theorems so named of the other keywords), that the typing's form
+of the keyword's atom is the atom (`typing-form-let`), and that the typing
+gives no type to a list the keyword heads of fewer further elements than
+the form takes or of more (`type-let-short-0`, `type-let-long`). The
+typing's rule at a keyword compares the list's length, a successor of the
+number of elements written, with a numeral, which the inequalities of a
+bitstring's successors with the numerals decide; the document adds those
+with the numerals four and five (`succ-not-4`, `succ-not-5`) to those of
+`normalization-base.proofs.geb`. The scripts keep folded the functions that the typing's rules
+apply at the keywords' forms: with them unfolded, the scripts at a list of
+more elements than the binding's and the abstraction's forms take, each
+checked apart from the document, did not end in 13 minutes, and with them
+folded each ends in under one. The soundness at a list of such a number
+of elements holds of contradictory hypotheses (`let-short-0`, `let-long`),
+by a script that depends on the number of elements alone, which the
+document declares once as an abbreviation. The soundness at every list the
+keyword heads (`let-list-sound`) reverts the hypothesis of the further
+elements' soundness by `revert-cases` once for each element the form
+takes and once more, and applies the soundness at the form where the
+elements are as many as the form takes. The abstraction's keyword differs
+in its expansion alone, which writes an abstraction at the form's number
+of elements and an application at any other (`curried-lam-short-0`,
+`expand-lam-short-0`). `empty-list-sound` is the soundness at the empty
+list, which has no type, and `other-head-sound` that at a list whose
+head's label is neither an atom's nor a list's, at which the expansion
+writes the leaf 0. `atom-name-decided` states that a name does not name an
+atom or that the atom's characters are the name's children.
+`every-list-sound` is the soundness at every list, given that at its
+elements, at their children, and at the lists headed by `datum`, `decode`,
+`case` and `cata`, each of the last a hypothesis quantified over the
+further elements, which the script instantiates by `all-elim`. Its script
+decides the list empty or not, the label of the head, and at an atom each
+keyword in the order of the hypotheses of `atom-application-sound`, which
+it applies where none names the atom. With the imported theorems cached,
+proving the document took 117 minutes and wrote a 35.5-megabyte
+certificate, whose replay took 70 minutes; both ran beside other builds
+and checks on the same machine.
 `bootstrap/proofs/datatype-decode.proofs.geb` imports the representation document.
 Its stage equations describe how the compiler processes `(decode D t f c)`.
 The erasure binds the tree once and tests it with the recognizer for `D`.

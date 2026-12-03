@@ -4084,7 +4084,16 @@ import-direction rules above are enforced by
   the assembly
   document and derives soundness at the five fold and list constants of
   `DatatypeFolds.lean` from their logical relations and soundness at an
-  application spine. `datatype-decode.proofs.geb` imports the representation
+  application spine. `datatype-lists.proofs.geb` imports the
+  representation and folds documents and proves the development of
+  `DatatypeLists.lean`: the typing gives no type to a list headed by a
+  keyword whose further elements are fewer or more than the keyword's
+  form takes, so that the soundness at such a list holds of
+  contradictory hypotheses, and the soundness at every list follows from
+  that at its elements, at their children and at the lists headed by
+  `datum`, `decode`, `case` and `cata`, the label of the list's head and
+  the keyword that names an atom decided.
+  `datatype-decode.proofs.geb` imports the representation
   document and proves the decoding lemmas of `DatatypeDecode.lean`, including
   convergence of the recognizer conditional and typing of its operands.
   `decode-case.proofs.geb` imports the decoding and datum documents and

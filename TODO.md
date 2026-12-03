@@ -192,8 +192,10 @@ that and proves the soundness at a datum, of `DatatypeDatum.lean`.
 `bootstrap/proofs/datatype-folds.proofs.geb` also
 imports the assembly document and proves soundness at lists headed by
 `fold`, `para`, `iter`, `foldr` or `lcase`, of `DatatypeFolds.lean`.
-The deduction at every list in `DatatypeLists.lean` uses both
-developments and remains to be ported.
+`bootstrap/proofs/datatype-lists.proofs.geb` imports the representation
+and folds documents and proves the soundness at every list, of
+`DatatypeLists.lean`, given that at its elements and at the lists headed
+by `datum`, `decode`, `case` and `cata`.
 `bootstrap/proofs/datatype-decode.proofs.geb` imports the representation
 document and proves the `datatype-decode` lemmas of `DatatypeDecode.lean`.
 `bootstrap/proofs/decode-case.proofs.geb` imports the decoding and datum
