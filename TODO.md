@@ -204,6 +204,10 @@ document and proves the `datatype-decode` lemmas of `DatatypeDecode.lean`.
 `bootstrap/proofs/decode-case.proofs.geb` imports the decoding and datum
 documents. Its theorem `decode-sound` gives soundness at `(decode D t f c)`
 from soundness at `t`, `f` and `c`.
+`bootstrap/proofs/datatype-case.proofs.geb` imports that document and the
+folds document and proves the soundness of the walk of a clause's fields
+in a case analysis, of `DatatypeCase.lean`, given that of the clause's
+body.
 The Bootstrap chapter's authoring table states what of the proof syntax,
 holes and editor acceptance remains.
 

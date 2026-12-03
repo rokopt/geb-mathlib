@@ -1698,6 +1698,82 @@ are read with `%e` bound to its value, while the recognizer still resolves to
 its global definition. The datum document's `datum-related` supplies the
 member's quotation at `D`. Applying `let-converges` to `t` and the conditional
 body gives convergence of the whole erasure.
+`bootstrap/proofs/datatype-case.proofs.geb` imports that document and the
+folds document and proves the soundness of the walk of a clause's fields in
+a case analysis, the development `datatype-case` of
+`GebTests/Prototypes/FreeTopos/DatatypeCase.lean`. Of a marker's
+constructors it proves that the typing's test of a constructor fails at a
+label that is not the constructor's (`constructor-test-label`), that the
+constructor a clause names passes its test where some constructor of its
+label does (`selected-constructor`), and that the labels of clauses that
+cover the constructors include each constructor's (`label-covered`), each
+by induction on the constructors. The erasure writes a binding as the
+application of an abstraction to the bound term: `binding-converges` is the
+binding's convergence from the bound term's and the body's, and
+`typed-binding` the kernel's typing of both from the binding's. The typing's
+walk of a clause's variables, the constructor's test of a tree's children
+and the erasure's bindings of the variables are right folds in the
+compiler's sources. The document declares each as a definition
+(`fields-typing`, `fields-test`, `fields-bindings`), which normalization
+equates with the compiler's function at a clause's parts
+(`case-fields-typing`, `constructor-fields-test`, `bindings-of-fields`), so
+that the induction is stated at the variables remaining. Its script takes a
+step of a fold by the fold's equations at the empty list and at a
+construction (`fields-typing-nil`, `fields-typing-cons` and the theorems so
+named of the other two), and keeps the folds of the lists remaining folded.
+With the definitions unfolded, the equation of the expansion of the numeral
+abbreviations at the bindings remaining, a rule of the script's reductions,
+has the bindings' fold on its left side, and the script at a variable
+before others, checked apart from the document, did not end in 11 minutes.
+The script keeps folded, besides, the builders the erasure writes the
+bindings with: `Datatype.sLet`, `Datatype.sHeadOf` and `Datatype.sTailOf`,
+which the Lean development keeps folded, and `Datatype.sList` and the atoms
+`Datatype.aT` and `Datatype.aC`. With them unfolded, that equation and the
+equation of the bindings' resolution hold the bindings as trees of numerals,
+and the script at an ignored variable did not end in 14 minutes; with them
+folded it ends in one. The companion of a lemma whose normal form unfolds a
+builder (`read-list-type`) then rewrites no term of the script's reductions,
+and the script takes the lemma's instance as a hypothesis. The typing's step
+and the test's step read the field types and the memberships remaining by
+the case analysis of a list, whose fold at a construction holds the list
+rebuilt: `rebuild-lcase`, at the types of the two steps, is a rule of the
+script. The erasure holds the children remaining under a name of the
+implementation's, and binds a variable to their head and that name to their
+tail. For each binding it writes, of a variable and
+the children, of the children alone where the variable is ignored, and of
+the variable of the further children, the document proves the expansion of
+the numeral abbreviations (`nums-field-step`), the reader's resolution
+(`field-step-resolved`) and the convergence (`field-binding-converges`),
+with the theorems so named of the other two, and of the first the kernel's
+typing of the body under the two entries (`field-binding-typed`). The
+expansion fixes each atom the bindings write: the atom is
+excluded from the abbreviated names (`let-excluded` and the theorems so
+named of the other atoms), and so unabbreviated where no numeral
+abbreviation names a keyword (`excluded-unabbreviated`). The Lean
+development refutes a variable named as the children by the typing's
+admission of a binder's name, and a variable whose abbreviation is so named
+by the kernel's typing. The document refutes both by the kernel's typing:
+under such a variable the tail's term resolves at the variable, of the type
+of trees (`resolve-tail-shadowed`), the kernel gives the tail of a list at a
+tree no type (`tail-of-tree-untyped`), and the bindings are not both
+resolved and typed (`field-step-shadowed`). A convergence's value is stated
+by a predicate, the equality with a term, and `(reduce full)` does not prove
+the predicate's instance at that term, a formula and not an equation of the
+statement; the document proves the equality of a tree with itself once
+(`value-itself`), and the scripts match it. `fields-walk-sound` is the
+soundness of the walk, by induction on the fixed fields' variables: where
+the typing's walk gives a type, the constructor's test holds of the
+children's memberships, the reader resolves the bindings and the kernel
+types their resolution, the bindings converge to a value related at the
+walk's type, given the soundness of the clause's body at every context. Its
+script decides the typing's tests in the order the walk makes them and
+applies the induction hypothesis under the entries the bindings add, the
+head child's quotation related at the field's type (`field-related`) and
+the list value of the children's quotations at the lists of trees
+(`children-related`). With the imported theorems cached, proving the
+document took 104 minutes and wrote a 43.9-megabyte certificate, whose
+replay took 66 minutes; both ran beside other builds and checks on the same
+machine.
 
 # The cache of a development
 %%%
