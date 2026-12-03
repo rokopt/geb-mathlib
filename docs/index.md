@@ -4087,6 +4087,9 @@ import-direction rules above are enforced by
   application spine. `datatype-decode.proofs.geb` imports the representation
   document and proves the decoding lemmas of `DatatypeDecode.lean`, including
   convergence of the recognizer conditional and typing of its operands.
+  `decode-case.proofs.geb` imports the decoding and datum documents and
+  proves soundness at `(decode D t f c)` from soundness at its tree,
+  function and default.
   `scripts/proofs.sh` proves and replays them all, and
   `slow-checks.yml` runs it. Statements over the datatype language's
   datatypes remain to be exposed.
