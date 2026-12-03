@@ -1,0 +1,2076 @@
+; The soundness of the datatype language's typing at every list, given that at its elements: the
+; development datatype-lists of GebTests/Prototypes/FreeTopos/DatatypeLists.lean. A list headed by a
+; keyword whose form a document before proves sound is sound at every number of further elements: at
+; the number the form takes by that document's theorem, and at any other because its hypotheses are
+; contradictory, the typing giving the list's expansion no type. The lists headed by the keywords of
+; the kernel's constants are sound by the folds document. Every list is then sound, given the
+; soundness at its elements and at their children, and at the lists headed by the keywords that
+; later developments prove sound, those of a datum, of a decoding, of a case analysis and of a
+; structural recursion. The empty list has no type. A list headed by an atom is headed by the
+; keyword that names the atom or, where none names it, is an application. A list headed by a list is
+; an application. At a head of any other label the expansion writes the leaf 0, which has no type.
+
+(proofs 8 (program datatype-soundness) (import datatype-data.proofs.geb)
+  (import datatype-folds.proofs.geb)
+  ; The types of lists of trees, of the typing's environments as the kernel reads them, and of the
+  ; typing's results and suspended results at a form; the numerals of the labels of a name, of an
+  ; atom and of a list, and the numerals four and five; and the rules of the bitstrings' successor.
+  (abbreviation Ts (List T))
+  (abbreviation Env (Prod Ts (Prod Ts (Prod Ts (Prod Ts (Prod Ts Ts))))))
+  (abbreviation Syn (Arrow Ts T))
+  (abbreviation TyResult (Prod T Syn))
+  (abbreviation TySusp (Arrow Unit TyResult))
+  (abbreviation n0 (lib bnil))
+  (abbreviation n1 (lib b0 (lib bnil)))
+  (abbreviation n2 (lib b1 (lib bnil)))
+  (abbreviation n4 (lib b1 (lib b0 (lib bnil))))
+  (abbreviation n5 (lib b0 (lib b1 (lib bnil))))
+  (abbreviation Ord (Sum Unit Bit))
+  (abbreviation rebuild-rules rebuild-succ-normal rebuild-add-normal rebuild-succ rebuild-pred
+    (rebuild-lcase Bit Ord)
+    (rebuild-lcase Bit Bits))
+  ; The expansion's collection of optional forms; the definitions the reductions keep folded (kept),
+  ; the stages' functions and their helpers; those kept where the trees of keywords are computed
+  ; (compute-trees), where a stage's step at a list is computed (kept-typing, expand-rules), and
+  ; where the test that a name names an atom is computed (kept-equal); the lemmas of trees; the
+  ; functions of the typing's rules at the keywords' forms (branches), folded where the typing's
+  ; tests of a list's length are computed; and the lemmas those tests reduce by (arity-rules).
+  (abbreviation stage-values "(Option.allJust Typing.Tx)")
+  (abbreviation kept
+    (folded (lib equal) Check.typeIn Check.checkNode Eval.evStep Eval.apStep Eval.next
+      Reader.resolveAtom
+      Reader.resolveList
+      Typing.synAtom
+      Typing.synList
+      Datatype.expandCase
+      Datatype.expandCata
+      Datatype.expandExpr
+      Typing.synCase
+      Typing.synCata
+      Typing.synIn
+      Datatype.eraseCase
+      Datatype.eraseCata
+      Datatype.eraseExpr
+      Reader.expandNums
+      Reader.resolve
+      Reader.lookupAbbrev
+      Reader.indexOf
+      Reader.numeral
+      Typing.lookupName
+      Typing.hasName
+      srcForm
+      charsFixed
+      Typing.keywordTx
+      Typing.boundNames
+      Reader.primNames
+      Reader.reservedNames
+      Typing.memberOf
+      Typing.nameOk
+      "(Option.allJust Typing.Tx)"
+      Datatype.curried
+      Reader.readDatum
+      Reader.readType
+      Typing.readTy
+      Eval.listOf))
+  (abbreviation tree-rules lambek unfold-rebuild map-id kept)
+  (abbreviation compute-trees lambek unfold-rebuild map-id
+    (folded Check.typeIn Check.checkNode Eval.evStep Eval.apStep Eval.next Reader.resolveAtom
+      Reader.resolveList
+      Typing.synAtom
+      Typing.synList
+      Datatype.expandCase
+      Datatype.expandCata
+      Datatype.expandExpr
+      Typing.synCase
+      Typing.synCata
+      Typing.synIn
+      Datatype.eraseCase
+      Datatype.eraseCata
+      Datatype.eraseExpr
+      Reader.expandNums
+      Reader.resolve
+      Reader.lookupAbbrev
+      Reader.indexOf
+      Reader.numeral
+      Typing.lookupName
+      Typing.hasName
+      srcForm
+      charsFixed
+      Typing.keywordTx
+      Typing.boundNames
+      Reader.primNames
+      Reader.reservedNames
+      Typing.memberOf
+      Typing.nameOk))
+  (abbreviation kept-core (lib equal) Check.typeIn Check.checkNode Eval.evStep Eval.apStep Eval.next
+    Reader.resolveAtom
+    Typing.synAtom
+    Datatype.expandCase
+    Datatype.expandCata
+    Typing.synCase
+    Typing.synCata
+    Reader.lookupAbbrev
+    Reader.indexOf
+    Reader.numeral
+    Typing.lookupName
+    Typing.hasName
+    srcForm
+    charsFixed
+    Typing.boundNames
+    Reader.primNames
+    Reader.reservedNames
+    Typing.memberOf
+    Typing.nameOk
+    "(Option.allJust Typing.Tx)"
+    Datatype.curried
+    Reader.readDatum
+    Reader.readType
+    Typing.readTy
+    Eval.listOf
+    Reader.named
+    Datatype.eraseCase
+    Datatype.eraseCata)
+  (abbreviation kept-lists kept-core Reader.resolveList Typing.synList Typing.keywordTx)
+  (abbreviation stage-functions Datatype.expandExpr Datatype.eraseExpr Typing.synIn
+    Reader.expandNums
+    Reader.resolve)
+  (abbreviation tree-lemmas lambek unfold-rebuild map-id)
+  (abbreviation kept-typing
+    (folded kept-lists stage-functions Typing.srForms Typing.srFrom Typing.applyTy))
+  (abbreviation name-tests Check.typeIn Check.checkNode Eval.evStep Eval.apStep Eval.next
+    Reader.resolveAtom
+    Reader.resolveList
+    Datatype.expandCase
+    Datatype.expandCata
+    Datatype.expandExpr
+    Typing.synCase
+    Typing.synCata
+    Typing.synIn
+    Datatype.eraseCase
+    Datatype.eraseCata
+    Datatype.eraseExpr
+    Reader.expandNums
+    Reader.resolve
+    Reader.lookupAbbrev
+    Reader.indexOf
+    Reader.numeral
+    Typing.lookupName
+    Typing.hasName
+    srcForm
+    charsFixed
+    Typing.boundNames
+    Reader.primNames
+    Reader.reservedNames
+    Typing.memberOf
+    Typing.nameOk)
+  (abbreviation kept-equal
+    (folded (lib equal) name-tests Typing.synList Typing.synAtom Typing.keywordTx))
+  (abbreviation expand-rules (para-first (Arrow Unit (Prod T (Arrow Ts T))))
+    (para-children-first (Arrow Unit (Prod T (Arrow Ts T))))
+    lambek
+    unfold-rebuild
+    map-id
+    (folded Check.typeIn Check.checkNode Eval.evStep Eval.apStep Eval.next Reader.resolveAtom
+      Reader.resolveList
+      Typing.synAtom
+      Typing.synList
+      Datatype.expandCase
+      Datatype.expandCata
+      Typing.synCase
+      Typing.synCata
+      Typing.synIn
+      Datatype.eraseCase
+      Datatype.eraseCata
+      Datatype.eraseExpr
+      Reader.expandNums
+      Reader.resolve
+      Reader.lookupAbbrev
+      Reader.indexOf
+      Reader.numeral
+      Typing.lookupName
+      Typing.hasName
+      srcForm
+      charsFixed
+      Typing.keywordTx
+      Typing.boundNames
+      Reader.primNames
+      Reader.reservedNames
+      Typing.memberOf
+      Typing.nameOk
+      "(Option.allJust Typing.Tx)"
+      Datatype.curried))
+  (abbreviation branches Typing.bindersOf Typing.binderName Typing.atomName Typing.then1
+    Typing.both2
+    Typing.when
+    Typing.sameTy
+    Typing.srAt
+    Typing.srFrom
+    Typing.isData
+    Typing.namesData
+    Reader.indexOf)
+  (abbreviation arity-rules add-one-folded length-cons-nonzero succ-not-0 succ-not-1 succ-not-2
+    succ-not-3
+    succ-not-4
+    succ-not-5
+    walk-head
+    walk-tail)
+  ; The soundness at a form and at each child of a form, as predicates; the expansions of the
+  ; further elements args of a list, the forms collected from them, and the soundness at each; the
+  ; proof that none of the expansion's keywords names a keyword's atom, by computation; an atom of
+  ; characters cs and a node of label l and children cs.
+  (abbreviation soundness (lam ((v T)) (typing-sound-at v)))
+  (abbreviation children-soundness (lam ((x T)) (all-of soundness (lib children x))))
+  (abbreviation expansions (list-rec (nil T) (c r) (cons T (Datatype.expandExpr ds c) r) args))
+  (abbreviation expanded-arguments (snd (stage-values expansions)))
+  (abbreviation sound-arguments (all-of soundness args))
+  (abbreviation decide-keyword
+    (with-rules (compute-trees) (reduce-hypotheses full (named) (reduce full named))))
+  (abbreviation the-atom (node Bits (pair n1 cs)))
+  (abbreviation the-head (node Bits (pair l cs)))
+  ; The atoms of the keywords.
+  (abbreviation let-keyword (node Bits (pair n1 (lib children Reader.kwLet))))
+  (abbreviation quote-keyword (node Bits (pair n1 (lib children Reader.kwQuote))))
+  (abbreviation nil-keyword (node Bits (pair n1 (lib children Reader.kwNil))))
+  (abbreviation if-keyword (node Bits (pair n1 (lib children Reader.kwIf))))
+  (abbreviation cons-keyword (node Bits (pair n1 (lib children Reader.kwCons))))
+  (abbreviation fst-keyword (node Bits (pair n1 (lib children Reader.kwFst))))
+  (abbreviation snd-keyword (node Bits (pair n1 (lib children Reader.kwSnd))))
+  (abbreviation pair-keyword (node Bits (pair n1 (lib children Reader.kwPair))))
+  (abbreviation lam-keyword (node Bits (pair n1 (lib children Reader.kwLam))))
+  (abbreviation rep-keyword (node Bits (pair n1 (lib children Typing.kwRep))))
+  (abbreviation datum-keyword (node Bits (pair n1 (lib children Typing.kwDatum))))
+  (abbreviation decode-keyword (node Bits (pair n1 (lib children Typing.kwDecode))))
+  (abbreviation case-keyword (node Bits (pair n1 (lib children Datatype.kwCase))))
+  (abbreviation cata-keyword (node Bits (pair n1 (lib children Datatype.kwCata))))
+  ; The successors of a bitstring differ from the numerals four and five, as from the numerals below
+  ; them: by the case analysis of the bitstring and of its first bit, with the inequalities before.
+  ; The typing compares the length of a list of more elements than a form takes with the numeral of
+  ; the form's length.
+  (theorem succ-not-4
+    (internal ()
+      (forall ((x Bits))
+        (equal (lib eqB (lib succ (lib succ (lib succ (lib succ (lib succ x))))) n4) (lib bnil))))
+    (by
+      (cases x (b bs) (reduce full succ-not-0 succ-not-1 succ-not-2 succ-not-3 rebuild-rules)
+        (sum-cases b (u) (reduce full succ-not-0 succ-not-1 succ-not-2 succ-not-3 rebuild-rules)
+          (reduce full succ-not-0 succ-not-1 succ-not-2 succ-not-3 rebuild-rules))))
+    (normal full (folded (lib equal))))
+  (theorem succ-not-5
+    (internal ()
+      (forall ((x Bits))
+        (equal (lib eqB (lib succ (lib succ (lib succ (lib succ (lib succ (lib succ x)))))) n5)
+          (lib bnil))))
+    (by
+      (cases x (b bs)
+        (reduce full succ-not-0 succ-not-1 succ-not-2 succ-not-3 succ-not-4 rebuild-rules)
+        (sum-cases b (u)
+          (reduce full succ-not-0 succ-not-1 succ-not-2 succ-not-3 succ-not-4 rebuild-rules)
+          (reduce full succ-not-0 succ-not-1 succ-not-2 succ-not-3 succ-not-4 rebuild-rules))))
+    (normal full (folded (lib equal))))
+  ; The lists headed by a keyword whose form a document before proves sound, each keyword in turn.
+  ; The expansion of a list the keyword heads is the list of the keyword and the further elements'
+  ; expansions, where each is present: the expansion of an application whose head none of the
+  ; expansion's keywords names, which writes no abstraction (expand-keyword). The typing's form of
+  ; the keyword's atom is the atom (typing-form). The typing gives no type to a list the keyword
+  ; heads of fewer further elements than its form takes (short, with their number) or of more
+  ; (long): its rule at the keyword tests the list's length, a successor of the number of elements
+  ; written, and its rule at an application excludes a head that a keyword names. The soundness at
+  ; such a list holds, its hypotheses contradictory: an element's expansion is absent, and with it
+  ; the list's, or each is present and the list's expansion has no type. The soundness at every list
+  ; the keyword heads, given that at each further element (list-sound), is then the soundness at the
+  ; form where the further elements are as many as the form takes, the hypothesis split into the
+  ; elements' soundness, and one of those otherwise. The script that derives the contradiction is
+  ; that of every keyword at the same number of elements, and is named by that number: it introduces
+  ; the statement's quantifiers and hypotheses (refute), and decides each element's expansion
+  ; present and, where the list has further elements unnamed, the test of their expansions (decide).
+  ;
+  ; The keyword of bindings, whose form takes four further elements.
+  (theorem expand-keyword-let
+    (internal ()
+      (forall ((ds Ts) (args Ts))
+        (equal (Datatype.expandExpr ds (node Bits (pair n2 (cons T let-keyword args))))
+          (lib cond T (lib lab (fst (stage-values expansions)))
+            (Prelude.some (node Bits (pair n2 (cons T let-keyword expanded-arguments))))
+            Prelude.none))))
+    (by
+      (with-rules (expand-atom collect-cons curried-let tree-rules)
+        (obtain e expand-app () (ds let-keyword args)
+          (obtain named expand-head-named () (let-keyword Datatype.kwCase) decide-keyword)
+          (obtain named expand-head-named () (let-keyword Datatype.kwCata) decide-keyword)
+          (obtain named expand-head-named () (let-keyword Datatype.kwDecode) decide-keyword)
+          (obtain named expand-head-named () (let-keyword Datatype.kwDatum) decide-keyword)
+          (matches e full))))
+    (normal full tree-rules))
+  (theorem typing-form-let
+    (internal () (forall ((E Env)) (equal (fst (typing-result E let-keyword)) let-keyword)))
+    (by
+      (reduce full (unfold typing-result) (para-first TySusp) (para-children-first TySusp)
+        (para-children-forced TyResult)
+        walk-head
+        tree-rules))
+    (normal full tree-rules))
+  (theorem type-let-short-0
+    (internal ()
+      (forall ((E Env) (cx Ts))
+        (equal (Typing.synIn E cx (node Bits (pair n2 (cons T let-keyword (nil T)))))
+          Prelude.none)))
+    (by
+      (reduce full synthesis-list-app typing-form-let arity-rules tree-lemmas
+        (folded stage-functions Reader.resolveList Typing.readTy Typing.applyTy branches)))
+    (normal full kept-typing))
+  (abbreviation refute-typing
+    (unfold-formula
+      (all-intro gt
+        (all-intro kc
+          (all-intro ds
+            (all-intro E
+              (all-intro cx
+                (all-intro tys
+                  (all-intro nums
+                    (all-intro names
+                      (all-intro env
+                        (all-intro R
+                          (assume hG
+                            (assume hE
+                              (assume hN
+                                (assume hD
+                                  (assume hS
+                                    (assume hX
+                                      (assume hT
+                                        (assume hK
+                                          (assume hC
+                                            (assume hW
+                                              (assume hM
+                                                (assume hR
+                                                  (assume hB
+                                                    (absurd hT full))))))))))))))))))))))))))
+  (theorem let-short-0
+    (internal () (typing-sound-at (node Bits (pair n2 (cons T let-keyword (nil T))))))
+    (by
+      (with-rules
+        (expand-keyword-let type-let-short-0 collect-cons collect-empty walk-head tree-rules)
+        refute-typing))
+    (normal full tree-rules))
+  (theorem type-let-short-1
+    (internal ()
+      (forall ((E Env) (cx Ts) (a1 T))
+        (equal (Typing.synIn E cx (node Bits (pair n2 (cons T let-keyword (cons T a1 (nil T))))))
+          Prelude.none)))
+    (by
+      (reduce full synthesis-list-app typing-form-let arity-rules tree-lemmas
+        (folded stage-functions Reader.resolveList Typing.readTy Typing.applyTy branches)))
+    (normal full kept-typing))
+  (abbreviation decide-1-element
+    (obtain tested-a1 some-test-label () ((Datatype.expandExpr ds a1))
+      (or-elim tested-a1 (missing-a1 present-a1)
+        (reduce-hypothesis missing-a1 absent-a1 full () (absurd hX full absent-a1))
+        (reduce-hypothesis present-a1 found-a1 full () (absurd hT full found-a1)))))
+  (abbreviation refute-1-element
+    (unfold-formula
+      (all-intro gt
+        (all-intro kc
+          (all-intro ds
+            (all-intro E
+              (all-intro cx
+                (all-intro tys
+                  (all-intro nums
+                    (all-intro names
+                      (all-intro env
+                        (all-intro R
+                          (assume hG
+                            (assume hE
+                              (assume hN
+                                (assume hD
+                                  (assume hS
+                                    (assume hX
+                                      (assume hT
+                                        (assume hK
+                                          (assume hC
+                                            (assume hW
+                                              (assume hM
+                                                (assume hR
+                                                  (assume hB
+                                                    decide-1-element)))))))))))))))))))))))))
+  (theorem let-short-1
+    (internal ()
+      (forall ((a1 T))
+        (typing-sound-at (node Bits (pair n2 (cons T let-keyword (cons T a1 (nil T))))))))
+    (by
+      (with-rules
+        (expand-keyword-let type-let-short-1 collect-cons collect-empty walk-head tree-rules)
+        refute-1-element))
+    (normal full tree-rules))
+  (theorem type-let-short-2
+    (internal ()
+      (forall ((E Env) (cx Ts) (a1 T) (a2 T))
+        (equal
+          (Typing.synIn E cx
+            (node Bits (pair n2 (cons T let-keyword (cons T a1 (cons T a2 (nil T)))))))
+          Prelude.none)))
+    (by
+      (reduce full synthesis-list-app typing-form-let arity-rules tree-lemmas
+        (folded stage-functions Reader.resolveList Typing.readTy Typing.applyTy branches)))
+    (normal full kept-typing))
+  (abbreviation decide-2-elements
+    (obtain tested-a1 some-test-label () ((Datatype.expandExpr ds a1))
+      (or-elim tested-a1 (missing-a1 present-a1)
+        (reduce-hypothesis missing-a1 absent-a1 full () (absurd hX full absent-a1))
+        (reduce-hypothesis present-a1 found-a1 full ()
+          (obtain tested-a2 some-test-label () ((Datatype.expandExpr ds a2))
+            (or-elim tested-a2 (missing-a2 present-a2)
+              (reduce-hypothesis missing-a2 absent-a2 full () (absurd hX full absent-a2 found-a1))
+              (reduce-hypothesis present-a2 found-a2 full ()
+                (absurd hT full found-a2 found-a1))))))))
+  (abbreviation refute-2-elements
+    (unfold-formula
+      (all-intro gt
+        (all-intro kc
+          (all-intro ds
+            (all-intro E
+              (all-intro cx
+                (all-intro tys
+                  (all-intro nums
+                    (all-intro names
+                      (all-intro env
+                        (all-intro R
+                          (assume hG
+                            (assume hE
+                              (assume hN
+                                (assume hD
+                                  (assume hS
+                                    (assume hX
+                                      (assume hT
+                                        (assume hK
+                                          (assume hC
+                                            (assume hW
+                                              (assume hM
+                                                (assume hR
+                                                  (assume hB
+                                                    decide-2-elements)))))))))))))))))))))))))
+  (theorem let-short-2
+    (internal ()
+      (forall ((a1 T) (a2 T))
+        (typing-sound-at
+          (node Bits (pair n2 (cons T let-keyword (cons T a1 (cons T a2 (nil T)))))))))
+    (by
+      (with-rules
+        (expand-keyword-let type-let-short-2 collect-cons collect-empty walk-head tree-rules)
+        refute-2-elements))
+    (normal full tree-rules))
+  (theorem type-let-short-3
+    (internal ()
+      (forall ((E Env) (cx Ts) (a1 T) (a2 T) (a3 T))
+        (equal
+          (Typing.synIn E cx
+            (node Bits (pair n2 (cons T let-keyword (cons T a1 (cons T a2 (cons T a3 (nil T))))))))
+          Prelude.none)))
+    (by
+      (reduce full synthesis-list-app typing-form-let arity-rules tree-lemmas
+        (folded stage-functions Reader.resolveList Typing.readTy Typing.applyTy branches)))
+    (normal full kept-typing))
+  (abbreviation decide-3-elements
+    (obtain tested-a1 some-test-label () ((Datatype.expandExpr ds a1))
+      (or-elim tested-a1 (missing-a1 present-a1)
+        (reduce-hypothesis missing-a1 absent-a1 full () (absurd hX full absent-a1))
+        (reduce-hypothesis present-a1 found-a1 full ()
+          (obtain tested-a2 some-test-label () ((Datatype.expandExpr ds a2))
+            (or-elim tested-a2 (missing-a2 present-a2)
+              (reduce-hypothesis missing-a2 absent-a2 full () (absurd hX full absent-a2 found-a1))
+              (reduce-hypothesis present-a2 found-a2 full ()
+                (obtain tested-a3 some-test-label () ((Datatype.expandExpr ds a3))
+                  (or-elim tested-a3 (missing-a3 present-a3)
+                    (reduce-hypothesis missing-a3 absent-a3 full ()
+                      (absurd hX full absent-a3 found-a2 found-a1))
+                    (reduce-hypothesis present-a3 found-a3 full ()
+                      (absurd hT full found-a3 found-a2 found-a1)))))))))))
+  (abbreviation refute-3-elements
+    (unfold-formula
+      (all-intro gt
+        (all-intro kc
+          (all-intro ds
+            (all-intro E
+              (all-intro cx
+                (all-intro tys
+                  (all-intro nums
+                    (all-intro names
+                      (all-intro env
+                        (all-intro R
+                          (assume hG
+                            (assume hE
+                              (assume hN
+                                (assume hD
+                                  (assume hS
+                                    (assume hX
+                                      (assume hT
+                                        (assume hK
+                                          (assume hC
+                                            (assume hW
+                                              (assume hM
+                                                (assume hR
+                                                  (assume hB
+                                                    decide-3-elements)))))))))))))))))))))))))
+  (theorem let-short-3
+    (internal ()
+      (forall ((a1 T) (a2 T) (a3 T))
+        (typing-sound-at
+          (node Bits (pair n2 (cons T let-keyword (cons T a1 (cons T a2 (cons T a3 (nil T))))))))))
+    (by
+      (with-rules
+        (expand-keyword-let type-let-short-3 collect-cons collect-empty walk-head tree-rules)
+        refute-3-elements))
+    (normal full tree-rules))
+  (theorem type-let-long
+    (internal ()
+      (forall ((E Env) (cx Ts) (a1 T) (a2 T) (a3 T) (a4 T) (a5 T) (rest Ts))
+        (equal
+          (Typing.synIn E cx
+            (node Bits
+              (pair n2
+                (cons T let-keyword
+                  (cons T a1 (cons T a2 (cons T a3 (cons T a4 (cons T a5 rest)))))))))
+          Prelude.none)))
+    (by
+      (reduce full synthesis-list-app typing-form-let arity-rules tree-lemmas
+        (folded stage-functions Reader.resolveList Typing.readTy Typing.applyTy branches)))
+    (normal full kept-typing))
+  (abbreviation decide-5-and-more
+    (obtain tested-a1 some-test-label () ((Datatype.expandExpr ds a1))
+      (or-elim tested-a1 (missing-a1 present-a1)
+        (reduce-hypothesis missing-a1 absent-a1 full () (absurd hX full absent-a1))
+        (reduce-hypothesis present-a1 found-a1 full ()
+          (obtain tested-a2 some-test-label () ((Datatype.expandExpr ds a2))
+            (or-elim tested-a2 (missing-a2 present-a2)
+              (reduce-hypothesis missing-a2 absent-a2 full () (absurd hX full absent-a2 found-a1))
+              (reduce-hypothesis present-a2 found-a2 full ()
+                (obtain tested-a3 some-test-label () ((Datatype.expandExpr ds a3))
+                  (or-elim tested-a3 (missing-a3 present-a3)
+                    (reduce-hypothesis missing-a3 absent-a3 full ()
+                      (absurd hX full absent-a3 found-a2 found-a1))
+                    (reduce-hypothesis present-a3 found-a3 full ()
+                      (obtain tested-a4 some-test-label () ((Datatype.expandExpr ds a4))
+                        (or-elim tested-a4 (missing-a4 present-a4)
+                          (reduce-hypothesis missing-a4 absent-a4 full ()
+                            (absurd hX full absent-a4 found-a3 found-a2 found-a1))
+                          (reduce-hypothesis present-a4 found-a4 full ()
+                            (obtain tested-a5 some-test-label () ((Datatype.expandExpr ds a5))
+                              (or-elim tested-a5 (missing-a5 present-a5)
+                                (reduce-hypothesis missing-a5 absent-a5 full ()
+                                  (absurd hX full absent-a5 found-a4 found-a3 found-a2 found-a1))
+                                (reduce-hypothesis present-a5 found-a5 full ()
+                                  (obtain c-more list-cases (Bit)
+                                    ((lib lab
+                                       (fst
+                                         (stage-values
+                                           (list-rec (nil T) (c r)
+                                             (cons T (Datatype.expandExpr ds c) r)
+                                             rest)))))
+                                    (or-elim c-more (z-more u-more)
+                                      (reduce-hypothesis z-more more full ()
+                                        (absurd hX full more found-a5 found-a4 found-a3 found-a2
+                                          found-a1))
+                                      (exists-elim u-more (b-more v-more)
+                                        (exists-elim v-more (s-more t-more)
+                                          (reduce-hypothesis t-more more full ()
+                                            (absurd hT full more found-a5 found-a4 found-a3 found-a2
+                                              found-a1))))))))))))))))))))))
+  (abbreviation refute-5-and-more
+    (unfold-formula
+      (all-intro gt
+        (all-intro kc
+          (all-intro ds
+            (all-intro E
+              (all-intro cx
+                (all-intro tys
+                  (all-intro nums
+                    (all-intro names
+                      (all-intro env
+                        (all-intro R
+                          (assume hG
+                            (assume hE
+                              (assume hN
+                                (assume hD
+                                  (assume hS
+                                    (assume hX
+                                      (assume hT
+                                        (assume hK
+                                          (assume hC
+                                            (assume hW
+                                              (assume hM
+                                                (assume hR
+                                                  (assume hB
+                                                    decide-5-and-more)))))))))))))))))))))))))
+  (theorem let-long
+    (internal ()
+      (forall ((a1 T) (a2 T) (a3 T) (a4 T) (a5 T) (rest Ts))
+        (typing-sound-at
+          (node Bits
+            (pair n2
+              (cons T let-keyword
+                (cons T a1 (cons T a2 (cons T a3 (cons T a4 (cons T a5 rest)))))))))))
+    (by
+      (with-rules (expand-keyword-let type-let-long collect-cons collect-empty walk-head tree-rules)
+        refute-5-and-more))
+    (normal full tree-rules))
+  (theorem let-list-sound
+    (internal ()
+      (forall ((args Ts))
+        (assuming (sound sound-arguments)
+          (typing-sound-at (node Bits (pair n2 (cons T let-keyword args)))))))
+    (by
+      (revert-cases sound args (a1 xs) (use let-short-0 () ())
+        (revert-cases sound xs (a2 ys) (use let-short-1 () (a1))
+          (revert-cases sound ys (a3 zs) (use let-short-2 () (a1 a2))
+            (revert-cases sound zs (a4 ws) (use let-short-3 () (a1 a2 a3))
+              (revert-cases sound ws (a5 vs)
+                (reduce-hypothesis sound all-split full ((unfold all-of) tree-rules)
+                  (and-elim all-split (sound-a1 rest-1)
+                    (and-elim rest-1 (sound-a2 rest-2)
+                      (and-elim rest-2 (sound-a3 rest-3)
+                        (and-elim rest-3 (sound-a4 sound-rest)
+                          (use let-sound () (a1 a2 a3 a4) (hypothesis sound-a3)
+                            (hypothesis sound-a4)))))))
+                (use let-long () (a1 a2 a3 a4 a5 vs))))))))
+    (normal full tree-rules))
+  ; The keyword of quotations, whose form takes one further element.
+  (theorem expand-keyword-quote
+    (internal ()
+      (forall ((ds Ts) (args Ts))
+        (equal (Datatype.expandExpr ds (node Bits (pair n2 (cons T quote-keyword args))))
+          (lib cond T (lib lab (fst (stage-values expansions)))
+            (Prelude.some (node Bits (pair n2 (cons T quote-keyword expanded-arguments))))
+            Prelude.none))))
+    (by
+      (with-rules (expand-atom collect-cons curried-quote tree-rules)
+        (obtain e expand-app () (ds quote-keyword args)
+          (obtain named expand-head-named () (quote-keyword Datatype.kwCase) decide-keyword)
+          (obtain named expand-head-named () (quote-keyword Datatype.kwCata) decide-keyword)
+          (obtain named expand-head-named () (quote-keyword Datatype.kwDecode) decide-keyword)
+          (obtain named expand-head-named () (quote-keyword Datatype.kwDatum) decide-keyword)
+          (matches e full))))
+    (normal full tree-rules))
+  (theorem typing-form-quote
+    (internal () (forall ((E Env)) (equal (fst (typing-result E quote-keyword)) quote-keyword)))
+    (by
+      (reduce full (unfold typing-result) (para-first TySusp) (para-children-first TySusp)
+        (para-children-forced TyResult)
+        walk-head
+        tree-rules))
+    (normal full tree-rules))
+  (theorem type-quote-short-0
+    (internal ()
+      (forall ((E Env) (cx Ts))
+        (equal (Typing.synIn E cx (node Bits (pair n2 (cons T quote-keyword (nil T)))))
+          Prelude.none)))
+    (by
+      (reduce full synthesis-list-app typing-form-quote arity-rules tree-lemmas
+        (folded stage-functions Reader.resolveList Typing.readTy Typing.applyTy branches)))
+    (normal full kept-typing))
+  (theorem quote-short-0
+    (internal () (typing-sound-at (node Bits (pair n2 (cons T quote-keyword (nil T))))))
+    (by
+      (with-rules
+        (expand-keyword-quote type-quote-short-0 collect-cons collect-empty walk-head tree-rules)
+        refute-typing))
+    (normal full tree-rules))
+  (theorem type-quote-long
+    (internal ()
+      (forall ((E Env) (cx Ts) (a1 T) (a2 T) (rest Ts))
+        (equal
+          (Typing.synIn E cx
+            (node Bits (pair n2 (cons T quote-keyword (cons T a1 (cons T a2 rest))))))
+          Prelude.none)))
+    (by
+      (reduce full synthesis-list-app typing-form-quote arity-rules tree-lemmas
+        (folded stage-functions Reader.resolveList Typing.readTy Typing.applyTy branches)))
+    (normal full kept-typing))
+  (abbreviation decide-2-and-more
+    (obtain tested-a1 some-test-label () ((Datatype.expandExpr ds a1))
+      (or-elim tested-a1 (missing-a1 present-a1)
+        (reduce-hypothesis missing-a1 absent-a1 full () (absurd hX full absent-a1))
+        (reduce-hypothesis present-a1 found-a1 full ()
+          (obtain tested-a2 some-test-label () ((Datatype.expandExpr ds a2))
+            (or-elim tested-a2 (missing-a2 present-a2)
+              (reduce-hypothesis missing-a2 absent-a2 full () (absurd hX full absent-a2 found-a1))
+              (reduce-hypothesis present-a2 found-a2 full ()
+                (obtain c-more list-cases (Bit)
+                  ((lib lab
+                     (fst
+                       (stage-values
+                         (list-rec (nil T) (c r) (cons T (Datatype.expandExpr ds c) r) rest)))))
+                  (or-elim c-more (z-more u-more)
+                    (reduce-hypothesis z-more more full () (absurd hX full more found-a2 found-a1))
+                    (exists-elim u-more (b-more v-more)
+                      (exists-elim v-more (s-more t-more)
+                        (reduce-hypothesis t-more more full ()
+                          (absurd hT full more found-a2 found-a1)))))))))))))
+  (abbreviation refute-2-and-more
+    (unfold-formula
+      (all-intro gt
+        (all-intro kc
+          (all-intro ds
+            (all-intro E
+              (all-intro cx
+                (all-intro tys
+                  (all-intro nums
+                    (all-intro names
+                      (all-intro env
+                        (all-intro R
+                          (assume hG
+                            (assume hE
+                              (assume hN
+                                (assume hD
+                                  (assume hS
+                                    (assume hX
+                                      (assume hT
+                                        (assume hK
+                                          (assume hC
+                                            (assume hW
+                                              (assume hM
+                                                (assume hR
+                                                  (assume hB
+                                                    decide-2-and-more)))))))))))))))))))))))))
+  (theorem quote-long
+    (internal ()
+      (forall ((a1 T) (a2 T) (rest Ts))
+        (typing-sound-at
+          (node Bits (pair n2 (cons T quote-keyword (cons T a1 (cons T a2 rest))))))))
+    (by
+      (with-rules
+        (expand-keyword-quote type-quote-long collect-cons collect-empty walk-head tree-rules)
+        refute-2-and-more))
+    (normal full tree-rules))
+  (theorem quote-list-sound
+    (internal ()
+      (forall ((args Ts))
+        (assuming (sound sound-arguments)
+          (typing-sound-at (node Bits (pair n2 (cons T quote-keyword args)))))))
+    (by
+      (revert-cases sound args (a1 xs) (use quote-short-0 () ())
+        (revert-cases sound xs (a2 ys)
+          (reduce-hypothesis sound all-split full ((unfold all-of) tree-rules)
+            (and-elim all-split (sound-a1 sound-rest) (use quote-sound () (a1))))
+          (use quote-long () (a1 a2 ys)))))
+    (normal full tree-rules))
+  ; The keyword of empty lists, whose form takes one further element.
+  (theorem expand-keyword-nil
+    (internal ()
+      (forall ((ds Ts) (args Ts))
+        (equal (Datatype.expandExpr ds (node Bits (pair n2 (cons T nil-keyword args))))
+          (lib cond T (lib lab (fst (stage-values expansions)))
+            (Prelude.some (node Bits (pair n2 (cons T nil-keyword expanded-arguments))))
+            Prelude.none))))
+    (by
+      (with-rules (expand-atom collect-cons curried-nil tree-rules)
+        (obtain e expand-app () (ds nil-keyword args)
+          (obtain named expand-head-named () (nil-keyword Datatype.kwCase) decide-keyword)
+          (obtain named expand-head-named () (nil-keyword Datatype.kwCata) decide-keyword)
+          (obtain named expand-head-named () (nil-keyword Datatype.kwDecode) decide-keyword)
+          (obtain named expand-head-named () (nil-keyword Datatype.kwDatum) decide-keyword)
+          (matches e full))))
+    (normal full tree-rules))
+  (theorem typing-form-nil
+    (internal () (forall ((E Env)) (equal (fst (typing-result E nil-keyword)) nil-keyword)))
+    (by
+      (reduce full (unfold typing-result) (para-first TySusp) (para-children-first TySusp)
+        (para-children-forced TyResult)
+        walk-head
+        tree-rules))
+    (normal full tree-rules))
+  (theorem type-nil-short-0
+    (internal ()
+      (forall ((E Env) (cx Ts))
+        (equal (Typing.synIn E cx (node Bits (pair n2 (cons T nil-keyword (nil T)))))
+          Prelude.none)))
+    (by
+      (reduce full synthesis-list-app typing-form-nil arity-rules tree-lemmas
+        (folded stage-functions Reader.resolveList Typing.readTy Typing.applyTy branches)))
+    (normal full kept-typing))
+  (theorem nil-short-0
+    (internal () (typing-sound-at (node Bits (pair n2 (cons T nil-keyword (nil T))))))
+    (by
+      (with-rules
+        (expand-keyword-nil type-nil-short-0 collect-cons collect-empty walk-head tree-rules)
+        refute-typing))
+    (normal full tree-rules))
+  (theorem type-nil-long
+    (internal ()
+      (forall ((E Env) (cx Ts) (a1 T) (a2 T) (rest Ts))
+        (equal
+          (Typing.synIn E cx
+            (node Bits (pair n2 (cons T nil-keyword (cons T a1 (cons T a2 rest))))))
+          Prelude.none)))
+    (by
+      (reduce full synthesis-list-app typing-form-nil arity-rules tree-lemmas
+        (folded stage-functions Reader.resolveList Typing.readTy Typing.applyTy branches)))
+    (normal full kept-typing))
+  (theorem nil-long
+    (internal ()
+      (forall ((a1 T) (a2 T) (rest Ts))
+        (typing-sound-at (node Bits (pair n2 (cons T nil-keyword (cons T a1 (cons T a2 rest))))))))
+    (by
+      (with-rules (expand-keyword-nil type-nil-long collect-cons collect-empty walk-head tree-rules)
+        refute-2-and-more))
+    (normal full tree-rules))
+  (theorem nil-list-sound
+    (internal ()
+      (forall ((args Ts))
+        (assuming (sound sound-arguments)
+          (typing-sound-at (node Bits (pair n2 (cons T nil-keyword args)))))))
+    (by
+      (revert-cases sound args (a1 xs) (use nil-short-0 () ())
+        (revert-cases sound xs (a2 ys)
+          (reduce-hypothesis sound all-split full ((unfold all-of) tree-rules)
+            (and-elim all-split (sound-a1 sound-rest) (use nil-sound () (a1))))
+          (use nil-long () (a1 a2 ys)))))
+    (normal full tree-rules))
+  ; The keyword of conditionals, whose form takes three further elements.
+  (theorem expand-keyword-if
+    (internal ()
+      (forall ((ds Ts) (args Ts))
+        (equal (Datatype.expandExpr ds (node Bits (pair n2 (cons T if-keyword args))))
+          (lib cond T (lib lab (fst (stage-values expansions)))
+            (Prelude.some (node Bits (pair n2 (cons T if-keyword expanded-arguments))))
+            Prelude.none))))
+    (by
+      (with-rules (expand-atom collect-cons curried-if tree-rules)
+        (obtain e expand-app () (ds if-keyword args)
+          (obtain named expand-head-named () (if-keyword Datatype.kwCase) decide-keyword)
+          (obtain named expand-head-named () (if-keyword Datatype.kwCata) decide-keyword)
+          (obtain named expand-head-named () (if-keyword Datatype.kwDecode) decide-keyword)
+          (obtain named expand-head-named () (if-keyword Datatype.kwDatum) decide-keyword)
+          (matches e full))))
+    (normal full tree-rules))
+  (theorem typing-form-if
+    (internal () (forall ((E Env)) (equal (fst (typing-result E if-keyword)) if-keyword)))
+    (by
+      (reduce full (unfold typing-result) (para-first TySusp) (para-children-first TySusp)
+        (para-children-forced TyResult)
+        walk-head
+        tree-rules))
+    (normal full tree-rules))
+  (theorem type-if-short-0
+    (internal ()
+      (forall ((E Env) (cx Ts))
+        (equal (Typing.synIn E cx (node Bits (pair n2 (cons T if-keyword (nil T))))) Prelude.none)))
+    (by
+      (reduce full synthesis-list-app typing-form-if arity-rules tree-lemmas
+        (folded stage-functions Reader.resolveList Typing.readTy Typing.applyTy branches)))
+    (normal full kept-typing))
+  (theorem if-short-0
+    (internal () (typing-sound-at (node Bits (pair n2 (cons T if-keyword (nil T))))))
+    (by
+      (with-rules
+        (expand-keyword-if type-if-short-0 collect-cons collect-empty walk-head tree-rules)
+        refute-typing))
+    (normal full tree-rules))
+  (theorem type-if-short-1
+    (internal ()
+      (forall ((E Env) (cx Ts) (a1 T))
+        (equal (Typing.synIn E cx (node Bits (pair n2 (cons T if-keyword (cons T a1 (nil T))))))
+          Prelude.none)))
+    (by
+      (reduce full synthesis-list-app typing-form-if arity-rules tree-lemmas
+        (folded stage-functions Reader.resolveList Typing.readTy Typing.applyTy branches)))
+    (normal full kept-typing))
+  (theorem if-short-1
+    (internal ()
+      (forall ((a1 T))
+        (typing-sound-at (node Bits (pair n2 (cons T if-keyword (cons T a1 (nil T))))))))
+    (by
+      (with-rules
+        (expand-keyword-if type-if-short-1 collect-cons collect-empty walk-head tree-rules)
+        refute-1-element))
+    (normal full tree-rules))
+  (theorem type-if-short-2
+    (internal ()
+      (forall ((E Env) (cx Ts) (a1 T) (a2 T))
+        (equal
+          (Typing.synIn E cx
+            (node Bits (pair n2 (cons T if-keyword (cons T a1 (cons T a2 (nil T)))))))
+          Prelude.none)))
+    (by
+      (reduce full synthesis-list-app typing-form-if arity-rules tree-lemmas
+        (folded stage-functions Reader.resolveList Typing.readTy Typing.applyTy branches)))
+    (normal full kept-typing))
+  (theorem if-short-2
+    (internal ()
+      (forall ((a1 T) (a2 T))
+        (typing-sound-at
+          (node Bits (pair n2 (cons T if-keyword (cons T a1 (cons T a2 (nil T)))))))))
+    (by
+      (with-rules
+        (expand-keyword-if type-if-short-2 collect-cons collect-empty walk-head tree-rules)
+        refute-2-elements))
+    (normal full tree-rules))
+  (theorem type-if-long
+    (internal ()
+      (forall ((E Env) (cx Ts) (a1 T) (a2 T) (a3 T) (a4 T) (rest Ts))
+        (equal
+          (Typing.synIn E cx
+            (node Bits
+              (pair n2 (cons T if-keyword (cons T a1 (cons T a2 (cons T a3 (cons T a4 rest))))))))
+          Prelude.none)))
+    (by
+      (reduce full synthesis-list-app typing-form-if arity-rules tree-lemmas
+        (folded stage-functions Reader.resolveList Typing.readTy Typing.applyTy branches)))
+    (normal full kept-typing))
+  (abbreviation decide-4-and-more
+    (obtain tested-a1 some-test-label () ((Datatype.expandExpr ds a1))
+      (or-elim tested-a1 (missing-a1 present-a1)
+        (reduce-hypothesis missing-a1 absent-a1 full () (absurd hX full absent-a1))
+        (reduce-hypothesis present-a1 found-a1 full ()
+          (obtain tested-a2 some-test-label () ((Datatype.expandExpr ds a2))
+            (or-elim tested-a2 (missing-a2 present-a2)
+              (reduce-hypothesis missing-a2 absent-a2 full () (absurd hX full absent-a2 found-a1))
+              (reduce-hypothesis present-a2 found-a2 full ()
+                (obtain tested-a3 some-test-label () ((Datatype.expandExpr ds a3))
+                  (or-elim tested-a3 (missing-a3 present-a3)
+                    (reduce-hypothesis missing-a3 absent-a3 full ()
+                      (absurd hX full absent-a3 found-a2 found-a1))
+                    (reduce-hypothesis present-a3 found-a3 full ()
+                      (obtain tested-a4 some-test-label () ((Datatype.expandExpr ds a4))
+                        (or-elim tested-a4 (missing-a4 present-a4)
+                          (reduce-hypothesis missing-a4 absent-a4 full ()
+                            (absurd hX full absent-a4 found-a3 found-a2 found-a1))
+                          (reduce-hypothesis present-a4 found-a4 full ()
+                            (obtain c-more list-cases (Bit)
+                              ((lib lab
+                                 (fst
+                                   (stage-values
+                                     (list-rec (nil T) (c r) (cons T (Datatype.expandExpr ds c) r)
+                                       rest)))))
+                              (or-elim c-more (z-more u-more)
+                                (reduce-hypothesis z-more more full ()
+                                  (absurd hX full more found-a4 found-a3 found-a2 found-a1))
+                                (exists-elim u-more (b-more v-more)
+                                  (exists-elim v-more (s-more t-more)
+                                    (reduce-hypothesis t-more more full ()
+                                      (absurd hT full more found-a4 found-a3 found-a2
+                                        found-a1)))))))))))))))))))
+  (abbreviation refute-4-and-more
+    (unfold-formula
+      (all-intro gt
+        (all-intro kc
+          (all-intro ds
+            (all-intro E
+              (all-intro cx
+                (all-intro tys
+                  (all-intro nums
+                    (all-intro names
+                      (all-intro env
+                        (all-intro R
+                          (assume hG
+                            (assume hE
+                              (assume hN
+                                (assume hD
+                                  (assume hS
+                                    (assume hX
+                                      (assume hT
+                                        (assume hK
+                                          (assume hC
+                                            (assume hW
+                                              (assume hM
+                                                (assume hR
+                                                  (assume hB
+                                                    decide-4-and-more)))))))))))))))))))))))))
+  (theorem if-long
+    (internal ()
+      (forall ((a1 T) (a2 T) (a3 T) (a4 T) (rest Ts))
+        (typing-sound-at
+          (node Bits
+            (pair n2 (cons T if-keyword (cons T a1 (cons T a2 (cons T a3 (cons T a4 rest))))))))))
+    (by
+      (with-rules (expand-keyword-if type-if-long collect-cons collect-empty walk-head tree-rules)
+        refute-4-and-more))
+    (normal full tree-rules))
+  (theorem if-list-sound
+    (internal ()
+      (forall ((args Ts))
+        (assuming (sound sound-arguments)
+          (typing-sound-at (node Bits (pair n2 (cons T if-keyword args)))))))
+    (by
+      (revert-cases sound args (a1 xs) (use if-short-0 () ())
+        (revert-cases sound xs (a2 ys) (use if-short-1 () (a1))
+          (revert-cases sound ys (a3 zs) (use if-short-2 () (a1 a2))
+            (revert-cases sound zs (a4 ws)
+              (reduce-hypothesis sound all-split full ((unfold all-of) tree-rules)
+                (and-elim all-split (sound-a1 rest-1)
+                  (and-elim rest-1 (sound-a2 rest-2)
+                    (and-elim rest-2 (sound-a3 sound-rest)
+                      (use if-sound () (a1 a2 a3) (hypothesis sound-a1) (hypothesis sound-a2)
+                        (hypothesis sound-a3))))))
+              (use if-long () (a1 a2 a3 a4 ws)))))))
+    (normal full tree-rules))
+  ; The keyword of constructions of lists, whose form takes two further elements.
+  (theorem expand-keyword-cons
+    (internal ()
+      (forall ((ds Ts) (args Ts))
+        (equal (Datatype.expandExpr ds (node Bits (pair n2 (cons T cons-keyword args))))
+          (lib cond T (lib lab (fst (stage-values expansions)))
+            (Prelude.some (node Bits (pair n2 (cons T cons-keyword expanded-arguments))))
+            Prelude.none))))
+    (by
+      (with-rules (expand-atom collect-cons curried-cons tree-rules)
+        (obtain e expand-app () (ds cons-keyword args)
+          (obtain named expand-head-named () (cons-keyword Datatype.kwCase) decide-keyword)
+          (obtain named expand-head-named () (cons-keyword Datatype.kwCata) decide-keyword)
+          (obtain named expand-head-named () (cons-keyword Datatype.kwDecode) decide-keyword)
+          (obtain named expand-head-named () (cons-keyword Datatype.kwDatum) decide-keyword)
+          (matches e full))))
+    (normal full tree-rules))
+  (theorem typing-form-cons
+    (internal () (forall ((E Env)) (equal (fst (typing-result E cons-keyword)) cons-keyword)))
+    (by
+      (reduce full (unfold typing-result) (para-first TySusp) (para-children-first TySusp)
+        (para-children-forced TyResult)
+        walk-head
+        tree-rules))
+    (normal full tree-rules))
+  (theorem type-cons-short-0
+    (internal ()
+      (forall ((E Env) (cx Ts))
+        (equal (Typing.synIn E cx (node Bits (pair n2 (cons T cons-keyword (nil T)))))
+          Prelude.none)))
+    (by
+      (reduce full synthesis-list-app typing-form-cons arity-rules tree-lemmas
+        (folded stage-functions Reader.resolveList Typing.readTy Typing.applyTy branches)))
+    (normal full kept-typing))
+  (theorem cons-short-0
+    (internal () (typing-sound-at (node Bits (pair n2 (cons T cons-keyword (nil T))))))
+    (by
+      (with-rules
+        (expand-keyword-cons type-cons-short-0 collect-cons collect-empty walk-head tree-rules)
+        refute-typing))
+    (normal full tree-rules))
+  (theorem type-cons-short-1
+    (internal ()
+      (forall ((E Env) (cx Ts) (a1 T))
+        (equal (Typing.synIn E cx (node Bits (pair n2 (cons T cons-keyword (cons T a1 (nil T))))))
+          Prelude.none)))
+    (by
+      (reduce full synthesis-list-app typing-form-cons arity-rules tree-lemmas
+        (folded stage-functions Reader.resolveList Typing.readTy Typing.applyTy branches)))
+    (normal full kept-typing))
+  (theorem cons-short-1
+    (internal ()
+      (forall ((a1 T))
+        (typing-sound-at (node Bits (pair n2 (cons T cons-keyword (cons T a1 (nil T))))))))
+    (by
+      (with-rules
+        (expand-keyword-cons type-cons-short-1 collect-cons collect-empty walk-head tree-rules)
+        refute-1-element))
+    (normal full tree-rules))
+  (theorem type-cons-long
+    (internal ()
+      (forall ((E Env) (cx Ts) (a1 T) (a2 T) (a3 T) (rest Ts))
+        (equal
+          (Typing.synIn E cx
+            (node Bits (pair n2 (cons T cons-keyword (cons T a1 (cons T a2 (cons T a3 rest)))))))
+          Prelude.none)))
+    (by
+      (reduce full synthesis-list-app typing-form-cons arity-rules tree-lemmas
+        (folded stage-functions Reader.resolveList Typing.readTy Typing.applyTy branches)))
+    (normal full kept-typing))
+  (abbreviation decide-3-and-more
+    (obtain tested-a1 some-test-label () ((Datatype.expandExpr ds a1))
+      (or-elim tested-a1 (missing-a1 present-a1)
+        (reduce-hypothesis missing-a1 absent-a1 full () (absurd hX full absent-a1))
+        (reduce-hypothesis present-a1 found-a1 full ()
+          (obtain tested-a2 some-test-label () ((Datatype.expandExpr ds a2))
+            (or-elim tested-a2 (missing-a2 present-a2)
+              (reduce-hypothesis missing-a2 absent-a2 full () (absurd hX full absent-a2 found-a1))
+              (reduce-hypothesis present-a2 found-a2 full ()
+                (obtain tested-a3 some-test-label () ((Datatype.expandExpr ds a3))
+                  (or-elim tested-a3 (missing-a3 present-a3)
+                    (reduce-hypothesis missing-a3 absent-a3 full ()
+                      (absurd hX full absent-a3 found-a2 found-a1))
+                    (reduce-hypothesis present-a3 found-a3 full ()
+                      (obtain c-more list-cases (Bit)
+                        ((lib lab
+                           (fst
+                             (stage-values
+                               (list-rec (nil T) (c r) (cons T (Datatype.expandExpr ds c) r)
+                                 rest)))))
+                        (or-elim c-more (z-more u-more)
+                          (reduce-hypothesis z-more more full ()
+                            (absurd hX full more found-a3 found-a2 found-a1))
+                          (exists-elim u-more (b-more v-more)
+                            (exists-elim v-more (s-more t-more)
+                              (reduce-hypothesis t-more more full ()
+                                (absurd hT full more found-a3 found-a2 found-a1))))))))))))))))
+  (abbreviation refute-3-and-more
+    (unfold-formula
+      (all-intro gt
+        (all-intro kc
+          (all-intro ds
+            (all-intro E
+              (all-intro cx
+                (all-intro tys
+                  (all-intro nums
+                    (all-intro names
+                      (all-intro env
+                        (all-intro R
+                          (assume hG
+                            (assume hE
+                              (assume hN
+                                (assume hD
+                                  (assume hS
+                                    (assume hX
+                                      (assume hT
+                                        (assume hK
+                                          (assume hC
+                                            (assume hW
+                                              (assume hM
+                                                (assume hR
+                                                  (assume hB
+                                                    decide-3-and-more)))))))))))))))))))))))))
+  (theorem cons-long
+    (internal ()
+      (forall ((a1 T) (a2 T) (a3 T) (rest Ts))
+        (typing-sound-at
+          (node Bits (pair n2 (cons T cons-keyword (cons T a1 (cons T a2 (cons T a3 rest)))))))))
+    (by
+      (with-rules
+        (expand-keyword-cons type-cons-long collect-cons collect-empty walk-head tree-rules)
+        refute-3-and-more))
+    (normal full tree-rules))
+  (theorem cons-list-sound
+    (internal ()
+      (forall ((args Ts))
+        (assuming (sound sound-arguments)
+          (typing-sound-at (node Bits (pair n2 (cons T cons-keyword args)))))))
+    (by
+      (revert-cases sound args (a1 xs) (use cons-short-0 () ())
+        (revert-cases sound xs (a2 ys) (use cons-short-1 () (a1))
+          (revert-cases sound ys (a3 zs)
+            (reduce-hypothesis sound all-split full ((unfold all-of) tree-rules)
+              (and-elim all-split (sound-a1 rest-1)
+                (and-elim rest-1 (sound-a2 sound-rest)
+                  (use cons-sound () (a1 a2) (hypothesis sound-a1) (hypothesis sound-a2)))))
+            (use cons-long () (a1 a2 a3 zs))))))
+    (normal full tree-rules))
+  ; The keyword of first components, whose form takes one further element.
+  (theorem expand-keyword-fst
+    (internal ()
+      (forall ((ds Ts) (args Ts))
+        (equal (Datatype.expandExpr ds (node Bits (pair n2 (cons T fst-keyword args))))
+          (lib cond T (lib lab (fst (stage-values expansions)))
+            (Prelude.some (node Bits (pair n2 (cons T fst-keyword expanded-arguments))))
+            Prelude.none))))
+    (by
+      (with-rules (expand-atom collect-cons curried-fst tree-rules)
+        (obtain e expand-app () (ds fst-keyword args)
+          (obtain named expand-head-named () (fst-keyword Datatype.kwCase) decide-keyword)
+          (obtain named expand-head-named () (fst-keyword Datatype.kwCata) decide-keyword)
+          (obtain named expand-head-named () (fst-keyword Datatype.kwDecode) decide-keyword)
+          (obtain named expand-head-named () (fst-keyword Datatype.kwDatum) decide-keyword)
+          (matches e full))))
+    (normal full tree-rules))
+  (theorem typing-form-fst
+    (internal () (forall ((E Env)) (equal (fst (typing-result E fst-keyword)) fst-keyword)))
+    (by
+      (reduce full (unfold typing-result) (para-first TySusp) (para-children-first TySusp)
+        (para-children-forced TyResult)
+        walk-head
+        tree-rules))
+    (normal full tree-rules))
+  (theorem type-fst-short-0
+    (internal ()
+      (forall ((E Env) (cx Ts))
+        (equal (Typing.synIn E cx (node Bits (pair n2 (cons T fst-keyword (nil T)))))
+          Prelude.none)))
+    (by
+      (reduce full synthesis-list-app typing-form-fst arity-rules tree-lemmas
+        (folded stage-functions Reader.resolveList Typing.readTy Typing.applyTy branches)))
+    (normal full kept-typing))
+  (theorem fst-short-0
+    (internal () (typing-sound-at (node Bits (pair n2 (cons T fst-keyword (nil T))))))
+    (by
+      (with-rules
+        (expand-keyword-fst type-fst-short-0 collect-cons collect-empty walk-head tree-rules)
+        refute-typing))
+    (normal full tree-rules))
+  (theorem type-fst-long
+    (internal ()
+      (forall ((E Env) (cx Ts) (a1 T) (a2 T) (rest Ts))
+        (equal
+          (Typing.synIn E cx
+            (node Bits (pair n2 (cons T fst-keyword (cons T a1 (cons T a2 rest))))))
+          Prelude.none)))
+    (by
+      (reduce full synthesis-list-app typing-form-fst arity-rules tree-lemmas
+        (folded stage-functions Reader.resolveList Typing.readTy Typing.applyTy branches)))
+    (normal full kept-typing))
+  (theorem fst-long
+    (internal ()
+      (forall ((a1 T) (a2 T) (rest Ts))
+        (typing-sound-at (node Bits (pair n2 (cons T fst-keyword (cons T a1 (cons T a2 rest))))))))
+    (by
+      (with-rules (expand-keyword-fst type-fst-long collect-cons collect-empty walk-head tree-rules)
+        refute-2-and-more))
+    (normal full tree-rules))
+  (theorem fst-list-sound
+    (internal ()
+      (forall ((args Ts))
+        (assuming (sound sound-arguments)
+          (typing-sound-at (node Bits (pair n2 (cons T fst-keyword args)))))))
+    (by
+      (revert-cases sound args (a1 xs) (use fst-short-0 () ())
+        (revert-cases sound xs (a2 ys)
+          (reduce-hypothesis sound all-split full ((unfold all-of) tree-rules)
+            (and-elim all-split (sound-a1 sound-rest)
+              (use fst-sound () (a1) (hypothesis sound-a1))))
+          (use fst-long () (a1 a2 ys)))))
+    (normal full tree-rules))
+  ; The keyword of second components, whose form takes one further element.
+  (theorem expand-keyword-snd
+    (internal ()
+      (forall ((ds Ts) (args Ts))
+        (equal (Datatype.expandExpr ds (node Bits (pair n2 (cons T snd-keyword args))))
+          (lib cond T (lib lab (fst (stage-values expansions)))
+            (Prelude.some (node Bits (pair n2 (cons T snd-keyword expanded-arguments))))
+            Prelude.none))))
+    (by
+      (with-rules (expand-atom collect-cons curried-snd tree-rules)
+        (obtain e expand-app () (ds snd-keyword args)
+          (obtain named expand-head-named () (snd-keyword Datatype.kwCase) decide-keyword)
+          (obtain named expand-head-named () (snd-keyword Datatype.kwCata) decide-keyword)
+          (obtain named expand-head-named () (snd-keyword Datatype.kwDecode) decide-keyword)
+          (obtain named expand-head-named () (snd-keyword Datatype.kwDatum) decide-keyword)
+          (matches e full))))
+    (normal full tree-rules))
+  (theorem typing-form-snd
+    (internal () (forall ((E Env)) (equal (fst (typing-result E snd-keyword)) snd-keyword)))
+    (by
+      (reduce full (unfold typing-result) (para-first TySusp) (para-children-first TySusp)
+        (para-children-forced TyResult)
+        walk-head
+        tree-rules))
+    (normal full tree-rules))
+  (theorem type-snd-short-0
+    (internal ()
+      (forall ((E Env) (cx Ts))
+        (equal (Typing.synIn E cx (node Bits (pair n2 (cons T snd-keyword (nil T)))))
+          Prelude.none)))
+    (by
+      (reduce full synthesis-list-app typing-form-snd arity-rules tree-lemmas
+        (folded stage-functions Reader.resolveList Typing.readTy Typing.applyTy branches)))
+    (normal full kept-typing))
+  (theorem snd-short-0
+    (internal () (typing-sound-at (node Bits (pair n2 (cons T snd-keyword (nil T))))))
+    (by
+      (with-rules
+        (expand-keyword-snd type-snd-short-0 collect-cons collect-empty walk-head tree-rules)
+        refute-typing))
+    (normal full tree-rules))
+  (theorem type-snd-long
+    (internal ()
+      (forall ((E Env) (cx Ts) (a1 T) (a2 T) (rest Ts))
+        (equal
+          (Typing.synIn E cx
+            (node Bits (pair n2 (cons T snd-keyword (cons T a1 (cons T a2 rest))))))
+          Prelude.none)))
+    (by
+      (reduce full synthesis-list-app typing-form-snd arity-rules tree-lemmas
+        (folded stage-functions Reader.resolveList Typing.readTy Typing.applyTy branches)))
+    (normal full kept-typing))
+  (theorem snd-long
+    (internal ()
+      (forall ((a1 T) (a2 T) (rest Ts))
+        (typing-sound-at (node Bits (pair n2 (cons T snd-keyword (cons T a1 (cons T a2 rest))))))))
+    (by
+      (with-rules (expand-keyword-snd type-snd-long collect-cons collect-empty walk-head tree-rules)
+        refute-2-and-more))
+    (normal full tree-rules))
+  (theorem snd-list-sound
+    (internal ()
+      (forall ((args Ts))
+        (assuming (sound sound-arguments)
+          (typing-sound-at (node Bits (pair n2 (cons T snd-keyword args)))))))
+    (by
+      (revert-cases sound args (a1 xs) (use snd-short-0 () ())
+        (revert-cases sound xs (a2 ys)
+          (reduce-hypothesis sound all-split full ((unfold all-of) tree-rules)
+            (and-elim all-split (sound-a1 sound-rest)
+              (use snd-sound () (a1) (hypothesis sound-a1))))
+          (use snd-long () (a1 a2 ys)))))
+    (normal full tree-rules))
+  ; The keyword of pairs, whose form takes two further elements.
+  (theorem expand-keyword-pair
+    (internal ()
+      (forall ((ds Ts) (args Ts))
+        (equal (Datatype.expandExpr ds (node Bits (pair n2 (cons T pair-keyword args))))
+          (lib cond T (lib lab (fst (stage-values expansions)))
+            (Prelude.some (node Bits (pair n2 (cons T pair-keyword expanded-arguments))))
+            Prelude.none))))
+    (by
+      (with-rules (expand-atom collect-cons curried-pair tree-rules)
+        (obtain e expand-app () (ds pair-keyword args)
+          (obtain named expand-head-named () (pair-keyword Datatype.kwCase) decide-keyword)
+          (obtain named expand-head-named () (pair-keyword Datatype.kwCata) decide-keyword)
+          (obtain named expand-head-named () (pair-keyword Datatype.kwDecode) decide-keyword)
+          (obtain named expand-head-named () (pair-keyword Datatype.kwDatum) decide-keyword)
+          (matches e full))))
+    (normal full tree-rules))
+  (theorem typing-form-pair
+    (internal () (forall ((E Env)) (equal (fst (typing-result E pair-keyword)) pair-keyword)))
+    (by
+      (reduce full (unfold typing-result) (para-first TySusp) (para-children-first TySusp)
+        (para-children-forced TyResult)
+        walk-head
+        tree-rules))
+    (normal full tree-rules))
+  (theorem type-pair-short-0
+    (internal ()
+      (forall ((E Env) (cx Ts))
+        (equal (Typing.synIn E cx (node Bits (pair n2 (cons T pair-keyword (nil T)))))
+          Prelude.none)))
+    (by
+      (reduce full synthesis-list-app typing-form-pair arity-rules tree-lemmas
+        (folded stage-functions Reader.resolveList Typing.readTy Typing.applyTy branches)))
+    (normal full kept-typing))
+  (theorem pair-short-0
+    (internal () (typing-sound-at (node Bits (pair n2 (cons T pair-keyword (nil T))))))
+    (by
+      (with-rules
+        (expand-keyword-pair type-pair-short-0 collect-cons collect-empty walk-head tree-rules)
+        refute-typing))
+    (normal full tree-rules))
+  (theorem type-pair-short-1
+    (internal ()
+      (forall ((E Env) (cx Ts) (a1 T))
+        (equal (Typing.synIn E cx (node Bits (pair n2 (cons T pair-keyword (cons T a1 (nil T))))))
+          Prelude.none)))
+    (by
+      (reduce full synthesis-list-app typing-form-pair arity-rules tree-lemmas
+        (folded stage-functions Reader.resolveList Typing.readTy Typing.applyTy branches)))
+    (normal full kept-typing))
+  (theorem pair-short-1
+    (internal ()
+      (forall ((a1 T))
+        (typing-sound-at (node Bits (pair n2 (cons T pair-keyword (cons T a1 (nil T))))))))
+    (by
+      (with-rules
+        (expand-keyword-pair type-pair-short-1 collect-cons collect-empty walk-head tree-rules)
+        refute-1-element))
+    (normal full tree-rules))
+  (theorem type-pair-long
+    (internal ()
+      (forall ((E Env) (cx Ts) (a1 T) (a2 T) (a3 T) (rest Ts))
+        (equal
+          (Typing.synIn E cx
+            (node Bits (pair n2 (cons T pair-keyword (cons T a1 (cons T a2 (cons T a3 rest)))))))
+          Prelude.none)))
+    (by
+      (reduce full synthesis-list-app typing-form-pair arity-rules tree-lemmas
+        (folded stage-functions Reader.resolveList Typing.readTy Typing.applyTy branches)))
+    (normal full kept-typing))
+  (theorem pair-long
+    (internal ()
+      (forall ((a1 T) (a2 T) (a3 T) (rest Ts))
+        (typing-sound-at
+          (node Bits (pair n2 (cons T pair-keyword (cons T a1 (cons T a2 (cons T a3 rest)))))))))
+    (by
+      (with-rules
+        (expand-keyword-pair type-pair-long collect-cons collect-empty walk-head tree-rules)
+        refute-3-and-more))
+    (normal full tree-rules))
+  (theorem pair-list-sound
+    (internal ()
+      (forall ((args Ts))
+        (assuming (sound sound-arguments)
+          (typing-sound-at (node Bits (pair n2 (cons T pair-keyword args)))))))
+    (by
+      (revert-cases sound args (a1 xs) (use pair-short-0 () ())
+        (revert-cases sound xs (a2 ys) (use pair-short-1 () (a1))
+          (revert-cases sound ys (a3 zs)
+            (reduce-hypothesis sound all-split full ((unfold all-of) tree-rules)
+              (and-elim all-split (sound-a1 rest-1)
+                (and-elim rest-1 (sound-a2 sound-rest)
+                  (use pair-sound () (a1 a2) (hypothesis sound-a1) (hypothesis sound-a2)))))
+            (use pair-long () (a1 a2 a3 zs))))))
+    (normal full tree-rules))
+  ; The keyword of abstractions, whose form takes two further elements. The expansion writes an
+  ; abstraction at that number alone: a list the keyword heads of another number of elements is its
+  ; own abstraction (curried-lam), its length compared with the form's, and its expansion is that of
+  ; an application, stated at each such number with each element's expansion decided present
+  ; (expand-lam).
+  (theorem typing-form-lam
+    (internal () (forall ((E Env)) (equal (fst (typing-result E lam-keyword)) lam-keyword)))
+    (by
+      (reduce full (unfold typing-result) (para-first TySusp) (para-children-first TySusp)
+        (para-children-forced TyResult)
+        walk-head
+        tree-rules))
+    (normal full tree-rules))
+  (theorem curried-lam-short-0
+    (internal ()
+      (equal (Datatype.curried (node Bits (pair n2 (cons T lam-keyword (nil T)))))
+        (Prelude.some (node Bits (pair n2 (cons T lam-keyword (nil T)))))))
+    (by (reduce full arity-rules compute-trees))
+    (normal full tree-rules))
+  (theorem expand-lam-short-0
+    (internal ()
+      (forall ((ds Ts))
+        (equal (Datatype.expandExpr ds (node Bits (pair n2 (cons T lam-keyword (nil T)))))
+          (lib cond T
+            (lib lab
+              (fst
+                (stage-values
+                  (list-rec (nil T) (c r) (cons T (Datatype.expandExpr ds c) r) (nil T)))))
+            (Prelude.some
+              (node Bits
+                (pair n2
+                  (cons T lam-keyword
+                    (snd
+                      (stage-values
+                        (list-rec (nil T) (c r) (cons T (Datatype.expandExpr ds c) r) (nil T))))))))
+            Prelude.none))))
+    (by
+      (with-rules (expand-atom collect-cons collect-empty curried-lam-short-0 tree-rules)
+        (obtain at-list expand-app () (ds lam-keyword (nil T))
+          (obtain named expand-head-named () (lam-keyword Datatype.kwCase) decide-keyword)
+          (obtain named expand-head-named () (lam-keyword Datatype.kwCata) decide-keyword)
+          (obtain named expand-head-named () (lam-keyword Datatype.kwDecode) decide-keyword)
+          (obtain named expand-head-named () (lam-keyword Datatype.kwDatum) decide-keyword)
+          (reduce full at-list))))
+    (normal full tree-rules))
+  (theorem type-lam-short-0
+    (internal ()
+      (forall ((E Env) (cx Ts))
+        (equal (Typing.synIn E cx (node Bits (pair n2 (cons T lam-keyword (nil T)))))
+          Prelude.none)))
+    (by
+      (reduce full synthesis-list-app typing-form-lam arity-rules tree-lemmas
+        (folded stage-functions Reader.resolveList Typing.readTy Typing.applyTy branches)))
+    (normal full kept-typing))
+  (theorem lam-short-0
+    (internal () (typing-sound-at (node Bits (pair n2 (cons T lam-keyword (nil T))))))
+    (by
+      (with-rules
+        (expand-lam-short-0 type-lam-short-0 collect-cons collect-empty walk-head tree-rules)
+        refute-typing))
+    (normal full tree-rules))
+  (theorem curried-lam-short-1
+    (internal ()
+      (forall ((x1 T))
+        (equal (Datatype.curried (node Bits (pair n2 (cons T lam-keyword (cons T x1 (nil T))))))
+          (Prelude.some (node Bits (pair n2 (cons T lam-keyword (cons T x1 (nil T)))))))))
+    (by (reduce full arity-rules compute-trees))
+    (normal full tree-rules))
+  (theorem expand-lam-short-1
+    (internal ()
+      (forall ((ds Ts) (a1 T))
+        (equal
+          (Datatype.expandExpr ds (node Bits (pair n2 (cons T lam-keyword (cons T a1 (nil T))))))
+          (lib cond T
+            (lib lab
+              (fst
+                (stage-values
+                  (list-rec (nil T) (c r) (cons T (Datatype.expandExpr ds c) r)
+                    (cons T a1 (nil T))))))
+            (Prelude.some
+              (node Bits
+                (pair n2
+                  (cons T lam-keyword
+                    (snd
+                      (stage-values
+                        (list-rec (nil T) (c r) (cons T (Datatype.expandExpr ds c) r)
+                          (cons T a1 (nil T)))))))))
+            Prelude.none))))
+    (by
+      (with-rules (expand-atom collect-cons collect-empty curried-lam-short-1 tree-rules)
+        (obtain at-list expand-app () (ds lam-keyword (cons T a1 (nil T)))
+          (obtain named expand-head-named () (lam-keyword Datatype.kwCase) decide-keyword)
+          (obtain named expand-head-named () (lam-keyword Datatype.kwCata) decide-keyword)
+          (obtain named expand-head-named () (lam-keyword Datatype.kwDecode) decide-keyword)
+          (obtain named expand-head-named () (lam-keyword Datatype.kwDatum) decide-keyword)
+          (obtain tested-a1 some-test-label () ((Datatype.expandExpr ds a1))
+            (or-elim tested-a1 (missing-a1 present-a1)
+              (reduce-hypothesis missing-a1 absent-a1 full () (reduce full at-list absent-a1))
+              (reduce-hypothesis present-a1 found-a1 full () (reduce full at-list found-a1)))))))
+    (normal full tree-rules))
+  (theorem type-lam-short-1
+    (internal ()
+      (forall ((E Env) (cx Ts) (a1 T))
+        (equal (Typing.synIn E cx (node Bits (pair n2 (cons T lam-keyword (cons T a1 (nil T))))))
+          Prelude.none)))
+    (by
+      (reduce full synthesis-list-app typing-form-lam arity-rules tree-lemmas
+        (folded stage-functions Reader.resolveList Typing.readTy Typing.applyTy branches)))
+    (normal full kept-typing))
+  (theorem lam-short-1
+    (internal ()
+      (forall ((a1 T))
+        (typing-sound-at (node Bits (pair n2 (cons T lam-keyword (cons T a1 (nil T))))))))
+    (by
+      (with-rules
+        (expand-lam-short-1 type-lam-short-1 collect-cons collect-empty walk-head tree-rules)
+        refute-1-element))
+    (normal full tree-rules))
+  (theorem curried-lam-long
+    (internal ()
+      (forall ((x1 T) (x2 T) (x3 T) (xs Ts))
+        (equal
+          (Datatype.curried
+            (node Bits (pair n2 (cons T lam-keyword (cons T x1 (cons T x2 (cons T x3 xs)))))))
+          (Prelude.some
+            (node Bits (pair n2 (cons T lam-keyword (cons T x1 (cons T x2 (cons T x3 xs))))))))))
+    (by (reduce full arity-rules compute-trees))
+    (normal full tree-rules))
+  (theorem expand-lam-long
+    (internal ()
+      (forall ((ds Ts) (a1 T) (a2 T) (a3 T) (rest Ts))
+        (equal
+          (Datatype.expandExpr ds
+            (node Bits (pair n2 (cons T lam-keyword (cons T a1 (cons T a2 (cons T a3 rest)))))))
+          (lib cond T
+            (lib lab
+              (fst
+                (stage-values
+                  (list-rec (nil T) (c r) (cons T (Datatype.expandExpr ds c) r)
+                    (cons T a1 (cons T a2 (cons T a3 rest)))))))
+            (Prelude.some
+              (node Bits
+                (pair n2
+                  (cons T lam-keyword
+                    (snd
+                      (stage-values
+                        (list-rec (nil T) (c r) (cons T (Datatype.expandExpr ds c) r)
+                          (cons T a1 (cons T a2 (cons T a3 rest))))))))))
+            Prelude.none))))
+    (by
+      (with-rules (expand-atom collect-cons collect-empty curried-lam-long tree-rules)
+        (obtain at-list expand-app () (ds lam-keyword (cons T a1 (cons T a2 (cons T a3 rest))))
+          (obtain named expand-head-named () (lam-keyword Datatype.kwCase) decide-keyword)
+          (obtain named expand-head-named () (lam-keyword Datatype.kwCata) decide-keyword)
+          (obtain named expand-head-named () (lam-keyword Datatype.kwDecode) decide-keyword)
+          (obtain named expand-head-named () (lam-keyword Datatype.kwDatum) decide-keyword)
+          (obtain tested-a1 some-test-label () ((Datatype.expandExpr ds a1))
+            (or-elim tested-a1 (missing-a1 present-a1)
+              (reduce-hypothesis missing-a1 absent-a1 full () (reduce full at-list absent-a1))
+              (reduce-hypothesis present-a1 found-a1 full ()
+                (obtain tested-a2 some-test-label () ((Datatype.expandExpr ds a2))
+                  (or-elim tested-a2 (missing-a2 present-a2)
+                    (reduce-hypothesis missing-a2 absent-a2 full ()
+                      (reduce full at-list absent-a2 found-a1))
+                    (reduce-hypothesis present-a2 found-a2 full ()
+                      (obtain tested-a3 some-test-label () ((Datatype.expandExpr ds a3))
+                        (or-elim tested-a3 (missing-a3 present-a3)
+                          (reduce-hypothesis missing-a3 absent-a3 full ()
+                            (reduce full at-list absent-a3 found-a2 found-a1))
+                          (reduce-hypothesis present-a3 found-a3 full ()
+                            (reduce full at-list found-a3 found-a2 found-a1)))))))))))))
+    (normal full tree-rules))
+  (theorem type-lam-long
+    (internal ()
+      (forall ((E Env) (cx Ts) (a1 T) (a2 T) (a3 T) (rest Ts))
+        (equal
+          (Typing.synIn E cx
+            (node Bits (pair n2 (cons T lam-keyword (cons T a1 (cons T a2 (cons T a3 rest)))))))
+          Prelude.none)))
+    (by
+      (reduce full synthesis-list-app typing-form-lam arity-rules tree-lemmas
+        (folded stage-functions Reader.resolveList Typing.readTy Typing.applyTy branches)))
+    (normal full kept-typing))
+  (theorem lam-long
+    (internal ()
+      (forall ((a1 T) (a2 T) (a3 T) (rest Ts))
+        (typing-sound-at
+          (node Bits (pair n2 (cons T lam-keyword (cons T a1 (cons T a2 (cons T a3 rest)))))))))
+    (by
+      (with-rules (expand-lam-long type-lam-long collect-cons collect-empty walk-head tree-rules)
+        refute-3-and-more))
+    (normal full tree-rules))
+  (theorem lam-list-sound
+    (internal ()
+      (forall ((args Ts))
+        (assuming (sound sound-arguments)
+          (typing-sound-at (node Bits (pair n2 (cons T lam-keyword args)))))))
+    (by
+      (revert-cases sound args (a1 xs) (use lam-short-0 () ())
+        (revert-cases sound xs (a2 ys) (use lam-short-1 () (a1))
+          (revert-cases sound ys (a3 zs)
+            (reduce-hypothesis sound all-split full ((unfold all-of) tree-rules)
+              (and-elim all-split (sound-a1 rest-1)
+                (and-elim rest-1 (sound-a2 sound-rest)
+                  (use lambda-sound () (a1 a2) (hypothesis sound-a2)))))
+            (use lam-long () (a1 a2 a3 zs))))))
+    (normal full tree-rules))
+  ; The keyword of representations, whose form takes one further element. The expansion writes no
+  ; abstraction at a list it heads (curried-rep).
+  (theorem curried-rep
+    (internal ()
+      (forall ((xs Ts))
+        (equal (Datatype.curried (node Bits (pair n2 (cons T rep-keyword xs))))
+          (Prelude.some (node Bits (pair n2 (cons T rep-keyword xs)))))))
+    (by (reduce weak compute-trees))
+    (normal full tree-rules))
+  (theorem expand-keyword-rep
+    (internal ()
+      (forall ((ds Ts) (args Ts))
+        (equal (Datatype.expandExpr ds (node Bits (pair n2 (cons T rep-keyword args))))
+          (lib cond T (lib lab (fst (stage-values expansions)))
+            (Prelude.some (node Bits (pair n2 (cons T rep-keyword expanded-arguments))))
+            Prelude.none))))
+    (by
+      (with-rules (expand-atom collect-cons curried-rep tree-rules)
+        (obtain e expand-app () (ds rep-keyword args)
+          (obtain named expand-head-named () (rep-keyword Datatype.kwCase) decide-keyword)
+          (obtain named expand-head-named () (rep-keyword Datatype.kwCata) decide-keyword)
+          (obtain named expand-head-named () (rep-keyword Datatype.kwDecode) decide-keyword)
+          (obtain named expand-head-named () (rep-keyword Datatype.kwDatum) decide-keyword)
+          (matches e full))))
+    (normal full tree-rules))
+  (theorem typing-form-rep
+    (internal () (forall ((E Env)) (equal (fst (typing-result E rep-keyword)) rep-keyword)))
+    (by
+      (reduce full (unfold typing-result) (para-first TySusp) (para-children-first TySusp)
+        (para-children-forced TyResult)
+        walk-head
+        tree-rules))
+    (normal full tree-rules))
+  (theorem type-rep-short-0
+    (internal ()
+      (forall ((E Env) (cx Ts))
+        (equal (Typing.synIn E cx (node Bits (pair n2 (cons T rep-keyword (nil T)))))
+          Prelude.none)))
+    (by
+      (reduce full synthesis-list-app typing-form-rep arity-rules tree-lemmas
+        (folded stage-functions Reader.resolveList Typing.readTy Typing.applyTy branches)))
+    (normal full kept-typing))
+  (theorem rep-short-0
+    (internal () (typing-sound-at (node Bits (pair n2 (cons T rep-keyword (nil T))))))
+    (by
+      (with-rules
+        (expand-keyword-rep type-rep-short-0 collect-cons collect-empty walk-head tree-rules)
+        refute-typing))
+    (normal full tree-rules))
+  (theorem type-rep-long
+    (internal ()
+      (forall ((E Env) (cx Ts) (a1 T) (a2 T) (rest Ts))
+        (equal
+          (Typing.synIn E cx
+            (node Bits (pair n2 (cons T rep-keyword (cons T a1 (cons T a2 rest))))))
+          Prelude.none)))
+    (by
+      (reduce full synthesis-list-app typing-form-rep arity-rules tree-lemmas
+        (folded stage-functions Reader.resolveList Typing.readTy Typing.applyTy branches)))
+    (normal full kept-typing))
+  (theorem rep-long
+    (internal ()
+      (forall ((a1 T) (a2 T) (rest Ts))
+        (typing-sound-at (node Bits (pair n2 (cons T rep-keyword (cons T a1 (cons T a2 rest))))))))
+    (by
+      (with-rules (expand-keyword-rep type-rep-long collect-cons collect-empty walk-head tree-rules)
+        refute-2-and-more))
+    (normal full tree-rules))
+  (theorem rep-list-sound
+    (internal ()
+      (forall ((args Ts))
+        (assuming (sound sound-arguments)
+          (typing-sound-at (node Bits (pair n2 (cons T rep-keyword args)))))))
+    (by
+      (revert-cases sound args (a1 xs) (use rep-short-0 () ())
+        (revert-cases sound xs (a2 ys)
+          (reduce-hypothesis sound all-split full ((unfold all-of) tree-rules)
+            (and-elim all-split (sound-a1 sound-rest)
+              (use representation-sound () (a1) (hypothesis sound-a1))))
+          (use rep-long () (a1 a2 ys)))))
+    (normal full tree-rules))
+  ; The empty list. The expansion writes no abstraction at it and fixes it, the typing gives it no
+  ; type, and the soundness at it holds, its hypothesis of a type contradictory.
+  (theorem curried-empty-list
+    (internal ()
+      (equal (Datatype.curried (node Bits (pair n2 (nil T))))
+        (Prelude.some (node Bits (pair n2 (nil T))))))
+    (by (reduce full walk-head walk-tail compute-trees))
+    (normal full tree-rules))
+  (theorem expand-empty-list
+    (internal ()
+      (forall ((ds Ts))
+        (equal (Datatype.expandExpr ds (node Bits (pair n2 (nil T))))
+          (Prelude.some (node Bits (pair n2 (nil T)))))))
+    (by (reduce full collect-empty curried-empty-list walk-head walk-tail expand-rules))
+    (normal full tree-rules))
+  (theorem type-empty-list
+    (internal ()
+      (forall ((E Env) (cx Ts))
+        (equal (Typing.synIn E cx (node Bits (pair n2 (nil T)))) Prelude.none)))
+    (by
+      (reduce full (unfold typing-result) (para-first TySusp) (para-children-first TySusp)
+        (para-children-forced TyResult)
+        walk-head
+        walk-tail
+        tree-lemmas
+        (folded Datatype.expandExpr Datatype.eraseExpr Reader.expandNums Reader.resolve
+          Reader.resolveList
+          Typing.synAtom
+          Typing.synCase
+          Typing.synCata
+          Typing.readTy
+          Typing.applyTy
+          branches)))
+    (normal full kept-typing))
+  (theorem empty-list-sound (internal () (typing-sound-at (node Bits (pair n2 (nil T)))))
+    (by (with-rules (expand-empty-list type-empty-list tree-rules) refute-typing))
+    (normal full tree-rules))
+  ; A list headed by a node of a label neither an atom's nor a list's. The head's expansion is the
+  ; leaf 0, so that the list's expansion is the list of the leaf and the further elements'
+  ; expansions, where each is present (expand-other-head): none of the expansion's keywords names
+  ; the head, its label not an atom's (decide-other-head), and the expansion writes no abstraction
+  ; at a list the leaf heads, by computation (by-computation). The leaf has no type and no keyword
+  ; names it, by computation, so that the typing's rule at an application gives no type to a list it
+  ; heads (type-default-head). The soundness at the list holds, its hypotheses contradictory: the
+  ; list's expansion is absent or has no type (other-head-sound).
+  (abbreviation decide-other-head
+    (with-rules (compute-trees) (reduce-hypotheses full (named) (reduce full named not-atom))))
+  (abbreviation by-computation (with-rules (compute-trees) (reduce full)))
+  (theorem expand-other-head
+    (internal ()
+      (forall ((ds Ts) (l Bits) (cs Ts) (args Ts))
+        (assuming (not-atom (equal (lib eqB l n1) n0)) (not-list (equal (lib eqB l n2) n0))
+          (equal (Datatype.expandExpr ds (node Bits (pair n2 (cons T the-head args))))
+            (lib cond T (lib lab (fst (stage-values expansions)))
+              (Prelude.some (node Bits (pair n2 (cons T Typing.tx0 expanded-arguments))))
+              Prelude.none)))))
+    (by
+      (with-rules (collect-cons tree-rules)
+        (reduce-hypotheses full (not-atom not-list)
+          (obtain default expand-other-label () (ds the-head)
+            (reduce-hypothesis default rw-head full (not-atom not-list)
+              (obtain at-list expand-app () (ds the-head args)
+                (obtain named expand-head-named () (the-head Datatype.kwCase) decide-other-head)
+                (obtain named expand-head-named () (the-head Datatype.kwCata) decide-other-head)
+                (obtain named expand-head-named () (the-head Datatype.kwDecode) decide-other-head)
+                (obtain named expand-head-named () (the-head Datatype.kwDatum) decide-other-head)
+                (obtain cur curried-app () (Typing.tx0 expanded-arguments) by-computation
+                  (reduce-hypotheses full (cur) (reduce full at-list rw-head cur)))))))))
+    (normal full tree-rules))
+  (theorem type-default-head
+    (internal ()
+      (forall ((E Env) (cx Ts) (xs Ts))
+        (equal (Typing.synIn E cx (node Bits (pair n2 (cons T Typing.tx0 xs)))) Prelude.none)))
+    (by
+      (with-rules (default-untyped apply-ty-none tree-lemmas kept-typing)
+        (obtain typed type-app () (E cx Typing.tx0 xs) by-computation by-computation by-computation
+          by-computation
+          by-computation
+          by-computation
+          by-computation
+          by-computation
+          by-computation
+          by-computation
+          by-computation
+          by-computation
+          by-computation
+          by-computation
+          by-computation
+          by-computation
+          by-computation
+          (reduce-hypotheses full (typed) (reduce full typed)))))
+    (normal full kept-typing))
+  (abbreviation refute-other-head
+    (obtain expanded expand-other-head () (ds l cs args) (hypothesis not-atom) (hypothesis not-list)
+      (reduce-hypothesis expanded rw-list full ()
+        (obtain c-more list-cases (Bit) ((lib lab (fst (stage-values expansions))))
+          (or-elim c-more (z-more u-more)
+            (reduce-hypothesis z-more more full () (absurd hX full more rw-list))
+            (exists-elim u-more (b-more v-more)
+              (exists-elim v-more (s-more t-more)
+                (reduce-hypothesis t-more more full () (absurd hT full more rw-list)))))))))
+  (theorem other-head-sound
+    (internal ()
+      (forall ((l Bits) (cs Ts) (args Ts))
+        (assuming (not-atom (equal (lib eqB l n1) n0)) (not-list (equal (lib eqB l n2) n0))
+          (typing-sound-at (node Bits (pair n2 (cons T the-head args)))))))
+    (by
+      (with-rules (type-default-head tree-rules)
+        (unfold-formula
+          (all-intro gt
+            (all-intro kc
+              (all-intro ds
+                (all-intro E
+                  (all-intro cx
+                    (all-intro tys
+                      (all-intro nums
+                        (all-intro names
+                          (all-intro env
+                            (all-intro R
+                              (assume hG
+                                (assume hE
+                                  (assume hN
+                                    (assume hD
+                                      (assume hS
+                                        (assume hX
+                                          (assume hT
+                                            (assume hK
+                                              (assume hC
+                                                (assume hW
+                                                  (assume hM
+                                                    (assume hR
+                                                      (assume hB
+                                                        refute-other-head))))))))))))))))))))))))))
+    (normal full tree-rules))
+  ; A name does not name an atom, or the atom's characters are the name's children: the equality of
+  ; the atom's name with the name is decided, and where it holds, by the soundness of the equality
+  ; of trees, the two are equal, and so are their children.
+  (theorem atom-name-decided
+    (internal ()
+      (forall ((cs Ts) (kw T))
+        (or (equal (lib lab (Reader.named the-atom kw)) n0) (equal cs (lib children kw)))))
+    (by
+      (with-rules (tree-lemmas kept-equal)
+        (obtain c-same list-cases (Bit) ((lib equal (node Bits (pair n0 cs)) kw))
+          (or-elim c-same (z-same u-same)
+            (reduce-hypothesis z-same differ full () (or-left (reduce full differ)))
+            (exists-elim u-same (b-same v-same)
+              (exists-elim v-same (s-same t-same)
+                (reduce-hypothesis t-same agree full ()
+                  (obtain sound-equal equal-sound () ((node Bits (pair n0 cs)))
+                    (all-elim sound-equal kw at-kw
+                      (imp-elim at-kw (reduce full agree) same-name
+                        (congruence same-name (same-chars (z T) (lib children z))
+                          (reduce-hypotheses full (same-chars)
+                            (or-right (reduce full same-chars))))))))))))))
+    (normal full tree-rules))
+  ; The soundness at every list, given that at each element and at each child of each element, and
+  ; that at every list headed by the keyword of a datum, of a decoding, of a case analysis and of a
+  ; structural recursion, the last two given that at the children of the further elements as well.
+  ; The list is empty, and the soundness at the empty list is that proved, or it is a head before
+  ; further elements, and the hypotheses split into those at the head and at the further elements.
+  ; The head is a node, whose label is decided against an atom's and a list's. An atom's name is
+  ; decided against each keyword's in turn: where a keyword names it, the atom's characters are the
+  ; keyword's, and the list is sound by the hypothesis at that keyword, by the soundness at the
+  ; lists the keyword heads, or by the folds document's at a keyword of the kernel's constants;
+  ; where none names it, by the soundness at a list headed by an atom that no keyword names. A list
+  ; headed by a list is sound by the soundness at such lists, and a list headed by a node of any
+  ; other label by that proved. The script's parts are abbreviations, each declared before those
+  ; that name it: the proofs of the soundness at the further elements, at their children and at the
+  ; head from the hypotheses split (rest-sound, rest-children-sound, head-sound); the equations that
+  ; rewrite the list to the head, of its label and children, before the further elements (at-the-
+  ; list); the soundness at a list headed by a node of any other label, by a list, and by an atom
+  ; that no keyword names (sound-at-other-head, sound-at-list-head, sound-at-unnamed-atom); the
+  ; decision of each keyword, which continues with that of the keyword after it (sound-from, with
+  ; the keyword); and the decision of the label (sound-at-label).
+  (abbreviation rest-sound (matches sound-rest full (unfold all-of) tree-rules))
+  (abbreviation rest-children-sound (matches children-rest full (unfold all-of) tree-rules))
+  (abbreviation head-sound (matches sound-head full rw-label rw-head))
+  (abbreviation at-the-list rw-label rw-head is-cons)
+  (abbreviation sound-at-other-head
+    (obtain list-sound other-head-sound () (l cs rest) (reduce full not-atom) (reduce full not-list)
+      (matches list-sound full rw-head is-cons)))
+  (abbreviation sound-at-list-head
+    (obtain list-sound list-application-sound () (cs rest) head-sound rest-sound
+      (matches list-sound full at-the-list)))
+  (abbreviation sound-at-unnamed-atom
+    (obtain at-atom atom-application-sound () (cs rest) head-sound rest-sound (hypothesis nk-lam)
+      (hypothesis nk-let)
+      (hypothesis nk-pair)
+      (hypothesis nk-fst)
+      (hypothesis nk-snd)
+      (hypothesis nk-if)
+      (hypothesis nk-cons)
+      (hypothesis nk-nil)
+      (hypothesis nk-quote)
+      (hypothesis nk-datum)
+      (hypothesis nk-rep)
+      (hypothesis nk-decode)
+      (hypothesis nk-fold)
+      (hypothesis nk-para)
+      (hypothesis nk-iter)
+      (hypothesis nk-foldr)
+      (hypothesis nk-lcase)
+      (hypothesis nk-case)
+      (hypothesis nk-cata)
+      (matches at-atom full at-the-list)))
+  (abbreviation sound-from-cata
+    (obtain decided-cata atom-name-decided () (cs Datatype.kwCata)
+      (or-elim decided-cata (nk-cata named-cata) sound-at-unnamed-atom
+        (reduce-hypothesis named-cata same-cata full ()
+          (all-elim headed-cata rest at-rest
+            (imp-elim at-rest rest-sound at-elements
+              (imp-elim at-elements rest-children-sound list-sound
+                (matches list-sound full same-cata at-the-list))))))))
+  (abbreviation sound-from-case
+    (obtain decided-case atom-name-decided () (cs Datatype.kwCase)
+      (or-elim decided-case (nk-case named-case) sound-from-cata
+        (reduce-hypothesis named-case same-case full ()
+          (all-elim headed-case rest at-rest
+            (imp-elim at-rest rest-sound at-elements
+              (imp-elim at-elements rest-children-sound list-sound
+                (matches list-sound full same-case at-the-list))))))))
+  (abbreviation sound-from-lcase
+    (obtain decided-lcase atom-name-decided () (cs Reader.kwLcase)
+      (or-elim decided-lcase (nk-lcase named-lcase) sound-from-case
+        (reduce-hypothesis named-lcase same-lcase full ()
+          (obtain list-sound lcase-sound () (rest) rest-sound
+            (matches list-sound full same-lcase at-the-list))))))
+  (abbreviation sound-from-foldr
+    (obtain decided-foldr atom-name-decided () (cs Reader.kwFoldr)
+      (or-elim decided-foldr (nk-foldr named-foldr) sound-from-lcase
+        (reduce-hypothesis named-foldr same-foldr full ()
+          (obtain list-sound foldr-sound () (rest) rest-sound
+            (matches list-sound full same-foldr at-the-list))))))
+  (abbreviation sound-from-iter
+    (obtain decided-iter atom-name-decided () (cs Reader.kwIter)
+      (or-elim decided-iter (nk-iter named-iter) sound-from-foldr
+        (reduce-hypothesis named-iter same-iter full ()
+          (obtain list-sound iter-sound () (rest) rest-sound
+            (matches list-sound full same-iter at-the-list))))))
+  (abbreviation sound-from-para
+    (obtain decided-para atom-name-decided () (cs Reader.kwPara)
+      (or-elim decided-para (nk-para named-para) sound-from-iter
+        (reduce-hypothesis named-para same-para full ()
+          (obtain list-sound para-sound () (rest) rest-sound
+            (matches list-sound full same-para at-the-list))))))
+  (abbreviation sound-from-fold
+    (obtain decided-fold atom-name-decided () (cs Reader.kwFold)
+      (or-elim decided-fold (nk-fold named-fold) sound-from-para
+        (reduce-hypothesis named-fold same-fold full ()
+          (obtain list-sound fold-sound () (rest) rest-sound
+            (matches list-sound full same-fold at-the-list))))))
+  (abbreviation sound-from-decode
+    (obtain decided-decode atom-name-decided () (cs Typing.kwDecode)
+      (or-elim decided-decode (nk-decode named-decode) sound-from-fold
+        (reduce-hypothesis named-decode same-decode full ()
+          (all-elim headed-decode rest at-rest
+            (imp-elim at-rest rest-sound list-sound
+              (matches list-sound full same-decode at-the-list)))))))
+  (abbreviation sound-from-rep
+    (obtain decided-rep atom-name-decided () (cs Typing.kwRep)
+      (or-elim decided-rep (nk-rep named-rep) sound-from-decode
+        (reduce-hypothesis named-rep same-rep full ()
+          (obtain list-sound rep-list-sound () (rest) rest-sound
+            (matches list-sound full same-rep at-the-list))))))
+  (abbreviation sound-from-datum
+    (obtain decided-datum atom-name-decided () (cs Typing.kwDatum)
+      (or-elim decided-datum (nk-datum named-datum) sound-from-rep
+        (reduce-hypothesis named-datum same-datum full ()
+          (all-elim headed-datum rest at-rest
+            (imp-elim at-rest rest-sound list-sound
+              (matches list-sound full same-datum at-the-list)))))))
+  (abbreviation sound-from-quote
+    (obtain decided-quote atom-name-decided () (cs Reader.kwQuote)
+      (or-elim decided-quote (nk-quote named-quote) sound-from-datum
+        (reduce-hypothesis named-quote same-quote full ()
+          (obtain list-sound quote-list-sound () (rest) rest-sound
+            (matches list-sound full same-quote at-the-list))))))
+  (abbreviation sound-from-nil
+    (obtain decided-nil atom-name-decided () (cs Reader.kwNil)
+      (or-elim decided-nil (nk-nil named-nil) sound-from-quote
+        (reduce-hypothesis named-nil same-nil full ()
+          (obtain list-sound nil-list-sound () (rest) rest-sound
+            (matches list-sound full same-nil at-the-list))))))
+  (abbreviation sound-from-cons
+    (obtain decided-cons atom-name-decided () (cs Reader.kwCons)
+      (or-elim decided-cons (nk-cons named-cons) sound-from-nil
+        (reduce-hypothesis named-cons same-cons full ()
+          (obtain list-sound cons-list-sound () (rest) rest-sound
+            (matches list-sound full same-cons at-the-list))))))
+  (abbreviation sound-from-if
+    (obtain decided-if atom-name-decided () (cs Reader.kwIf)
+      (or-elim decided-if (nk-if named-if) sound-from-cons
+        (reduce-hypothesis named-if same-if full ()
+          (obtain list-sound if-list-sound () (rest) rest-sound
+            (matches list-sound full same-if at-the-list))))))
+  (abbreviation sound-from-snd
+    (obtain decided-snd atom-name-decided () (cs Reader.kwSnd)
+      (or-elim decided-snd (nk-snd named-snd) sound-from-if
+        (reduce-hypothesis named-snd same-snd full ()
+          (obtain list-sound snd-list-sound () (rest) rest-sound
+            (matches list-sound full same-snd at-the-list))))))
+  (abbreviation sound-from-fst
+    (obtain decided-fst atom-name-decided () (cs Reader.kwFst)
+      (or-elim decided-fst (nk-fst named-fst) sound-from-snd
+        (reduce-hypothesis named-fst same-fst full ()
+          (obtain list-sound fst-list-sound () (rest) rest-sound
+            (matches list-sound full same-fst at-the-list))))))
+  (abbreviation sound-from-pair
+    (obtain decided-pair atom-name-decided () (cs Reader.kwPair)
+      (or-elim decided-pair (nk-pair named-pair) sound-from-fst
+        (reduce-hypothesis named-pair same-pair full ()
+          (obtain list-sound pair-list-sound () (rest) rest-sound
+            (matches list-sound full same-pair at-the-list))))))
+  (abbreviation sound-from-let
+    (obtain decided-let atom-name-decided () (cs Reader.kwLet)
+      (or-elim decided-let (nk-let named-let) sound-from-pair
+        (reduce-hypothesis named-let same-let full ()
+          (obtain list-sound let-list-sound () (rest) rest-sound
+            (matches list-sound full same-let at-the-list))))))
+  (abbreviation sound-from-lam
+    (obtain decided-lam atom-name-decided () (cs Reader.kwLam)
+      (or-elim decided-lam (nk-lam named-lam) sound-from-let
+        (reduce-hypothesis named-lam same-lam full ()
+          (obtain list-sound lam-list-sound () (rest) rest-sound
+            (matches list-sound full same-lam at-the-list))))))
+  (abbreviation sound-at-label
+    (obtain c-not-atom list-cases (Bit) ((lib eqB l n1))
+      (or-elim c-not-atom (z-not-atom u-not-atom)
+        (reduce-hypothesis z-not-atom not-atom full ()
+          (obtain c-not-list list-cases (Bit) ((lib eqB l n2))
+            (or-elim c-not-list (z-not-list u-not-list)
+              (reduce-hypothesis z-not-list not-list full () sound-at-other-head)
+              (exists-elim u-not-list (b-not-list v-not-list)
+                (exists-elim v-not-list (s-not-list t-not-list)
+                  (reduce-hypothesis t-not-list not-list full ()
+                    (obtain tag-sound eq-bits-sound () (n2)
+                      (all-elim tag-sound l at-tag
+                        (imp-elim at-tag (reduce full not-list) label-x
+                          (reduce-hypothesis label-x rw-label full (not-list)
+                            sound-at-list-head))))))))))
+        (exists-elim u-not-atom (b-not-atom v-not-atom)
+          (exists-elim v-not-atom (s-not-atom t-not-atom)
+            (reduce-hypothesis t-not-atom not-atom full ()
+              (obtain tag-sound eq-bits-sound () (n1)
+                (all-elim tag-sound l at-tag
+                  (imp-elim at-tag (reduce full not-atom) label-x
+                    (reduce-hypothesis label-x rw-label full (not-atom) sound-from-lam))))))))))
+  (theorem every-list-sound
+    (internal ()
+      (forall ((xs Ts))
+        (assuming (sound-elements (all-of soundness xs))
+          (sound-children (all-of children-soundness xs))
+          (headed-datum
+            (all Ts
+              (lam ((rs Ts))
+                (implies (all-of soundness rs)
+                  (typing-sound-at (node Bits (pair n2 (cons T datum-keyword rs))))))))
+          (headed-decode
+            (all Ts
+              (lam ((rs Ts))
+                (implies (all-of soundness rs)
+                  (typing-sound-at (node Bits (pair n2 (cons T decode-keyword rs))))))))
+          (headed-case
+            (all Ts
+              (lam ((rs Ts))
+                (implies (all-of soundness rs)
+                  (implies (all-of children-soundness rs)
+                    (typing-sound-at (node Bits (pair n2 (cons T case-keyword rs)))))))))
+          (headed-cata
+            (all Ts
+              (lam ((rs Ts))
+                (implies (all-of soundness rs)
+                  (implies (all-of children-soundness rs)
+                    (typing-sound-at (node Bits (pair n2 (cons T cata-keyword rs)))))))))
+          (typing-sound-at (node Bits (pair n2 xs))))))
+    (by
+      (with-rules (tree-rules)
+        (obtain c-list list-cases (T) (xs)
+          (or-elim c-list (empty nonempty)
+            (reduce-hypothesis empty is-empty full ()
+              (obtain refuted empty-list-sound () () (matches refuted full is-empty)))
+            (exists-elim nonempty (hd has-rest)
+              (exists-elim has-rest (rest consed)
+                (reduce-hypothesis consed is-cons full ()
+                  (reduce-hypothesis sound-elements split full ((unfold all-of) is-cons)
+                    (and-elim split (sound-head sound-rest)
+                      (reduce-hypothesis sound-children split-children full
+                        ((unfold all-of) is-cons)
+                        (and-elim split-children (children-head children-rest)
+                          (obtain syntax tree-node () (hd)
+                            (exists-elim syntax (l has-kids)
+                              (exists-elim has-kids (cs noded)
+                                (reduce-hypothesis noded rw-head full ()
+                                  sound-at-label)))))))))))))))
+    (normal full tree-rules)))

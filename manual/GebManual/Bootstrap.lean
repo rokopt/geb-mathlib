@@ -492,7 +492,9 @@ datatype's member, of `DatatypeData.lean`. Its successor,
 `DatatypeDatum.lean`. Like the representation
 document, `datatype-folds.proofs.geb` imports the assembly document. It
 proves the cases of `DatatypeFolds.lean` for `fold`, `para`, `iter`,
-`foldr` and `lcase`. The decoding lemmas in `datatype-decode.proofs.geb`
+`foldr` and `lcase`. `datatype-lists.proofs.geb` imports the
+representation and folds documents and proves the soundness at every
+list, of `DatatypeLists.lean`. The decoding lemmas in `datatype-decode.proofs.geb`
 import the representation document for its theorem that no reader keyword names
 a typed source form's erased expansion. The decoding and datum documents together
 supply the premises of the soundness proof in `decode-case.proofs.geb`.
@@ -6841,7 +6843,11 @@ soundness at a datum, of `DatatypeDatum.lean`, is stated and proved in
 `datatype-datum.proofs.geb`, which imports the representation document.
 `datatype-folds.proofs.geb` also imports the assembly document and proves
 soundness at the fold constants of `DatatypeFolds.lean`, using soundness
-at an application spine for their further arguments. The syntax of
+at an application spine for their further arguments.
+`datatype-lists.proofs.geb` imports the representation and folds
+documents and proves the soundness at every list, of
+`DatatypeLists.lean`, given that at its elements and at the lists headed
+by `datum`, `decode`, `case` and `cata`. The syntax of
 statements and proof scripts
 is a step of the sequence ({ref "authoring-sequence"}[The sequence and its
 acceptance]). It adds no rule to the metalogic: a script is a program for
@@ -9645,9 +9651,15 @@ integrated in sequence.
   document and proves the `datatype-folds` development of
   `DatatypeFolds.lean`. It relates the constants carrying the kernel
   reader's annotations at the datatype checker's types and derives
-  soundness for any number of further arguments. The deduction at every
-  list in `DatatypeLists.lean` uses both developments and remains to be
-  ported. Proof documents state
+  soundness for any number of further arguments.
+  `bootstrap/proofs/datatype-lists.proofs.geb` imports the representation
+  and folds documents and proves the `datatype-lists` development of
+  `DatatypeLists.lean`: the soundness at every list headed by a keyword
+  whose form a document before proves sound, the typing giving no type
+  to a list of fewer or more further elements than the form takes; and
+  the soundness at every list, given that at its elements, at their
+  children and at the lists headed by `datum`, `decode`, `case` and
+  `cata`. Proof documents state
   theorems over the datatype language
   ({ref "typed-statements"}[Statements over the datatype language]), and
   the case analysis of a member of a datatype, which a proof about the
