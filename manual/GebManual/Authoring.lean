@@ -1638,6 +1638,12 @@ both branches in the context extended by the decoded tree.
 `decode-body` proves convergence at the result type. On a positive test it uses the
 hypothesis that a member's quotation is related at `D` to apply `f` to the bound value.
 On a negative test it uses convergence of `c`.
+`bootstrap/proofs/decode-case.proofs.geb` proves `decode-sound` from soundness
+at `t`, `f` and `c`. The tree `t` is read in the original scope. Both branches
+are read with `%e` bound to its value, while the recognizer still resolves to
+its global definition. The datum document's `datum-related` supplies the
+member's quotation at `D`. Applying `let-converges` to `t` and the conditional
+body gives convergence of the whole erasure.
 
 # The cache of a development
 %%%

@@ -196,7 +196,9 @@ The deduction at every list in `DatatypeLists.lean` uses both
 developments and remains to be ported.
 `bootstrap/proofs/datatype-decode.proofs.geb` imports the representation
 document and proves the `datatype-decode` lemmas of `DatatypeDecode.lean`.
-The `decode-case` deduction can now use both the decoding and datum lemmas.
+`bootstrap/proofs/decode-case.proofs.geb` imports the decoding and datum
+documents. Its theorem `decode-sound` gives soundness at `(decode D t f c)`
+from soundness at `t`, `f` and `c`.
 The Bootstrap chapter's authoring table states what of the proof syntax,
 holes and editor acceptance remains.
 
