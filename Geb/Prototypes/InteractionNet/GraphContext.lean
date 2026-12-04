@@ -10,7 +10,8 @@ public import Geb.Prototypes.InteractionNet.ContractionCoupling
 public import Geb.Prototypes.InteractionNet.GraphConfluence
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Graph reduction in boundary contexts
 
@@ -33,8 +34,6 @@ not preserve normal forms.
 
 interaction net, graph, contraction, context, boundary, schedule
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

@@ -9,7 +9,8 @@ public import GebTests.Prototypes.FreeTopos.DatatypeBase -- shake: keep
 public meta import GebTests.Prototypes.FreeTopos.DatatypeBase -- shake: keep
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The datatype language's soundness at a list
 
@@ -36,8 +37,6 @@ labels of their trees, in the order the stages test them.
 
 internal language, logical relation, datatypes, soundness, test
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

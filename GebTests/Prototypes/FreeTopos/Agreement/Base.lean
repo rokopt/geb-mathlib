@@ -11,7 +11,8 @@ public import GebTests.Prototypes.FreeTopos.Agreement.TemplateEquations
 public import GebTests.Prototypes.FreeTopos.Agreement.Templates
 public import GebTests.Prototypes.CheckMirror
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Optional trees, truth values and lists in the checker written in Geb
 
@@ -37,8 +38,6 @@ their equations with the templates' functions.
 
 optional tree, truth value, list, agreement, mirror
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

@@ -10,7 +10,8 @@ public import Geb.Prototypes.Computability.SizeBounded.Combinators
 public import Geb.Prototypes.Computability.MultiTape.Rename
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Machine bounds for word-algebra primitives
 
@@ -36,8 +37,6 @@ The machines read and write {lit}`Fin 2`, so each bound is reached through
 
 Turing machine, time complexity, space complexity, bitstring
 -/
-
-set_option doc.verso true
 
 public section
 

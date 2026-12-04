@@ -9,7 +9,8 @@ public import Geb.Prototypes.Computability.BitTreeScanner.Cost
 public import Geb.Prototypes.Computability.BitTreeScanner.Steps.Basic
 public import Geb.Prototypes.Computability.BitTreeScanner.Steps.Transition
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The pending count's chains
 
@@ -49,8 +50,6 @@ borrowing state's, so the family's state is the erasing state at cell
 
 Turing machine, redundant binary counter, carry, borrow, amortised analysis
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

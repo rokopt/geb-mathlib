@@ -8,7 +8,8 @@ module
 public import Geb.Prototypes.FreeTopos.TranslationExtension
 public import GebTests.Prototypes.FreeTopos.Certified.DatatypeAccepted
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The constants of the datatype language's soundness extend the translated program's
 
@@ -37,8 +38,6 @@ translation records for it.
 
 internal language, translation, datatypes, test
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

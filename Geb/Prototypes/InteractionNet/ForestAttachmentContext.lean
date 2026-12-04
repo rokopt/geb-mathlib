@@ -10,7 +10,8 @@ public import Geb.Prototypes.InteractionNet.AssemblyEmbedding
 public import Geb.Prototypes.InteractionNet.WiringCompose
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Substitution inside a forest's wiring context
 
@@ -32,8 +33,6 @@ components produced by the context.
 
 interaction net, compiler, forest, substitution, context, gluing
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

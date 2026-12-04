@@ -9,7 +9,8 @@ public import Geb.Prototypes.Computability.Oitavem.Machine.Realizer.Compile
 public import Geb.Prototypes.Computability.Oitavem.Machine.Realizer.Loop
 public import Geb.Prototypes.Computability.Oitavem.Machine.Realizer.Retained
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Realizing recursion over generated inputs
 
@@ -34,8 +35,6 @@ machine contracts inherit {lit}`Classical.choice` from CSLib.
 
 logspace, function algebra, soundness, safe recursion, Turing machine
 -/
-
-set_option doc.verso true
 
 namespace Geb.Oitavem
 

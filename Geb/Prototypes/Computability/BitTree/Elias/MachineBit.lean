@@ -12,7 +12,8 @@ public import Geb.Prototypes.Computability.BitTree.Elias.MachineSimpleBound
 public import Geb.Prototypes.Computability.BitTree.Elias.MachineHeaderBound
 public import Geb.Prototypes.Computability.MultiTape.OutputString
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # One complete scanner transition on the Turing machine
 
@@ -34,8 +35,6 @@ This module states correspondence with Cslib execution and consequently inherits
 
 Elias delta code, Turing machine, scanner, simulation
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

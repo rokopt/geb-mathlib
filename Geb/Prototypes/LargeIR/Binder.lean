@@ -8,7 +8,8 @@ module
 public import Geb.Prototypes.LargeIR.General
 meta import GebMeta  -- shake: keep; supplies the citeKey docstring role
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Prototype: the binder of a universe is not a walking-arrow functor
 
@@ -68,8 +69,6 @@ be natural.
 prototype, universe, dependent product, inductive-recursive, walking arrow,
 variance
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

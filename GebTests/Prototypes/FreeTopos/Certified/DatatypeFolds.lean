@@ -9,7 +9,8 @@ public import Geb.Prototypes.FreeTopos.Internal.RepresentLogic
 public import Geb.Prototypes.FreeTopos.TranslationKernel
 public import GebTests.Prototypes.FreeTopos.DatatypeProgramRuns
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The prelude's fold and the passes' runs represent Lean's folds
 
@@ -30,8 +31,6 @@ fold of lists and the run the left fold of the step.
 
 internal language, logical relation, representation, list, fold, test
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

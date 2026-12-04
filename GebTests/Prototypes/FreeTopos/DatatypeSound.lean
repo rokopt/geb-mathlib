@@ -9,7 +9,8 @@ public import GebTests.Prototypes.FreeTopos.DatatypeLists
 public meta import GebTests.Prototypes.FreeTopos.DatatypeLists -- shake: keep
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The datatype language's soundness at every tree
 
@@ -39,8 +40,6 @@ sound ({name}`GebTests.Prototypes.FreeTopos.Datatypes.laterKeywords`).
 
 internal language, logical relation, datatypes, soundness, rose trees, induction
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

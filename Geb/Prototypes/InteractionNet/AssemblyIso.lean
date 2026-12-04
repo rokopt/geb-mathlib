@@ -10,7 +10,8 @@ public import Geb.Prototypes.InteractionNet.WiringIndex
 public import Geb.Prototypes.InteractionNet.NamedWiring
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Renaming invariance of graph assembly
 
@@ -28,8 +29,6 @@ indices in the compiler's graph interpretation while fixing the observable bound
 
 interaction net, graph, compiler, renaming, gluing, occurrence
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

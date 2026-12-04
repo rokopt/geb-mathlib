@@ -7,7 +7,8 @@ module
 
 public import Geb.Prototypes.Definition.Presentation.Slice.Free
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Lists with concatenation as a two-sorted presentation
 
@@ -35,8 +36,6 @@ distinct classes.
 
 many-sorted algebra, equational presentation, list, concatenation, test
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

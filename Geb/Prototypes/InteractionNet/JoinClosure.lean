@@ -11,7 +11,8 @@ public import Geb.Prototypes.InteractionNet.PartialClosure
 public import Geb.Prototypes.InteractionNet.WiringCompose
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Joining before closing a replacement graph
 
@@ -27,8 +28,6 @@ as joining the open replacement first and closing its internal positions afterwa
 
 interaction net, insertion, join, partial closure, interchange
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

@@ -7,7 +7,8 @@ module
 
 public import Geb.Prototypes.Computability.Oitavem.Machine.Generated
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Allocating subroutine tapes
 
@@ -41,8 +42,6 @@ noncomputable while {lit}`onTapesTr` is computable.
 
 Turing machine, logarithmic space, register allocation, subroutine
 -/
-
-set_option doc.verso true
 
 namespace Geb.Oitavem.Machine
 

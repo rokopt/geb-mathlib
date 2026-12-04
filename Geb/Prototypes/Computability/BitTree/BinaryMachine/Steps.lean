@@ -11,7 +11,8 @@ public import Geb.Prototypes.Computability.BitTree.BinaryMachine.Difference
 public import Geb.Prototypes.Computability.BitTree.BinaryMachine.Machine
 public import Geb.Prototypes.Computability.MultiTape.OfTr
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Binary-machine transition invariants
 
@@ -31,8 +32,6 @@ configuration sequence.
 
 Turing machine, simulation, binary counter
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

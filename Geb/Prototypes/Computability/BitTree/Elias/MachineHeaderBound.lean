@@ -7,7 +7,8 @@ module
 
 public import Geb.Prototypes.Computability.BitTree.Elias.MachineHeader
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Work space throughout the delta-header macros
 
@@ -23,8 +24,6 @@ These Cslib execution statements inherit {lit}`Classical.choice` from its input 
 
 Elias delta code, Turing machine, space complexity
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

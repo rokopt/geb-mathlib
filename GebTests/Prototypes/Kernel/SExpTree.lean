@@ -8,7 +8,8 @@ module
 public import Geb.Prototypes.Kernel.Document
 public import Geb.Prototypes.Kernel.Reader
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # S-expressions as the Geb reader represents them
 
@@ -25,8 +26,6 @@ that the proofs importing it depend on no compiler's.
 
 S-expression, reader, tree, test
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

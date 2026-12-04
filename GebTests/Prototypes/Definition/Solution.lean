@@ -11,7 +11,8 @@ public import GebTests.Prototypes.Definition.Basic -- shake: keep
 public meta import Geb.Prototypes.Definition.Solution -- shake: keep
 public meta import GebTests.Prototypes.Definition.Basic -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Examples of equations that are definitions
 
@@ -33,8 +34,6 @@ block of the basic examples has every interpretation as a solution.
 
 definition, definitional extension, well-founded recursion, test
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

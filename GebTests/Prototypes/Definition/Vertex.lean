@@ -9,7 +9,8 @@ public import Geb.Prototypes.Definition.Vertex -- shake: keep
 
 public meta import Geb.Prototypes.Definition.Vertex -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Examples of vertices and environments
 
@@ -34,8 +35,6 @@ resolves to the same term.
 
 vertex, environment, subject, test
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

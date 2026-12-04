@@ -9,7 +9,8 @@ public import Geb.Prototypes.FreeTopos.Internal.Holes
 public import GebTests.Prototypes.FreeTopos.InternalConversion -- shake: keep
 public meta import GebTests.Prototypes.FreeTopos.InternalConversion -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Checking and filling proof holes
 
@@ -27,8 +28,6 @@ by the conversion checker.
 
 internal language, proof hole, context, filling, test
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

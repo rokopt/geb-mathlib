@@ -12,7 +12,8 @@ public meta import Geb.Prototypes.Kernel.Strict -- shake: keep
 public import GebTests.Prototypes.Kernel.Modules -- shake: keep
 public meta import GebTests.Prototypes.Kernel.Modules -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Printer examples
 
@@ -28,8 +29,6 @@ The texts are string constants, converted to lists of characters inside each {li
 
 printer, reader, retraction, test
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

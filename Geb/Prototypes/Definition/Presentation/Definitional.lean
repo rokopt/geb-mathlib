@@ -8,7 +8,8 @@ module
 public import Geb.Prototypes.Definition.Presentation.Basic
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Definitional presentations
 
@@ -59,8 +60,6 @@ and the inclusion of the terms of {lit}`P` is a section of it
 
 definition, definitional extension, eliminability, non-creativity, equational presentation
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

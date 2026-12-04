@@ -8,7 +8,8 @@ module
 public import Geb.Prototypes.Computability.BitTree.Elias.MachineModel
 public import Geb.Prototypes.Computability.BitTree.Elias.MachineConfig
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Normalization of counter and cleanup configurations
 
@@ -20,8 +21,6 @@ results in the common configuration used at input boundaries.
 
 Elias delta code, Turing machine, simulation
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

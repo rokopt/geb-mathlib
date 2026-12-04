@@ -8,7 +8,8 @@ module
 public import GebTests.Prototypes.FreeTopos.Agreement.Prove
 public import Geb.Prototypes.FreeTopos.Internal.Provers
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The provers written in Geb
 
@@ -58,8 +59,6 @@ prepared theorem, whose matching no tree encodes.
 
 prover, conversion, internal language, normalization, agreement, mirror
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

@@ -13,7 +13,8 @@ public import Geb.Prototypes.LF.Topos.Signature
 import Mathlib.Tactic.NormNum
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The adequacy of the representation of the internal language
 
@@ -92,8 +93,6 @@ extended by the value, so that both may mention the variables around the fold.
 
 logical framework, LF, adequacy, Mitchell–Bénabou language, definition, primitive arrow
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 
@@ -1608,6 +1607,7 @@ theorem dec_encTm {G : FreeTopos.Internal.Globals} {n : ℕ} {k : PrimIdx} {h : 
   · rw [ite_eq_right hl] at henc
     exact nomatch henc
 
+set_option linter.longDeclaration false in
 /-- Decoding inverts encoding. -/
 theorem dec_enc {G : FreeTopos.Internal.Globals} {n : ℕ} {k : PrimIdx} :
     ∀ (s : MTerm) (X : PartialHorn.Tree) (e : MEnv) (M : Expr), enc G n k s X e = some M →

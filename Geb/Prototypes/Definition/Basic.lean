@@ -11,7 +11,8 @@ public import Mathlib.Control.Monad.Cont
 public import Mathlib.Data.PFunctor.Univariate.M
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Definitions as terms and equation morphisms
 
@@ -67,8 +68,6 @@ into a monad applied to both.
 
 definition, polynomial functor, free monad, substitution, equation morphism
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

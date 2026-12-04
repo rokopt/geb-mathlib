@@ -9,7 +9,8 @@ public import Geb.Prototypes.Computability.Kristiansen.Suffix
 public import Geb.Prototypes.Computability.BitTree.Counter
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Suffix references
 
@@ -45,8 +46,6 @@ so this contributes only a constant to the representation length.
 
 suffix, binary encoding, space complexity, function algebra
 -/
-
-set_option doc.verso true
 
 namespace Geb.Kristiansen
 

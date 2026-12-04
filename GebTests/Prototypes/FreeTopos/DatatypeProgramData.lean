@@ -9,7 +9,8 @@ public import GebTests.Prototypes.FreeTopos.DatatypeProgramCtor
 public meta import GebTests.Prototypes.FreeTopos.DatatypeProgramCtor -- shake: keep
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The soundness of a whole program at a datatype's declaration
 
@@ -55,8 +56,6 @@ steps at its forms preserve.
 
 internal language, logical relation, datatypes, test
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

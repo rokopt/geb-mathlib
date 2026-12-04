@@ -8,7 +8,8 @@ module
 public import Geb.Prototypes.FreeTopos.TranslationLibrary
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The kernel's values represented in the topos of types and functional relations
 
@@ -54,8 +55,6 @@ variables reached through {lit}`repC_var0` and {lit}`repC_varS`.
 
 translation, kernel, logical relation, representation, functional relation
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 
@@ -1104,6 +1103,7 @@ variable {defs defsF : List Defn} (hF : compileDefs (globals defsF) = some ds)
   (hwf : PartialHorn.DefnsWF sig ds) {G : List Kernel.Glob} (hG : GlobRep defs ds G)
 include hF hwf hG
 
+set_option linter.longDeclaration false in
 /-- The fundamental lemma: a kernel term's translation, in a represented context, has the type the
 kernel infers, and represents the term's denotation. -/
 theorem repC_term : ∀ (t : Kernel.Tree) (Γ : Kernel.Ctx) {X : Tree} {e : List (Tree × Tree)}

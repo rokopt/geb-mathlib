@@ -23,7 +23,8 @@ public import GebTests.Prototypes.FreeTopos.Certified.DatatypeProgramKinds
 public import GebTests.Prototypes.FreeTopos.Certified.DatatypeProgramSound
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The developments of the datatype language's soundness are valid
 
@@ -68,8 +69,6 @@ the checks in the order of the developments, from the validity of the first grou
 
 internal language, logical relation, datatypes, certificate, test
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

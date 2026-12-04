@@ -9,7 +9,8 @@ import Geb.Cslib.Foundations.Data.PFunctor.Free
 public import Cslib.Foundations.Data.PFunctor.Free
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Terms of the interaction calculus
 
@@ -42,8 +43,6 @@ linearity is a condition on a whole configuration or rule, not on an isolated su
 
 interaction net, interaction calculus, polynomial functor, free monad, substitution
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

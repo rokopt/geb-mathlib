@@ -8,7 +8,8 @@ module
 public import Geb.Prototypes.BitStream.Oitavem.Recognize
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The tail of a coded bitstream
 
@@ -54,8 +55,6 @@ subalgebra, whose values are no longer than its inputs.
 
 bitstream, M-type, corecursion, tail, logspace
 -/
-
-set_option doc.verso true
 
 namespace Geb.BitStream.Oitavem
 

@@ -8,7 +8,8 @@ module
 public import Geb.Prototypes.Computability.SizeBounded.Machine.Seq
 public import Geb.Mathlib.Data.FinEnum
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Sequencing a family
 
@@ -56,8 +57,6 @@ transition functions with the machine built from {lit}`seqFinTr`.
 
 Turing machine, sequencing, composition, recursion
 -/
-
-set_option doc.verso true
 
 namespace Geb.SizeBounded.Machine
 

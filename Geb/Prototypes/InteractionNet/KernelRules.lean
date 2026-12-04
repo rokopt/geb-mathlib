@@ -9,7 +9,8 @@ public import Geb.Prototypes.InteractionNet.KernelContext
 import Geb.Prototypes.InteractionNet.KernelValueShape
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Represented kernel constructor rules
 
@@ -21,8 +22,6 @@ allocation, copying, and equation scheduling to contextual normalization.
 
 interaction net, kernel, constructor, dispatch, simulation
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

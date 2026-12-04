@@ -14,7 +14,8 @@ public import Mathlib.Tactic.Attr.Core
 public import Mathlib.Tactic.Push
 public import Mathlib.Tactic.SplitIfs
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Maintaining the number of unequal binary digits
 
@@ -36,8 +37,6 @@ equal pair and negatively for an initially unequal pair.
 
 binary counter, Hamming distance, bit stream
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

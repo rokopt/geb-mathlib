@@ -9,7 +9,8 @@ public import Geb.Prototypes.Kernel.Reader
 public import Geb.Prototypes.Kernel.Subst
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Gödel's T over rose trees
 
@@ -49,8 +50,6 @@ hypotheses hold, both sides of the conclusion have its type and denote the same 
 
 bootstrap, Gödel's T, equational logic, System T
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

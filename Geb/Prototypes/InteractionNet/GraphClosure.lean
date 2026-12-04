@@ -12,7 +12,8 @@ public import Geb.Prototypes.InteractionNet.Allocation
 public import Geb.Prototypes.InteractionNet.FiniteSum
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Closed-wire preservation in the textual calculus
 
@@ -31,8 +32,6 @@ configuration reached from a closed, well-formed input remains eligible for grap
 
 interaction net, wire, closure, preservation, compiler, graph
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

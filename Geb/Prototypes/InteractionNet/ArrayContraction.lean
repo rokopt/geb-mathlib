@@ -11,7 +11,8 @@ public import Geb.Prototypes.InteractionNet.FiniteCells
 public import Geb.Prototypes.InteractionNet.RemainingRank
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Executable array graph contraction
 
@@ -34,8 +35,6 @@ abstract graph contraction followed by this explicit cell reindexing.
 
 interaction net, runtime, contraction, allocation, compaction, refinement
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

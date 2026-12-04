@@ -5,7 +5,8 @@ Authors: Terence Rokop
 -/
 module
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Toposes with chosen structure
 
@@ -37,8 +38,6 @@ whose composite with that inclusion is the monomorphism, the identity.
 
 elementary topos, chosen structure, natural numbers object, list object, initial algebra
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

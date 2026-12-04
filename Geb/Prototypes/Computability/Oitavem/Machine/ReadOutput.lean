@@ -8,7 +8,8 @@ module
 public import Geb.Prototypes.Computability.SizeBounded.Logspace.Machine.Phase.Dec
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Reading one digit of a machine's output without storing it
 
@@ -64,8 +65,6 @@ The proof was developed with Aristotle. Its machine contracts inherit
 
 Turing machine, output, binary counter, logspace, digit reader
 -/
-
-set_option doc.verso true
 
 namespace Geb.Oitavem.Machine
 

@@ -10,7 +10,8 @@ public import GebTests.Prototypes.FreeTopos.DatatypeDecode
 public meta import GebTests.Prototypes.FreeTopos.DatatypeCase -- shake: keep
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The datatype language's soundness at a case analysis's clauses
 
@@ -31,8 +32,6 @@ fields ({name}`GebTests.Prototypes.FreeTopos.Datatypes.walk`).
 
 internal language, logical relation, datatypes, soundness, test
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 
@@ -1534,6 +1533,7 @@ def chainφ (c : ChainSpec) (K : Kit) (S : Defs) (T : Defs3) : Option Term := do
     imp (notLt (lenB (v 1)) (lenS (v 0))) <| imp (notLt (lenS (v 0)) (lenB (v 1))) <|
     imp member <| (c.extraHyps fun i ↦ v (11 + i)).foldr imp inner
 
+set_option linter.longDeclaration false in
 /-- The chain of a case analysis's clauses ({name}`chainφ`), by induction on the clauses'
 metadata. -/
 def chainWith (c : ChainSpec) (S : Defs) (T : Defs3) : Step :=

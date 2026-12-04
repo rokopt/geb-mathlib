@@ -8,7 +8,8 @@ module
 public import GebHost.Authoring
 public import GebHost.Json
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Source navigation
 
@@ -37,8 +38,6 @@ to its template's source. Proof imports follow the author's dependency order.
 
 authoring, navigation, documentation, source location
 -/
-
-set_option doc.verso true
 
 open Geb Geb.Kernel Geb.Kernel.Document
 

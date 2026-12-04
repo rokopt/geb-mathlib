@@ -10,7 +10,8 @@ public import Geb.Prototypes.Computability.SizeBounded.Basic
 import Geb.Prototypes.Computability.SizeBounded.Machine.Phase.Walk -- shake: keep
 import Geb.Prototypes.Computability.SizeBounded.Machine.Phase.Return
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The successor phase
 
@@ -50,8 +51,6 @@ machine's own transition, selected by choice in CSLib, agrees with it.
 
 Turing machine, register, successor
 -/
-
-set_option doc.verso true
 
 namespace Geb.SizeBounded.Machine
 
@@ -99,6 +98,7 @@ heads, tape {lit}`x` holding {lit}`u`, tape {lit}`y` holding {lit}`v` and tape
       Function.update (Function.update (Function.update cfg.workTapePos x (s : ℤ)) y
         ((min s v.length : ℕ) : ℤ)) j (s : ℤ) }
 
+set_option linter.longDeclaration false in
 /-- {name}`sbsWalk` from parked heads, {lit}`x` holding {lit}`u`, {lit}`y`
 holding {lit}`v` and {lit}`j` empty, runs {lit}`u.length + 1` steps; {lit}`j`
 then holds {name}`Geb.SizeBounded.sbsSem` at {lit}`b`, {lit}`u` and {lit}`v`

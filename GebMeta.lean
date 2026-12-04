@@ -5,7 +5,7 @@ Authors: Terence Rokop
 -/
 module
 
-public meta import Batteries.Tactic.Lint.Basic
+public meta import Batteries.Linter.Basic
 public meta import Lean.Util.CollectAxioms
 public meta import Lean.Elab.DocString
 public meta import Lean.DocString.Syntax
@@ -63,7 +63,7 @@ reads, for an imported constant, the axiom set its module recorded at
 export, which cannot exclude a root, so `collectAxiomsStopping` walks the
 constants' bodies itself, caching each constant's result for the process.
 The linter is built on the `Linter` interface and `@[env_linter]`
-attribute of `Batteries/Tactic/Lint/Basic.lean`. The module lives
+attribute of `Batteries/Linter/Basic.lean`. The module lives
 outside the `Geb` and `GebTests` namespaces so the linter
 does not audit its own metaprogramming code.
 
@@ -84,7 +84,7 @@ axioms, linter, constructive
 
 public meta section
 
-open Lean Meta Batteries.Tactic.Lint
+open Lean Meta
 
 namespace GebMeta
 
@@ -496,7 +496,7 @@ of `evaluationAxiomModules`; every other axiom (`sorryAx`,
 `Lean.ofReduceBool`, …) is forbidden everywhere. A declaration whose
 module is unresolvable is held to the strict set. Collection stops at
 `upstreamChoiceRoots`. -/
-@[env_linter] def detectNonstandardAxiom : Batteries.Tactic.Lint.Linter where
+@[env_linter] def detectNonstandardAxiom : Batteries.Linter where
   test declName := do
     let env ← getEnv
     let mod := (moduleOf? env declName).getD .anonymous

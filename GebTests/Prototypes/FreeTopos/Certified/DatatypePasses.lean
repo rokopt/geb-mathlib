@@ -8,7 +8,8 @@ module
 public import GebTests.Prototypes.FreeTopos.Certified.DatatypeTranslated
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The passes of the datatype language's compiler, as the kernel evaluates them
 
@@ -43,8 +44,6 @@ related to the list of trees of bitstrings of the same shape
 
 internal language, logical relation, datatypes, kernel, translation, test
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

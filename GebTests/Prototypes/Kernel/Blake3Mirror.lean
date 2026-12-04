@@ -9,7 +9,8 @@ public import GebMirror.Blake3
 public meta import GebMirror.Blake3 -- shake: keep
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The hash written in Geb computes BLAKE3
 
@@ -51,8 +52,6 @@ The function the Lean the compiler emits binds to the hash written in Geb
 
 hash, BLAKE3, acceleration, agreement, mirror
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

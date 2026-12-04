@@ -10,7 +10,8 @@ public import Geb.Prototypes.InteractionNet.Kernel
 public import Geb.Prototypes.InteractionNet.GraphObservation
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Executing compiled kernel programs as port graphs
 
@@ -33,8 +34,6 @@ rose-tree constructors after graph reduction has reached a normal form.
 
 bootstrap, kernel, compiler, interaction net, graph runtime, tree, read-back
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

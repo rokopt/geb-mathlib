@@ -12,7 +12,8 @@ public meta import GebTests.Prototypes.FreeTopos.Normalization -- shake: keep
 public import GebTests.Prototypes.ProgramCommand
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Well-typed terms evaluate, proved in the internal language
 
@@ -35,8 +36,6 @@ in Geb, to a value related at that type. It is the internal counterpart of
 
 internal language, logical relation, fundamental lemma, certificate, test
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

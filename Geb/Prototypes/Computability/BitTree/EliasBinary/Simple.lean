@@ -9,7 +9,8 @@ public import Geb.Prototypes.Computability.BitTree.EliasBinary.Steps
 public import Geb.Prototypes.Computability.BitTree.EliasBinary.Increment
 public import Geb.Prototypes.Computability.MultiTape.OutputString
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The tree and terminal phases
 
@@ -26,8 +27,6 @@ transition, followed by an increment at the fork tag.
 
 Turing machine, simulation, binary tree
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

@@ -177,7 +177,8 @@ public import Geb.Prototypes.InteractionNet.WiringSplice
 public import Geb.Prototypes.InteractionNet.WiringSubdivision
 public import Geb.Prototypes.InteractionNet.WiringSwap
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # First-order interaction nets for the bootstrap kernel
 

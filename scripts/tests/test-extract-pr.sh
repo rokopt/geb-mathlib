@@ -217,14 +217,14 @@ public import Mathlib.Foo.Base
 import Lean.DocString.Syntax
 meta import GebMeta  -- shake: keep; supplies the citeKey docstring role
 
-set_option doc.verso true in
+set_option doc.verso true  -- checked docstrings
+
 /-! # A literate module
 
 {name}`Nat` and {lit}`x ↦ x`, citing {citeKey}`Key2001` and \[Key2002\].
 -/
 
-set_option doc.verso true  -- checked docstrings
-
+set_option doc.verso true in
 /-- The successor, per {citeKey}`Key2001`. -/
 def a (n : Nat) : Nat := n + 1
 EOF

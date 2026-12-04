@@ -8,7 +8,8 @@ module
 public import Geb.Prototypes.Computability.SizeBounded.Machine.Emit
 import Geb.Prototypes.Computability.SizeBounded.Machine.Phase.Return
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The emitting phase
 
@@ -46,8 +47,6 @@ machine's own transition, selected by choice in CSLib, agrees with it.
 
 Turing machine, output, register
 -/
-
-set_option doc.verso true
 
 namespace Geb.SizeBounded.Machine
 

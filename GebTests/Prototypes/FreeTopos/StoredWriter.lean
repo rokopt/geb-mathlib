@@ -8,7 +8,8 @@ module
 public import GebTests.Prototypes.FreeTopos.Certificates
 public import GebTests.Prototypes.FreeTopos.Stored
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Writing the certificates
 
@@ -34,8 +35,6 @@ the searches are held to the strict axiom set.
 
 internal language, development, serialization, hash-consing, certificate, test
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

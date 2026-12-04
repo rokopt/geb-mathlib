@@ -11,7 +11,8 @@ public import Geb.Prototypes.Definition.Presentation.Presheaf.QuotientAlg
 public import Geb.Prototypes.Definition.Presentation.Presheaf.ClsModel
 public import Geb.Prototypes.Definition.Presentation.Presheaf.Agreement
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Equational presentations over presheaves
 
@@ -21,5 +22,3 @@ equations include those of naturality, identity and composition; their classes f
 A quotient presheaf polynomial functor with free finitary arities, term arguments and congruences
 has such a presentation, whose classes are its quotient W-type's.
 -/
-
-set_option doc.verso true

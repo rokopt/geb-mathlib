@@ -14,7 +14,8 @@ public import Std.Do
 import Batteries.Control.Lemmas
 import Mathlib.Control.Monad.Basic
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The combinator prover written in Geb
 
@@ -49,8 +50,6 @@ when their lookups agree.
 
 prover, elementary topos, partial Horn logic, agreement, mirror
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

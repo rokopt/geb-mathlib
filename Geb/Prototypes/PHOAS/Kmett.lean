@@ -10,7 +10,8 @@ public import Geb.Prototypes.PHOAS.Algebra
 public import Mathlib.Logic.Function.Basic
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Kmett's application and abstraction signature
 
@@ -50,8 +51,6 @@ categories of algebras and coalgebras.
 
 PHOAS, lambda calculus, polynomial profunctor, diagonal argument
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

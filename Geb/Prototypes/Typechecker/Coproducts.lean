@@ -9,7 +9,8 @@ public import Geb.Prototypes.Typechecker.Initial
 public import Geb.Prototypes.Typechecker.Products
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Binary coproducts of decision problems
 
@@ -66,7 +67,6 @@ injection condition here gives an obstruction independent of the chosen coding.
 
 decision problem, binary coproduct, tagged union, conditional, closure
 -/
-set_option doc.verso true
 
 @[expose] public section
 

@@ -11,7 +11,8 @@ public import Geb.Prototypes.InteractionNet.WiringIndex
 public import Geb.Prototypes.InteractionNet.WiringRelocation
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Removing external identity wires from partial closure
 
@@ -27,8 +28,6 @@ them gives partial closure, with exactly the same cell positions, wiring and loo
 
 interaction net, boundary, closure, identity, cancellation
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

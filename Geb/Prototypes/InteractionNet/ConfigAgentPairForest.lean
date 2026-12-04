@@ -10,7 +10,8 @@ public import Geb.Prototypes.InteractionNet.PairReconstruction
 public import Geb.Prototypes.InteractionNet.BoundarySplice
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The open forest surrounding an agent equation
 
@@ -27,8 +28,6 @@ pair around this open forest.
 
 interaction net, compiler, forest, agent, equation, active pair, context
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

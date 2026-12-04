@@ -17,7 +17,8 @@ public import Geb.Prototypes.PHOAS.Kmett
 public import Geb.Prototypes.PHOAS.Dual
 public import Geb.Prototypes.PHOAS.Cofree
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Polynomial profunctors and PHOAS
 
@@ -32,5 +33,3 @@ Kmett's signature has no diagonal fixed point, no initial derived algebra, and n
 derived coalgebra. Distinct positions rule out initial and terminal diagonal elements of
 the original profunctor, and the diagonal family of pointwise cofree carriers is empty.
 -/
-
-set_option doc.verso true

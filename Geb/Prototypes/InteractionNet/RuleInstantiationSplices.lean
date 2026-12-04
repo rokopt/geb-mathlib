@@ -10,7 +10,8 @@ public import Geb.Prototypes.InteractionNet.ForestAttachmentContext
 public import Geb.Prototypes.InteractionNet.WiringIndex
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The two families of rule-instantiation cuts
 
@@ -30,8 +31,6 @@ argument attachments from the variable extensions, while preserving wires and lo
 
 interaction net, rule, instantiation, substitution, attachment, splice
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

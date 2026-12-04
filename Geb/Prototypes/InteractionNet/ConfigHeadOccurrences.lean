@@ -8,7 +8,8 @@ module
 public import Geb.Prototypes.InteractionNet.ConfigGraph
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Separating a configuration's head equation
 
@@ -29,8 +30,6 @@ Its explicit positions distinguish the new head from the shifted equation occurr
 
 interaction net, compiler, configuration, equation, occurrence, forest
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

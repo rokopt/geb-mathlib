@@ -10,7 +10,8 @@ public import Geb.Prototypes.BitStream.Oitavem.Plain
 public import Geb.Prototypes.Computability.SizeBounded.Logspace.WTree.Machine
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The machine recognizing Oitavem-coded bitstreams
 
@@ -45,8 +46,6 @@ is: its statement mentions
 
 bitstream, logspace, recognizer, Turing machine
 -/
-
-set_option doc.verso true
 
 namespace Geb.BitStream.Oitavem
 

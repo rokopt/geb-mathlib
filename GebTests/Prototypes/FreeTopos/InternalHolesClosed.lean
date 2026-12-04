@@ -10,7 +10,8 @@ public meta import Geb.Prototypes.FreeTopos.Internal.Holes.Closed -- shake: keep
 public import GebTests.Prototypes.FreeTopos.InternalHolesConditional -- shake: keep
 public meta import GebTests.Prototypes.FreeTopos.InternalHolesConditional -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Closed certificates of proof sketches
 
@@ -26,8 +27,6 @@ hypotheses.
 
 internal language, proof hole, conditional certificate, test
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

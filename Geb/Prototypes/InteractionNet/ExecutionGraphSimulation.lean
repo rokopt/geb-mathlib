@@ -10,7 +10,8 @@ public import Geb.Prototypes.InteractionNet.CalculusInterface
 public import Geb.Prototypes.InteractionNet.ConfigGraphNormal
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Complete textual executions refine graph execution
 
@@ -29,8 +30,6 @@ the graph diamond theorem then ensures termination of every graph schedule from 
 
 interaction net, compiler, execution, normalization, graph, schedule, refinement
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

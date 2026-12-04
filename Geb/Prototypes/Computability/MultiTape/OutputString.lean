@@ -8,7 +8,8 @@ module
 public import Cslib.Computability.Machines.Turing.MultiTape.Deterministic
 public import Geb.Prototypes.Computability.MultiTape.RunFrom
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The output emitted along a segment of a run
 
@@ -45,8 +46,6 @@ noncomputable.
 
 Turing machine, output tape
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

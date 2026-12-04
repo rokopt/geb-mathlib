@@ -10,7 +10,8 @@ public import Geb.Prototypes.Computability.BitTree.Elias.ScannerCorrect
 public import Geb.Prototypes.Computability.MultiTape.OutputString
 public import Geb.Prototypes.Computability.MultiTape.Rename
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Linear time and logarithmic work space on the Elias-length encoding
 
@@ -42,8 +43,6 @@ space definition.
 
 Elias delta code, Turing machine, linear time, logarithmic space
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

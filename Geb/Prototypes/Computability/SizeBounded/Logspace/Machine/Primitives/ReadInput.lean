@@ -11,7 +11,8 @@ public import Geb.Prototypes.Computability.SizeBounded.Logspace.Machine.Phase.Re
 public import Geb.Prototypes.Computability.SizeBounded.Machine.Primitives.Copy
 public import Geb.Prototypes.Computability.SizeBounded.Machine.Primitives.Const
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Reading the input bit at an end segment's head
 
@@ -46,8 +47,6 @@ statements mention {name}`Turing.MultiTapeTM.runFrom` and
 
 Turing machine, input tape, counter, flag, logspace
 -/
-
-set_option doc.verso true
 
 namespace Geb.SizeBounded.Logspace.Machine
 

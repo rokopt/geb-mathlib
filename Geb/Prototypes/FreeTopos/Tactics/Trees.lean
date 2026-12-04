@@ -8,7 +8,8 @@ module
 public import Geb.Prototypes.FreeTopos.Tactics.Search
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Proofs about trees
 
@@ -31,8 +32,6 @@ by an absorption lemma.
 
 internal language, prover, tactic, rose tree, Lambek's lemma
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

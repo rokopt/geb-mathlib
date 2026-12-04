@@ -12,7 +12,8 @@ public meta import GebTests.Prototypes.FreeTopos.TreeCases -- shake: keep
 public import GebMirror.Image.ExpansionStatement
 public meta import GebMirror.Image.ExpansionStatement -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The datatype language's expansion of kernel forms
 
@@ -65,8 +66,6 @@ case analysis of trees then splits.
 
 internal language, datatype language, expansion, rose trees, induction, test
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

@@ -11,7 +11,8 @@ public import Geb.Prototypes.Kernel.Image
 public import Geb.Prototypes.Kernel.Manifest
 public import Geb.Prototypes.Kernel.SourceAnnotation
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The kernel's host driver
 
@@ -58,8 +59,6 @@ error with a nonzero exit status; a failed command leaves its output file untouc
 
 bootstrap, kernel, command line, file I/O
 -/
-
-set_option doc.verso true
 
 public section
 

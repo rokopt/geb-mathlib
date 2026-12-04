@@ -9,7 +9,8 @@ public import Geb.Prototypes.InteractionNet.RedexDiamond
 public import Geb.Prototypes.InteractionNet.Schedule
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Confluence of finite graph schedules
 
@@ -43,8 +44,6 @@ normalization theorem additionally requires a simulation into this relation.
 
 interaction net, graph, schedule, confluence, termination, normal form
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

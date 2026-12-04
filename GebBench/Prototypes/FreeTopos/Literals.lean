@@ -8,7 +8,8 @@ module
 public import GebBench.Prototypes.FreeTopos.TranslationProofs
 public import GebTests.Prototypes.FreeTopos.Machine
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The library's arithmetic at numerals, checked five ways
 
@@ -33,8 +34,6 @@ least of three times each check takes, in microseconds.
 
 internal language, conversion, arithmetic, numeral, measurement, benchmark
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

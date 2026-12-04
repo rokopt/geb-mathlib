@@ -8,7 +8,8 @@ module
 public import GebTests.Prototypes.FreeTopos.InternalDerivation -- shake: keep
 public meta import GebTests.Prototypes.FreeTopos.InternalDerivation -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The conversion checker at the theorems of Gödel's T
 
@@ -32,8 +33,6 @@ conclusion does not match, are rejected.
 
 internal language, conversion, certificate, test
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

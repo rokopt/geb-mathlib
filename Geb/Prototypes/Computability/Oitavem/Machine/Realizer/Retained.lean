@@ -8,7 +8,8 @@ module
 public import Geb.Prototypes.Computability.Oitavem.Machine.Recursion
 public import Geb.Prototypes.Computability.Oitavem.Machine.Realizer.Reader
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Generators retaining logarithmic prefixes
 
@@ -35,8 +36,6 @@ machines whose transitions CSLib selects by choice, is noncomputable.
 
 logspace, retained prefix, recursion, Turing machine
 -/
-
-set_option doc.verso true
 
 namespace Geb.Oitavem.Machine
 

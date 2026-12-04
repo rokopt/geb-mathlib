@@ -8,7 +8,8 @@ module
 public import Geb.Prototypes.FreeLCCC -- shake: keep
 public meta import Geb.Prototypes.FreeLCCC -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Experiments with the locally cartesian closed presentation
 
@@ -24,8 +25,6 @@ dependent-product formation rule with an incorrect domain equation is rejected.
 
 locally cartesian closed category, proof certificate, quotient, test
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

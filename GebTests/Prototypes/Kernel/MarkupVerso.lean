@@ -10,7 +10,8 @@ public meta import Geb.Prototypes.Kernel.MarkupVerso -- shake: keep
 public import GebTests.Prototypes.Kernel.Markup -- shake: keep
 public meta import GebTests.Prototypes.Kernel.Markup -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Markup of comments as Verso reads it
 
@@ -26,8 +27,6 @@ reads.
 
 documentation, markup, Verso, parser, test
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

@@ -9,7 +9,8 @@ public import GebTests.Prototypes.FreeTopos.DatatypeCaseSound
 public meta import GebTests.Prototypes.FreeTopos.DatatypeCaseSound -- shake: keep
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The recognizers of datatypes
 
@@ -45,8 +46,6 @@ development proceeds by what each of the writer's forms denotes.
 
 internal language, datatypes, recognizer, test
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 
@@ -2311,6 +2310,7 @@ def ctorThm (P : Prog) (S : Defs) : Internal.Thm :=
         (sh 1 (at_ 5)) (sh 1 (pc P "Prelude.get" [test])) (quoteV P (v 0)))
       (Internal.Logic.imp P.o bitsAll (iffT P.o (truth P.o (v 0)) (truth P.o walk)))))⟩
 
+set_option linter.longDeclaration false in
 /-- The writer's test of a constructor ({name}`ctorThm`). Its last field's flag decided. No last
 field: the arity's equality, the walk at the numeral one ({name}`fieldsWalk`), and their conjunction
 ({name}`conjDen`), the equality exactly where there are enough children and the walk's end holds

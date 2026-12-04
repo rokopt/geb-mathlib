@@ -12,7 +12,8 @@ public import Geb.Prototypes.InteractionNet.FiniteCells
 public import Geb.Prototypes.InteractionNet.NamedWiring
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Closed textual configurations as finite graphs
 
@@ -37,8 +38,6 @@ configuration because later textual interactions allocate fresh names.
 
 interaction net, configuration, compiler, graph, interface, wire
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

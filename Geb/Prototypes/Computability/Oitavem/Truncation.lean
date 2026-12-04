@@ -8,7 +8,8 @@ module
 public import Geb.Prototypes.Computability.Oitavem.Syntax
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The safe-input truncation lemma
 
@@ -34,8 +35,6 @@ here takes the paper's auxiliary function to be the original function itself.
 
 logspace, safe recursion, truncation, implicit complexity
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

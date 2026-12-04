@@ -9,7 +9,8 @@ public import Geb.Prototypes.InteractionNet.Output
 import Geb.Prototypes.InteractionNet.Substitution
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Sequential composition of closed computations
 
@@ -32,8 +33,6 @@ Fresh names allocated while computing are retained in the resulting supply.
 
 interaction calculus, continuation, sequential composition, normalization
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

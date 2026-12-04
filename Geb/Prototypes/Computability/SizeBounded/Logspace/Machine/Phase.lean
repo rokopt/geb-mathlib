@@ -11,7 +11,8 @@ public import Geb.Prototypes.Computability.SizeBounded.Logspace.Machine.Phase.In
 public import Geb.Prototypes.Computability.SizeBounded.Logspace.Machine.Phase.ReadBit
 public import Geb.Prototypes.Computability.SizeBounded.Logspace.Machine.Phase.EmitRight
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The phase machines of the logspace calculus
 
@@ -20,5 +21,3 @@ from: the walks that increment and decrement a binary counter in place, the
 moves of the input head, the read of one input bit into a flag, and the
 emission of the input from the head rightwards, each with its closed-form run.
 -/
-
-set_option doc.verso true

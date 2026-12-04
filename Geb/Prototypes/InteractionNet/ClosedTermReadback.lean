@@ -10,7 +10,8 @@ public import Geb.Prototypes.InteractionNet.GraphReadbackBoundary
 public import Geb.Prototypes.InteractionNet.FiniteCells
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Whole-net read-back of a closed term graph
 
@@ -27,8 +28,6 @@ the required number of cells and has no repetitions. No closed wire is present.
 
 interaction net, compiler, graph, read-back, closed term, cell indexing
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

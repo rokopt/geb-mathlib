@@ -9,7 +9,8 @@ public import Mathlib.Data.Nat.Size
 public import Geb.Prototypes.Computability.SizeBounded.Machine.Register
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Binary counters on a work tape
 
@@ -58,8 +59,6 @@ many cells.
 
 binary counter, increment, decrement, logspace, Turing machine
 -/
-
-set_option doc.verso true
 
 namespace Geb.SizeBounded.Logspace
 

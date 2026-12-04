@@ -11,7 +11,8 @@ public import Geb.Prototypes.FreeTopos.Translation
 public import Geb.Prototypes.FreeTopos.TranslationLibrary
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The library's arithmetic at numerals
 
@@ -62,8 +63,6 @@ step sound without the rewriting being performed.
 
 internal language, conversion, arithmetic, numeral, bitstring, bijective numeration
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

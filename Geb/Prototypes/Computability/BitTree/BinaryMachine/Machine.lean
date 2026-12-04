@@ -8,7 +8,8 @@ module
 public import Cslib.Computability.Machines.Turing.MultiTape.Deterministic
 public import Geb.Prototypes.Computability.BitTree.Scanner
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # A binary-counter machine for trees with bitstring leaves
 
@@ -39,8 +40,6 @@ when consuming a bit; carry and return transitions leave the input head fixed.
 
 Turing machine, binary counter, bitstring, tree
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

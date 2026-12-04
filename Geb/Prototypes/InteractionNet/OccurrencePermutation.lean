@@ -6,14 +6,14 @@ Authors: Terence Rokop
 module
 
 public import Aesop
-public import Mathlib.Data.Finset.Attr
 public import Mathlib.Data.Nat.Notation
 public import Mathlib.Logic.Equiv.Sum
 public import Mathlib.Tactic.Finiteness.Attr
 public import Mathlib.Tactic.SetLike
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Occurrence bijections for permuted lists
 
@@ -30,8 +30,6 @@ heads, or compose earlier bijections. The existence proof uses no choice princip
 
 interaction net, syntax, permutation, occurrence, constructive
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

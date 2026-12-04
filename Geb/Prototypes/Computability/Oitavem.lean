@@ -44,7 +44,8 @@ public import Geb.Prototypes.Computability.Oitavem.Machine.Recursion
 public import Geb.Prototypes.Computability.Oitavem.Machine.RecursiveLength
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Oitavem's Logs algebra
 

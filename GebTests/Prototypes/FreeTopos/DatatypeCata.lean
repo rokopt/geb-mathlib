@@ -10,7 +10,8 @@ public import GebTests.Prototypes.FreeTopos.DatatypeCaseSound
 public meta import GebTests.Prototypes.FreeTopos.DatatypeCaseSound -- shake: keep
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The datatype language's soundness at structural recursion
 
@@ -28,8 +29,6 @@ The soundness of the datatype language's stage-1 compiler at a structural recurs
 
 internal language, logical relation, datatypes, soundness, test
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 
@@ -344,6 +343,7 @@ def excludedAtoms (K : Kit) (T : Defs3) (table : List (Term × String)) (nums : 
               K.byHyp (Φ.length - 1) Γ Φ ψ)
             (fun Γ Φ ψ ↦ K.hypFalse (Φ.length - 1) Γ Φ ψ)))))) k
 
+set_option linter.longDeclaration false in
 /-- The walk of a structural recursion's clause's fields sound ({name}`cataWalkφ`), by induction
 on the fixed fields' entries, as the case analysis's ({lit}`walk`). -/
 def cataWalk (P : Prog) (S : Defs) (T : Defs3) : Step :=

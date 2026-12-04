@@ -8,7 +8,8 @@ module
 public import Geb.Prototypes.PartialHorn.Completeness
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Initiality of the closed term model
 
@@ -34,8 +35,6 @@ the initial-model theorem of {citeKey}`PalmgrenVickers2007`, Theorem 22.
 
 partial Horn logic, initial model, term model
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

@@ -10,7 +10,8 @@ public import Geb.Prototypes.QuotientPRA.Basic
 public import Geb.Prototypes.QuotientPRA.FreeArity
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The presentation of a quotient presheaf polynomial functor
 
@@ -50,8 +51,6 @@ presentation over {lit}`termSig` with these equations ({lit}`Presheaf.QPRA.onest
 
 quotient inductive type, presheaf, equational presentation, witness, restriction
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

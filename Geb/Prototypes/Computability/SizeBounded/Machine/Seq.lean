@@ -7,7 +7,8 @@ module
 
 public import Geb.Prototypes.Computability.SizeBounded.Machine.Emit
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Sequencing machines
 
@@ -62,8 +63,6 @@ composite.
 
 Turing machine, sequencing, composition
 -/
-
-set_option doc.verso true
 
 namespace Geb.SizeBounded.Machine
 

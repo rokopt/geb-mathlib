@@ -8,7 +8,8 @@ module
 public import Geb.Prototypes.InteractionNet.ConfigGraphRenaming
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # A configuration's forest and boundary context
 
@@ -25,8 +26,6 @@ external interface. The forest has no closed wires before the context is attache
 
 interaction net, compiler, configuration, forest, boundary, assembly
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

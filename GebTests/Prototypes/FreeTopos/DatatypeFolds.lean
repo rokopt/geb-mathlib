@@ -11,7 +11,8 @@ public import GebTests.Prototypes.FreeTopos.NormalizationRel
 public meta import GebTests.Prototypes.FreeTopos.NormalizationRel -- shake: keep
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The datatype language's soundness at the kernel's constants
 
@@ -56,8 +57,6 @@ refuted by the typing.
 
 internal language, logical relation, datatypes, soundness, fold, test
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

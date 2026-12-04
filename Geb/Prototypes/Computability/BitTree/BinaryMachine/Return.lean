@@ -10,7 +10,8 @@ public import Geb.Prototypes.Computability.TreeScanner.Steps
 public import Geb.Prototypes.Computability.MultiTape.OutputString
 public import Mathlib.Tactic.FinCases
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Returning the binary heads to their origins
 
@@ -27,8 +28,6 @@ selects the accepting or tree state according to counter equality.
 
 Turing machine, simulation, binary counter
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

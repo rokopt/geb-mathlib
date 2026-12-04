@@ -9,7 +9,8 @@ public import Geb.Prototypes.FreeTopos.UniqueChoice
 public import Mathlib.Logic.Function.Basic
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Unique choice from choice
 
@@ -26,8 +27,6 @@ allowlist ({lit}`GebMeta.classicalAllowedModules`) for that alone.
 
 unique choice, axiom of choice, functional relation
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

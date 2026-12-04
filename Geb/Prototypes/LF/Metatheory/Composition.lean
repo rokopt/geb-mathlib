@@ -8,7 +8,8 @@ module
 public import Geb.Prototypes.LF.Metatheory.HSubstRename
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The composition of hereditary substitutions
 
@@ -49,8 +50,6 @@ exchange the two simple types, as the measure allows.
 
 logical framework, LF, hereditary substitution, composition, substitution lemma
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

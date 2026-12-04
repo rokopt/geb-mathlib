@@ -8,7 +8,8 @@ module
 public import GebTests.Prototypes.FreeTopos.Agreement.Language
 public import Geb.Prototypes.FreeTopos.Translation
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The translation written in Geb
 
@@ -35,8 +36,6 @@ terms, programs, constants and theorems of Gödel's T.
 
 translation, internal language, System T, agreement, mirror
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

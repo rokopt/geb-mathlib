@@ -9,7 +9,8 @@ public import Geb.Prototypes.InteractionNet.ConfigEliminationAllocation
 public import Geb.Prototypes.InteractionNet.ConfigVariableEquation
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The surrounding wires of a wire elimination
 
@@ -25,8 +26,6 @@ substituted configuration. This identifies the boundary context for the joined f
 
 interaction net, compiler, elimination, substitution, context, matching
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

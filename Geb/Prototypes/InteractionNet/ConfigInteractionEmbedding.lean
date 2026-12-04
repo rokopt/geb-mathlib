@@ -9,7 +9,8 @@ public import Geb.Prototypes.InteractionNet.ConfigInteractionAllocation
 public import Geb.Prototypes.InteractionNet.RuleInstantiationCancellation
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # A common matching for the two interaction forests
 
@@ -33,8 +34,6 @@ the order of the two endpoints of each argument connection.
 
 interaction net, graph, compiler, attachment, joining, embedding
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

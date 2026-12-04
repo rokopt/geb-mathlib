@@ -11,7 +11,8 @@ import Geb.Prototypes.InteractionNet.FiniteSum
 import Geb.Prototypes.InteractionNet.Substitution
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Contextual copying of constructor values
 
@@ -33,8 +34,6 @@ names, so the closed child substitutions affect only their intended fields.
 
 interaction net, constructor, copying, continuation, normalization
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

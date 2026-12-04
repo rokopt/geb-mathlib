@@ -11,7 +11,8 @@ public import GebTests.Prototypes.FreeTopos.Weakening
 public meta import GebTests.Prototypes.FreeTopos.Weakening -- shake: keep
 public import GebTests.Prototypes.ProgramCommand
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Weakening preserves types, proved in the internal language
 
@@ -28,8 +29,6 @@ program.
 
 internal language, type checker, weakening, certificate, test
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

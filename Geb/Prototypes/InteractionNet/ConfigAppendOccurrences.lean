@@ -9,7 +9,8 @@ public import Geb.Prototypes.InteractionNet.ForestIso
 public import Geb.Prototypes.InteractionNet.ConfigGraph
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Separating a prefix of configuration equations
 
@@ -28,8 +29,6 @@ cells and complete fragment endpoints.
 
 interaction net, compiler, equation, concatenation, forest, occurrence
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

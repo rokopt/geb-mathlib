@@ -8,7 +8,8 @@ module
 public import Geb.Cslib.Foundations.Data.PFunctor.Free
 public import Geb.Prototypes.FreeTopos.Internal.Conversion
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Proof sketches over the conversion checker
 
@@ -48,8 +49,6 @@ remaining holes and returns a certificate of the original theorem.
 
 internal language, proof checker, hole, substitution, free monad
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

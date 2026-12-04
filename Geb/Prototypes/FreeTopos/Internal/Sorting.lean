@@ -8,7 +8,8 @@ module
 public import Geb.Prototypes.FreeTopos.Internal.Semantics
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The sorts of the compiled terms
 
@@ -27,8 +28,6 @@ object parameters and each definition's operation takes objects to an arrow.
 
 internal language, compilation, many-sorted signature
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

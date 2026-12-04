@@ -8,7 +8,8 @@ module
 public import Geb.Prototypes.InteractionNet.CopyingNormalization
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Contextual expression evaluation
 
@@ -32,8 +33,6 @@ in the same order as the sequential reducer.
 
 interaction net, expression, evaluation, continuation, normalization
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

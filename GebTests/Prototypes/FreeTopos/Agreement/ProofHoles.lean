@@ -10,7 +10,8 @@ public import GebTests.Prototypes.FreeTopos.Agreement.Conversion
 public import GebTests.Prototypes.FreeTopos.Agreement.Tactics
 public import Geb.Prototypes.FreeTopos.Internal.Holes.Closed
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Agreement of the Geb proof-hole checker
 
@@ -28,8 +29,6 @@ serialized, including normalization and machine steps with unprepared rewrite ru
 
 proof sketch, conversion, agreement, mirror
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

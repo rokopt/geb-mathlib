@@ -10,7 +10,8 @@ public meta import Geb.Prototypes.FreeTopos.Graphs -- shake: keep
 public import Geb.Prototypes.FreeTopos.Prover -- shake: keep
 public meta import Geb.Prototypes.FreeTopos.Prover -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # A theorem about Lean's functions from a development of the theory
 
@@ -34,8 +35,6 @@ the sequent proves, in Lean, that the right fold is the identity.
 
 functional relation, graph of a function, list object, soundness, test
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

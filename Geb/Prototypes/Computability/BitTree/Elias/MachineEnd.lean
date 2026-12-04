@@ -10,7 +10,8 @@ public import Geb.Prototypes.Computability.BitTree.Elias.MachineSteps
 public import Geb.Prototypes.Computability.TreeScanner.Steps
 public import Geb.Prototypes.Computability.MultiTape.OutputString
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Reading the input and emitting the final verdict
 
@@ -26,8 +27,6 @@ or the right end marker. The end marker causes one output bit and halting.
 
 Elias delta code, Turing machine, input, halting
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

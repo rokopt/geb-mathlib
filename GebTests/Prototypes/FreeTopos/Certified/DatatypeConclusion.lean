@@ -8,7 +8,8 @@ module
 public import GebTests.Prototypes.FreeTopos.Certified.DatatypeRelation
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The conclusion of the datatype language's soundness, in Lean
 
@@ -44,8 +45,6 @@ quotation of a tree true exactly when the tree is a member of the datatype ({lit
 
 internal language, logical relation, datatypes, evaluator, test
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

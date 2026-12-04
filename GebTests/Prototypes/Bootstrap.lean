@@ -8,7 +8,8 @@ module
 public import Geb.Prototypes.Bootstrap -- shake: keep
 public meta import Geb.Prototypes.Bootstrap -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Bootstrap certificate examples
 
@@ -25,8 +26,6 @@ claims, and incompatible transitivity premises exercise rejection.
 
 bootstrap, proof certificate, test
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

@@ -9,7 +9,8 @@ public import Geb.Prototypes.InteractionNet.ConfigEliminationContext
 public import Geb.Prototypes.InteractionNet.ConfigEliminationForest
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Wire elimination preserves the compiled graph
 
@@ -31,8 +32,6 @@ up to cell indexing.
 
 interaction net, compiler, elimination, substitution, graph, simulation, isomorphism
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

@@ -7,7 +7,8 @@ module
 
 public import Geb.Prototypes.Computability.BitTreeScanner.Steps.Leaf
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The two-pass tree scanner's steps at each bit
 
@@ -37,8 +38,6 @@ implementation notes explain.
 
 Turing machine, tree, prefix code, Elias gamma code, binary counter
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

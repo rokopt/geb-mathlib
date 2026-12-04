@@ -7,7 +7,8 @@ module
 
 public import GebTests.Prototypes.FreeTopos.Certified.Basic
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The developments of the datatype language's soundness, read from their certificates
 
@@ -45,8 +46,6 @@ lists of those a development continues from:
 
 internal language, datatypes, certificate, test
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

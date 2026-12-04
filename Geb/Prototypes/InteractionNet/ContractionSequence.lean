@@ -8,7 +8,8 @@ module
 public import Geb.Prototypes.InteractionNet.ContractionEmbedding
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Two graph contractions in one endpoint space
 
@@ -25,8 +26,6 @@ with the two corresponding families of ambient wire splices, including all close
 
 interaction net, contraction, graph embedding, sequential composition
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

@@ -11,7 +11,8 @@ public import Geb.Prototypes.Computability.BitTree.Counter
 public import Mathlib.Data.Nat.Bitwise
 import Mathlib.Data.List.GetD
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Representation invariants for binary counters
 
@@ -29,8 +30,6 @@ a complete execution.
 
 Turing machine, binary representation, simulation
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

@@ -8,7 +8,8 @@ module
 public import GebTests.Prototypes.FreeTopos.InternalCitations -- shake: keep
 public meta import GebTests.Prototypes.FreeTopos.InternalCitations -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The citation of a theorem's sequent
 
@@ -29,8 +30,6 @@ certificate does not prove the theorem without the hypothesis.
 
 internal language, completeness, certificate, citation, development
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

@@ -12,7 +12,8 @@ public meta import GebTests.Prototypes.FreeTopos.Agreement.ProofHoles -- shake: 
 public import GebTests.Prototypes.FreeTopos.InternalHolesConditional
 public meta import GebTests.Prototypes.FreeTopos.InternalHolesConditional -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Proof sketches checked in Geb
 
@@ -31,8 +32,6 @@ certificates returned by Geb are replayed at the theorem constructed by the Lean
 
 proof sketch, conversion, certificate, mirror
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

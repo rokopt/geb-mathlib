@@ -8,7 +8,8 @@ module
 public import Geb.Prototypes.FreeTopos.Internal.Prove
 public import Geb.Prototypes.Kernel.Basic
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The internal language's data as trees of numbers
 
@@ -41,8 +42,6 @@ Geb by its Lean counterpart ({lit}`Geb.FreeTopos.Internal.Accelerate`) reads its
 
 internal language, encoding, rose tree, agreement
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

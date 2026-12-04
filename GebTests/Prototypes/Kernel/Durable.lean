@@ -10,7 +10,8 @@ public meta import Geb.Prototypes.Kernel.Durable -- shake: keep
 public import GebTests.Prototypes.Kernel.Document -- shake: keep
 public meta import GebTests.Prototypes.Kernel.Document -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Durable document examples
 
@@ -35,8 +36,6 @@ as in the kernel's examples.
 
 document, profile, note, retraction, test
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

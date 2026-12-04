@@ -10,7 +10,8 @@ public import Geb.Prototypes.Computability.BitTree.Elias.MachineCounter
 public import Geb.Prototypes.Computability.BitTree.Elias.MachineNormalize
 public import Geb.Prototypes.Computability.MultiTape.OutputString
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The empty-payload transition
 
@@ -27,8 +28,6 @@ the leaf. The entire transition takes sixteen machine steps.
 
 Elias delta code, Turing machine, empty leaf, simulation
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

@@ -8,7 +8,8 @@ module
 public import Geb.Prototypes.PartialHorn.Definitional
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The one-point model
 
@@ -34,8 +35,6 @@ holds in it, and it is a model of every theory whose axioms' conclusions equate 
 
 partial Horn logic, terminal model, many-sorted signature
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

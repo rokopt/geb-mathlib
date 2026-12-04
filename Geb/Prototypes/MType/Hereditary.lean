@@ -8,7 +8,8 @@ module
 public import Geb.Prototypes.MType.Basic
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Hereditary predicates on coalgebras
 
@@ -57,7 +58,6 @@ it as the greatest one.
 
 coinduction, greatest fixed point, M-type, coalgebra, hereditary predicate
 -/
-set_option doc.verso true
 
 @[expose] public section
 

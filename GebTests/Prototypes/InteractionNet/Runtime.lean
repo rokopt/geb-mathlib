@@ -11,7 +11,8 @@ public meta import Geb.Prototypes.InteractionNet.GraphRuntimeAdequacy -- shake: 
 public meta import GebTests.Prototypes.InteractionNet.Graph -- shake: keep
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Array graph runtime tests
 
@@ -24,8 +25,6 @@ reached normal form.
 
 interaction net, runtime, array, allocation, schedule, regression test
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

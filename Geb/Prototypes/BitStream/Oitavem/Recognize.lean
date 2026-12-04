@@ -10,7 +10,8 @@ public import Geb.Prototypes.BitStream.Oitavem.Bundle
 public import Geb.Prototypes.BitStream.Oitavem.Stream
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The recognizer of Oitavem-coded bitstreams
 
@@ -59,8 +60,6 @@ stream its expression codes.
 
 bitstream, M-type, logspace, recognizer, coded signature
 -/
-
-set_option doc.verso true
 
 namespace Geb.BitStream.Oitavem
 

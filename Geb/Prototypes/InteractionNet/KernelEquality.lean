@@ -9,7 +9,8 @@ public import Geb.Prototypes.InteractionNet.KernelContext
 import Geb.Prototypes.InteractionNet.KernelRules
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Recursive tree equality in interaction nets
 
@@ -22,8 +23,6 @@ a strict child of the first tree.
 
 interaction net, kernel, equality, tree, primitive, comparison
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

@@ -12,7 +12,8 @@ public import Geb.Prototypes.Kernel.Subst
 public import Geb.Prototypes.RoseTree.Unify
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Checking a program with holes
 
@@ -97,8 +98,6 @@ definition by a quoted atom beginning with {lit}`?`, which would capture a lifte
 
 typed hole, metavariable, contextual modal type theory, type inference, unification, kernel
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

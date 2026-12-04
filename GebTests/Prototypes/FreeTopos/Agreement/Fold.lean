@@ -8,7 +8,8 @@ module
 public import Geb.Prototypes.Kernel.Basic
 public import Geb.Prototypes.FreeTopos.Internal.Encoding
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Paramorphisms as folds
 
@@ -42,8 +43,6 @@ steps are related node by node, the results at the children related.
 
 paramorphism, fold, rose tree, encoding, agreement
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

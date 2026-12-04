@@ -8,7 +8,8 @@ module
 public import Geb.Prototypes.Kernel.Command
 public import Geb.Prototypes.Kernel.Requests
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The host's interpreter of requests
 
@@ -34,8 +35,6 @@ system is the request's result: a missing file is {lit}`notFound`, a refusal of 
 
 host, requests, files, input and output
 -/
-
-set_option doc.verso true
 
 public section
 

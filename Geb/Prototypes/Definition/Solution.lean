@@ -8,7 +8,8 @@ module
 public import Geb.Prototypes.Definition.Basic
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Equations that are definitions
 
@@ -57,8 +58,6 @@ definition.
 
 definition, definitional extension, equation morphism, well-founded recursion
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

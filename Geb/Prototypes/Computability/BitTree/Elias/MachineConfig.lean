@@ -8,7 +8,8 @@ module
 public import Geb.Prototypes.Computability.BitTree.Elias.Machine
 public import Mathlib.Logic.Function.Basic
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Configurations at delta-decoder phase boundaries
 
@@ -32,8 +33,6 @@ been erased.
 
 Elias delta code, Turing machine, configuration
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

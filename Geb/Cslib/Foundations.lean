@@ -8,9 +8,8 @@ module
 public import Cslib.Init
 public import Geb.Cslib.Foundations.Data
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Foundations — index
 -/
-
-set_option doc.verso true

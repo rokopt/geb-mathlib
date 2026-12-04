@@ -10,7 +10,8 @@ public import Geb.Prototypes.InteractionNet.ConfigInteractionBoundary
 public import Geb.Prototypes.InteractionNet.ConfigInteractionContext
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The surrounding matching after interaction
 
@@ -27,8 +28,6 @@ rule and attaching the unchanged context.
 
 interaction net, compiler, interaction, context, matching, assembly
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

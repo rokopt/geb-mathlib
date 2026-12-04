@@ -11,7 +11,8 @@ import Geb.Prototypes.InteractionNet.KernelPrimitives
 import Geb.Prototypes.InteractionNet.KernelRules
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Simulation of kernel source evaluation
 
@@ -24,8 +25,6 @@ their source paths through compilation.
 
 interaction net, kernel, compiler, evaluation, simulation, environment
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 
@@ -55,6 +54,7 @@ private theorem projection_simulation (P : List Tree) (second : Bool) (v result 
     exact callsTo_project P second a b
   next => cases h
 
+set_option linter.longDeclaration false in
 /-- One source-evaluation layer is simulated when references and applications at the
 preceding layer are simulated. Structural child evaluation remains in the current layer. -/
 theorem evaluation_step_simulation (P : List Tree) (p : Eval.Fns)

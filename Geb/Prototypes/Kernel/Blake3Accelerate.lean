@@ -9,7 +9,8 @@ public import Geb.Prototypes.Kernel.Basic
 public import Geb.Prototypes.Kernel.Blake3
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The host binding of BLAKE3 in place of the hash written in Geb
 
@@ -51,8 +52,6 @@ to {lit}`hashRun` at the program's definition by {lit}`scripts/bootstrap.sh`.
 
 hash, BLAKE3, acceleration, agreement
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

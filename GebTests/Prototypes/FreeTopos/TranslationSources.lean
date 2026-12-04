@@ -10,7 +10,8 @@ public meta import GebTests.Prototypes.FreeTopos.TranslationProofs -- shake: kee
 public import GebTests.Prototypes.Stage0 -- shake: keep
 public meta import GebTests.Prototypes.Stage0 -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The translation at programs compiled from their sources
 
@@ -37,8 +38,6 @@ share are in the modules it imports, which read no source.
 
 internal language, Gödel's T, translation, test
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

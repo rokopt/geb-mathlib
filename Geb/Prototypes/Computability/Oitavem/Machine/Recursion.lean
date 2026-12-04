@@ -11,7 +11,8 @@ public import Geb.Prototypes.Computability.Oitavem.Machine.Initial
 public import Geb.Prototypes.Computability.Oitavem.Machine.Reader
 public import Geb.Prototypes.Computability.Oitavem.Recursion
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Retained-prefix machine loops
 
@@ -51,8 +52,6 @@ sequencing machines whose transitions CSLib selects by choice, are noncomputable
 
 Turing machine, logarithmic space, safe recursion, output prefix
 -/
-
-set_option doc.verso true
 
 namespace Geb.Oitavem.Machine
 

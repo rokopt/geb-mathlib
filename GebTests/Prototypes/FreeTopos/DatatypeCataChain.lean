@@ -9,7 +9,8 @@ public import GebTests.Prototypes.FreeTopos.DatatypeCataClauses
 public meta import GebTests.Prototypes.FreeTopos.DatatypeCataClauses -- shake: keep
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The datatype language's soundness at the chain of a structural recursion's clauses
 
@@ -29,8 +30,6 @@ structural recursion, the case analysis's chain ({lit}`chainWith`) at the recurs
 
 internal language, logical relation, datatypes, soundness, test
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

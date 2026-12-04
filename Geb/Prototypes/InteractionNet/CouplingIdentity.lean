@@ -10,7 +10,8 @@ public import Geb.Prototypes.InteractionNet.BoundaryRenaming
 public import Geb.Prototypes.InteractionNet.WiringSubdivision
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Identity boundary attachment
 
@@ -30,8 +31,6 @@ changed, and these independent extensions create no new closed wire.
 
 interaction net, graph, boundary, identity, wire, attachment
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

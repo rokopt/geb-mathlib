@@ -8,7 +8,8 @@ module
 public import Geb.Prototypes.InteractionNet.GraphReadback
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Boundary renaming preserves constructor traversal
 
@@ -24,8 +25,6 @@ the same list of visited cells, at every traversal bound.
 
 interaction net, graph, read-back, boundary, renaming
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

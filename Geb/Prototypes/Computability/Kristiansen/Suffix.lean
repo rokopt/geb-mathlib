@@ -8,7 +8,8 @@ module
 public import Geb.Prototypes.Computability.Kristiansen.Basic
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The suffix invariant
 
@@ -35,8 +36,6 @@ set containing the constants and the inputs.
 
 function algebra, suffix, simultaneous recursion on notation, logspace
 -/
-
-set_option doc.verso true
 
 namespace Geb.Kristiansen
 

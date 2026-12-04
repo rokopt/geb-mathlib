@@ -8,7 +8,8 @@ module
 public import Geb.Prototypes.Kernel.Reader
 public import Geb.Prototypes.RoseTree.Packed
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Bundles and images
 
@@ -54,8 +55,6 @@ check. The payload's codec agrees with {name}`Geb.RoseTree.wire` by test, not by
 
 bootstrap, kernel, bundle, image, serialization
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

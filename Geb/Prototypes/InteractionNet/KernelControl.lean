@@ -11,7 +11,8 @@ import Geb.Prototypes.InteractionNet.Call
 import Geb.Prototypes.InteractionNet.Evaluation
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # References and lazy conditionals
 
@@ -24,8 +25,6 @@ other body.
 
 interaction net, kernel, reference, conditional, thunk, laziness
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

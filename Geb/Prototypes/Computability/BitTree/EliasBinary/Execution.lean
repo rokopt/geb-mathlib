@@ -9,7 +9,8 @@ public import Geb.Prototypes.Computability.BitTree.EliasBinary.BitStep
 public import Geb.Prototypes.Computability.BitTree.EliasBinary.PassOne
 public import Geb.Prototypes.Computability.MultiTape.OutputString
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Executions of the binary-counter recognizer
 
@@ -29,8 +30,6 @@ every head throughout.
 
 Turing machine, execution, amortized complexity, Elias delta code
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

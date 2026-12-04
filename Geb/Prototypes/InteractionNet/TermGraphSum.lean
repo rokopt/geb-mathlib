@@ -11,7 +11,8 @@ public import Geb.Prototypes.InteractionNet.CouplingCancellation
 public import Geb.Prototypes.InteractionNet.AssemblyIso
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Variable fragments in disjoint graph unions
 
@@ -27,8 +28,6 @@ The identification commutes with attachment of any surrounding matching.
 
 interaction net, compiler, variable, disjoint union, boundary
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

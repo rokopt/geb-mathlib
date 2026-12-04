@@ -8,7 +8,8 @@ module
 public import GebTests.Prototypes.FreeTopos.InternalLogic -- shake: keep
 public meta import GebTests.Prototypes.FreeTopos.InternalLogic -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Quotient types in the internal language
 
@@ -31,8 +32,6 @@ arrow that is not a quotient's projection.
 
 internal language, quotient, coequalizer, descent, induction, development
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

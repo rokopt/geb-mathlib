@@ -9,7 +9,8 @@ public import Geb.Prototypes.InteractionNet.TermGraph
 public import Geb.Prototypes.InteractionNet.GraphReadback
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Constructor traversal inside term graphs
 
@@ -26,8 +27,6 @@ bound and also preserves failed observations of variables or insufficient fuel.
 
 interaction net, term, graph, read-back, constructor, traversal
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

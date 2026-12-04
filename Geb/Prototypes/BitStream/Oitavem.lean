@@ -19,7 +19,8 @@ public import Geb.Prototypes.BitStream.Oitavem.Plain
 public import Geb.Prototypes.BitStream.Oitavem.Machine
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Bitstreams coded by expressions of Logs
 

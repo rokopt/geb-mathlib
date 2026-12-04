@@ -8,7 +8,8 @@ module
 public import Geb.Prototypes.InteractionNet.TermGraph
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Occurrence correspondences for renamed terms
 
@@ -25,8 +26,6 @@ matching, symbol and name equations. It therefore composes directly with forest 
 
 interaction net, term, graph, renaming, occurrence, compiler
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

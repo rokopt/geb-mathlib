@@ -11,7 +11,8 @@ public import GebTests.Prototypes.Kernel -- shake: keep
 public meta import GebTests.Prototypes.Kernel -- shake: keep
 public meta import Lean.Elab.Command -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The Geb-written stage 0
 
@@ -53,8 +54,6 @@ characters for the seed. Each comparison applies a loaded entry to its inputs.
 
 bootstrap, stage 0, serializer, test
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

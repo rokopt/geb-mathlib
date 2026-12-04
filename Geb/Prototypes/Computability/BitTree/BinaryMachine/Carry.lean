@@ -9,7 +9,8 @@ public import Geb.Prototypes.Computability.BitTree.BinaryMachine.Steps
 public import Geb.Prototypes.Computability.BitTree.Counter
 public import Geb.Prototypes.Computability.MultiTape.OutputString
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Binary carry execution
 
@@ -31,8 +32,6 @@ statements inherit the axioms of CSLib's input-symbol access through the step fu
 
 Turing machine, binary counter, carry propagation
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

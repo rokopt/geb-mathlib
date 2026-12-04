@@ -9,7 +9,8 @@ public import Geb.Prototypes.Computability.SizeBounded.Machine.Wrapper
 import Geb.Prototypes.Computability.MultiTape.Computes
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Polynomial time and linear space
 
@@ -47,8 +48,6 @@ mentions {name}`Turing.MultiTapeTM.ComputableInTimeAndSpaceOfLength`, which depe
 
 Turing machine, polynomial time, linear space, size-bounded
 -/
-
-set_option doc.verso true
 
 namespace Geb.SizeBounded.Machine
 

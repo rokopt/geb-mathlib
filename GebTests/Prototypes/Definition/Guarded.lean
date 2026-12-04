@@ -13,7 +13,8 @@ public meta import Geb.Prototypes.Definition.Guarded -- shake: keep
 public meta import Geb.Prototypes.MType.Equiv -- shake: keep
 public meta import GebTests.Prototypes.Definition.Basic -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Examples of guarded blocks
 
@@ -36,8 +37,6 @@ equivalence of the M-type constructed from W-types with mathlib's.
 
 guarded recursion, bitstream, M-type, test
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

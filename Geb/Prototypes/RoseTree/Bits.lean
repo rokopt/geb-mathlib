@@ -8,7 +8,8 @@ module
 public import Geb.Prototypes.Computability.Oitavem.Word
 import Mathlib.Tactic.Ring
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Bitstrings as natural numbers with a sentinel
 
@@ -42,8 +43,6 @@ subject of the measurements, not of the proofs.
 
 bitstring, bijective numeration, machine word
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

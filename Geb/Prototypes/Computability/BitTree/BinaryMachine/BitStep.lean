@@ -10,7 +10,8 @@ public import Geb.Prototypes.Computability.BitTree.BinaryMachine.Simulation
 public import Geb.Prototypes.Computability.BitTree.BinaryMachine.Macro
 public import Geb.Prototypes.Computability.MultiTape.OutputString
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # One input bit of the binary-counter recognizer
 
@@ -26,8 +27,6 @@ leaf terminator. The combined segment realizes one accounting update.
 
 Turing machine, simulation, binary counter
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

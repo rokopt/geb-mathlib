@@ -9,7 +9,8 @@ public import GebTests.Prototypes.FreeTopos.Agreement.Conversion
 public import GebTests.Prototypes.FreeTopos.Agreement.Translation
 public import Geb.Prototypes.FreeTopos.Tactics
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The tactics written in Geb
 
@@ -49,8 +50,6 @@ exactly the derivations the Lean tactics construct.
 
 prover, tactic, internal language, agreement, mirror
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

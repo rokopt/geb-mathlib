@@ -12,7 +12,8 @@ public import Geb.Prototypes.Computability.BitTree.EliasBinary.LengthRead
 public import Geb.Prototypes.Computability.BitTree.EliasBinary.Payload
 public import Geb.Prototypes.Computability.MultiTape.OutputString
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # One input bit of the second pass
 
@@ -26,8 +27,6 @@ The phase statements are combined by a case analysis on the scanner phase of the
 
 Turing machine, simulation, Elias delta code
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

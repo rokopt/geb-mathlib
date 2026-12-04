@@ -7,7 +7,8 @@ module
 
 public import Geb.Prototypes.FreeTopos.Internal.Holes.Conditional
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Conditional rose-tree uniqueness
 
@@ -24,8 +25,6 @@ lemma permits uniqueness proofs to use closed assumptions about their two algebr
 
 internal language, proof hole, rose tree, list induction
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

@@ -9,7 +9,8 @@ public import Geb.Prototypes.Computability.BitTree.EliasBinary.Steps
 public import Geb.Prototypes.Computability.BitTree.EliasBinary.Increment
 public import Geb.Prototypes.Computability.MultiTape.OutputString
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # One bit of the length field
 
@@ -35,8 +36,6 @@ move the ruler head past the forks counter abandons the scan.
 
 Turing machine, simulation, Elias delta code, length field
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 
@@ -493,6 +492,7 @@ theorem runFrom_increment_beyond {input : List (Fin 4)} (cfg : Cfg 9 (Fin 4) Con
     have := cell_injective _ _ (siteLayout_proper k).dir_ne_zero _ _ he
     omega)
 
+set_option linter.longDeclaration false in
 set_option maxHeartbeats 400000 in
 -- Six nested configuration families are unfolded through the tag, erasure and return walks.
 /-- After the size counter reaches the size register: the length heads step back, the least
@@ -818,6 +818,7 @@ theorem runFrom_lengthEnd {input : List (Fin 4)} (c2 cfg : Cfg 9 (Fin 4) Control
 
 /-! ## The main statement -/
 
+set_option linter.longDeclaration false in
 /-- One length-field bit realizes its account update in its macro cost. -/
 theorem runFrom_bit_length {input : List (Fin 4)} (cfg : Cfg 9 (Fin 4) Control input)
     (a : Account) (b : Bool) (n width : ℕ) (hv : AccountValid n a)

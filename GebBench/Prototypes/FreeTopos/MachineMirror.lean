@@ -10,7 +10,8 @@ public import GebTests.Prototypes.FreeTopos.Agreement.Conversion
 public import Geb.Prototypes.FreeTopos.Tactics.Reduction
 public import GebMirror.Metalogic.Tactics
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The environment machine written in Geb beside the machine in Lean
 
@@ -45,8 +46,6 @@ time the Lean and Geb tactics and check their answers against the expected certi
 
 internal language, abstract machine, lazy evaluation, mirror, measurement, benchmark
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

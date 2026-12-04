@@ -9,7 +9,8 @@ public import Geb.Prototypes.CanonicalSExpr
 public import Geb.Prototypes.Computability.SizeBounded.Logspace.EliasTree
 public import Geb.Prototypes.Computability.SizeBounded.Sharing
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Recognition and syntax of succinct trees, timed
 
@@ -27,8 +28,6 @@ nanoseconds, the input prepared before the timer starts.
 
 balanced parentheses, Elias code, rose syntax, benchmark
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

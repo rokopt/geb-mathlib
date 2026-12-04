@@ -14,7 +14,8 @@ public import Geb.Prototypes.Computability.SizeBounded.Machine.Loop.Basic
 public import Geb.Prototypes.Computability.SizeBounded.Basic
 public import Geb.Mathlib.Data.FinEnum
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Compiling the algebra into programs
 
@@ -76,8 +77,6 @@ transitions and their machines are computable and choice-free.
 
 Turing machine, compilation, register, recursion, size-bounded
 -/
-
-set_option doc.verso true
 
 namespace Geb.SizeBounded.Machine
 

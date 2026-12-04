@@ -10,7 +10,8 @@ public import Geb.Prototypes.RoseTree.Basic
 public import Mathlib.Basic.Rel
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Types and functional relations
 
@@ -53,8 +54,6 @@ recursors, each functional and unique by induction.
 
 functional relation, topos, unique choice, graph of a function, subobject classifier
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

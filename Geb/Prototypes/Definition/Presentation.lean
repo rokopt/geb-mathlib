@@ -12,7 +12,8 @@ public import Geb.Prototypes.Definition.Presentation.OneStep
 public import Geb.Prototypes.Definition.Presentation.Presheaf
 public import Geb.Prototypes.Definition.Presentation.Slice
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Equational presentations
 
@@ -25,5 +26,3 @@ presentations of derived operations, whose classes are the terms of the signatur
 the many-sorted presentations over a slice polynomial endofunctor; and the presentations over a
 presheaf polynomial endofunctor with free arities, whose classes form a presheaf.
 -/
-
-set_option doc.verso true

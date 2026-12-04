@@ -12,7 +12,8 @@ public import Geb.Prototypes.InteractionNet.GraphConfluence
 public import Geb.Prototypes.InteractionNet.RuleGraph
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Textual agent equations expose graph redexes
 
@@ -37,8 +38,6 @@ selects a graph contraction, independently of the identification of its result.
 
 interaction net, compiler, graph, active pair, interaction, progress
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

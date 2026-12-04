@@ -8,7 +8,8 @@ module
 public import GebMirror.DatatypeSoundness
 public import GebTests.Prototypes.FreeTopos.Agreement.Reader
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The digits of a label, as the datatype language's compilers compute them
 
@@ -35,8 +36,6 @@ alone, which a digit's leaf is not.
 
 internal language, datatypes, kernel, mirror, numerals, test
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

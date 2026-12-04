@@ -9,7 +9,8 @@ public import Geb.Prototypes.Computability.BitTreeScanner.Cost
 public import Geb.Prototypes.Computability.BitTreeScanner.Steps.Basic
 public import Geb.Prototypes.Computability.BitTreeScanner.Steps.Transition
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The two-pass tree scanner's first pass
 
@@ -40,8 +41,6 @@ implementation notes explain.
 
 Turing machine, binary counter, carry, two passes
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

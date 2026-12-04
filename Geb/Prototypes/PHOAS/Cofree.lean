@@ -8,7 +8,8 @@ module
 public import Geb.Prototypes.PHOAS.Basic
 public import Geb.Prototypes.MType.Basic
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The cofree-end obstruction
 
@@ -30,8 +31,6 @@ imposing the wedge condition, so taking an end cannot remove it.
 
 polynomial profunctor, M-type, cofree comonad, end
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

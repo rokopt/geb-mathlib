@@ -8,7 +8,8 @@ module
 public import Geb.Prototypes.FreeTopos.Internal.Composition
 public import GebTests.Prototypes.FreeTopos.Stored
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Developments proving theorems
 
@@ -42,8 +43,6 @@ the axiom linter in the modules of {lit}`GebMeta.evaluationAxiomModules` alone.
 
 internal language, development, certificate, test
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

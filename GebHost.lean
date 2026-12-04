@@ -12,7 +12,8 @@ public import GebHost.Editor
 public import GebHost.Fillings
 import GebMeta
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The bootstrap's host services
 

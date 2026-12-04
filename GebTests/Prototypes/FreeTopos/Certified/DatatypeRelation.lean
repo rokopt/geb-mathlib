@@ -8,7 +8,8 @@ module
 public import GebTests.Prototypes.FreeTopos.Certified.DatatypeStatements
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The relation at a type of the datatype language, in Lean
 
@@ -40,8 +41,6 @@ definitions, is a relation of Lean ({lit}`DRel`), and the definition's arrow rep
 
 internal language, logical relation, datatypes, rose tree, test
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

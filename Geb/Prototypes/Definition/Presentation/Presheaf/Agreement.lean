@@ -9,7 +9,8 @@ public import Geb.Prototypes.Definition.Presentation.Presheaf.ClsModel
 public import Geb.Prototypes.Definition.Presentation.Presheaf.QuotientAlg
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The classes of the presentation are the quotient
 
@@ -52,8 +53,6 @@ classes, by induction on the W-type; so the value after the eliminator is the id
 
 quotient inductive type, initial algebra, presheaf, equational presentation, agreement
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

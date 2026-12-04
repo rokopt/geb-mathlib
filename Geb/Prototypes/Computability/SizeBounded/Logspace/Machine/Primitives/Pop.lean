@@ -10,7 +10,8 @@ public import Geb.Prototypes.Computability.SizeBounded.Machine.Phase.Clear
 public import Geb.Prototypes.Computability.SizeBounded.Machine.Phase.Write
 public import Geb.Prototypes.Computability.SizeBounded.Logspace.Machine.Phase.ReadBit
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Popping and pushing a bit
 
@@ -50,8 +51,6 @@ statements mention {name}`Turing.MultiTapeTM.runFrom` and
 
 Turing machine, register, stack, program
 -/
-
-set_option doc.verso true
 
 namespace Geb.SizeBounded.Logspace.Machine
 

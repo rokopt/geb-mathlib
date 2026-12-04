@@ -8,7 +8,8 @@ module
 public import GebBench.Prototypes.FreeTopos.TranslationProofs
 public import GebTests.Prototypes.FreeTopos.Stored
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The stored certificates' nodes by rule
 
@@ -40,8 +41,6 @@ nodes, whose length is counted beside it. The terms the rules name are counted a
 
 internal language, conversion, certificate, measurement
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

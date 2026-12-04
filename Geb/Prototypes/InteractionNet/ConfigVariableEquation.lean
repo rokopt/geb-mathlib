@@ -9,7 +9,8 @@ public import Geb.Prototypes.InteractionNet.ConfigHeadForest
 public import Geb.Prototypes.InteractionNet.TermGraphSum
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Removing a variable equation's wire fragment
 
@@ -28,8 +29,6 @@ closed-wire count.
 
 interaction net, compiler, configuration, variable, equation, cancellation
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

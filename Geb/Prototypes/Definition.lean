@@ -11,7 +11,8 @@ public import Geb.Prototypes.Definition.Solution
 public import Geb.Prototypes.Definition.Guarded
 public import Geb.Prototypes.Definition.Presentation
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Definitions
 
@@ -21,5 +22,3 @@ the equation blocks that are definitions: the well-founded blocks, having exactl
 in every algebra, and the guarded blocks, having exactly one solution in the M-type; and the
 equational presentations whose sides are terms of any depth, with their classes of terms.
 -/
-
-set_option doc.verso true

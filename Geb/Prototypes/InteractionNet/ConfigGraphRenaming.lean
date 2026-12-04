@@ -10,7 +10,8 @@ public import Geb.Prototypes.InteractionNet.TermGraphRenaming
 public import Geb.Prototypes.InteractionNet.Substitution
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Wire-name independence of compiled configurations
 
@@ -27,8 +28,6 @@ preserves the root wires and the pairs of equally named leaves.
 
 interaction net, compiler, configuration, substitution, alpha renaming, graph
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

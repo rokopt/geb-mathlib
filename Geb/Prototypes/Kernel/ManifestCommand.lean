@@ -5,14 +5,14 @@ Authors: Terence Rokop
 -/
 module
 
-public import Mathlib.Data.Finset.Attr
 public import Mathlib.Tactic.Finiteness.Attr
 public import Mathlib.Tactic.SetLike
 public import Mathlib.Tactic.NormNum
 public meta import Geb.Prototypes.Kernel.Command
 public meta import Lean.Elab.Term
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # A program's text at elaboration
 
@@ -37,8 +37,6 @@ held to the strict axiom set.
 
 bootstrap, manifest, elaboration
 -/
-
-set_option doc.verso true
 
 public section
 

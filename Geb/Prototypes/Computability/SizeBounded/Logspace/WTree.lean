@@ -30,7 +30,8 @@ public import Geb.Prototypes.Computability.SizeBounded.Logspace.WTree.SigCheck
 public import Geb.Prototypes.Computability.SizeBounded.Logspace.WTree.SigMachine
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Recognizing the W-trees of a coded signature
 
@@ -50,5 +51,3 @@ each a lockstep fold over the bits of numerals; and the algebra's own
 signature coded, its label and edge checks as expressions, and the
 recognizer of the algebra's expressions they yield.
 -/
-
-set_option doc.verso true

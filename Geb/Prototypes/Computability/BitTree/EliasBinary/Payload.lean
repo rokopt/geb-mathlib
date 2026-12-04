@@ -9,7 +9,8 @@ public import Geb.Prototypes.Computability.BitTree.EliasBinary.Steps
 public import Geb.Prototypes.Computability.BitTree.EliasBinary.Increment
 public import Geb.Prototypes.Computability.MultiTape.OutputString
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The payload phase
 
@@ -32,8 +33,6 @@ counter.
 
 Turing machine, simulation, Elias delta code, payload
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 
@@ -363,6 +362,7 @@ theorem step_payload {input : List (Fin 4)} (cfg : Cfg 9 (Fin 4) Control input)
   · funext i
     simp [consumeAct, stay]
 
+set_option linter.longDeclaration false in
 /-- A bit read in the payload state, given that the payload counter is blank below the
 origin: the counter is incremented, and when it reaches the register the length pair is
 erased and the leaves counter is incremented. -/

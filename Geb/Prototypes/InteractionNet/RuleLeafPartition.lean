@@ -9,7 +9,8 @@ public import Geb.Prototypes.InteractionNet.RuleBoundaryOccurrences
 public import Geb.Prototypes.InteractionNet.FiniteCells
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Separating rule boundary occurrences from internal wires
 
@@ -26,8 +27,6 @@ select their occurrence by the rule matching, while internal leaves retain their
 
 interaction net, rule, linearity, boundary, occurrence, internal wire
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

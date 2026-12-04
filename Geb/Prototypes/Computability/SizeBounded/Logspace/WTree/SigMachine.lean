@@ -9,7 +9,8 @@ public import Geb.Prototypes.Computability.SizeBounded.Logspace.WTree.SigCheck
 public import Geb.Prototypes.Computability.SizeBounded.Logspace.WTree.Machine
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The machine recognizing the algebra's own expressions
 
@@ -40,8 +41,6 @@ is: its statement mentions
 
 logspace, size-bounded algebra, recognizer, Turing machine
 -/
-
-set_option doc.verso true
 
 namespace Geb.SizeBounded.Logspace.WTree.SigCheck
 

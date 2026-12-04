@@ -16,7 +16,8 @@ public import GebBench.Prototypes.InteractionNet.GraphRuntime
 public import GebBench.Prototypes.Kernel.Blake3Mirror
 public import GebBench.Prototypes.SuccinctTree
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Benchmarks
 

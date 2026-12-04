@@ -10,7 +10,8 @@ public meta import GebMirror.Authoring -- shake: keep
 public import GebTests.Prototypes.FreeTopos.Agreement.Encode -- shake: keep
 public meta import GebTests.Prototypes.FreeTopos.Agreement.Encode -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The connectives written in Geb are the internal language's
 
@@ -31,8 +32,6 @@ them.
 
 internal language, connectives, mirror, test
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

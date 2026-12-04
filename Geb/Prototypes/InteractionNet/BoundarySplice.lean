@@ -8,7 +8,8 @@ module
 public import Geb.Prototypes.InteractionNet.BoundaryClosure
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # A boundary splice as boundary attachment
 
@@ -24,8 +25,6 @@ while retaining every other boundary position and cell.
 
 interaction net, boundary, splice, assembly, closed wire
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

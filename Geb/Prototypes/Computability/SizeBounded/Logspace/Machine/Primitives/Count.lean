@@ -10,7 +10,8 @@ public import Geb.Prototypes.Computability.SizeBounded.Logspace.Machine.Phase.In
 public import Geb.Prototypes.Computability.SizeBounded.Logspace.Machine.Phase.InputMove
 public import Geb.Prototypes.Computability.SizeBounded.Machine.Primitives.Const
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Counting the input's length
 
@@ -48,8 +49,6 @@ statements mention {name}`Turing.MultiTapeTM.runFrom` and
 
 Turing machine, input tape, counter, logspace
 -/
-
-set_option doc.verso true
 
 namespace Geb.SizeBounded.Logspace.Machine
 

@@ -11,7 +11,8 @@ public import GebTests.Prototypes.FreeTopos.Agreement.Provers
 public import Geb.Prototypes.FreeTopos.Internal.Conversion
 public import Geb.Prototypes.FreeTopos.Internal.Accelerate
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The conversion checker written in Geb
 
@@ -61,8 +62,6 @@ which the evaluation at literals is ready.
 
 proof checker, conversion, internal language, agreement, mirror
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

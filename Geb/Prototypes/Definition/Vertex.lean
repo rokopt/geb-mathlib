@@ -9,7 +9,8 @@ public import Geb.Cslib.Foundations.Data.PFunctor.Free
 public import Geb.Prototypes.Definition.Basic
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Vertices of terms
 
@@ -71,8 +72,6 @@ through that recursor.
 
 vertex, subterm, directed container, free monad, environment
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

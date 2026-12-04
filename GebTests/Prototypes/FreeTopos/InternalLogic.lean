@@ -8,7 +8,8 @@ module
 public import GebTests.Prototypes.FreeTopos.InternalDerivation -- shake: keep
 public meta import GebTests.Prototypes.FreeTopos.InternalDerivation -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Logic in the internal language
 
@@ -29,8 +30,6 @@ by induction with the induction hypothesis.
 
 internal language, local set theory, derivation, induction
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

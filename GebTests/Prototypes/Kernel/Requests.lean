@@ -8,7 +8,8 @@ module
 public import Geb.Prototypes.Kernel.Requests -- shake: keep
 public meta import Geb.Prototypes.Kernel.Requests -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Examples of the requests of a program to its host
 
@@ -32,8 +33,6 @@ UTF-8, or that hold the byte {lit}`0`, are rejected. The host's interpreter runs
 
 host protocol, requests, files, test
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

@@ -10,7 +10,8 @@ public meta import Geb.Prototypes.Computability.Oitavem.PresheafCounterexample -
 public import Geb.Prototypes.Computability.PresheafScan -- shake: keep
 public meta import Geb.Prototypes.Computability.PresheafScan -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Executable checks for the presheaf counterexample
 
@@ -26,8 +27,6 @@ trees, and that unary expressions can be decoded from their spellings.
 
 presheaf, W-type, hereditary naturality, diagonalization
 -/
-
-set_option doc.verso true
 
 namespace Geb.Oitavem.PresheafCounterexample.Tests
 

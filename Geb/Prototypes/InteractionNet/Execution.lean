@@ -11,7 +11,8 @@ import Geb.Prototypes.InteractionNet.Preservation
 import Geb.Prototypes.InteractionNet.Observation
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Execution and observation of kernel nets
 
@@ -33,8 +34,6 @@ the compilation.
 
 interaction net, kernel, execution, read-back, normal form, fuel
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

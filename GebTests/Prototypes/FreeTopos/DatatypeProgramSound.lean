@@ -10,7 +10,8 @@ public import GebTests.Prototypes.FreeTopos.DatatypeProgramData
 public meta import GebTests.Prototypes.FreeTopos.DatatypeClosed -- shake: keep
 public meta import GebTests.Prototypes.FreeTopos.DatatypeProgramData -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The developments of a whole program's soundness
 
@@ -29,8 +30,6 @@ continue from.
 
 internal language, datatypes, certificate, test
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

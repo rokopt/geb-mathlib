@@ -12,7 +12,8 @@ public import Mathlib.CategoryTheory.Limits.Types.End
 public import Mathlib.CategoryTheory.Limits.Shapes.Terminal
 public import Mathlib.CategoryTheory.Whiskering
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Categorical polynomial profunctors and their ends
 
@@ -53,8 +54,6 @@ Its initiality applies to functors on all contexts in that universe, with arbitr
 
 profunctor, end, polynomial functor, free monad
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

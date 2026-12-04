@@ -12,7 +12,8 @@ public import GebTests.Prototypes.FreeTopos.DatatypeFolds
 public meta import GebTests.Prototypes.FreeTopos.DatatypeData -- shake: keep
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The datatype language's soundness at every list
 
@@ -45,8 +46,6 @@ expansion is the leaf 0, by the soundness of applications.
 
 internal language, logical relation, datatypes, soundness, test
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

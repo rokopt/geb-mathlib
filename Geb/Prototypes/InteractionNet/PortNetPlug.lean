@@ -9,7 +9,8 @@ public import Geb.Prototypes.InteractionNet.ActivePair
 public import Geb.Prototypes.InteractionNet.WiringGlue
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Plugging a net into a boundary
 
@@ -37,8 +38,6 @@ from the endpoint matching.
 
 interaction net, boundary, context, gluing, composition
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

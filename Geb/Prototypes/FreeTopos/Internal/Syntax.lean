@@ -8,7 +8,8 @@ module
 public import Geb.Prototypes.FreeTopos.Theory -- shake: keep
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The terms of the internal language
 
@@ -46,8 +47,6 @@ parameters ({citeKey}`EscardoSimpson2025`, Proposition 2.3;
 
 internal language, Mitchell–Bénabou language, typed lambda calculus, de Bruijn index
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

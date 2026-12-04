@@ -8,7 +8,8 @@ module
 public import Geb.Prototypes.Kernel.Loading
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Evaluation of kernel terms
 
@@ -59,8 +60,6 @@ Tait's method for the simply typed λ-calculus with the kernel's constants {cite
 bootstrap, kernel, evaluation, big-step semantics, closure, fuel, logical relation,
 normalization
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 
@@ -1030,6 +1029,7 @@ theorem eval_node (G : List Tree) (n : ℕ) (env : List Tree) (l : ℕ) (cs : Li
   rw [eval_succ, ev_node]
   rfl
 
+set_option linter.longDeclaration false in
 /-- The fundamental lemma of the relation: a term the checker-evaluator types, in an environment
 related to a value of its context, evaluates at some level to a value related to its denotation
 there, given definitions each of which evaluates at some level to a value related to the global

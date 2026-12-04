@@ -9,7 +9,8 @@ public import Geb.Prototypes.Definition.Presentation.Slice.Term
 public import Geb.Prototypes.Definition.Presentation.Slice.Basic
 public import Geb.Prototypes.Definition.Presentation.Slice.Free
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Equational presentations over a slice
 
@@ -19,5 +20,3 @@ algebras over the sorts; the classes of terms of each sort, the coequalizer of t
 well-sorted witnesses of that sort; and, for finitary presentations, the classes as the free
 algebra over the sorts satisfying the equations.
 -/
-
-set_option doc.verso true

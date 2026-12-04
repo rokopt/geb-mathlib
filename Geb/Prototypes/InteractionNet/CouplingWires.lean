@@ -9,7 +9,8 @@ public import Geb.Prototypes.InteractionNet.GraphAssembly
 public import Geb.Prototypes.InteractionNet.WiringIndex
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Wires preserved by boundary attachment
 
@@ -29,8 +30,6 @@ Joining two boundary holes similarly joins the cell ports incident to those hole
 
 interaction net, graph, boundary, attachment, wire, assembly
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

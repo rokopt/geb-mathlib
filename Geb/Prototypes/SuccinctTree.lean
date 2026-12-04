@@ -12,7 +12,8 @@ public import Mathlib.Data.List.Infix
 public import Mathlib.Tactic.Finiteness.Attr
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Composable summaries for packed tree topology
 
@@ -46,8 +47,6 @@ only its total and minimum components are needed for this recognition experiment
 
 balanced parentheses, succinct tree, persistent sequence, parallel reduction
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

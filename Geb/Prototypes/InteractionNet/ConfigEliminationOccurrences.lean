@@ -9,7 +9,8 @@ public import Geb.Prototypes.InteractionNet.ConfigSubstitutionGraph
 public import Geb.Prototypes.InteractionNet.ConfigHeadOccurrences
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Leaf occurrences retained by wire elimination
 
@@ -32,8 +33,6 @@ matching without identifying its separate endpoints.
 
 interaction net, compiler, wire, elimination, substitution, occurrence
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

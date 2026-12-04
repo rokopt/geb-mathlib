@@ -13,7 +13,8 @@ public import Geb.Prototypes.Computability.SizeBounded.Machine.Phase.Clear
 public import Geb.Prototypes.Computability.SizeBounded.Machine.Compile.Theorem
 public import Geb.Prototypes.Computability.SizeBounded.Machine.Bound
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The machine of an expression
 
@@ -72,8 +73,6 @@ statements mention {name}`Turing.MultiTapeTM.runFrom` and
 
 Turing machine, input tape, output, compilation, size-bounded
 -/
-
-set_option doc.verso true
 
 namespace Geb.SizeBounded.Machine
 

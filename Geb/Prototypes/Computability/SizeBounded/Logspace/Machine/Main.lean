@@ -9,7 +9,8 @@ public import Geb.Prototypes.Computability.SizeBounded.Logspace.Machine.Wrapper
 import Geb.Prototypes.Computability.MultiTape.Computes
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Polynomial time and logarithmic space
 
@@ -52,8 +53,6 @@ depends on {lit}`Classical.choice` through Cslib's
 
 Turing machine, polynomial time, logarithmic space, logspace
 -/
-
-set_option doc.verso true
 
 namespace Geb.SizeBounded.Logspace.Machine
 

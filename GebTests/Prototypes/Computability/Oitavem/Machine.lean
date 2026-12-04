@@ -28,7 +28,8 @@ public meta import Geb.Prototypes.Computability.Oitavem.Machine.Realizer.Recursi
 public import Geb.Prototypes.Computability.SizeBounded.Machine.Exec -- shake: keep
 public meta import Geb.Prototypes.Computability.SizeBounded.Machine.Exec -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Checks for the Logs machine primitives
 
@@ -62,8 +63,6 @@ included in {lit}`GebMeta.classicalAllowedModules`.
 
 Turing machine, word reader, executable checks, logarithmic space
 -/
-
-set_option doc.verso true
 
 namespace Geb.Oitavem.Machine.Tests
 

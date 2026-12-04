@@ -10,7 +10,8 @@ import Geb.Prototypes.Computability.BitTree.Counter
 import Mathlib.Util.CompileInductive -- shake: keep
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Elias delta codes for natural numbers
 
@@ -39,8 +40,6 @@ This is the delta code of Section V of {citeKey}`Elias1975`, shifted to include 
 
 Elias delta code, Elias gamma code, prefix code, binary encoding
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

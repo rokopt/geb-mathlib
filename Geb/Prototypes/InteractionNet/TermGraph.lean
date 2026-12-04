@@ -12,7 +12,8 @@ public import Geb.Prototypes.InteractionNet.FinitePorts
 import Geb.Cslib.Foundations.Data.PFunctor.Free
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Term trees as open port graphs
 
@@ -36,8 +37,6 @@ is needed within a term tree.
 
 interaction net, term, tree, graph, syntax, interpretation
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

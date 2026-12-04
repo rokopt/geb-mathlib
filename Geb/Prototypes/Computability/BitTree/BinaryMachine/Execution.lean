@@ -11,7 +11,8 @@ public import Geb.Prototypes.Computability.BitTree.BinaryMachine.BitStep
 public import Geb.Prototypes.Computability.MultiTape.OutputString
 import Mathlib.Tactic.IntervalCases
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Executions of the binary-counter recognizer
 
@@ -27,8 +28,6 @@ input and counter transitions. A fixed binary width bounds all prefixes of an in
 
 binary tree, Turing machine, execution, amortized complexity
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

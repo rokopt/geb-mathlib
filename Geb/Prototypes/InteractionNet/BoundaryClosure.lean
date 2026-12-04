@@ -11,7 +11,8 @@ public import Geb.Prototypes.InteractionNet.CouplingIdentity
 public import Geb.Prototypes.InteractionNet.WiringRelocation
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Closing boundary positions before attaching a context
 
@@ -33,8 +34,6 @@ already recorded by their first attachment.
 
 interaction net, boundary, assembly, composition, wire, closure
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

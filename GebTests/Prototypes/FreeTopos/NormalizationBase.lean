@@ -11,7 +11,8 @@ public import GebMirror.Image.NormalizationStatement
 public meta import GebMirror.Image.NormalizationStatement -- shake: keep
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The base of the fundamental lemma
 
@@ -62,8 +63,6 @@ not a rule.
 
 internal language, logical relation, evaluator, type checker, rewriting, test
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

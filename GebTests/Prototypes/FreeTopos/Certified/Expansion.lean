@@ -11,7 +11,8 @@ public import GebTests.Prototypes.FreeTopos.Expansion
 public meta import GebTests.Prototypes.FreeTopos.Expansion -- shake: keep
 public import GebTests.Prototypes.ProgramCommand
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The expansion of kernel forms is the identity, proved in the internal language
 
@@ -27,8 +28,6 @@ the datatype language's expansion is the identity on programs of kernel forms, i
 
 internal language, datatype language, expansion, certificate, test
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

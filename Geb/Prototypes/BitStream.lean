@@ -12,7 +12,8 @@ public import Mathlib.Logic.Equiv.Option
 public import Mathlib.Tactic.TypeStar
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # From finite bitstrings to potentially infinite bitstreams
 
@@ -85,7 +86,6 @@ formalize the W-type, M-type, and finite-observation comparisons.
 
 M-type, W-type, polynomial functor, bitstream, finite approximation, corecursion
 -/
-set_option doc.verso true
 
 @[expose] public section
 

@@ -8,7 +8,8 @@ module
 public import Geb.Prototypes.InteractionNet.GraphRuntime
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Bounded graph execution and normal-form read-back
 
@@ -36,8 +37,6 @@ requires the separate simulation from the sequential compiler calculus to port g
 
 interaction net, graph runtime, execution, refinement, adequacy, normal form
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

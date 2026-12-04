@@ -11,7 +11,8 @@ public import Geb.Prototypes.Computability.SizeBounded.Logspace.Machine.Primitiv
 public import Geb.Prototypes.Computability.SizeBounded.Logspace.Machine.Compile.Theorem
 public import Geb.Prototypes.Computability.SizeBounded.Logspace.Machine.Compile.Bound
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The machine of an expression of the subalgebra
 
@@ -77,8 +78,6 @@ statements mention {name}`Turing.MultiTapeTM.runFrom` and
 
 Turing machine, input tape, output, compilation, logspace
 -/
-
-set_option doc.verso true
 
 namespace Geb.SizeBounded.Logspace.Machine
 

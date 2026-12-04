@@ -8,7 +8,8 @@ module
 public import Geb.Prototypes.BitStream.Oitavem.Fields
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The label check of the bundle signature as an expression
 
@@ -45,8 +46,6 @@ and the arity is compared with the seventh numeral read into a counter.
 
 logspace, coded signature, label, recognizer
 -/
-
-set_option doc.verso true
 
 namespace Geb.BitStream.Oitavem.LabelExpr
 

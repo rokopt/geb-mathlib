@@ -12,7 +12,8 @@ public meta import GebTests.Prototypes.FreeTopos.DatatypeBase -- shake: keep
 public import GebTests.Prototypes.ProgramCommand
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The check of the soundness at structural recursion: the chain of the clauses
 
@@ -36,8 +37,6 @@ program is proved in {lit}`GebTests.Prototypes.FreeTopos.Certified.DatatypeValid
 
 internal language, logical relation, datatypes, certificate, test
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

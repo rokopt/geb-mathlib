@@ -8,7 +8,8 @@ module
 public import Geb.Prototypes.BitStream.Oitavem -- shake: keep; #guard needs it
 public meta import Geb.Prototypes.BitStream.Oitavem -- shake: keep; #guard needs it
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Executable checks of the recognizer of Oitavem-coded bitstreams
 
@@ -39,7 +40,6 @@ expression under no root, and rejects a coding word and the empty word.
 bitstream, M-type, logspace, recognizer, test
 -/
 
-set_option doc.verso true
 set_option linter.privateModule false
 
 open Geb.BitStream.Oitavem Geb.Oitavem Geb.BitStream.WConstruction

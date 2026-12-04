@@ -8,7 +8,8 @@ module
 public import Geb.Prototypes.InteractionNet.ConfigInteractionEmbedding
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Textual instantiation and graph joining have the same forest
 
@@ -29,8 +30,6 @@ the complete forests agree, including any closed wires created by attachment.
 
 interaction net, compiler, instantiation, graph, joining, forest
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

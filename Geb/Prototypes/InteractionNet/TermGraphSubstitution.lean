@@ -9,7 +9,8 @@ public import Geb.Prototypes.InteractionNet.TermGraph
 import Geb.Cslib.Foundations.Data.PFunctor.Free
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Graph occurrences under term substitution
 
@@ -33,8 +34,6 @@ compare textual substitution with graph attachment.
 
 interaction net, compiler, substitution, graph, cell, occurrence
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

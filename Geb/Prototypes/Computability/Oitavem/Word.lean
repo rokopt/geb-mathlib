@@ -9,7 +9,8 @@ public import Geb.Prototypes.Computability.BitTreeScanner.Encoding
 public import Geb.Prototypes.Computability.BitTree.Counter
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Oitavem's enumeration of binary words
 
@@ -38,8 +39,6 @@ represent one and two.
 
 binary word, bijective numeration, logspace
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

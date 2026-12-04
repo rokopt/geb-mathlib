@@ -9,7 +9,8 @@ public import Geb.Prototypes.InteractionNet.EquationGraph
 public import Geb.Prototypes.InteractionNet.ForestSubstitution
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Equation-forest cells under substitution
 
@@ -31,8 +32,6 @@ instantiation uses them to identify the inserted cells with one copy of each arg
 
 interaction net, compiler, equation, forest, substitution, cell, allocation
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

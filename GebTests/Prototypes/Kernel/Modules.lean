@@ -14,7 +14,8 @@ public meta import GebTests.Prototypes.Kernel.Identity -- shake: keep
 public import GebTests.Prototypes.Kernel.SExpTree -- shake: keep
 public meta import GebTests.Prototypes.Kernel.SExpTree -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Module examples
 
@@ -46,8 +47,6 @@ The texts are string constants, converted to lists of characters inside each {li
 
 module, import, export, parameter, test
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

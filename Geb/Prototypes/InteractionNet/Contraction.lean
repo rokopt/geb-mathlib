@@ -10,7 +10,8 @@ public import Geb.Prototypes.InteractionNet.PortNetPlug
 public import Geb.Mathlib.Data.FinEnum
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Graph contraction
 
@@ -38,8 +39,6 @@ from freshly inserted cells, independently of how a concrete runtime allocates t
 
 interaction net, graph reduction, contraction, active pair, allocation
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

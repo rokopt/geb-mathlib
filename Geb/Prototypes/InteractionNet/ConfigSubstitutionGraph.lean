@@ -9,7 +9,8 @@ public import Geb.Prototypes.InteractionNet.ConfigGraphRenaming
 public import Geb.Prototypes.InteractionNet.ForestSubstitution
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Configuration substitution by graph attachment
 
@@ -38,8 +39,6 @@ configuration's graph.
 
 interaction net, compiler, configuration, substitution, forest, attachment, graph
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

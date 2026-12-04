@@ -9,7 +9,8 @@ public import Geb.Prototypes.InteractionNet.TermAttachmentAgent
 public import Geb.Prototypes.InteractionNet.TermAttachmentVariable
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Term substitution as graph attachment
 
@@ -32,8 +33,6 @@ agent without imposing an order on independent wire splices.
 
 interaction net, compiler, substitution, graph, simulation
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

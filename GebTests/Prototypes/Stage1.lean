@@ -12,7 +12,8 @@ public meta import GebMirror.Hygiene -- shake: keep
 public import Geb.Prototypes.Kernel.LoadCommand -- shake: keep
 public meta import Geb.Prototypes.Kernel.LoadCommand -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The stage-1 compiler
 
@@ -37,8 +38,6 @@ checked natively by the same script, with the Lean backend.
 
 bootstrap, stage 1, self-compilation, test
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

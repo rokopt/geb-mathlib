@@ -10,7 +10,8 @@ public import Geb.Prototypes.InteractionNet.ConfigGraphContext
 public import Geb.Prototypes.InteractionNet.PortNetSum
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The graph forest of a head equation
 
@@ -26,8 +27,6 @@ positions with those of the complete configuration.
 
 interaction net, compiler, configuration, forest, equation, disjoint union
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

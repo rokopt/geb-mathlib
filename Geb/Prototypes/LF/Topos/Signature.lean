@@ -8,7 +8,8 @@ module
 public import Geb.Prototypes.LF.Syntax
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The internal language of a topos as an LF signature
 
@@ -78,8 +79,6 @@ it.
 
 logical framework, LF, higher-order abstract syntax, Mitchell–Bénabou language, local set theory
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

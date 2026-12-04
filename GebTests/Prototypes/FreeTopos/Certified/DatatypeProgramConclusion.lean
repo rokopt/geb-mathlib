@@ -9,7 +9,8 @@ public import GebTests.Prototypes.FreeTopos.Certified.DatatypeConclusion
 public import GebTests.Prototypes.FreeTopos.Certified.DatatypeProgramPasses
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The soundness of a whole program, concluded in Lean
 
@@ -38,8 +39,6 @@ membership.
 
 internal language, logical relation, datatypes, kernel, evaluator, certificate, test
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

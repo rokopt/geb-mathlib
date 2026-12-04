@@ -9,7 +9,8 @@ public import Geb.Prototypes.FreeTopos.Chosen
 public import Geb.Mathlib.CategoryTheory.ElementaryTopos
 public import Mathlib.CategoryTheory.Endofunctor.Algebra
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # A topos with chosen structure from an elementary topos
 
@@ -61,8 +62,6 @@ so that its objects and arrows are the category's when its laws are proved.
 
 elementary topos, chosen structure, initial algebra, natural numbers object, list object
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

@@ -8,7 +8,8 @@ module
 public import Geb.Prototypes.FreeTopos -- shake: keep
 public meta import Geb.Prototypes.FreeTopos -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The partial Horn theory of an elementary topos
 
@@ -35,8 +36,6 @@ body where the body is defined.
 
 elementary topos, partial Horn logic, proof certificate, test
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

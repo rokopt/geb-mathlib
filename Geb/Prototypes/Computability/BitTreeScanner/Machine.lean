@@ -9,7 +9,8 @@ public import Cslib.Computability.Machines.Turing.MultiTape.Deterministic
 public import Mathlib.Data.Fin.VecNotation
 public import Geb.Prototypes.Computability.BitTreeScanner.Counter
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # A two-pass tree scanner in logarithmic space
 
@@ -92,8 +93,6 @@ closed forms the machine runs exactly that bit's cost.
 Turing machine, tree, prefix code, Elias gamma code, binary counter,
 logarithmic space
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

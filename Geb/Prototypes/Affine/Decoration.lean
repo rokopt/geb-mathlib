@@ -8,7 +8,8 @@ module
 public import Geb.Prototypes.Kernel.Basic
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Elementary-affine decorations of kernel programs
 
@@ -81,8 +82,6 @@ axiom of choice, where mathlib's enumeration, selected otherwise, does.
 
 elementary affine logic, decoration, certificate, kernel, optimal reduction
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

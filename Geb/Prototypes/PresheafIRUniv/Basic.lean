@@ -374,6 +374,7 @@ theorem cast_self.{u} {α : Sort u} (e : α = α) (a : α) : cast e a = a := by
   cases e
   rfl
 
+set_option linter.longDeclaration false in
 /-- The seven functor laws of `univPsh`. The direction-side laws hold by the
 empty and identity cases of `univDirectionRestr`; the shape-side laws by the
 definition of `univRestrShape`; and the reindex laws by the definition of

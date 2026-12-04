@@ -9,7 +9,8 @@ public import GebTests.Prototypes.FreeTopos.Agreement.Derivation
 public import GebTests.Prototypes.FreeTopos.Agreement.Translation
 public import Geb.Prototypes.FreeTopos.Literals
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The evaluation at literals written in Geb
 
@@ -40,8 +41,6 @@ arithmetic of the natural numbers at those indices.
 
 internal language, arithmetic, numeral, literal, agreement, mirror
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

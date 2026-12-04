@@ -10,7 +10,8 @@ public import Geb.Prototypes.InteractionNet.ConfigGraphRenaming
 public import Geb.Prototypes.InteractionNet.ClosedTermReadback
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Compiled singleton constructor configurations
 
@@ -33,8 +34,6 @@ configuration compiler to the whole-net read-back theorem for term fragments.
 
 interaction net, compiler, singleton, constructor, graph, read-back
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

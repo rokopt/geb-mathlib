@@ -8,7 +8,8 @@ module
 public import Geb.Prototypes.Kernel.SourceAnnotation
 public meta import Geb.Prototypes.Kernel.SourceAnnotation -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Source annotations of kernel programs
 
@@ -27,8 +28,6 @@ rejected. The core and its identifiers are unaffected by changes of bound names 
 
 kernel, annotation, binder, comment, serialization, test
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

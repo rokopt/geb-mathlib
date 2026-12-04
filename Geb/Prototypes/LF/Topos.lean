@@ -19,7 +19,8 @@ public import Geb.Prototypes.LF.Topos.Telescope
 public import Geb.Prototypes.LF.Topos.Theorems
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The internal language of a topos in LF
 
@@ -29,5 +30,3 @@ derivations the canonical terms of LF types, and its computation rules as rewrit
 signature's constants; the adequacy of the representation of its terms; and the decoding of the
 canonical terms of the families of proofs as derivations of the language, and its soundness.
 -/
-
-set_option doc.verso true

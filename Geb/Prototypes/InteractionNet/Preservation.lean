@@ -10,7 +10,8 @@ import Geb.Prototypes.InteractionNet.Substitution
 public import Geb.Prototypes.InteractionNet.Calculus
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Preservation of wire invariants
 
@@ -28,8 +29,6 @@ Both operations preserve the bound of two occurrences and keep all names below t
 
 interaction calculus, substitution, invariant, preservation, wire
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

@@ -8,7 +8,8 @@ module
 public import Geb.Prototypes.FreeTopos.Internal -- shake: keep
 public meta import Geb.Prototypes.FreeTopos.Internal -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The internal language's definitions and equations, compiled
 
@@ -28,8 +29,6 @@ and a node of label zero over a child that is not a leaf is not.
 
 internal language, compilation, definition, lists, natural numbers
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

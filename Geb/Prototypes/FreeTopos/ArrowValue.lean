@@ -7,7 +7,8 @@ module
 
 public import Geb.Prototypes.FreeTopos.Represent
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The value of an arrow term with a domain and a codomain
 
@@ -27,8 +28,6 @@ internal language gives the hypotheses, as equations valid in every model of the
 
 functional relation, model, elementary topos, partial Horn logic
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

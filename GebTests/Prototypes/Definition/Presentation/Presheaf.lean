@@ -8,7 +8,8 @@ module
 public import Geb.Prototypes.Definition.Presentation.Presheaf.Basic
 public import Mathlib.CategoryTheory.Category.Preorder
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # A point over each natural number
 
@@ -30,8 +31,6 @@ of naturality makes the restriction of the class of a point the class of the res
 
 presheaf, equational presentation, restriction, test
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

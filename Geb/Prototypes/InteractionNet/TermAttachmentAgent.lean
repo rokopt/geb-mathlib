@@ -9,7 +9,8 @@ public import Geb.Prototypes.InteractionNet.TermGraphAttachment
 public import Geb.Prototypes.InteractionNet.WiringSelection
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Locality of attachment beneath an agent
 
@@ -32,8 +33,6 @@ through the parent's full schedule.
 
 interaction net, compiler, substitution, agent, child, locality
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

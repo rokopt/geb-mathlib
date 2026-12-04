@@ -8,7 +8,8 @@ module
 public import Geb.Prototypes.Typechecker.Products
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Equalizers of decision problems
 
@@ -60,7 +61,6 @@ functions, provided its decision outputs use the designated truth values.
 
 decision problem, equalizer, output equality, quotient, logspace
 -/
-set_option doc.verso true
 
 @[expose] public section
 

@@ -11,7 +11,8 @@ public import Geb.Prototypes.InteractionNet.NamedWiring
 public import Geb.Prototypes.InteractionNet.PortSystem
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Compiling linear textual rules to finite graphs
 
@@ -35,8 +36,6 @@ accepts arbitrary nested terms and retains closed wires produced during assembly
 
 interaction net, compiler, rule, linearity, graph, boundary
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

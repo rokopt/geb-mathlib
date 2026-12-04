@@ -11,7 +11,8 @@ public import Geb.Prototypes.PHOAS.Initial
 public meta import Geb.Prototypes.PHOAS.Initial -- shake: keep
 public import Mathlib.CategoryTheory.Category.Init
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # PHOAS examples and scoped unfolding
 
@@ -23,8 +24,6 @@ counts nodes and extracts free variables while removing each binder's fresh vari
 
 PHOAS, free monad, scoped syntax
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

@@ -10,7 +10,8 @@ public import Geb.Prototypes.InteractionNet.TermGraphReadback
 import Geb.Cslib.Foundations.Data.PFunctor.Free
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Constructor read-back agrees with term syntax
 
@@ -30,8 +31,6 @@ therefore suffices to recover the same constructor tree as a structural fold of 
 
 interaction net, constructor, graph, read-back, term, compiler
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

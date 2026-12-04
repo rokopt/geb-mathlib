@@ -9,7 +9,8 @@ public import Geb.Prototypes.Computability.Oitavem.Syntax
 public import Geb.Prototypes.Computability.SizeBounded.Cost
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Polynomial output length in Logs
 
@@ -37,8 +38,6 @@ bound through the recursive value, because that value is passed in safe position
 
 logspace, safe recursion, polynomial length, implicit complexity
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

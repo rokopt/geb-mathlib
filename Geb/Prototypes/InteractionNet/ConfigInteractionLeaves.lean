@@ -11,7 +11,8 @@ public import Geb.Prototypes.InteractionNet.RuleInstantiationLeaves
 public import Geb.Prototypes.InteractionNet.RuleInternalWiring
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Named wires after interaction
 
@@ -32,8 +33,6 @@ the target matching is the disjoint union of the source matching and the interna
 
 interaction net, compiler, rule, substitution, occurrence, named wiring
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

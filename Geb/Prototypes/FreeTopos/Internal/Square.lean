@@ -10,7 +10,8 @@ public import Geb.Prototypes.PartialHorn.Point
 public import Geb.Prototypes.FreeTopos.Internal.Substitution
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Unfolding the definitions and the compilation
 
@@ -54,8 +55,6 @@ are declared in a development.
 
 internal language, definition, unfolding, compilation
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

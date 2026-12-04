@@ -11,7 +11,8 @@ public import Geb.Prototypes.Definition.Basic -- shake: keep
 public meta import Geb.Prototypes.BitStream -- shake: keep
 public meta import Geb.Prototypes.Definition.Basic -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Examples of definitions and structural references
 
@@ -35,8 +36,6 @@ syntax alone does not assert uniqueness.
 
 definition, substitution, structural direction, bitstream, test
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

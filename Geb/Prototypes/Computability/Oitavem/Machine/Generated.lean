@@ -13,7 +13,8 @@ public import Geb.Prototypes.Computability.SizeBounded.Logspace.Machine.Phase.In
 public import Geb.Prototypes.Computability.SizeBounded.Machine.Primitives.Copy
 public import Geb.Prototypes.Computability.SizeBounded.Machine.Primitives.Const
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Calling generated-word readers
 
@@ -54,8 +55,6 @@ transition functions are computable.
 
 Turing machine, logarithmic space, generated word, subroutine, register preservation
 -/
-
-set_option doc.verso true
 
 namespace Geb.Oitavem.Machine
 

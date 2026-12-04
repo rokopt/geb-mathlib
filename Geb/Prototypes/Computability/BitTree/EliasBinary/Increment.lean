@@ -11,7 +11,8 @@ public import Geb.Prototypes.Computability.TreeScanner.Steps
 public import Mathlib.Tactic.FinCases
 public import Geb.Prototypes.Computability.MultiTape.OutputString
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # One increment at any site
 
@@ -40,8 +41,6 @@ symbol access.
 
 Turing machine, binary counter, carry, return, simulation
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

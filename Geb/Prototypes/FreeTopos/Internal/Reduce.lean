@@ -7,7 +7,8 @@ module
 
 public import Geb.Prototypes.FreeTopos.Internal.Prove
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The prover's reductions, their results alone
 
@@ -42,8 +43,6 @@ and the soundness of such a step is that of the reduction it projects.
 
 internal language, prover, normalization, reduction, conversion
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

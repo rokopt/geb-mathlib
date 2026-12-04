@@ -9,7 +9,8 @@ public import Geb.Prototypes.InteractionNet.GraphAssembly
 public import Geb.Prototypes.InteractionNet.TermGraphAttachment
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Graph assembly inside a common endpoint space
 
@@ -27,8 +28,6 @@ assembly operations to be compared in one common allocation of endpoints.
 
 interaction net, graph, assembly, attachment, embedding, gluing
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

@@ -12,7 +12,8 @@ public meta import Geb.Prototypes.FreeTopos.Internal.ConvDevelopment -- shake: k
 public import Geb.Prototypes.FreeTopos.Tactics -- shake: keep
 public meta import Geb.Prototypes.FreeTopos.Tactics -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Theorems about kernel programs, translated
 
@@ -40,8 +41,6 @@ checker takes is measured by {lit}`GebBench.Prototypes.FreeTopos.TranslationProo
 
 internal language, Gödel's T, translation, test
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

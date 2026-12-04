@@ -11,7 +11,8 @@ public meta import GebTests.Prototypes.FreeTopos.Certified.DatatypePasses -- sha
 public meta import GebTests.Prototypes.FreeTopos.Certified.DatatypeProgramReading -- shake: keep
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The soundness of a whole program, at the passes the kernel evaluates
 
@@ -40,8 +41,6 @@ the forms' representation, the conclusion holds of it.
 
 internal language, logical relation, datatypes, kernel, certificate, test
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

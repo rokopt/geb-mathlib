@@ -8,7 +8,8 @@ module
 public import Geb.Prototypes.Definition.Presentation.Presheaf.OneStep
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The classes of a presentation as a model of the quotient presheaf polynomial functor
 
@@ -45,8 +46,6 @@ the target endpoint of a node over the witnesses has the value of its source end
 
 quotient inductive type, presheaf, model, equational presentation, naturality
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

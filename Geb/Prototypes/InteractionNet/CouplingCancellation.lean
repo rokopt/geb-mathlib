@@ -10,7 +10,8 @@ public import Geb.Prototypes.InteractionNet.WiringCancellation
 public import Geb.Prototypes.InteractionNet.WiringIndex
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Cancelling a wire component during boundary attachment
 
@@ -27,8 +28,6 @@ and attaching only the original graph's boundary.
 
 interaction net, boundary, assembly, cancellation, closed wire
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

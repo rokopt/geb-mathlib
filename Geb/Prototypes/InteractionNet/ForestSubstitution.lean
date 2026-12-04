@@ -10,7 +10,8 @@ public import Geb.Prototypes.InteractionNet.TermGraphRenaming
 public import Geb.Prototypes.InteractionNet.TermGraphSimulation
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Substitution in assembled term forests
 
@@ -34,8 +35,6 @@ that correspondence consequently gives the same assembled graph up to cell renam
 
 interaction net, compiler, forest, substitution, attachment, graph, isomorphism
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

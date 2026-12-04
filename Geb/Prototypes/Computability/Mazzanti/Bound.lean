@@ -8,7 +8,8 @@ module
 public import Geb.Prototypes.Computability.Mazzanti.Words
 public import Geb.Prototypes.Computability.BitTree.Bound
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Machine bounds for the algebra's bit-tree recognizer
 
@@ -30,8 +31,6 @@ characterization of the function algebra.
 
 function algebra, Turing machine, time complexity, space complexity
 -/
-
-set_option doc.verso true
 
 public section
 

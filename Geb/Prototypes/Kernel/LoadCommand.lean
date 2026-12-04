@@ -14,7 +14,8 @@ public import Lean.CoreM
 public meta import Geb.Prototypes.Kernel.Image
 public meta import Lean.Elab.Command
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Declaring a program's loading, one definition at a time
 
@@ -68,8 +69,6 @@ those depending on them ({lit}`scripts/pre-push.sh`).
 
 program, loading, kernel reduction, command
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

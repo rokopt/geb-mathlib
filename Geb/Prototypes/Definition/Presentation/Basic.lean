@@ -9,7 +9,8 @@ public import Geb.Prototypes.Definition.Solution
 public import Mathlib.Logic.Function.Coequalizer
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Equational presentations with free-monad sides
 
@@ -71,8 +72,6 @@ it ({lit}`eval_src`), and evaluation in it descends to the classes ({lit}`lift`)
 
 equational presentation, free monad, coequalizer, quotient, derived operation
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

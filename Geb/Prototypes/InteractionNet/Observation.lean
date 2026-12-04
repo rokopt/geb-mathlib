@@ -9,7 +9,8 @@ public import Geb.Prototypes.InteractionNet.Kernel
 public import Geb.Prototypes.InteractionNet.Erasure
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Tree observations in the kernel interaction system
 
@@ -34,8 +35,6 @@ finite branching. These are representation properties, independent of compilatio
 
 interaction net, tree, observation, read-back, representation, erasure
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

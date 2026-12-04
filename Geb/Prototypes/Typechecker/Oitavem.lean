@@ -10,7 +10,8 @@ public import Geb.Prototypes.Computability.Oitavem.BoundedQuantification
 public import Geb.Prototypes.Computability.Oitavem.Length
 public import Geb.Prototypes.Computability.PresheafScan
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Decision problems represented by Oitavem expressions
 
@@ -47,8 +48,6 @@ submonoid is witnessed by the constructed expression.
 
 decision problem, submonoid, logspace, bounded quantification, typechecker
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

@@ -8,7 +8,8 @@ module
 public import Geb.Prototypes.Typechecker
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Binary products of decision problems
 
@@ -73,7 +74,6 @@ class is claimed.
 
 decision problem, binary product, pairing, quotient, closure
 -/
-set_option doc.verso true
 
 @[expose] public section
 

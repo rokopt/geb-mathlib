@@ -9,7 +9,8 @@ public import GebTests.Prototypes.FreeTopos.NormalizationRel -- shake: keep
 public meta import GebTests.Prototypes.FreeTopos.NormalizationRel -- shake: keep
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Well-typed terms evaluate
 
@@ -53,8 +54,6 @@ whose check by the internal language's checker ({name}`Geb.FreeTopos.Internal.ch
 internal language, logical relation, fundamental lemma, evaluator, type checker, test
 -/
 
-set_option doc.verso true
-
 @[expose] public section
 
 namespace GebTests.Prototypes.FreeTopos.Normalization
@@ -66,6 +65,7 @@ open Geb.FreeTopos.Tactics (nthOf)
 open Internal (Term NormRule Entry ConvDeriv ConvDecl Definition)
 open scoped FinEnum
 
+set_option linter.longDeclaration false in
 /-- The derivation of the fundamental lemma's induction step, found by deducers over the
 theorems of the developments before it, each with its name, where they find one. -/
 def fundamentalDeriv (P : Prog) (S : Defs) (base : List (String × Internal.Thm)) :

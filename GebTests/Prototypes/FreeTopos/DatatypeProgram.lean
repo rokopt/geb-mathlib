@@ -9,7 +9,8 @@ public import GebTests.Prototypes.FreeTopos.DatatypeCata
 public meta import GebTests.Prototypes.FreeTopos.DatatypeCata -- shake: keep
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The soundness of the datatype language at a whole program
 
@@ -38,8 +39,6 @@ typing checks first, appends them to the environment's; and a run from a rejecti
 
 internal language, logical relation, datatypes, test
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

@@ -10,7 +10,8 @@ public meta import GebTests.Prototypes.FreeTopos.NormalizationBase -- shake: kee
 public import Geb.Prototypes.Kernel.Eval -- shake: keep
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Convergence of the evaluator's folds
 
@@ -58,8 +59,6 @@ it.
 
 internal language, logical relation, convergence, fold, test
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

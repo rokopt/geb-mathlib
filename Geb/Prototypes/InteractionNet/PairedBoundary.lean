@@ -8,7 +8,8 @@ module
 public import Geb.Prototypes.InteractionNet.BoundarySplice
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Isolating a paired boundary wire
 
@@ -26,8 +27,6 @@ closed by this operation is counted only in the graph's boundary closure.
 
 interaction net, boundary, matching, wire, closure, assembly
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

@@ -10,7 +10,8 @@ public import Geb.Prototypes.FreeTopos.Internal.SyntaxLaws
 public import Geb.Prototypes.FreeTopos.Literals
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The environment machine rewrites as the base checker does
 
@@ -47,8 +48,6 @@ of the machine's reduction is that of the base checker at that derivation, which
 
 internal language, abstract machine, soundness, rewriting
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 
@@ -787,6 +786,7 @@ theorem Machine.readBack_delays (o : Machine) (ts : List Term) (vs : List Val) (
       ts.map (Term.subst · (envSubst (vs.map (readBack D)) (D - k))) := by
   simp [Function.comp_def, Machine.readBack_delay]
 
+set_option linter.longDeclaration false in
 variable (unfold) in
 /-- One step of the evaluation is sound at a sound machine. -/
 theorem Machine.Sound.evalStep {o : Machine} (ho : ∀ D Γ Φ, o.Sound G E n D Γ Φ Ψ)
@@ -1179,6 +1179,7 @@ theorem Good.replace_second {l : VLabel} {z c c' : Val} {cs : List Val} (hl : l 
   · exact hc
   · exact hcs x (by simp [hx])
 
+set_option linter.longDeclaration false in
 variable (kl kc) in
 /-- One step of the weak head normal form is sound at a sound machine. -/
 theorem Machine.Sound.whnfStep {o : Machine} (ho : ∀ D Γ Φ, o.Sound G E n D Γ Φ Ψ) (v w : Val)

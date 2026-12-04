@@ -10,7 +10,8 @@ public import GebTests.Prototypes.FreeTopos.DatatypeLists
 public meta import GebTests.Prototypes.FreeTopos.DatatypeClauses -- shake: keep
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The datatype language's soundness at a case analysis
 
@@ -32,8 +33,6 @@ scrutinee bound once and the chain of its clauses
 
 internal language, logical relation, datatypes, soundness, test
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 
@@ -791,6 +790,7 @@ def clauseTools (W : KwKit) (synDef : String) (specs metas srs t : List Tree →
             (K.solve 3)) lastFalse) Γ Φ ψ
   ⟨coverage, agreement, unscoped, undefined⟩
 
+set_option linter.longDeclaration false in
 /-- The soundness at an expanded case analysis ({name}`caseCoreThm`). -/
 def caseCore (P : Prog) (S : Defs) (T : Defs3) : Step :=
   ("caseCore", fun ix E ↦ do

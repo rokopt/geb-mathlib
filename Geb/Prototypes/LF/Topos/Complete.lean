@@ -9,7 +9,8 @@ public import Geb.Prototypes.LF.Topos.Telescope
 import Mathlib.Tactic.NormNum
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The soundness and completeness of the encoding of terms
 
@@ -36,8 +37,6 @@ telescope.
 
 logical framework, LF, adequacy, Mitchell–Bénabou language
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 
@@ -188,6 +187,7 @@ theorem enc_checks_tm (hsg : SigExt G k sg) {h : TmHead} {d : Rank} (hd : h.rank
     rw [← hA] at hJ
     exact hJ
 
+set_option linter.longDeclaration false in
 /-- Encoding is sound: the encoding of a term of the fragment in {lit}`n` object variables, in an
 environment whose types are types in them and encoded, is a canonical LF term of the family of
 terms of the encoding of its type, a type in them, at the offset of the environment's
@@ -838,6 +838,7 @@ theorem tmComplete_case (hsg : SigExt G k sg) (hk : k.Valid G) {X1 X2 X3 X4 : Ex
       Option.bind_eq_bind, Option.bind_some, Option.pure_def]
     rfl
 
+set_option linter.longDeclaration false in
 /-- Encoding is onto the canonical LF terms: every canonical term of the family of terms of a type,
 in an encoded context, decodes to a term of the internal language that compiles, in an
 environment of the context's types, to a type the type encodes, and whose encoding it is. -/

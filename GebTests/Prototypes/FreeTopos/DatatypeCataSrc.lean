@@ -9,7 +9,8 @@ public import GebTests.Prototypes.FreeTopos.DatatypeCataCore
 public meta import GebTests.Prototypes.FreeTopos.DatatypeCataCore -- shake: keep
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The datatype language's soundness at a structural recursion's source form
 
@@ -31,8 +32,6 @@ at its expanded form.
 
 internal language, logical relation, datatypes, soundness, test
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

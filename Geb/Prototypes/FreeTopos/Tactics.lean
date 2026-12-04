@@ -12,7 +12,8 @@ public import Geb.Prototypes.FreeTopos.Tactics.Reduction
 public import Geb.Prototypes.FreeTopos.Tactics.Search
 public import Geb.Prototypes.FreeTopos.Tactics.Trees
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Tactics of the internal language
 
@@ -22,5 +23,3 @@ induction and case analysis, with hypotheses, by search, about the translation's
 cases on a member of a datatype. The proofs about the compiler's components made in the language
 compose them.
 -/
-
-set_option doc.verso true

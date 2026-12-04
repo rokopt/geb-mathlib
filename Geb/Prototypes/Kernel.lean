@@ -34,7 +34,8 @@ public import Geb.Prototypes.Kernel.SourceAnnotation
 public import Geb.Prototypes.Kernel.Strict
 public import Geb.Prototypes.Kernel.Subst
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The bootstrap kernel
 
@@ -45,5 +46,3 @@ of its host, substitution in its terms, an evaluator of its terms with fuel, ade
 denotation, and the loading of a program one definition at a time, each step checked by the
 kernel.
 -/
-
-set_option doc.verso true

@@ -12,7 +12,8 @@ public meta import GebTests.Prototypes.FreeTopos.Internal -- shake: keep
 public import Geb.Prototypes.FreeTopos.Prover -- shake: keep
 public meta import Geb.Prototypes.FreeTopos.Prover -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The theorems of Gödel's T, stated in the internal language
 
@@ -39,8 +40,6 @@ definitions of the combinators with which that benchmark's proofs apply unchange
 
 internal language, prover, benchmark, lists, natural numbers
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

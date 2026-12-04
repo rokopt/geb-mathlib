@@ -9,7 +9,8 @@ public import Geb.Prototypes.Computability.Kristiansen.Basic
 import Geb.Prototypes.Computability.Kristiansen.Reference
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Word-algebra checks
 
@@ -21,8 +22,6 @@ values on a true bit, checking that step results are computed simultaneously.
 
 function algebra, simultaneous recursion, test
 -/
-
-set_option doc.verso true
 
 namespace GebTests.Kristiansen
 

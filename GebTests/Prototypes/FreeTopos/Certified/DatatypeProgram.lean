@@ -14,7 +14,8 @@ public import GebTests.Prototypes.FreeTopos.Certified.Chain
 public meta import GebTests.Prototypes.FreeTopos.Certified.Chain -- shake: keep
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The passes' runs over a program's forms, proved in the internal language
 
@@ -42,8 +43,6 @@ developments' theorems are valid in every model of the program is proved in
 
 internal language, logical relation, datatypes, certificate, test
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

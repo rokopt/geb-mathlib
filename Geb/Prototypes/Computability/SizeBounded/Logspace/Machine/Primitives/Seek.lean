@@ -9,7 +9,8 @@ public import Geb.Prototypes.Computability.SizeBounded.Logspace.Machine.While
 public import Geb.Prototypes.Computability.SizeBounded.Logspace.Machine.Phase.Dec
 public import Geb.Prototypes.Computability.SizeBounded.Logspace.Machine.Phase.InputMove
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Seeking the input head by a counter
 
@@ -46,8 +47,6 @@ statements mention {name}`Turing.MultiTapeTM.runFrom` and
 
 Turing machine, input head, counter, logspace
 -/
-
-set_option doc.verso true
 
 namespace Geb.SizeBounded.Logspace.Machine
 

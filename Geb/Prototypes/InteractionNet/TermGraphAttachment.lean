@@ -9,7 +9,8 @@ public import Geb.Prototypes.InteractionNet.GraphAssembly
 public import Geb.Prototypes.InteractionNet.WiringSubdivision
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Attaching replacement graphs at term leaves
 
@@ -31,8 +32,6 @@ Assembly uses finite partner arrays and retains closed wire components.
 
 interaction net, graph, substitution, attachment, occurrence, gluing
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

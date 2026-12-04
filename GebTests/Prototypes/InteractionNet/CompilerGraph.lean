@@ -13,7 +13,8 @@ public meta import Geb.Prototypes.Kernel.Modules -- shake: keep
 public meta import GebTests.Prototypes.Kernel -- shake: keep
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Compiler-to-graph execution tests
 
@@ -31,8 +32,6 @@ components.
 
 interaction net, graph compiler, kernel, runtime, regression test, read-back
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

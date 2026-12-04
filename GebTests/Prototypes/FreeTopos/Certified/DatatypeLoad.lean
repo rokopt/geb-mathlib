@@ -9,7 +9,8 @@ public import GebMirror.DatatypeSoundness
 public meta import GebMirror.Image.DatatypeSoundness -- shake: keep
 public import GebTests.Prototypes.ProgramCommand
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The program of the datatype language's soundness, loaded by the kernel
 
@@ -43,8 +44,6 @@ definitions that the soundness's own reading of the program gives.
 
 kernel, loading, mirror, datatypes, test
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

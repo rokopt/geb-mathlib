@@ -8,7 +8,8 @@ module
 public import Geb.Prototypes.Kernel.Document
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The strict encodings
 
@@ -61,8 +62,6 @@ and reads back to the document ({lit}`readStrictDoc_printAdvancedDoc`).
 
 S-expression, RFC 9804, canonical encoding, retraction
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

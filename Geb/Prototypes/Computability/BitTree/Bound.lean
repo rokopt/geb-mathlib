@@ -8,7 +8,8 @@ module
 public import Geb.Prototypes.Computability.BitTree.Steps
 public import Geb.Prototypes.Computability.MultiTape.Rename
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Time and space bounds for the single-pass bitstring-tree recognizer
 
@@ -33,8 +34,6 @@ implementation and is not a lower bound on recognition space.
 
 binary tree, bitstring, time complexity, space complexity, Turing machine
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

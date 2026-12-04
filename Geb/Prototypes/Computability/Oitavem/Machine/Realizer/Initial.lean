@@ -9,7 +9,8 @@ public import Geb.Prototypes.Computability.Oitavem.Machine.Realizer.Reader
 public import Geb.Prototypes.Computability.Oitavem.Machine.Segment
 public import Geb.Prototypes.Computability.Oitavem.Machine.Subtraction
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Initial functions of generated arguments
 
@@ -44,8 +45,6 @@ machines whose transitions CSLib selects by choice, are noncomputable.
 
 Turing machine, logarithmic space, generator, subtraction
 -/
-
-set_option doc.verso true
 
 namespace Geb.Oitavem.Machine.Generator
 

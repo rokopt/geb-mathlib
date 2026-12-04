@@ -8,7 +8,8 @@ module
 public import Geb.Prototypes.InteractionNet.Term
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # A sequential interaction calculus
 
@@ -44,8 +45,6 @@ orientation; the lookup checks both orientations.
 
 interaction calculus, wire, substitution, allocation, sequential reduction
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

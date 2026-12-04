@@ -7,7 +7,8 @@ module
 
 public import Geb.Prototypes.Computability.BitTreeScanner.Tapes
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The two-pass tree scanner's closed forms
 
@@ -58,8 +59,6 @@ time, since {lit}`omega` closing a conjunction depends on
 
 Turing machine, configuration, closed form, space bound
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

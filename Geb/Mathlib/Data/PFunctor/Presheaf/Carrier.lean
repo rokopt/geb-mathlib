@@ -9,7 +9,8 @@ public import Geb.Mathlib.Data.PFunctor.Presheaf.Basic
 public import Geb.Mathlib.Data.PFunctor.Slice.FixedPoint
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Carrier presheaves of presheaf polynomial endofunctors
 
@@ -84,7 +85,6 @@ and its image under {name}`PresheafPFunctor.objPresheaf` lie in one category.
 polynomial functor, presheaf, parametric right adjoint, fixed point,
 naturality, restriction map
 -/
-set_option doc.verso true
 
 @[expose] public section
 

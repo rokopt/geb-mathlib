@@ -10,7 +10,8 @@ public meta import GebTests.Prototypes.FreeTopos.Weakening -- shake: keep
 public import GebMirror.Image.Expansion
 public meta import GebMirror.Image.Expansion -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Case analysis of trees and rewriting under a test
 
@@ -50,8 +51,6 @@ case analysis of the tree, of its children and of their labels' bits proves to b
 
 internal language, case analysis, rose tree, conditional, test
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

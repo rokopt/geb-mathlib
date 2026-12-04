@@ -9,7 +9,8 @@ public import Geb.Prototypes.FreeTopos.Coequalizers
 public import Geb.Prototypes.FreeTopos.Internal.Soundness
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The soundness of the internal language's proofs
 
@@ -69,8 +70,6 @@ compilations of the language's ({lit}`cert_sound`).
 
 internal language, soundness, proof checker, induction, subobject classifier
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 
@@ -1784,6 +1783,7 @@ where its derivation is of the identity rule, as a derivation of the identity ru
 def ReflFaithful (x : Deriv × Checks) : Prop :=
   x.1.label.isRefl = true → ∀ Γ Φ t t', x.2.1 Γ Φ t = some t' → t' = t
 
+set_option linter.longDeclaration false in
 /-- One step of the checker is sound: from children whose results are sound and faithful to the
 identity rule, a node's rewriting is sound and every formula it proves holds, with sound unfoldings
 and valid earlier entries, when the model's definitions are the compilations of the definitions of

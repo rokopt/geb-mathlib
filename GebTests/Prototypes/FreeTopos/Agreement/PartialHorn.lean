@@ -7,7 +7,8 @@ module
 
 public import GebTests.Prototypes.FreeTopos.Agreement.Base
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Partial Horn logic in the checker written in Geb
 
@@ -31,8 +32,6 @@ sequents, the checker of certificates, and the extension of a theory by definiti
 
 partial Horn logic, proof checker, agreement, mirror
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

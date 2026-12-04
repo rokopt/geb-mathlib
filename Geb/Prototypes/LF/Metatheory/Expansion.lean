@@ -8,7 +8,8 @@ module
 public import Geb.Prototypes.LF.Metatheory.Identity
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The η-expansion of atomic terms
 
@@ -41,8 +42,6 @@ only to spines that fill its type ({lit}`judge_appliedAt`).
 
 logical framework, LF, η-expansion, canonical forms
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

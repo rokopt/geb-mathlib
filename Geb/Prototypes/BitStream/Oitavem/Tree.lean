@@ -9,7 +9,8 @@ public import Geb.Prototypes.BitStream.Oitavem.Stream -- shake: keep; the docstr
 public import Geb.Prototypes.Computability.SizeBounded.Logspace.WTree.Spell
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The tree an expression codes in a coded signature
 
@@ -60,8 +61,6 @@ depend on the destructor {name}`PFunctor.M.dest`, whose dependence on
 
 bitstream, M-type, corecursion, coded signature, finitary polynomial functor
 -/
-
-set_option doc.verso true
 
 namespace Geb.BitStream.Oitavem
 

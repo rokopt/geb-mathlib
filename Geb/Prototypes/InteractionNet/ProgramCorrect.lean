@@ -9,7 +9,8 @@ public import Geb.Prototypes.InteractionNet.Program
 public import Geb.Prototypes.InteractionNet.FiniteSum
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Wire invariants of the first-order translation
 
@@ -28,8 +29,6 @@ duplication in a source expression is implemented by fans rather than repeated p
 
 interaction net, compilation, linearity, wire, interface
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

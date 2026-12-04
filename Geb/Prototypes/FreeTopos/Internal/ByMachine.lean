@@ -8,7 +8,8 @@ module
 public import Geb.Prototypes.FreeTopos.Internal.ConvDevelopment
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Derivations rewritten by steps of the environment machine
 
@@ -46,8 +47,6 @@ theorem whose translation is not accepted keeps its derivation.
 
 internal language, abstract machine, conversion, certificate, translation
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

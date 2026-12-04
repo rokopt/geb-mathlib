@@ -8,7 +8,8 @@ module
 public import Geb.Prototypes.InteractionNet.ActivePair
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Opening an active pair
 
@@ -31,8 +32,6 @@ and closed components remain available to the replacement net.
 
 interaction net, active pair, context, boundary, cell removal
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

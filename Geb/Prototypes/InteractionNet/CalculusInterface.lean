@@ -8,7 +8,8 @@ module
 public import Geb.Prototypes.InteractionNet.Calculus
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Textual execution preserves the ordered interface size
 
@@ -25,8 +26,6 @@ This lets a complete textual execution be compared in one type of port graphs.
 
 interaction net, calculus, execution, interface, boundary
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

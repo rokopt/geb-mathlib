@@ -10,7 +10,8 @@ public import GebTests.Prototypes.FreeTopos.DatatypeFolds
 public meta import GebTests.Prototypes.FreeTopos.DatatypeDecode -- shake: keep
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The datatype language's soundness at case analyses
 
@@ -28,8 +29,6 @@ The soundness of the datatype language's stage-1 compiler at a case analysis.
 
 internal language, logical relation, datatypes, soundness, test
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 
@@ -1402,6 +1401,7 @@ def var0Conv (P : Prog) (S : Defs) : Step :=
       | dbgTrace "var0Conv: not proved" fun _ ↦ none
     pure (a, d))
 
+set_option linter.longDeclaration false in
 /-- The walk of a clause's fields sound ({name}`walkφ`), by induction on the fixed fields'
 variables. With none: the field types none, else the typing's walk absent; the constructor's
 remaining children's field decided. Without it: the remaining children's variables and the

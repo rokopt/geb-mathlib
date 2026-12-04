@@ -8,7 +8,8 @@ module
 public import GebTests.Prototypes.CheckMirror
 public import Geb.Prototypes.Kernel.Eval
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The evaluator written in Geb evaluates as Lean's
 
@@ -34,8 +35,6 @@ each level the evaluation agrees by induction on the term.
 
 evaluation, agreement, mirror
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

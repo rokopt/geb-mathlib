@@ -8,7 +8,8 @@ module
 public import Geb.Prototypes.Computability.SizeBounded.Logspace.Machine.Compile.LoopEval
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Correctness of a recursion node's compilation
 
@@ -43,8 +44,6 @@ statements mention {name}`Turing.MultiTapeTM.runFrom` and
 Turing machine, compilation, correctness, recursion on notation, logspace
 -/
 
-set_option doc.verso true
-
 namespace Geb.SizeBounded.Logspace.Machine
 
 open Geb.SizeBounded (Direction rc nsiValue finMax le_finMax stepDir)
@@ -68,6 +67,7 @@ theorem srnProg_tm {k b : ℕ} (Y V : Reg k) (CR R : Fin k) (vals : Fin b → Re
     seqFinProg_tm, copyReg_tm]
   rfl
 
+set_option linter.longDeclaration false in
 /-- A recursion node is correct when its children are. -/
 theorem correct_srn {k a b : ℕ} (j : Fin b) (c : Direction (.srn a b j) → Σ i, Compiled k i)
     (h : ∀ d, (c d).1 = rc (.srn a b j) d) (s : Direction (.srn a b j) → List Bool → Σ i, RepSem i)

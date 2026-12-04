@@ -11,7 +11,8 @@ public import GebTests.Prototypes.FreeTopos.TreeCases
 public meta import GebTests.Prototypes.FreeTopos.TreeCases -- shake: keep
 public import GebTests.Prototypes.ProgramCommand
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The lemmas of trees, proved in the internal language
 
@@ -27,8 +28,6 @@ trees, the conditionals and the heads of lists, is stored in
 
 internal language, trees, certificate, test
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

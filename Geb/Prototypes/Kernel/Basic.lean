@@ -11,7 +11,8 @@ public import Geb.Prototypes.RoseTree.Basic
 public import Mathlib.Data.Fin.VecNotation
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The bootstrap kernel
 
@@ -85,8 +86,6 @@ types, denotes what {lit}`infer` computes.
 
 bootstrap, kernel, System T, rose tree, denotational semantics, type checking
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

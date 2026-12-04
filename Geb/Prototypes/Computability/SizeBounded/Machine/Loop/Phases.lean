@@ -8,7 +8,8 @@ module
 public import Geb.Prototypes.Computability.SizeBounded.Machine.Loop.Basic
 import Geb.Prototypes.Computability.SizeBounded.Machine.Phase.Return
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The loop's control phases
 
@@ -42,8 +43,6 @@ statements mention {name}`Turing.MultiTapeTM.runFrom` and
 
 Turing machine, loop, recursion, register
 -/
-
-set_option doc.verso true
 
 namespace Geb.SizeBounded.Machine
 

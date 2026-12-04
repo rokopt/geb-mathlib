@@ -8,7 +8,8 @@ module
 public import Geb.Prototypes.Computability.Oitavem.Machine.Generated
 public import Geb.Prototypes.Computability.SizeBounded.Machine.Primitives.CopyRev
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Capturing a bounded output prefix
 
@@ -47,8 +48,6 @@ selects by choice, are noncomputable; their transition functions are computable.
 
 Turing machine, logarithmic space, output prefix, bounded storage
 -/
-
-set_option doc.verso true
 
 namespace Geb.Oitavem.Machine
 

@@ -9,7 +9,8 @@ public import Geb.Prototypes.InteractionNet.PortNet
 public import Mathlib.Data.FinEnum
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Finite enumeration of surviving cells
 
@@ -28,8 +29,6 @@ cell symbols and wire matching.
 
 interaction net, cell, finite enumeration, allocation, reindexing
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

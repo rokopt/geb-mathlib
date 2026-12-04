@@ -9,7 +9,8 @@ public import Geb.Prototypes.Computability.BitTreeScanner.Steps
 public import Geb.Prototypes.Computability.MultiTape.Rename
 public import Mathlib.Data.Int.Interval
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The two-pass tree scanner's time and space bound
 
@@ -64,8 +65,6 @@ can remove without redefining the space measure.
 Turing machine, time complexity, space complexity, logarithmic space, tree,
 Elias gamma code, amortised analysis
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

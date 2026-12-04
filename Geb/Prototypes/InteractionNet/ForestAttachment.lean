@@ -8,7 +8,8 @@ module
 public import Geb.Prototypes.InteractionNet.TermAttachmentAgent
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Attaching replacements throughout a forest
 
@@ -29,8 +30,6 @@ It supplies a common endpoint space for comparing substitution with configuratio
 
 interaction net, compiler, forest, substitution, attachment, gluing
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

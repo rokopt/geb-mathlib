@@ -10,7 +10,8 @@ public import Geb.Prototypes.InteractionNet.PairedBoundary
 public import Geb.Prototypes.InteractionNet.ContractionCoupling
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Agent interaction inside a configuration's surrounding wires
 
@@ -29,8 +30,6 @@ the surrounding matching and all closed-wire components are retained.
 
 interaction net, compiler, agent, context, contraction, insertion, isomorphism
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

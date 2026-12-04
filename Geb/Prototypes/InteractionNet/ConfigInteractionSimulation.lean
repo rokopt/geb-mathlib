@@ -13,7 +13,8 @@ public import Geb.Prototypes.InteractionNet.PlugIso
 public import Geb.Prototypes.InteractionNet.GraphConfluence
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Textual interaction simulates graph contraction
 
@@ -34,8 +35,6 @@ comparison retains the ordered interface and every closed-wire component.
 
 interaction net, compiler, interaction, simulation, contraction, graph
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

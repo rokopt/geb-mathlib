@@ -9,7 +9,8 @@ public import GebTests.Prototypes.FreeTopos.DatatypeProgramStep
 public meta import GebTests.Prototypes.FreeTopos.DatatypeProgramStep -- shake: keep
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The soundness of a constructor's definition at the passes' states
 
@@ -55,8 +56,6 @@ the field's type.
 
 internal language, logical relation, datatypes, test
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

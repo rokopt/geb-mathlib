@@ -11,7 +11,8 @@ public import Geb.Prototypes.Kernel.Reader -- shake: keep
 public meta import Geb.Prototypes.Kernel.Reader -- shake: keep
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The check of elementary-affine certificates
 
@@ -40,8 +41,6 @@ and a {lit}`#guard` is not a declaration.
 
 elementary affine logic, certificate, test
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

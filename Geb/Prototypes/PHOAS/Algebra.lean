@@ -8,7 +8,8 @@ module
 public import Geb.Prototypes.PHOAS.Basic
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Derived algebra and coalgebra profunctors
 
@@ -39,8 +40,6 @@ The coalgebra counterpart is {lit}`K(X, Y) = X → P(X, Y)`, with diagonal eleme
 
 profunctor algebra, mixed variance, initiality
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

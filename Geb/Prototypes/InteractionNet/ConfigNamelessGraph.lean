@@ -9,7 +9,8 @@ public import Geb.Prototypes.InteractionNet.ConfigGraphIso
 public import Geb.Prototypes.InteractionNet.CouplingIdentity
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Graph assembly of closed constructor forests
 
@@ -26,8 +27,6 @@ This identifies the compiled final constructor configurations with their term fr
 
 interaction net, compiler, constructor, normal form, graph, boundary
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

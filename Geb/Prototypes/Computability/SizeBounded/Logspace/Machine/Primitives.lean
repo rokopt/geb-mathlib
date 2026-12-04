@@ -11,7 +11,8 @@ public import Geb.Prototypes.Computability.SizeBounded.Logspace.Machine.Primitiv
 public import Geb.Prototypes.Computability.SizeBounded.Logspace.Machine.Primitives.Count
 public import Geb.Prototypes.Computability.SizeBounded.Logspace.Machine.Primitives.EmitSuffix
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The primitives of the logspace calculus
 
@@ -21,5 +22,3 @@ head to the cell a counter names, the read of the input bit at that cell, the
 count of the input's length into a counter, and the emission of the end
 segment of the input a counter names, each with its contract.
 -/
-
-set_option doc.verso true

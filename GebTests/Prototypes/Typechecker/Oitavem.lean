@@ -8,7 +8,8 @@ module
 public import Geb.Prototypes.Typechecker.Oitavem -- shake: keep
 public meta import Geb.Prototypes.Typechecker.Oitavem -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Oitavem decision-problem checks
 
@@ -24,8 +25,6 @@ fold whose constructor algebra is admissible but whose eliminator is not.
 
 logspace, typechecker, scan, fold
 -/
-
-set_option doc.verso true
 
 namespace Geb.Oitavem.Tests
 

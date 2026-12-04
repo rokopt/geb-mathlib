@@ -9,7 +9,8 @@ public import Geb.Prototypes.FreeTopos.TranslationSound
 public import Geb.Prototypes.FreeTopos.UniqueChoiceClassical
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The translation of the kernel's programs is sound, with choice
 
@@ -27,8 +28,6 @@ it is admitted to the axiom linter's allowlist ({lit}`GebMeta.classicalAllowedMo
 
 translation, kernel, soundness, unique choice
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 
