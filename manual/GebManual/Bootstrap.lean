@@ -494,7 +494,9 @@ document, `datatype-folds.proofs.geb` imports the assembly document. It
 proves the cases of `DatatypeFolds.lean` for `fold`, `para`, `iter`,
 `foldr` and `lcase`. `datatype-lists.proofs.geb` imports the
 representation and folds documents and proves the soundness at every
-list, of `DatatypeLists.lean`. The decoding lemmas in `datatype-decode.proofs.geb`
+list, of `DatatypeLists.lean`. Its successor, `datatype-sound.proofs.geb`,
+proves soundness at every tree by rose-tree induction, given soundness at lists
+headed by `datum`, `decode`, `case` and `cata`. The decoding lemmas in `datatype-decode.proofs.geb`
 import the representation document for its theorem that no reader keyword names
 a typed source form's erased expansion. The decoding and datum documents together
 supply the premises of the soundness proof in `decode-case.proofs.geb`.
@@ -6847,7 +6849,9 @@ at an application spine for their further arguments.
 `datatype-lists.proofs.geb` imports the representation and folds
 documents and proves the soundness at every list, of
 `DatatypeLists.lean`, given that at its elements and at the lists headed
-by `datum`, `decode`, `case` and `cata`. The syntax of
+by `datum`, `decode`, `case` and `cata`. From this list theorem,
+`datatype-sound.proofs.geb` derives soundness at every tree under the
+four keyword hypotheses of `DatatypeSound.lean`. The syntax of
 statements and proof scripts
 is a step of the sequence ({ref "authoring-sequence"}[The sequence and its
 acceptance]). It adds no rule to the metalogic: a script is a program for
@@ -9659,7 +9663,11 @@ integrated in sequence.
   to a list of fewer or more further elements than the form takes; and
   the soundness at every list, given that at its elements, at their
   children and at the lists headed by `datum`, `decode`, `case` and
-  `cata`. Proof documents state
+  `cata`. The `datatype-sound` development of `DatatypeSound.lean` is in
+  `bootstrap/proofs/datatype-sound.proofs.geb`. At each node the induction
+  proves soundness both at the node and at its children, giving the list
+  theorem its hypotheses about the children and grandchildren.
+  Proof documents state
   theorems over the datatype language
   ({ref "typed-statements"}[Statements over the datatype language]), and
   the case analysis of a member of a datatype, which a proof about the

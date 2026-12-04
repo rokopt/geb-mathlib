@@ -196,6 +196,9 @@ imports the assembly document and proves soundness at lists headed by
 and folds documents and proves the soundness at every list, of
 `DatatypeLists.lean`, given that at its elements and at the lists headed
 by `datum`, `decode`, `case` and `cata`.
+`bootstrap/proofs/datatype-sound.proofs.geb` imports the list document and
+ports `DatatypeSound.lean`'s proof of soundness at every tree under the
+same four keyword hypotheses.
 `bootstrap/proofs/datatype-decode.proofs.geb` imports the representation
 document and proves the `datatype-decode` lemmas of `DatatypeDecode.lean`.
 `bootstrap/proofs/decode-case.proofs.geb` imports the decoding and datum

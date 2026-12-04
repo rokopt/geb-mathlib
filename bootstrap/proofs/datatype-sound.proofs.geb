@@ -1,0 +1,192 @@
+; Soundness at every tree, given soundness at lists headed by datum, decode, case and cata.
+; This is the datatype-sound development of GebTests/Prototypes/FreeTopos/DatatypeSound.lean.
+
+(proofs 8 (program datatype-soundness) (import datatype-lists.proofs.geb) (abbreviation Ts (List T))
+  (abbreviation Pred (Arrow T Omega))
+  (abbreviation list-rules (unfold all-of) (rebuild-tail-folded Omega))
+  ; The tree induction hypothesis equates two lists of truth values. Its head gives the
+  ; predicate at the first child, and its tail gives the same equation for the other children.
+  (theorem rose-hypothesis-all
+    (internal ()
+      (forall ((P Pred) (cs Ts))
+        (implies
+          (equal (list-rec (nil Omega) (t r) (cons Omega (equal (P t) true) r) cs)
+            (list-rec (nil Omega) (t r) (cons Omega (equal unit unit) r) cs))
+          (all-of P cs))))
+    (by
+      (with-rules (list-rules)
+        (induction cs (y ys ih) (assume h (reduce full))
+          (holds ih (at-tail)
+            (assume h
+              (congruence h (heads (z (List Omega)) (lib headD Omega (equal unit unit) z))
+                (reduce-hypotheses full (heads)
+                  (holds heads (head-true)
+                    (holds head-true (at-head)
+                      (congruence h (tails (z (List Omega)) (lib tail Omega z))
+                        (reduce-hypotheses full (tails)
+                          (imp-elim at-tail (matches tails full) rest
+                            (reduced full
+                              (and-intro (matches at-head full) (matches rest full)))))))))))))))
+    (normal full list-rules))
+  ; Specializing every child's induction hypothesis at the same premise gives both
+  ; pointwise conclusions over the list.
+  (theorem split-child-hypotheses
+    (internal ()
+      (forall ((H Omega) (P Pred) (Q Pred) (cs Ts))
+        (implies (all-of (lam ((t T)) (implies H (and (P t) (Q t)))) cs)
+          (implies H (and (all-of P cs) (all-of Q cs))))))
+    (by
+      (with-rules (list-rules)
+        (induction cs (y ys ih)
+          (assume hall (assume premise (reduced full (and-intro (reduce full) (reduce full)))))
+          (holds ih (at-tail)
+            (assume hall
+              (assume premise
+                (reduce-hypothesis hall split full ()
+                  (and-elim split (head-ih tail-ih)
+                    (imp-elim head-ih (hypothesis premise) head-pair
+                      (and-elim head-pair (py qy)
+                        (imp-elim at-tail (matches tail-ih full) under-premise
+                          (imp-elim under-premise (hypothesis premise) tail-pair
+                            (and-elim tail-pair (pys qys)
+                              (reduced full
+                                (and-intro (and-intro (matches py full) (matches pys full))
+                                  (and-intro (matches qy full) (matches qys full)))))))))))))))))
+    (normal full list-rules))
+  ; The four keyword cases are the hypotheses of every-list-sound.
+  (abbreviation n1 (lib b0 (lib bnil)))
+  (abbreviation n2 (lib b1 (lib bnil)))
+  (abbreviation tree-rules lambek unfold-rebuild map-id (folded Datatype.expandExpr Typing.synIn))
+  (abbreviation soundness (lam ((v T)) (typing-sound-at v)))
+  (abbreviation children-soundness (lam ((x T)) (all-of soundness (lib children x))))
+  (abbreviation datum-keyword (node Bits (pair n1 (lib children Typing.kwDatum))))
+  (abbreviation decode-keyword (node Bits (pair n1 (lib children Typing.kwDecode))))
+  (abbreviation case-keyword (node Bits (pair n1 (lib children Datatype.kwCase))))
+  (abbreviation cata-keyword (node Bits (pair n1 (lib children Datatype.kwCata))))
+  (abbreviation headed-datum-premise
+    (all Ts
+      (lam ((rs Ts))
+        (implies (all-of soundness rs)
+          (typing-sound-at (node Bits (pair n2 (cons T datum-keyword rs))))))))
+  (abbreviation headed-decode-premise
+    (all Ts
+      (lam ((rs Ts))
+        (implies (all-of soundness rs)
+          (typing-sound-at (node Bits (pair n2 (cons T decode-keyword rs))))))))
+  (abbreviation headed-case-premise
+    (all Ts
+      (lam ((rs Ts))
+        (implies (all-of soundness rs)
+          (implies (all-of children-soundness rs)
+            (typing-sound-at (node Bits (pair n2 (cons T case-keyword rs)))))))))
+  (abbreviation headed-cata-premise
+    (all Ts
+      (lam ((rs Ts))
+        (implies (all-of soundness rs)
+          (implies (all-of children-soundness rs)
+            (typing-sound-at (node Bits (pair n2 (cons T cata-keyword rs)))))))))
+  (abbreviation keyword-cases
+    (and headed-datum-premise
+      (and headed-decode-premise (and headed-case-premise headed-cata-premise))))
+  (abbreviation node-form (node Bits (pair l cs)))
+  (abbreviation guarded-soundness
+    (implies keyword-cases (and (typing-sound-at t) (all-of soundness (lib children t)))))
+  ; At any other label the expansion is the default form, to which the typing gives no type.
+  (theorem other-node-sound
+    (internal ()
+      (forall ((l Bits) (cs Ts))
+        (assuming (not-atom (equal (lib eqB l n1) (lib bnil)))
+          (not-list (equal (lib eqB l n2) (lib bnil)))
+          (typing-sound-at node-form))))
+    (by
+      (with-rules (tree-rules)
+        (reduce-hypotheses full (not-atom not-list)
+          (unfold-formula
+            (all-intro gt
+              (all-intro kc
+                (all-intro ds
+                  (all-intro E
+                    (all-intro cx
+                      (all-intro tys
+                        (all-intro nums
+                          (all-intro names
+                            (all-intro env
+                              (all-intro R
+                                (assume hG
+                                  (assume hE
+                                    (assume hN
+                                      (assume hD
+                                        (assume hS
+                                          (assume hX
+                                            (assume hT
+                                              (obtain expanded expand-other-label () (ds node-form)
+                                                (reduce-hypothesis expanded default-form full
+                                                  (not-atom not-list)
+                                                  (absurd hT full default-untyped
+                                                    default-form))))))))))))))))))))))))
+    (normal full tree-rules))
+  ; The comparison of labels returns the empty bitstring or establishes their equality.
+  (theorem label-test-cases
+    (internal () (forall ((l Bits) (m Bits)) (or (equal (lib eqB l m) (lib bnil)) (equal l m))))
+    (by
+      (with-rules (tree-rules)
+        (obtain result list-cases (Bit) ((lib eqB l m))
+          (or-elim result (empty nonempty) (or-left (matches empty full))
+            (exists-elim nonempty (b has-tail)
+              (exists-elim has-tail (bs is-cons)
+                (reduce-hypothesis is-cons test-nonempty full ()
+                  (obtain sound-test eq-bits-sound () (m)
+                    (all-elim sound-test l at-l
+                      (imp-elim at-l (reduce full test-nonempty) same
+                        (or-right (hypothesis same))))))))))))
+    (normal full tree-rules))
+  (abbreviation sound-at-node
+    (obtain atom-test label-test-cases () (l n1)
+      (or-elim atom-test (miss-atom is-atom)
+        (obtain list-test label-test-cases () (l n2)
+          (or-elim list-test (miss-list is-list)
+            (use other-node-sound () (l cs) (hypothesis miss-atom) (hypothesis miss-list))
+            (and-elim keywords (hd-datum later)
+              (and-elim later (hd-decode branches)
+                (and-elim branches (hd-case hd-cata)
+                  (obtain at-list every-list-sound () (cs) (hypothesis elements)
+                    (hypothesis grandchildren)
+                    (hypothesis hd-datum)
+                    (hypothesis hd-decode)
+                    (hypothesis hd-case)
+                    (hypothesis hd-cata)
+                    (reduce-hypothesis is-list rw-list full () (matches at-list full rw-list))))))))
+        (obtain at-atom atom-sound () (cs)
+          (reduce-hypothesis is-atom rw-atom full () (matches at-atom full rw-atom))))))
+  ; Induction proves soundness at the node together with soundness at its children. Keeping
+  ; the keyword cases in the motive makes them available at every child under the same assumption.
+  (theorem tree-and-children-sound (internal () (forall ((t T)) guarded-soundness))
+    (by
+      (with-rules (tree-rules)
+        (tree-induction t (l cs ih)
+          (assume keywords
+            (obtain collect rose-hypothesis-all () ((lam ((t T)) guarded-soundness) cs)
+              (imp-elim collect (matches ih full) collected
+                (obtain split split-child-hypotheses ()
+                  (keyword-cases soundness children-soundness cs)
+                  (imp-elim split (matches collected full) guarded
+                    (imp-elim guarded (hypothesis keywords) both
+                      (and-elim both (elements grandchildren)
+                        (and-intro sound-at-node (matches elements full))))))))))))
+    (normal full tree-rules))
+  (theorem every-tree-sound
+    (internal ()
+      (forall ((t T))
+        (assuming (hd-datum headed-datum-premise) (hd-decode headed-decode-premise)
+          (hd-case headed-case-premise)
+          (hd-cata headed-cata-premise)
+          (typing-sound-at t))))
+    (by
+      (obtain guarded tree-and-children-sound () (t)
+        (imp-elim guarded
+          (and-intro (hypothesis hd-datum)
+            (and-intro (hypothesis hd-decode)
+              (and-intro (hypothesis hd-case) (hypothesis hd-cata))))
+          both
+          (and-elim both (at-tree at-children) (hypothesis at-tree)))))
+    (normal full tree-rules)))
