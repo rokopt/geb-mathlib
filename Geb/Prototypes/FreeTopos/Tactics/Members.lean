@@ -8,7 +8,8 @@ module
 public import Geb.Prototypes.FreeTopos.Tactics.Trees
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The case analysis of a member of a datatype
 
@@ -42,8 +43,6 @@ and decides the comparison at each case of the bitstring's lowest bits.
 
 internal language, prover, tactic, datatype, recognizer, case analysis
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

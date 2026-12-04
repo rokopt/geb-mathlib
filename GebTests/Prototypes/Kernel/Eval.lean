@@ -10,7 +10,8 @@ public meta import Geb.Prototypes.Kernel.Eval -- shake: keep
 public import GebTests.Prototypes.Stage0 -- shake: keep
 public meta import GebTests.Prototypes.Stage0 -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Evaluator examples
 
@@ -25,8 +26,6 @@ suffices.
 
 evaluator, kernel, test
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

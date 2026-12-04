@@ -9,7 +9,8 @@ public import GebTests.Prototypes.FreeTopos.DatatypeCataSound
 public meta import GebTests.Prototypes.FreeTopos.DatatypeCataSound -- shake: keep
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The datatype language's soundness at an expanded structural recursion
 
@@ -30,8 +31,6 @@ convergence at every tree.
 
 internal language, logical relation, datatypes, soundness, test
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 
@@ -441,6 +440,7 @@ def cataKit (P : Prog) (S : Defs) (T : Defs3) (ix : String → ℕ) (E : Array I
   { W with K := { W.K with more := (W.K.more ++ walkRules ix E ++
     lenRules.filter fun nm ↦ 0 < ix nm ∧ ix nm < E.size).eraseDups } }
 
+set_option linter.longDeclaration false in
 /-- The soundness at an expanded structural recursion ({name}`cataCoreThm`). -/
 def cataCore (P : Prog) (S : Defs) (T : Defs3) : Step :=
   ("cataCore", fun ix E ↦ do

@@ -7,7 +7,8 @@ module
 
 public import Geb.Prototypes.Computability.SizeBounded.Machine.SeqFin
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Valuations after a family of fresh writers
 
@@ -39,8 +40,6 @@ recursion step passes to its body.
 
 Turing machine, composition, register allocation, injectivity
 -/
-
-set_option doc.verso true
 
 namespace Geb.SizeBounded.Machine
 

@@ -10,7 +10,8 @@ public import Geb.Prototypes.InteractionNet.FiniteWiring
 public import Geb.Prototypes.InteractionNet.WiringEmbedding
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Assembling term graphs by their roots and named leaves
 
@@ -30,8 +31,6 @@ configurations and rule bodies.
 
 interaction net, syntax, graph, gluing, root, occurrence
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

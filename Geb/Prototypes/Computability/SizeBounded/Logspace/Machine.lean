@@ -15,7 +15,8 @@ public import Geb.Prototypes.Computability.SizeBounded.Logspace.Machine.Compile
 public import Geb.Prototypes.Computability.SizeBounded.Logspace.Machine.Wrapper
 public import Geb.Prototypes.Computability.SizeBounded.Logspace.Machine.Main
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The logspace machine calculus
 
@@ -25,5 +26,3 @@ program, the loop and the branch, the phases and the primitives, the
 compilation and its correctness, and the machine of a unary expression with
 its polynomial time and logarithmic space bounds.
 -/
-
-set_option doc.verso true

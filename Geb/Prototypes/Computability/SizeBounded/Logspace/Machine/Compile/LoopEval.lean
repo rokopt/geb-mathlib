@@ -8,7 +8,8 @@ module
 public import Geb.Prototypes.Computability.SizeBounded.Logspace.Machine.Compile.Body
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The loops compute simultaneous recursion on representations
 
@@ -46,8 +47,6 @@ statements mention {name}`Turing.MultiTapeTM.runFrom` and
 
 Turing machine, loop, recursion on notation, invariant, logspace
 -/
-
-set_option doc.verso true
 
 namespace Geb.SizeBounded.Logspace.Machine
 

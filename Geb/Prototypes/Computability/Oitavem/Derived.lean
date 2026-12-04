@@ -8,7 +8,8 @@ module
 public import Geb.Prototypes.Computability.Oitavem.Syntax
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Derived bounded recursion and word functions
 
@@ -40,8 +41,6 @@ expression producing a word; no proof about that word's length is required.
 
 logspace, bounded recursion, safe recursion, function algebra
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

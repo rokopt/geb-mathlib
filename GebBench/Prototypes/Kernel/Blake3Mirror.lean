@@ -7,7 +7,8 @@ module
 
 public import GebTests.Prototypes.Kernel.Blake3Mirror
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The hash written in Geb beside the host binding
 
@@ -31,8 +32,6 @@ longer than a bound.
 
 hash, BLAKE3, acceleration, mirror, measurement, benchmark
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

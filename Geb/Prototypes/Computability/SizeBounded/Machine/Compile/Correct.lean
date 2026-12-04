@@ -8,7 +8,8 @@ module
 public import Geb.Prototypes.Computability.SizeBounded.Machine.Compile.Basic
 public import Geb.Prototypes.Computability.SizeBounded.Machine.Compile.Bound
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Correctness of the compiled programs
 
@@ -62,8 +63,6 @@ equations mention {name}`Turing.MultiTapeTM.tr`, which CSLib selects by
 
 Turing machine, compilation, correctness, register, size-bounded
 -/
-
-set_option doc.verso true
 
 namespace Geb.SizeBounded.Machine
 

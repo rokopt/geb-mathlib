@@ -9,7 +9,8 @@ public import Geb.Prototypes.InteractionNet.RuleBoundaryOccurrences
 public import Geb.Prototypes.InteractionNet.EquationGraphSubstitution
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Cell allocation under rule instantiation
 
@@ -32,8 +33,6 @@ The correspondence uses the unique boundary occurrences selected by the rule's n
 
 interaction net, compiler, rule, instantiation, cell, allocation, linearity
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

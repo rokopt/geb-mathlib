@@ -10,7 +10,8 @@ public import GebTests.Prototypes.FreeTopos.Certified.DatatypeNumerals
 public import GebTests.Prototypes.FreeTopos.Certified.DatatypeProgramExplicit
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The soundness of a whole program, of the compilers' mirror
 
@@ -38,8 +39,6 @@ other parameter than a program's forms.
 
 internal language, logical relation, datatypes, kernel, evaluator, mirror, test
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

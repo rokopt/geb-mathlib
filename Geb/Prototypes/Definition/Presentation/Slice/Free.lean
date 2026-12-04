@@ -9,7 +9,8 @@ public import Geb.Prototypes.Definition.Presentation.Free
 public import Geb.Prototypes.Definition.Presentation.Slice.Basic
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The free model of a finitary presentation over a slice
 
@@ -57,8 +58,6 @@ sorts their compatibility states ({lit}`Slice.Presentation.resort`).
 
 equational presentation, many-sorted algebra, free algebra, finite choice, slice
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

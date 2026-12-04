@@ -14,7 +14,8 @@ public meta import GebTests.Prototypes.Affine.Decoration -- shake: keep
 public meta import GebTests.Prototypes.FreeTopos.Agreement.Base -- shake: keep
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The check of elementary-affine certificates written in Geb
 
@@ -44,8 +45,6 @@ those arguments, which the Lean check keeps in its spine.
 
 elementary affine logic, certificate, agreement, mirror
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

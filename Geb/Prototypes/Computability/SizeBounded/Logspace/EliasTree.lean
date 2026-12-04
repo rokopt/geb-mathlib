@@ -11,7 +11,8 @@ public import Geb.Prototypes.Computability.SizeBounded.Logspace.EliasTree.Correc
 public import Geb.Prototypes.Computability.SizeBounded.Logspace.EliasTree.Machine
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The Elias-length tree recognizer in the logspace subalgebra
 
@@ -21,5 +22,3 @@ encoding, {lit}`Geb.BitTree.Elias.validBool`, as an expression of
 scanner on monotone counters, the expression, its correctness against the
 scanner, and its logarithmic-space machine reading.
 -/
-
-set_option doc.verso true

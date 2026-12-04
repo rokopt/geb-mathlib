@@ -11,7 +11,8 @@ public import Geb.Prototypes.Computability.BitTree.Elias.MachineSteps
 public import Geb.Prototypes.Computability.TreeScanner.Steps
 public import Mathlib.Tactic.FinCases
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Reading input at delta-decoder boundaries
 
@@ -34,8 +35,6 @@ whose implementation uses {lit}`Classical.choice`.
 
 Elias delta code, Turing machine, input, simulation
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

@@ -8,7 +8,8 @@ module
 public import Geb.Prototypes.Computability.BitTree.BinaryMachine.Steps
 public import Geb.Prototypes.Computability.TreeScanner.Steps
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Input transitions of the binary-counter recognizer
 
@@ -25,8 +26,6 @@ counter-increment phase. The work tapes are unchanged during this transition.
 
 Turing machine, simulation, binary tree, binary counter
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

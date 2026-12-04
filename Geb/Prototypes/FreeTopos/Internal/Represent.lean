@@ -10,7 +10,8 @@ public import Geb.Prototypes.FreeTopos.Internal.Params
 public import Geb.Prototypes.FreeTopos.Represent
 public import Geb.Prototypes.FreeTopos.Unfolding
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The internal language's terms represent Lean's functions
 
@@ -43,8 +44,6 @@ application of a definition represent the functions of the same universal proper
 
 internal language, logical relation, representation, compilation, functional relation
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

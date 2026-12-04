@@ -8,7 +8,8 @@ module
 public import Geb.Prototypes.InteractionNet.GraphAssembly
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The forest and root wires of an equation list
 
@@ -30,8 +31,6 @@ assembly needs. Leaves and cells retain their structural occurrence identities.
 
 interaction net, equation, graph, wire, occurrence
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

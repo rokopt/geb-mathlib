@@ -21,7 +21,8 @@ public meta import Geb.Prototypes.InteractionNet.Data -- shake: keep
 public meta import Geb.Prototypes.InteractionNet.Kernel -- shake: keep
 public meta import GebTests.Prototypes.Kernel -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Interaction-net execution tests
 
@@ -37,8 +38,6 @@ the same program texts as the kernel's denotational tests.
 
 interaction net, kernel, regression test, copying, read-back
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

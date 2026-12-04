@@ -10,7 +10,8 @@ public import Geb.Prototypes.InteractionNet.GraphClosure
 public import Geb.Prototypes.InteractionNet.OccurrencePermutation
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Equation order does not change a compiled graph
 
@@ -28,8 +29,6 @@ produces an isomorphic finite net with the same ordered external boundary.
 
 interaction net, compiler, configuration, equation, permutation, isomorphism
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

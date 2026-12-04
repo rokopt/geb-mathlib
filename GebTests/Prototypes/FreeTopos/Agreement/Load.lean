@@ -11,7 +11,8 @@ public import GebTests.Prototypes.CheckMirror
 public import Geb.Prototypes.Kernel
 public meta import GebTests.Prototypes.Stage0 -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The metalogic's checker, translation, provers and tactics written in Geb, loaded by the kernel
 
@@ -91,8 +92,6 @@ type, has the type the checker-evaluator infers, which the kernel evaluates.
 metalogic, checker, translation, prover, tactic, combinator, development, denotation, mirror,
 kernel reduction
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

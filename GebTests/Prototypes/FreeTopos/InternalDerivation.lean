@@ -8,7 +8,8 @@ module
 public import GebTests.Prototypes.FreeTopos.Internal -- shake: keep
 public meta import GebTests.Prototypes.FreeTopos.Internal -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The theorems of Gödel's T, derived in the internal language
 
@@ -27,8 +28,6 @@ or a number with the step of its recursion, and by rewriting with an earlier the
 
 internal language, derivation, benchmark, lists, natural numbers
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

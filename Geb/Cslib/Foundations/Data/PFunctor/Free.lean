@@ -9,7 +9,8 @@ public import Cslib.Init
 public import Cslib.Foundations.Data.PFunctor.Free
 public import Mathlib.Util.CompileInductive
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Executable code for the recursor of the free monad
 
@@ -29,7 +30,5 @@ it is already in scope fails, so a module needing the compiled recursor imports 
 
 free monad, polynomial functor, recursor, code generation
 -/
-
-set_option doc.verso true
 
 compile_inductive% PFunctor.FreeM

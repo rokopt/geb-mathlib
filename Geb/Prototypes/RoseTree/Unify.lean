@@ -10,7 +10,8 @@ public import Geb.Mathlib.Data.W.Basic
 public import Geb.Prototypes.RoseTree.Basic
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # First-order unification of rose trees
 
@@ -57,8 +58,6 @@ metavariable. Each equation is substituted when it is taken from the list.
 
 unification, first-order term, metavariable, rose tree
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

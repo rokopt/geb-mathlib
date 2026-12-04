@@ -8,7 +8,8 @@ module
 public import Geb.Prototypes.FreeTopos.Internal.Derivation
 public import Geb.Prototypes.FreeTopos.Prover.Library
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Transporting embedded sequent certificates
 
@@ -24,8 +25,6 @@ equations are cut into the resulting certificate, without extending the theorem 
 
 internal language, partial Horn logic, proof certificate, weakening
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

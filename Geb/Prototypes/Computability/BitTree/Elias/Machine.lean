@@ -7,7 +7,8 @@ module
 
 public import Cslib.Computability.Machines.Turing.MultiTape.Deterministic
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # A machine for trees with Elias delta leaf lengths
 
@@ -34,8 +35,6 @@ in finite control. Thus a declared length never causes a unary allocation.
 
 Elias delta code, Turing machine, binary tree, countdown
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

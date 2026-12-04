@@ -7,7 +7,8 @@ module
 
 public import Geb.Prototypes.Computability.Oitavem.Machine.Repeat
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Word constructors on generated arguments
 
@@ -50,8 +51,6 @@ selects a machine's transition by choice; its transition function is computable.
 
 Turing machine, logarithmic space, composition, word reader, string product
 -/
-
-set_option doc.verso true
 
 namespace Geb.Oitavem.Machine
 

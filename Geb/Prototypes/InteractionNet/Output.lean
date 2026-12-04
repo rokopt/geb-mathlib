@@ -9,7 +9,8 @@ import Geb.Prototypes.InteractionNet.Substitution
 public import Geb.Prototypes.InteractionNet.Calculus
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Delivering closed results
 
@@ -34,8 +35,6 @@ cannot capture each other's wires because the delivered values are closed.
 
 interaction calculus, evaluation, continuation, substitution, output
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

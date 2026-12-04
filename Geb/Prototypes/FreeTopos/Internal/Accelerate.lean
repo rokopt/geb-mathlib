@@ -8,7 +8,8 @@ module
 public import Geb.Prototypes.FreeTopos.Internal.Conversion
 public import Geb.Prototypes.FreeTopos.Internal.Encoding
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The environment machine in place of the machine written in Geb
 
@@ -51,8 +52,6 @@ cover. The Lean the compiler emits is bound to {lit}`machineRun` at the program'
 
 internal language, abstract machine, acceleration, agreement
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

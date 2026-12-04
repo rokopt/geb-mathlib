@@ -10,7 +10,8 @@ public import Geb.Prototypes.InteractionNet.Expression
 import Geb.Prototypes.InteractionNet.Evaluation
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Kernel values and evaluator values
 
@@ -31,8 +32,6 @@ representation are independent of the loaded program.
 
 interaction net, kernel, value, representation, closure, literal
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

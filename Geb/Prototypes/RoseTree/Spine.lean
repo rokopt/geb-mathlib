@@ -12,7 +12,8 @@ public import Geb.Prototypes.Computability.BitTree.EliasBinary.Bound  -- shake: 
 public import Mathlib.Tactic.NormNum
 public import Mathlib.Algebra.Group.End
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Rose trees as binary trees with bitstrings at the leaves
 
@@ -44,8 +45,6 @@ the children in order.
 
 rose tree, binary tree, left spine, serialization
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

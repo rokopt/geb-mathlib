@@ -9,7 +9,8 @@ public import Geb.Prototypes.InteractionNet.RuleLeafPartition
 public import Geb.Prototypes.InteractionNet.CouplingIdentity
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Internal wires of a linear rule
 
@@ -30,8 +31,6 @@ presents the rule's leaf matching as an identity boundary and an internal matchi
 
 interaction net, rule, linearity, internal wire, boundary, matching
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

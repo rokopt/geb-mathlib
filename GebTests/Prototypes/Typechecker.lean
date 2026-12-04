@@ -12,7 +12,8 @@ import Geb.Prototypes.Typechecker.Terminal -- shake: keep
 import Mathlib.Data.Tree.Basic
 public import Geb.Prototypes.Typechecker
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Tests for typechecker categories
 
@@ -36,7 +37,6 @@ fixed-point-free tree function rules out coding the full endomorphism space.
 
 typechecker, category, quotient
 -/
-set_option doc.verso true
 
 set_option linter.privateModule false
 

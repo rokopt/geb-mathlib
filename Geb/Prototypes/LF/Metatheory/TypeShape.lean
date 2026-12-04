@@ -8,7 +8,8 @@ module
 public import Geb.Prototypes.LF.Metatheory.Weakening
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The shape of types
 
@@ -40,8 +41,6 @@ shape to ({lit}`spine_typeShape`).
 
 logical framework, LF, erasure, simple type, hereditary substitution
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

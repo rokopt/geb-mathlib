@@ -14,7 +14,8 @@ public meta import Geb.Prototypes.Kernel.Image -- shake: keep
 public import GebMirror.Image.WeakeningStatement
 public meta import GebMirror.Image.WeakeningStatement -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Weakening preserves types
 
@@ -63,8 +64,6 @@ bits.
 
 internal language, type checker, weakening, induction, test
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

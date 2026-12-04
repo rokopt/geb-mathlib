@@ -10,7 +10,8 @@ public import Geb.Prototypes.InteractionNet.WiringEmbedding
 public import Geb.Mathlib.Data.FinEnum
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Composing boundary matchings
 
@@ -30,8 +31,6 @@ Composition retains any closed wire components created along the shared interfac
 
 interaction net, graph, boundary, composition, matching, closed wire
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

@@ -8,7 +8,8 @@ module
 public import Geb.Prototypes.PHOAS.Initial
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Trees for scoped polynomial syntax
 
@@ -49,8 +50,6 @@ There is no finiteness assumption on the signature's arities.
 
 PHOAS, binding signature, context extension, initial algebra
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

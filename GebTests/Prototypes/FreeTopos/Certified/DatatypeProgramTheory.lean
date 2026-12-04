@@ -11,7 +11,8 @@ public meta import GebTests.Prototypes.FreeTopos.Certified.DatatypeAccepted -- s
 public meta import GebTests.Prototypes.FreeTopos.Certified.DatatypeValid -- shake: keep
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The soundness of a whole program in the models of the theory of a topos
 
@@ -38,8 +39,6 @@ Lean's types.
 
 internal language, logical relation, datatypes, certificate, definitional extension, test
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

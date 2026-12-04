@@ -9,7 +9,8 @@ public import Geb.Prototypes.Kernel.Markup
 public import Lean.DocString.Parser
 public import Lean.DocString.View
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The markup of comments as Verso reads it
 
@@ -36,8 +37,6 @@ comparison alone, and the subset's parser is held to the strict axiom set.
 
 documentation, markup, Verso, parser
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

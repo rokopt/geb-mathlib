@@ -8,7 +8,8 @@ module
 public import Geb.Prototypes.LargeIR.Code
 meta import GebMeta  -- shake: keep; supplies the citeKey docstring role
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Prototype: the transcription and the code agree on morphisms
 
@@ -74,8 +75,6 @@ two sides agree by unfolding.
 prototype, presheaf, walking arrow, inductive-recursive, code, positive,
 naturality
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

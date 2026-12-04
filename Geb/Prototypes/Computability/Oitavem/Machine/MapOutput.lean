@@ -7,7 +7,8 @@ module
 
 public import Geb.Prototypes.Computability.Oitavem.Machine.Generated
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Finite-state transformations of generated words
 
@@ -41,8 +42,6 @@ selects by choice and is noncomputable; {lit}`mapOutputTr` is computable.
 
 Turing machine, logarithmic space, finite-state transducer, composition
 -/
-
-set_option doc.verso true
 
 namespace Geb.Oitavem.Machine
 

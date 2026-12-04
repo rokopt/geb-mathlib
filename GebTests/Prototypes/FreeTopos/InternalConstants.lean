@@ -10,7 +10,8 @@ public import GebTests.Prototypes.FreeTopos.InternalDerivation -- shake: keep
 public meta import Geb.Prototypes.FreeTopos.Prover -- shake: keep
 public meta import GebTests.Prototypes.FreeTopos.InternalDerivation -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Declared constants in the internal language
 
@@ -38,8 +39,6 @@ or the types it names does not, nor a constant whose certificate proves the sequ
 
 internal language, combinators, primitive arrow, definition, object, certificate, development
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

@@ -9,7 +9,8 @@ public import GebTests.Prototypes.FreeTopos.NormalizationConst -- shake: keep
 public meta import GebTests.Prototypes.FreeTopos.NormalizationConst -- shake: keep
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The constants' relations
 
@@ -48,8 +49,6 @@ the children's quotations ({lit}`quoteAll`).
 
 internal language, logical relation, constants, primitives, test
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

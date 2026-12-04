@@ -8,7 +8,8 @@ module
 public import Geb.Prototypes.InteractionNet.WiringEmbedding
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Restricting a gluing schedule to an embedded component
 
@@ -25,8 +26,6 @@ component's own schedule and preserves its matching embedding throughout executi
 
 interaction net, gluing, embedding, component, schedule, locality
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

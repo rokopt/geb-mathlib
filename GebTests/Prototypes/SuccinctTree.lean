@@ -14,7 +14,8 @@ public meta import Geb.Prototypes.Computability.SizeBounded.Sharing -- shake: ke
 public import Geb.Prototypes.CanonicalSExpr -- shake: keep
 public meta import Geb.Prototypes.CanonicalSExpr -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Executed storage experiments
 
@@ -30,7 +31,6 @@ concrete-syntax examples. The recognizers and the syntax are timed by
 balanced parentheses, differential test, Elias code
 -/
 
-set_option doc.verso true
 set_option linter.privateModule false
 
 open Geb.SuccinctTree

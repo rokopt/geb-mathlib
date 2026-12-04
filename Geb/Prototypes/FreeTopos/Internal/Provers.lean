@@ -8,7 +8,8 @@ module
 public import Geb.Prototypes.FreeTopos.Internal.Conversion
 public import Geb.Prototypes.FreeTopos.Internal.Logic -- shake: keep; the docstrings' name roles
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Provers of the internal language's equations
 
@@ -56,8 +57,6 @@ other proofs prove. A prover is not trusted: a certificate it computes is checke
 
 internal language, prover, conversion, normalization, induction
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

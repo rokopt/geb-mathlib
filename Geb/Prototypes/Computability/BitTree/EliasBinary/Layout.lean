@@ -7,7 +7,8 @@ module
 
 public import Geb.Prototypes.Computability.BitTree.BinaryMachine.Representation
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Counter layouts shared by the increment sites
 
@@ -31,8 +32,6 @@ transitions are stated once for any layout, so the same execution proofs serve e
 
 Turing machine, binary counter, layout
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

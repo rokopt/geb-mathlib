@@ -10,7 +10,8 @@ public import Geb.Prototypes.FiniteChoice
 public import Mathlib.Data.Fintype.Quotient
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The free model of a finitary presentation
 
@@ -62,8 +63,6 @@ mathlib's {lit}`Quotient.finChoice` depends on {lit}`Classical.choice`;
 
 equational presentation, free algebra, initial algebra, quotient, finite choice
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

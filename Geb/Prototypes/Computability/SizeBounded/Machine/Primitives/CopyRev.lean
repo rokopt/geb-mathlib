@@ -9,7 +9,8 @@ public import Geb.Prototypes.Computability.SizeBounded.Machine.Phase.Clear
 public import Geb.Prototypes.Computability.SizeBounded.Machine.Phase.Walk
 public import Geb.Prototypes.Computability.SizeBounded.Machine.Phase.Return
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The reversing copy
 
@@ -43,8 +44,6 @@ statements mention {name}`Turing.MultiTapeTM.runFrom` and
 
 Turing machine, register, copying, reversal, program
 -/
-
-set_option doc.verso true
 
 namespace Geb.SizeBounded.Machine
 

@@ -9,7 +9,8 @@ public import Geb.Prototypes.FreeTopos.Internal.RepresentNat
 public import GebTests.Prototypes.FreeTopos.Certified.DatatypePasses
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The definitions of the soundness's conclusion represent Lean's
 
@@ -45,8 +46,6 @@ kernel loads.
 
 internal language, logical relation, datatypes, natural numbers object, test
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

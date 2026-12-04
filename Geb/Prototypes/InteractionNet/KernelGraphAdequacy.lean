@@ -11,7 +11,8 @@ public import Geb.Prototypes.InteractionNet.KernelGraphReadback
 import Geb.Prototypes.InteractionNet.Execution
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Typed adequacy of interaction-net graph execution
 
@@ -32,8 +33,6 @@ same tree as the checked kernel denotation.
 
 bootstrap, kernel, interaction net, graph runtime, adequacy, normalization, denotation
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

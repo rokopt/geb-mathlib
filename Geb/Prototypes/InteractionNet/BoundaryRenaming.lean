@@ -9,7 +9,8 @@ public import Geb.Prototypes.InteractionNet.GraphAssembly
 public import Geb.Prototypes.InteractionNet.ContractionIso
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Boundary renaming through graph assembly
 
@@ -25,8 +26,6 @@ Boundary attachment also commutes with renaming the external positions of its ma
 
 interaction net, graph, boundary, renaming, assembly
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

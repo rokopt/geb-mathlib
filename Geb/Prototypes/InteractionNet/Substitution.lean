@@ -8,7 +8,8 @@ module
 public import Geb.Prototypes.InteractionNet.Calculus
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Substitution in configurations
 
@@ -28,8 +29,6 @@ their number of ends.
 
 interaction calculus, substitution, wire, closed term
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

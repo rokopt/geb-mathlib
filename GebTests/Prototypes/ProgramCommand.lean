@@ -11,7 +11,8 @@ public import Mathlib.Tactic.NormNum
 public meta import Geb.Prototypes.Kernel.Manifest
 public meta import Lean.Elab.Command
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Commands embedding a Geb program in Lean
 
@@ -44,8 +45,6 @@ its uses are held to the strict axiom set elsewhere.
 
 program, loading, kernel reduction, command
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

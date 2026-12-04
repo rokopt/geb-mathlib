@@ -7,7 +7,8 @@ module
 
 public import Geb.Prototypes.Computability.TreeScanner.Machine
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Machines for word-algebra primitives
 
@@ -25,8 +26,6 @@ copies the read-only input to the write-only output, also without work tapes.
 
 Turing machine, bitstring, constant, projection
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

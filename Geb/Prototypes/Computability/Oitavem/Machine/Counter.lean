@@ -12,7 +12,8 @@ public import Geb.Prototypes.Computability.SizeBounded.Logspace.Machine.While
 public import Mathlib.Tactic.NormNum.Pow
 public import Mathlib.Tactic.NormNum.Inv
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Arithmetic on word indices
 
@@ -50,8 +51,6 @@ transition functions are computable.
 
 Turing machine, logarithmic space, binary counter, addition
 -/
-
-set_option doc.verso true
 
 namespace Geb.Oitavem.Machine
 

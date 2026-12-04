@@ -12,7 +12,8 @@ public import Geb.Prototypes.Kernel.Image
 public import Geb.Prototypes.Kernel.Printer
 public import GebTests.Prototypes.CheckMirror
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The printer written in Geb
 
@@ -36,8 +37,6 @@ prints.
 
 printer, agreement, mirror
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

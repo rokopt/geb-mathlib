@@ -7,7 +7,8 @@ module
 
 public import GebTests.Prototypes.FreeTopos.Agreement.Printer
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The reader's resolution written in Geb
 
@@ -36,8 +37,6 @@ across: the reader written in Geb inverts the printer written in Geb.
 
 reader, resolution, agreement, mirror
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 
@@ -1071,6 +1070,7 @@ theorem resolveList_app (tys : TypeNames) (defs : List (List Char)) (h : SExp)
   rw [rrAt_map _ G hG, argsOf_map _ G hG, appsOpt_eq, resolveStep_app _ _ _ _ _ _ hh]
   rfl
 
+set_option linter.longDeclaration false in
 /-- The resolution of a list of resolved elements, as the mirror resolves it. -/
 theorem resolveList_eq (tys : TypeNames) (defs : List (List Char))
     (cs : List (SExp × (List (List Char) → Option Tree)))

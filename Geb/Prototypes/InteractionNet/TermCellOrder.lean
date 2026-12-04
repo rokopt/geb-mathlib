@@ -10,7 +10,8 @@ public import Geb.Prototypes.InteractionNet.GraphReadback
 import Geb.Cslib.Foundations.Data.PFunctor.Free
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Visiting every cell of a term graph
 
@@ -33,8 +34,6 @@ choice of ordinal indices.
 
 interaction net, term, graph, cell, enumeration, traversal
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

@@ -7,7 +7,8 @@ module
 
 public import Geb.Prototypes.Definition.Presentation.Definitional
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # A definition of depth two as a presentation
 
@@ -33,8 +34,6 @@ numbers, with {lit}`quad` read through its body, are a model of it.
 
 definition, definitional extension, equational presentation, test
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

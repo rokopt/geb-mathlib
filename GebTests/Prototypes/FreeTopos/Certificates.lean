@@ -27,7 +27,8 @@ public import GebTests.Prototypes.FreeTopos.DatatypeProgramSound
 public import GebTests.Prototypes.FreeTopos.Expansion
 public import GebTests.Prototypes.FreeTopos.Normalization
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The searches of the developments of the internal language
 
@@ -48,8 +49,6 @@ certificate is the table of the distinct nodes of the development's tree, read b
 
 internal language, development, certificate, test
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

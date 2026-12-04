@@ -12,7 +12,8 @@ public import Geb.Prototypes.Computability.MultiTape.OutputString
 
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Renaming finite machine representations
 
@@ -45,8 +46,6 @@ machine is noncomputable, as CSLib's transition function of a machine is.
 
 Turing machine, simulation, time, space
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

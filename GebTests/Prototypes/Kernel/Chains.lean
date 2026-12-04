@@ -8,7 +8,8 @@ module
 public import Geb.Prototypes.Kernel.Chains -- shake: keep
 public meta import Geb.Prototypes.Kernel.Chains -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Examples of the conversion of chains
 
@@ -36,8 +37,6 @@ The texts are string constants, converted to lists of characters inside each {li
 
 S-expression, source conversion, sequential binding, conditional, test
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

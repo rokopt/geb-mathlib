@@ -8,7 +8,8 @@ module
 public import Geb.Prototypes.BitStream.Oitavem.Sig
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Bundles: a root over an expression
 
@@ -40,8 +41,6 @@ and label, followed by the spelling of the embedded expression.
 
 bitstream, M-type, slice polynomial functor, W-type, logspace
 -/
-
-set_option doc.verso true
 
 namespace Geb.BitStream.Oitavem
 

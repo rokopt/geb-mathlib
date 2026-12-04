@@ -10,7 +10,8 @@ public import Geb.Prototypes.Computability.TreeScanner.Steps
 public import Geb.Prototypes.Computability.MultiTape.OutputString
 public import Mathlib.Tactic.FinCases
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Erasing completed delta fields
 
@@ -35,8 +36,6 @@ execution layer rather than the pure tape representation.
 
 Elias delta code, Turing machine, cleanup, running time
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

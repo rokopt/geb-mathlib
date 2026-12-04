@@ -10,7 +10,8 @@ public import Geb.Prototypes.InteractionNet.PartialClosureIdentity
 public import Geb.Prototypes.InteractionNet.AssemblyIso
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # A rule forest with its external occurrences exposed
 
@@ -31,8 +32,6 @@ identity wires between its external ports and these same occurrences.
 
 interaction net, compiler, rule, forest, boundary, partial closure
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

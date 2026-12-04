@@ -10,7 +10,8 @@ public import Geb.Prototypes.InteractionNet.FinitePorts
 public import Geb.Prototypes.InteractionNet.ContractionEmbedding
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Indexed graphs stored as partner arrays
 
@@ -35,8 +36,6 @@ The surviving graph embeds in the resulting array with the same closed-wire coun
 
 interaction net, runtime, graph, array, allocation, refinement
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

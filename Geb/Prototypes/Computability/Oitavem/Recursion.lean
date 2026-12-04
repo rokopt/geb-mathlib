@@ -10,7 +10,8 @@ public import Geb.Prototypes.Computability.Oitavem.Length
 public import Geb.Prototypes.Computability.Oitavem.Derived
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Safe recursion with a logarithmic retained state
 
@@ -56,8 +57,6 @@ full output of each subcall.
 
 logspace, safe recursion, saturated arithmetic, binary state
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

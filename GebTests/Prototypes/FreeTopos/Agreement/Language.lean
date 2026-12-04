@@ -7,7 +7,8 @@ module
 
 public import GebTests.Prototypes.FreeTopos.Agreement.Infer
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The internal language in the checker written in Geb
 
@@ -49,8 +50,6 @@ of the context.
 
 internal language, renaming, substitution, type inference, compilation, agreement, mirror
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

@@ -9,7 +9,8 @@ public import Lean.Meta.Tactic.Simp.RegisterCommand
 meta import Lean.Meta.Tactic.Simp.Attr
 public meta import Lean.Elab.Command -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The equations of the templates' instances in the mirror
 
@@ -33,8 +34,6 @@ with the forms the proofs reason about. The module holds elaboration code alone,
 
 template, module, agreement, mirror, command
 -/
-
-set_option doc.verso true
 
 public section
 

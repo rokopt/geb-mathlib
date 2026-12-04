@@ -12,7 +12,8 @@ public import Geb.Prototypes.InteractionNet.RuleOpenForest
 public import Geb.Prototypes.InteractionNet.BoundaryJoin
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Comparing the allocations on the two sides of interaction
 
@@ -36,8 +37,6 @@ and context positions from the equation roots and internal occurrences closed by
 
 interaction net, compiler, interaction, allocation, cell, boundary, join
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

@@ -13,7 +13,8 @@ public import Geb.Prototypes.Computability.SizeBounded.Logspace.Machine.Branch
 public import Mathlib.Tactic.FinCases
 public import Mathlib.Data.Fintype.Sigma
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Streaming subtraction of virtual words
 
@@ -52,8 +53,6 @@ noncomputable.
 
 Turing machine, subtraction, finite carry, logarithmic space
 -/
-
-set_option doc.verso true
 
 namespace Geb.Oitavem.Machine
 

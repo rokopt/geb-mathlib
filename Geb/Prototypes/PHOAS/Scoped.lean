@@ -7,7 +7,8 @@ module
 
 public import Geb.Prototypes.PHOAS.Binding
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Scoped unfolding of the end
 
@@ -33,8 +34,6 @@ These equations do not apply the original profunctor to the closed end as its ne
 
 PHOAS, binding signature, context, end, polynomial profunctor
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

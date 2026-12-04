@@ -8,7 +8,8 @@ module
 public import Geb.Prototypes.Kernel.Strict
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Durable documents
 
@@ -69,8 +70,6 @@ forms that write them.
 
 document, profile, version, annotation, note, retraction
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

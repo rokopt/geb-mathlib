@@ -8,7 +8,8 @@ module
 public import GebTests.Prototypes.FreeTopos.Certified.DatatypeHypotheses
 public import GebTests.Prototypes.FreeTopos.Certified.DatatypePasses
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The compilers' functions the soundness reads are their mirror's definitions
 
@@ -40,8 +41,6 @@ equations the compilers' sources state.
 
 internal language, datatypes, kernel, loading, mirror, test
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

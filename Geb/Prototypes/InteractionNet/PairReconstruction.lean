@@ -13,7 +13,8 @@ public import Geb.Prototypes.InteractionNet.TermGraph
 public import Aesop
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Reconstructing an active pair from its open context
 
@@ -30,8 +31,6 @@ pair recovers the original context, including its ordered boundary and closed co
 
 interaction net, active pair, context, reconstruction, graph, isomorphism
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

@@ -8,7 +8,8 @@ module
 public import Geb.Prototypes.Kernel.Reader
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Modules
 
@@ -96,8 +97,6 @@ their atoms hold.
 
 module, import, export, parameter, type parameter, instance, qualified name
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

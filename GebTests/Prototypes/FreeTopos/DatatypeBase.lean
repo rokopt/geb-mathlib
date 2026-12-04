@@ -12,7 +12,8 @@ public import GebMirror.Image.DatatypeSoundness
 public meta import GebMirror.Image.DatatypeSoundness -- shake: keep
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The base of the datatype language's soundness
 
@@ -64,8 +65,6 @@ first.
 
 internal language, logical relation, datatypes, soundness, test
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

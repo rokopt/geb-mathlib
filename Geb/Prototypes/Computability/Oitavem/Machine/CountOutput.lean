@@ -14,7 +14,8 @@ import Mathlib.Data.Fintype.Prod
 import Mathlib.Data.Fintype.Option
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Counting a generated word
 
@@ -59,8 +60,6 @@ computability depend on {lit}`Classical.choice`; this module is included in
 
 Turing machine, logarithmic space, generated word, output length
 -/
-
-set_option doc.verso true
 
 namespace Geb.Oitavem.Machine
 

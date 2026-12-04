@@ -10,7 +10,8 @@ public import Geb.Prototypes.LF.Metatheory.Scope
 public import Geb.Prototypes.LF.Metatheory.TypeShape
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The substitution theorem
 
@@ -51,8 +52,6 @@ simple types of the domains, smaller than that of {lit}`A₀`.
 
 logical framework, LF, hereditary substitution, substitution theorem, cut admissibility
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 
@@ -501,6 +500,7 @@ theorem isApp_hsub {α : SimpleTy} {n p p' : Expr} {j : ℕ} (hs : p.TypeShape =
     obtain ⟨ys, -, rfl⟩ := h
     rfl
 
+set_option linter.longDeclaration false in
 /-- The substitution theorem at a simple type, given the reduction lemma at it. -/
 theorem substAt_of {sig : Sig} (hsig : sig.ok = true) {α₀ : SimpleTy} (hred : ReduceAt sig α₀) :
     SubstAt sig α₀ := by

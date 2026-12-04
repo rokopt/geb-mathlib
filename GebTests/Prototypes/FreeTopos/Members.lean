@@ -11,7 +11,8 @@ public meta import GebTests.Prototypes.FreeTopos.Weakening -- shake: keep
 public meta import Geb.Prototypes.Kernel -- shake: keep
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Tests of the case analysis of a member of a datatype
 
@@ -30,8 +31,6 @@ then the remaining children; and theorems about the members of each, proved by
 
 internal language, datatype, recognizer, case analysis, test
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

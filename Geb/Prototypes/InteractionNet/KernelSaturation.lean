@@ -10,7 +10,8 @@ import Geb.Prototypes.InteractionNet.KernelPrimitives
 import Mathlib.Data.List.Basic
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Saturated kernel constants
 
@@ -26,8 +27,6 @@ case translates to an expression whose contextual execution represents the same 
 
 interaction net, kernel, constant, saturation, application, simulation
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

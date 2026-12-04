@@ -9,7 +9,8 @@ public import GebTests.Prototypes.FreeTopos.DatatypeProgram
 public meta import GebTests.Prototypes.FreeTopos.DatatypeProgram -- shake: keep
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The runs of a program's forms through the datatype language's compiler
 
@@ -40,8 +41,6 @@ the environment's datatypes' names.
 
 internal language, datatypes, test
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

@@ -9,7 +9,8 @@ public import Geb.Prototypes.Definition.Presentation.Presheaf.OneStep
 public import Geb.Prototypes.QuotientPRA.InitialModel
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The quotient of a quotient presheaf polynomial functor as a model of its presentation
 
@@ -47,8 +48,6 @@ of its endpoint shapes on restricted arguments
 
 quotient inductive type, initial algebra, presheaf, equational presentation, model
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

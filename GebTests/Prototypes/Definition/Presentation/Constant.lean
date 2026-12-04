@@ -7,7 +7,8 @@ module
 
 public import Geb.Prototypes.Definition.Presentation.Definitional
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # A constant equal to its own successor
 
@@ -36,8 +37,6 @@ values are the closed terms of zero and successor together with one further valu
 
 guarded recursion, equational presentation, non-eliminable constant, test
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

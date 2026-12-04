@@ -8,7 +8,8 @@ module
 public import Geb.Prototypes.Kernel.Identity
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Annotations of identifiers
 
@@ -38,8 +39,6 @@ relation: definitions with equal payloads share an identifier and keep each its 
 
 annotation, content identity, vertex, re-keying
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

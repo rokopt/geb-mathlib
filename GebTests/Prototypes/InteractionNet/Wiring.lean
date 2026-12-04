@@ -6,7 +6,6 @@ Authors: Terence Rokop
 module
 
 public import Geb.Prototypes.InteractionNet.Wiring
-public import Mathlib.Data.Finset.Attr
 public import Mathlib.Logic.Embedding.Basic
 public import Mathlib.Tactic.Attr.Core
 public import Mathlib.Tactic.Finiteness.Attr
@@ -16,7 +15,8 @@ public import Mathlib.Tactic.TypeStar
 public meta import Geb.Prototypes.InteractionNet.WiringGlue -- shake: keep
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Boundary gluing tests
 
@@ -28,8 +28,6 @@ executed. The tests inspect the resulting partners and closed-wire counts.
 
 interaction net, gluing, closed wire, regression test
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

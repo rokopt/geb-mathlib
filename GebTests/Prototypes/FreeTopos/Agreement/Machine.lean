@@ -8,7 +8,8 @@ module
 public import GebTests.Prototypes.FreeTopos.Agreement.Derivation
 public import Geb.Prototypes.FreeTopos.Internal.MachineSound
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The environment machine written in Geb
 
@@ -59,8 +60,6 @@ of the level that builds it.
 
 internal language, abstract machine, environment, agreement, mirror
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 
@@ -929,6 +928,7 @@ theorem mk_encVal (l : VLabel) (cs : List Val) :
     mk (vdata l).1 (vdata l).2 (cs.map encVal) = encVal (Internal.vnode l cs) :=
   (encVal_node l cs).symm
 
+set_option linter.longDeclaration false in
 set_option maxRecDepth 8000 in
 /-- The rounds of the state an evaluation starts in are the step of the machine's evaluation, at
 a function of jobs related to the operations of the depth below. -/
@@ -2394,6 +2394,7 @@ theorem nFoldRose_reach (hP : PRel P G n unfold kl kc rw) (hF : JRel F o) (Γ : 
       mRoseRec_eq])
     (fun x ↦ by mach_simp [«Machine.nBuildB», Internal.vnode, vdata])
 
+set_option linter.longDeclaration false in
 set_option maxRecDepth 8000 in
 /-- The state of a weak head normal form's normal form reaches, within five rounds, the step of
 the normal form at its node's. -/

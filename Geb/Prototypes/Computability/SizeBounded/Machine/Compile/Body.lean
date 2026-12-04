@@ -9,7 +9,8 @@ public import Geb.Prototypes.Computability.SizeBounded.Machine.Compile.Basic
 import Geb.Prototypes.Computability.SizeBounded.Machine.Compile.Family
 import Geb.Prototypes.Computability.SizeBounded.Machine.Compile.Correct
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The transformer of a recursion body
 
@@ -34,8 +35,6 @@ read by {name}`Function.update_self` and {name}`Function.update_of_ne`.
 
 Turing machine, compilation, recursion, register allocation, size-bounded
 -/
-
-set_option doc.verso true
 
 namespace Geb.SizeBounded.Machine
 

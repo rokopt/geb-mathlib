@@ -8,7 +8,8 @@ module
 public import Geb.Prototypes.Computability.SizeBounded.Logspace.Basic
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Derived expressions of the logspace subalgebra
 
@@ -39,8 +40,6 @@ underlying expression, so the equations of that module apply unchanged.
 
 logspace, function algebra, combinator, successor-free
 -/
-
-set_option doc.verso true
 
 namespace Geb.SizeBounded.Logspace
 

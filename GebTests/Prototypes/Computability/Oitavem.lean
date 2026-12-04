@@ -10,7 +10,8 @@ public meta import Geb.Prototypes.Computability.Oitavem -- shake: keep; executab
 public import GebTests.Prototypes.Computability.Oitavem.PresheafCounterexample
 public import GebTests.Prototypes.Computability.Oitavem.Machine
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Executable checks for Logs
 
@@ -28,8 +29,6 @@ a normal argument slot.
 
 logspace, executable checks, function algebra
 -/
-
-set_option doc.verso true
 
 namespace Geb.Oitavem.Tests
 

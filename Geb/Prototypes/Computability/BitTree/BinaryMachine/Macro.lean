@@ -10,7 +10,8 @@ public import Geb.Prototypes.Computability.BitTree.BinaryMachine.Return
 public import Geb.Prototypes.Computability.BitTree.BinaryMachine.Representation
 public import Geb.Prototypes.Computability.MultiTape.OutputString
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Complete counter increments
 
@@ -28,8 +29,6 @@ counter values.
 
 Turing machine, simulation, binary counter
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

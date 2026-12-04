@@ -9,7 +9,8 @@ public import Geb.Prototypes.Computability.Oitavem.Machine.Recursion
 public import Geb.Prototypes.Computability.Oitavem.Machine.Repeat
 import Mathlib.Tactic.FinCases
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Safe recursion over a generated quadratic word
 
@@ -52,8 +53,6 @@ transitions CSLib selects by choice, are noncomputable.
 
 Turing machine, logarithmic space, safe recursion, generated input, example
 -/
-
-set_option doc.verso true
 
 namespace Geb.Oitavem.Machine
 

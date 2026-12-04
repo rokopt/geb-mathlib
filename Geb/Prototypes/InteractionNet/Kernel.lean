@@ -10,7 +10,8 @@ public import Geb.Prototypes.Kernel.Eval
 import Geb.Cslib.Foundations.Data.PFunctor.Free
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The kernel's first-order interaction system
 
@@ -42,8 +43,6 @@ translation. No rule calls the kernel's evaluator or denotation to compute its r
 
 bootstrap, kernel, interaction net, defunctionalization, closure, fold, read-back
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

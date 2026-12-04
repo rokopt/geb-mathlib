@@ -10,7 +10,8 @@ public import Geb.Prototypes.Computability.SizeBounded.Machine.Wrapper
 public import Geb.Prototypes.Computability.Oitavem.Machine.Read
 public import Geb.Prototypes.Computability.Oitavem.Machine.While
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Streaming through digit readers
 
@@ -48,8 +49,6 @@ selects a machine's transition by choice; its transition function is computable.
 
 Turing machine, logarithmic space, word reader, streaming, composition
 -/
-
-set_option doc.verso true
 
 namespace Geb.Oitavem.Machine
 

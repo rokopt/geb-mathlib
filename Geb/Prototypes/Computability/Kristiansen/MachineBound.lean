@@ -9,7 +9,8 @@ public import Geb.Prototypes.Computability.Kristiansen.Basic
 public import Geb.Prototypes.Computability.SizeBounded.Machine.Main
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Polynomial-time machine soundness
 
@@ -35,8 +36,6 @@ classical choice because CSLib's machine predicates depend on it.
 
 function algebra, Turing machine, polynomial time
 -/
-
-set_option doc.verso true
 
 namespace Geb.Kristiansen
 

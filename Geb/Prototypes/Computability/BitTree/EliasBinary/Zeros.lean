@@ -9,7 +9,8 @@ public import Geb.Prototypes.Computability.BitTree.EliasBinary.Steps
 public import Geb.Prototypes.Computability.BitTree.EliasBinary.Increment
 public import Geb.Prototypes.Computability.MultiTape.OutputString
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The zero run of a delta header
 
@@ -34,8 +35,6 @@ then writing the leading one of the register and the one of its counter.
 
 Turing machine, simulation, Elias delta code, zero run
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 
@@ -427,6 +426,7 @@ end Setup
 
 /-! ## One input bit -/
 
+set_option linter.longDeclaration false in
 /-- One input bit in the zero-run phase realizes its account update in its macro cost. -/
 theorem runFrom_bit_zeros {input : List (Fin 4)} (cfg : Cfg 9 (Fin 4) Control input)
     (a : Account) (b : Bool) (n width : ℕ) (hv : AccountValid n a)

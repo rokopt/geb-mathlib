@@ -12,7 +12,8 @@ public import Mathlib.Data.Part
 public import Mathlib.Tactic.TypeStar
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Partial Horn logic
 
@@ -77,8 +78,6 @@ every model of an extension of its signature in which its axioms hold.
 
 partial Horn logic, essentially algebraic theory, partial algebra, proof certificate, soundness
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

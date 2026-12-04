@@ -10,7 +10,8 @@ public meta import Geb.Prototypes.FreeTopos.Translation -- shake: keep
 public import Geb.Prototypes.FreeTopos.Internal.Prove -- shake: keep
 public meta import Geb.Prototypes.FreeTopos.Internal.Prove -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The translation of kernel programs
 
@@ -30,8 +31,6 @@ by {lit}`GebTests.Prototypes.FreeTopos.TranslationSources`.
 
 internal language, System T, translation, test
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

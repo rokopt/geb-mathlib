@@ -9,7 +9,8 @@ public import Geb.Prototypes.InteractionNet.GraphConfluence
 public meta import Geb.Prototypes.InteractionNet.GraphConfluence -- shake: keep
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Graph contraction tests
 
@@ -21,8 +22,6 @@ does not itself count as a closed loop. The tests also inspect finite ordinal pa
 
 interaction net, graph, contraction, boundary, closed wire, regression test
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

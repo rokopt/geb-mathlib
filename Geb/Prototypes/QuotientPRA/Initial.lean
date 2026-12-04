@@ -10,7 +10,8 @@ public import Geb.Prototypes.QuotientPRA.Signature
 
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The quotient W-type of a finitary signature is the initial model
 
@@ -55,8 +56,6 @@ operations take terms as arguments ({lit}`termArguments`), and the congruence
 
 quotient inductive type, initial algebra, W-type, congruence, equational theory
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

@@ -10,7 +10,8 @@ public import Mathlib.CategoryTheory.Opposites
 public import Mathlib.CategoryTheory.Types.Basic
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Equational presentations over presheaves, by restriction operations
 
@@ -59,8 +60,6 @@ presentation.
 
 presheaf, equational presentation, parametric right adjoint, many-sorted algebra, restriction
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

@@ -9,7 +9,8 @@ public import Geb.Prototypes.Computability.Oitavem.Basic
 public import Geb.Mathlib.Data.PFunctor.Slice.Decidable
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Syntactic expressions of Oitavem's Logs
 
@@ -40,8 +41,6 @@ semantic side condition is part of the syntax.
 
 logspace, implicit complexity, slice polynomial functor, W-type
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

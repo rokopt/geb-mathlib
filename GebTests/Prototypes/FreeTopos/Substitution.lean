@@ -10,7 +10,8 @@ public meta import GebTests.Prototypes.FreeTopos.Weakening -- shake: keep
 public import GebMirror.Image.SubstitutionStatement
 public meta import GebMirror.Image.SubstitutionStatement -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Substitution preserves types
 
@@ -51,8 +52,6 @@ past the substituted variable's index are the lookup in the context with it, by 
 
 internal language, type checker, substitution, induction, test
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

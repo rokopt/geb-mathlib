@@ -9,7 +9,8 @@ public import Geb.Prototypes.InteractionNet.Expression
 public import Geb.Prototypes.InteractionNet.Observation
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # From contextual evaluation to completed execution
 
@@ -27,8 +28,6 @@ to the executable kernel runner.
 
 interaction net, normalization, execution, read-back, contextual evaluation
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

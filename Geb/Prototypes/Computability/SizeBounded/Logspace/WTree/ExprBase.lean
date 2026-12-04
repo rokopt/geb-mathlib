@@ -9,7 +9,8 @@ public import Geb.Prototypes.Computability.SizeBounded.Logspace.EliasTree.Expr
 public import Geb.Prototypes.Computability.SizeBounded.Logspace.WTree.Events
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Extending the Elias-length tree expression by further registers
 
@@ -78,8 +79,6 @@ event of the current bit.
 
 logspace, simultaneous recursion on notation, Elias delta code, event
 -/
-
-set_option doc.verso true
 
 namespace Geb.SizeBounded.Logspace.WTree
 

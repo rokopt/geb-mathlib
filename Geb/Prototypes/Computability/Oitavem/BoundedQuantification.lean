@@ -7,7 +7,8 @@ module
 
 public import Geb.Prototypes.Computability.Oitavem.Derived
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Bounded universal quantification in Oitavem's algebra
 
@@ -31,8 +32,6 @@ two. A constant two-bit bound therefore retains the complete verdict.
 
 logspace, function algebra, bounded quantification, recognizer
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

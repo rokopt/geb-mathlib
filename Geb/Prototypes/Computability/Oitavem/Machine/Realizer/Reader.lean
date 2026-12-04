@@ -7,7 +7,8 @@ module
 
 public import Geb.Prototypes.Computability.Oitavem.Machine.Realizer
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Generated readers over a caller environment
 
@@ -45,8 +46,6 @@ by choice and are noncomputable; their transition functions are computable.
 
 Turing machine, logarithmic space, generator, length, digit reader
 -/
-
-set_option doc.verso true
 
 namespace Geb.Oitavem.Machine
 

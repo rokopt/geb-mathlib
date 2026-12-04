@@ -9,7 +9,8 @@ public import Geb.Prototypes.InteractionNet.TermGraph
 public import Geb.Prototypes.InteractionNet.ActivePair
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Principal wires in term graphs
 
@@ -26,8 +27,6 @@ has no active pair, regardless of which interaction rules will later be attached
 
 interaction net, term, graph, principal port, auxiliary port, normal form
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

@@ -8,7 +8,8 @@ module
 public import Geb.Prototypes.PHOAS.Scoped
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Initiality of scoped polynomial syntax
 
@@ -51,8 +52,6 @@ family is equivalent to the original closed end by
 
 PHOAS, initial algebra, binding signature, structural recursion
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

@@ -10,7 +10,8 @@ public import GebTests.Prototypes.FreeTopos.DatatypeDatum
 public meta import GebTests.Prototypes.FreeTopos.DatatypeDatum -- shake: keep
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The datatype language's soundness at decodings
 
@@ -41,8 +42,6 @@ binding, and requires that the reader read the recognizer's name as written
 
 internal language, logical relation, datatypes, soundness, test
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 
@@ -733,6 +732,7 @@ def decodeTyped (P : Prog) (S : Defs) : Step :=
       | dbgTrace "decodeTyped: not proved" fun _ ↦ none
     pure (a, d))
 
+set_option linter.longDeclaration false in
 /-- The soundness at a decoding, at source forms: the keywords the erasure writes not
 abbreviated; the elements' expansions present and source forms; the typing's types of the
 elements present, each absent refuting the typing, and the tests of the typing's rule decided,

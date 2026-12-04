@@ -8,7 +8,8 @@ module
 public import Geb.Prototypes.Computability.BitTree.BinaryMachine.Execution
 public import Geb.Prototypes.Computability.MultiTape.Rename
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Linear-time recognition with logarithmic work space
 
@@ -38,8 +39,6 @@ of the work alphabet is the remaining step to CSLib's predicate.
 
 binary tree, bitstring, Turing machine, linear time, logarithmic space
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

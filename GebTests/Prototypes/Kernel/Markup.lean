@@ -8,7 +8,8 @@ module
 public import Geb.Prototypes.Kernel.Markup -- shake: keep
 public meta import Geb.Prototypes.Kernel.Markup -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Markup of comments examples
 
@@ -30,8 +31,6 @@ fails the check.
 
 documentation, markup, comment, reference, test
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

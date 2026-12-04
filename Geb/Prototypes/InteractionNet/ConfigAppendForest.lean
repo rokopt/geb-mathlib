@@ -10,7 +10,8 @@ public import Geb.Prototypes.InteractionNet.ConfigGraphContext
 public import Geb.Prototypes.InteractionNet.PortNetSum
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Compiling a prefix of configuration equations
 
@@ -28,8 +29,6 @@ the graph of the complete configuration.
 
 interaction net, compiler, equation, concatenation, forest, assembly, isomorphism
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

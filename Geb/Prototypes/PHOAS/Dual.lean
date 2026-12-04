@@ -7,7 +7,8 @@ module
 
 public import Geb.Prototypes.PHOAS.Kmett
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The derived coalgebra category for Kmett's signature
 
@@ -29,8 +30,6 @@ and abstraction loop but different interactions between them.
 
 profunctor coalgebra, terminality, PHOAS
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

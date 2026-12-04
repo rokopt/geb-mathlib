@@ -8,7 +8,8 @@ module
 public import GebHost.Authoring
 import GebHost.Json
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Migration of proof documents from version 1 to version 2
 
@@ -34,8 +35,6 @@ versions, rather than a general theorem about future language versions.
 
 authoring, migration, proof document, certificate, replay
 -/
-
-set_option doc.verso true
 
 open Geb Geb.Kernel Geb.Kernel.Document
 open scoped FinEnum

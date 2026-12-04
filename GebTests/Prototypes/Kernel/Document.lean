@@ -10,7 +10,8 @@ public meta import Geb.Prototypes.Kernel.Document -- shake: keep
 public import GebTests.Prototypes.Stage0 -- shake: keep
 public meta import GebTests.Prototypes.Stage0 -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Source document examples
 
@@ -33,8 +34,6 @@ as in the kernel's examples.
 
 S-expression, comments, formatter, test
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

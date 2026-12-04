@@ -8,7 +8,8 @@ module
 public import Geb.Prototypes.FreeTopos.Internal.ConvDevelopment
 public import Std.Data.HashMap.Raw
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Stored developments
 
@@ -66,8 +67,6 @@ empty buckets, since the constructors that compute a capacity depend on {lit}`Cl
 
 internal language, development, serialization, hash-consing, certificate, test
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

@@ -11,7 +11,8 @@ import Geb.Prototypes.InteractionNet.KernelValueShape
 import Geb.Prototypes.InteractionNet.KernelEquality
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Simulation of kernel primitives
 
@@ -24,8 +25,6 @@ the represented list of children in order.
 
 interaction net, kernel, primitive, tree, selection, construction
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

@@ -9,7 +9,8 @@ public import Geb.Prototypes.InteractionNet.ContractionIso
 public import Geb.Prototypes.InteractionNet.FiniteCells
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Oriented finite graph rules
 
@@ -32,8 +33,6 @@ Renaming cells transports redexes and preserves their results up to isomorphism.
 
 interaction net, rule, active pair, orientation, renaming
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

@@ -8,7 +8,8 @@ module
 public import Geb.Prototypes.Computability.Oitavem.Length
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Output length as a function of expression size
 
@@ -43,8 +44,6 @@ evaluator reading the expression from its input.
 
 logspace, polynomial length, expression size, implicit complexity
 -/
-
-set_option doc.verso true
 
 namespace Geb.Oitavem
 

@@ -12,7 +12,8 @@ public meta import Geb.Prototypes.BitStream -- shake: keep; #guard needs it
 public import GebTests.Mathlib.Data.PFunctor.Presheaf.Fixtures
 public meta import GebTests.Mathlib.Data.PFunctor.Presheaf.Fixtures -- shake: keep; #guard needs it
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Executable observations of M-types constructed from W-types
 
@@ -30,7 +31,6 @@ restriction along the arrow.
 
 M-type, W-type, corecursion, test
 -/
-set_option doc.verso true
 
 -- The fixtures are `@[expose]`d: the code generator rejects a definition whose
 -- type mentions a non-exposed type definition, such as the fixture polynomial,

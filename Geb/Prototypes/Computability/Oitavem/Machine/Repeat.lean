@@ -17,7 +17,8 @@ public import Geb.Prototypes.Computability.SizeBounded.Logspace.Machine.Phase.Em
 import Mathlib.Tactic.Linarith
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Streaming repeated input
 
@@ -67,8 +68,6 @@ run is evaluated through them.
 
 Turing machine, streaming, word product, logarithmic space
 -/
-
-set_option doc.verso true
 
 namespace Geb.Oitavem.Machine
 

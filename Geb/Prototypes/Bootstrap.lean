@@ -10,7 +10,8 @@ public import Geb.Prototypes.Computability.Oitavem.Word
 public import Geb.Prototypes.RoseTree.Basic
 public import Mathlib.Logic.Relation
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Computation certificates for a bootstrap kernel
 
@@ -39,8 +40,6 @@ the equivalence closure of all contextual contractions is not asserted.
 
 bootstrap, proof certificate, tree calculus, soundness
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

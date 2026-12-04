@@ -8,7 +8,8 @@ module
 public import Geb.Prototypes.Computability.BitTree.Elias.MachineRead
 public import Geb.Prototypes.Computability.BitTree.Elias.MachineCounter
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Head bounds for the simple decoder phases
 
@@ -19,8 +20,6 @@ transitions per input bit. Their direct configuration equations give bounds for 
 
 Elias delta code, Turing machine, space bound
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

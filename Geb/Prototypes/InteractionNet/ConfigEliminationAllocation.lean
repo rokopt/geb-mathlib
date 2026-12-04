@@ -9,7 +9,8 @@ public import Geb.Prototypes.InteractionNet.ConfigEliminationOccurrences
 public import Geb.Prototypes.InteractionNet.ConfigGraphContext
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Allocating the forest of a wire elimination
 
@@ -27,8 +28,6 @@ identifies the two boundary positions consumed by its attachment.
 
 interaction net, compiler, substitution, elimination, forest, allocation
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

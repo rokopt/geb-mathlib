@@ -8,7 +8,8 @@ module
 public import Geb.Prototypes.Computability.BitTree.EliasBinary.Steps
 public import Geb.Prototypes.Computability.MultiTape.OutputString
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # One bit of the size field
 
@@ -27,8 +28,6 @@ length field. Either way the transition costs one machine step.
 
 Turing machine, simulation, Elias delta code, size field
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 
@@ -179,6 +178,7 @@ end Step
 
 /-! ## The bit -/
 
+set_option linter.longDeclaration false in
 /-- One bit of the size field realizes its account update in one step. -/
 theorem runFrom_bit_size {input : List (Fin 4)} (cfg : Cfg 9 (Fin 4) Control input)
     (a : Account) (b : Bool) (n width : ℕ) (hv : AccountValid n a)

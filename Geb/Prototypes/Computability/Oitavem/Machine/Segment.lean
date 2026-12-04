@@ -8,7 +8,8 @@ module
 public import Geb.Prototypes.Computability.Oitavem.Machine.Counter
 public import Geb.Prototypes.Computability.Oitavem.Machine.Reader
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Readers for segments of virtual words
 
@@ -44,8 +45,6 @@ readers, sequencing machines, are noncomputable.
 
 Turing machine, logarithmic space, word reader, segment, recursion
 -/
-
-set_option doc.verso true
 
 namespace Geb.Oitavem.Machine
 

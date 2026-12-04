@@ -8,7 +8,8 @@ module
 public import Geb.Prototypes.Definition.Presentation.Presheaf.Agreement
 public import GebTests.Prototypes.QuotientPRA.Directions
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The directions in commutative trees, presented
 
@@ -33,8 +34,6 @@ those terms ({lit}`inL_here_eq_inR_here`).
 
 presheaf, equational presentation, quotient inductive-inductive type, walking arrow, test
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

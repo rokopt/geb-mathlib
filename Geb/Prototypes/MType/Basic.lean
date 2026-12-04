@@ -9,7 +9,8 @@ public import Geb.Prototypes.MType.Approx
 public import Geb.Mathlib.Data.PFunctor.Univariate.Obj
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The M-type of a polynomial functor
 
@@ -66,7 +67,6 @@ observations.
 
 M-type, W-type, terminal coalgebra, polynomial functor, corecursion
 -/
-set_option doc.verso true
 
 @[expose] public section
 

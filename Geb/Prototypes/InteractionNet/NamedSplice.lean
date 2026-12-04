@@ -9,7 +9,8 @@ public import Geb.Prototypes.InteractionNet.NamedWiring
 public import Geb.Prototypes.InteractionNet.WiringEmbedding
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Joining named wires
 
@@ -28,8 +29,6 @@ creates no closed wire.
 
 interaction net, graph, wire, name, substitution, splice
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

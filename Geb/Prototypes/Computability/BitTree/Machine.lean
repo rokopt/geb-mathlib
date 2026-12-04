@@ -8,7 +8,8 @@ module
 public import Geb.Prototypes.Computability.BitTree.Scanner
 public import Geb.Prototypes.Computability.TreeScanner.Machine
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # A single-pass machine for binary trees with bitstring leaves
 
@@ -26,8 +27,6 @@ Two initial steps position the work head and install the marker.
 
 binary tree, bitstring, Turing machine, recognizer
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

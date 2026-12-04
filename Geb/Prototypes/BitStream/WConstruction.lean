@@ -8,7 +8,8 @@ module
 public import Geb.Prototypes.BitStream
 public import Geb.Prototypes.MType.Equiv
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Bitstreams constructed using W-types
 
@@ -42,7 +43,6 @@ it with that development's bounded prefixes, observations and sequences.
 
 W-type, M-type, bitstream, finite approximation
 -/
-set_option doc.verso true
 
 @[expose] public section
 

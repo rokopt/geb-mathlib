@@ -12,7 +12,8 @@ public meta import GebTests.Prototypes.FreeTopos.InternalHoles -- shake: keep
 public import GebTests.Prototypes.FreeTopos.InternalRoseTrees -- shake: keep
 public meta import GebTests.Prototypes.FreeTopos.InternalRoseTrees -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Conversion certificates for conditional proofs
 
@@ -29,8 +30,6 @@ cut and induction. The result is checked by the conversion checker in the origin
 
 internal language, proof hole, conditional certificate, test
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

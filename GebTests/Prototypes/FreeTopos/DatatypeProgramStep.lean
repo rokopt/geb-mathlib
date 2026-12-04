@@ -11,7 +11,8 @@ public meta import GebTests.Prototypes.FreeTopos.DatatypeProgramRuns -- shake: k
 public meta import GebTests.Prototypes.FreeTopos.DatatypeConstructor -- shake: keep
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The soundness of a whole program, by induction on its forms
 
@@ -80,8 +81,6 @@ abbreviations.
 
 internal language, logical relation, datatypes, test
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

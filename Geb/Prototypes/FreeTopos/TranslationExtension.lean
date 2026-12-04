@@ -10,7 +10,8 @@ public import Geb.Prototypes.FreeTopos.Internal.RepresentLift
 public import Geb.Prototypes.FreeTopos.Internal.RepresentLogic
 public import Geb.Prototypes.FreeTopos.TranslationSound
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Terms over an extension of a kernel program's translation
 
@@ -52,8 +53,6 @@ at a type of first order the equality of two kernel values.
 
 translation, kernel, logical relation, representation, connectives, definitional extension
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

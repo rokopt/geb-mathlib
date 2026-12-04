@@ -7,7 +7,8 @@ module
 
 public import GebTests.Prototypes.FreeTopos.Certified.Basic
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Developments checked one after another
 
@@ -33,8 +34,6 @@ one search writes, in the search's order, as one fact Lean's evaluator decides.
 
 internal language, development, certificate, test
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

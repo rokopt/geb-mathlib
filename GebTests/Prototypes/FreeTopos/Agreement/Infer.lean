@@ -8,7 +8,8 @@ module
 public import GebTests.Prototypes.FreeTopos.Agreement.PartialHorn
 public import GebTests.Prototypes.FreeTopos.Agreement.Theory
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The inference of typings in the checker written in Geb
 
@@ -33,8 +34,6 @@ pattern instance's typing and of a term's at a fuel.
 
 inference, typing, partial Horn logic, agreement, mirror
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

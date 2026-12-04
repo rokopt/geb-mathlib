@@ -8,7 +8,8 @@ module
 public import Geb.Prototypes.Computability.SizeBounded.Machine.Register
 public import Geb.Prototypes.Computability.MultiTape.OutputString
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Runs and the program contract
 
@@ -63,8 +64,6 @@ repository's segment form of the output tape.
 
 Turing machine, program, contract, space complexity
 -/
-
-set_option doc.verso true
 
 namespace Geb.SizeBounded.Machine
 

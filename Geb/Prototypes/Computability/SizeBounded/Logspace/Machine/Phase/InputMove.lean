@@ -8,7 +8,8 @@ module
 public import Geb.Prototypes.Computability.SizeBounded.Machine.Phase.Input
 import Geb.Prototypes.Computability.SizeBounded.Machine.Emit
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Input-head movement phases
 
@@ -51,8 +52,6 @@ machine's own transition, selected by choice in CSLib, agrees with it.
 
 Turing machine, input tape, logspace
 -/
-
-set_option doc.verso true
 
 namespace Geb.SizeBounded.Logspace.Machine
 

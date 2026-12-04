@@ -8,7 +8,8 @@ module
 public import Geb.Prototypes.Computability.SizeBounded.Logspace.Machine.Contract
 public import Mathlib.Logic.Function.Iterate
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The loop while a probe reads a symbol
 
@@ -72,8 +73,6 @@ statements mention {name}`Turing.MultiTapeTM.runFrom` and
 
 Turing machine, loop, iteration, logspace
 -/
-
-set_option doc.verso true
 
 namespace Geb.SizeBounded.Logspace.Machine
 

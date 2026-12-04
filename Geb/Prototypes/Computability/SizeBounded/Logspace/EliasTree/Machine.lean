@@ -9,7 +9,8 @@ public import Geb.Prototypes.Computability.SizeBounded.Logspace.EliasTree.Correc
 public import Geb.Prototypes.Computability.SizeBounded.Logspace.Machine.Main
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The Elias-length tree recognizer in logarithmic space
 
@@ -40,8 +41,6 @@ which depends on {lit}`Classical.choice` through Cslib's
 
 logspace, Elias delta code, binary tree, recognizer, Turing machine
 -/
-
-set_option doc.verso true
 
 namespace Geb.SizeBounded.Logspace.EliasTree
 

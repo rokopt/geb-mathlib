@@ -13,7 +13,8 @@ public import Mathlib.Data.Fin.SuccPred
 public import Mathlib.Tactic.TypeStar
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Nets with explicit cells and ports
 
@@ -39,8 +40,6 @@ Definition 3.1, with the cell's order exposed as a port index.
 
 interaction net, finite graph, cell, port, wire, boundary, renaming
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

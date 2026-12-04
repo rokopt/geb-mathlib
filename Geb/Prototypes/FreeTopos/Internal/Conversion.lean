@@ -12,7 +12,8 @@ public import Geb.Prototypes.FreeTopos.Internal.Reduce
 public import Geb.Prototypes.FreeTopos.Literals
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The checker with a step of conversion
 
@@ -103,8 +104,6 @@ soundness is about the conversion checker as it is defined.
 
 internal language, proof checker, conversion, normalization, relative soundness
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

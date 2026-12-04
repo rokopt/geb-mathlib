@@ -9,7 +9,8 @@ public import Geb.Prototypes.InteractionNet.ContractionEmbedding
 public import Geb.Prototypes.InteractionNet.WiringIndex
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Contraction respects cell renaming
 
@@ -31,8 +32,6 @@ unchanged. Both contractions embed in the same renamed ambient gluing.
 
 interaction net, contraction, isomorphism, boundary, renaming
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

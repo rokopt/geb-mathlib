@@ -9,7 +9,8 @@ public import Geb.Prototypes.FreeTopos.Tactics.Reduction
 public import Geb.Prototypes.FreeTopos.Translation
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Proofs by induction and case analysis
 
@@ -34,8 +35,6 @@ applies them to the variable.
 
 internal language, prover, tactic, induction, case analysis
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

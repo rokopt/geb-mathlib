@@ -8,7 +8,8 @@ module
 public import Geb.Prototypes.FreeTopos.Internal.Compile
 public meta import Geb.Prototypes.FreeTopos.Internal.Holes.Sequent -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Weakening embedded sequent certificates
 
@@ -23,8 +24,6 @@ generated certificates are checked in the original theorem environment.
 
 internal language, proof certificate, weakening, test
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

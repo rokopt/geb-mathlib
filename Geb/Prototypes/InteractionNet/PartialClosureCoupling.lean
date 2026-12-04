@@ -11,7 +11,8 @@ public import Geb.Prototypes.InteractionNet.WiringCompose
 public import Geb.Prototypes.InteractionNet.WiringIndex
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Attaching the remaining context after partial closure
 
@@ -27,8 +28,6 @@ indices fixed and accounts for closed wires created by either family of cuts.
 
 interaction net, boundary, closure, coupling, assembly, interchange
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

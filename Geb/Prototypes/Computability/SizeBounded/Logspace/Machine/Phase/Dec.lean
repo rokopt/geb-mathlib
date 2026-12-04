@@ -9,7 +9,8 @@ public import Geb.Prototypes.Computability.SizeBounded.Logspace.Machine.Counter
 public import Geb.Prototypes.Computability.SizeBounded.Machine.Phase.Return
 public import Geb.Prototypes.Computability.SizeBounded.Machine.Seq
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The decrement phase
 
@@ -67,8 +68,6 @@ directly, and {lit}`dec`, the sequencing of machines, by the equation
 
 Turing machine, binary counter, decrement, logspace
 -/
-
-set_option doc.verso true
 
 namespace Geb.SizeBounded.Logspace.Machine
 

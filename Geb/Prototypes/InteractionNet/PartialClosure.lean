@@ -11,7 +11,8 @@ public import Geb.Mathlib.Data.FinEnum
 public import Geb.Prototypes.InteractionNet.WiringEmbedding
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Closing part of a graph boundary
 
@@ -33,8 +34,6 @@ at the external positions.
 
 interaction net, boundary, partial closure, matching, closed wire
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

@@ -10,7 +10,8 @@ public import Geb.Prototypes.Computability.SizeBounded.Logspace.Machine.Phase.Em
 public import Geb.Prototypes.Computability.SizeBounded.Machine.Primitives.Copy
 public import Mathlib.Data.List.DropRight
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Emitting an end segment of the input
 
@@ -45,8 +46,6 @@ statements mention {name}`Turing.MultiTapeTM.runFrom` and
 
 Turing machine, output, end segment, counter, logspace
 -/
-
-set_option doc.verso true
 
 namespace Geb.SizeBounded.Logspace.Machine
 

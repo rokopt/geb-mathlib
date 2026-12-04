@@ -10,7 +10,8 @@ import Geb.Prototypes.InteractionNet.Call
 import Geb.Prototypes.InteractionNet.Evaluation
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Composing represented kernel evaluations
 
@@ -22,8 +23,6 @@ evaluated environment, and apply a represented call to evaluated expressions.
 
 interaction net, kernel, evaluation, environment, composition
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

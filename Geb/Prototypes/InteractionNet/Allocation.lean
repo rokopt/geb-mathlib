@@ -9,7 +9,8 @@ public import Geb.Prototypes.InteractionNet.Calculus
 public import Geb.Prototypes.InteractionNet.FiniteSum
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Fresh allocation in an interaction
 
@@ -27,8 +28,6 @@ lie below the updated supply. Thus an interaction preserves the configuration in
 
 interaction calculus, allocation, freshness, wire, invariant
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

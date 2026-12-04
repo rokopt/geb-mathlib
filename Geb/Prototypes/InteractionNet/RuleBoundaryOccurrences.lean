@@ -8,7 +8,8 @@ module
 public import Geb.Prototypes.InteractionNet.RuleGraph
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Boundary occurrences in linear rule graphs
 
@@ -31,8 +32,6 @@ rule instantiation.
 
 interaction net, rule, linearity, boundary, occurrence, instantiation
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

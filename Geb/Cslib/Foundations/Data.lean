@@ -8,9 +8,8 @@ module
 public import Cslib.Init
 public import Geb.Cslib.Foundations.Data.PFunctor
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Data — index
 -/
-
-set_option doc.verso true

@@ -8,7 +8,8 @@ module
 public import Geb.Prototypes.Computability.SizeBounded.Logspace.WTree.SigEdge
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The algebra's expressions recognized by an expression of its own subalgebra
 
@@ -39,8 +40,6 @@ expression of the subalgebra itself, its own included.
 
 logspace, size-bounded algebra, recognizer, self-recognition
 -/
-
-set_option doc.verso true
 
 namespace Geb.SizeBounded.Logspace.WTree.SigCheck
 

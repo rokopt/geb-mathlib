@@ -11,7 +11,8 @@ public import Geb.Prototypes.FreeTopos.UniqueChoice
 public import Geb.Prototypes.Kernel.Reader
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The translation of the kernel's programs is sound
 
@@ -63,8 +64,6 @@ the theorem inside the free topos takes from the topos's own logic;
 
 translation, kernel, soundness, logical relation, functional relation
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

@@ -17,7 +17,8 @@ public meta import GebTests.Prototypes.FreeTopos.Certified.DatatypeLoad -- shake
 public meta import GebTests.Prototypes.FreeTopos.DatatypeBase -- shake: keep
 public meta import GebTests.Prototypes.FreeTopos.DatatypeProgramStep -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The constants of the datatype language's soundness are accepted
 
@@ -70,8 +71,6 @@ those loaded, and the entries of its manifest are at the indices named with them
 
 internal language, datatypes, definitional extension, certificate, test
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

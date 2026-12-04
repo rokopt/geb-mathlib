@@ -9,7 +9,8 @@ public import GebTests.Prototypes.FreeTopos.DatatypeRecognizer
 public meta import GebTests.Prototypes.FreeTopos.DatatypeRecognizer -- shake: keep
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The constructors of datatypes
 
@@ -49,8 +50,6 @@ distinct. The soundness is stated at the expression's denotation rather than at 
 
 internal language, datatypes, constructor, test
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

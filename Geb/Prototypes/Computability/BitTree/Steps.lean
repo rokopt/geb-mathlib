@@ -9,7 +9,8 @@ public import Geb.Prototypes.Computability.BitTree.Machine
 public import Geb.Prototypes.Computability.TreeScanner.Steps
 public import Geb.Prototypes.Computability.MultiTape.OutputString
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Simulation of the bitstring-tree scanner
 
@@ -31,8 +32,6 @@ on classical choice. The scanner's data and transition function are constructive
 
 Turing machine, simulation, binary tree, recognizer
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

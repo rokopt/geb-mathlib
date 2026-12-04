@@ -11,7 +11,8 @@ public import GebTests.Prototypes.FreeTopos.Expansion
 public import GebTests.Prototypes.FreeTopos.Stored
 public import GebTests.Prototypes.FreeTopos.Substitution
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The developments translated by steps of the machine
 
@@ -31,8 +32,6 @@ the development and of the translation read back from its text take, in millisec
 
 internal language, abstract machine, certificate, translation, measurement, benchmark
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

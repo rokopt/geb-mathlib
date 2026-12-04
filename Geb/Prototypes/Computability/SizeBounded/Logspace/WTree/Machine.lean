@@ -9,7 +9,8 @@ public import Geb.Prototypes.Computability.SizeBounded.Logspace.WTree.RecognizeE
 public import Geb.Prototypes.Computability.SizeBounded.Logspace.Machine.Main
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The W-tree recognizer's machine
 
@@ -38,8 +39,6 @@ which depends on {lit}`Classical.choice` through Cslib's
 
 logspace, W-type, recognizer, Turing machine
 -/
-
-set_option doc.verso true
 
 namespace Geb.SizeBounded.Logspace.WTree.CodedSig
 

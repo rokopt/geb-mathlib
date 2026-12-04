@@ -9,7 +9,8 @@ public import Geb.Prototypes.Definition.Basic
 public import Geb.Prototypes.MType.Basic
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Guarded blocks and their M-type solutions
 
@@ -55,8 +56,6 @@ as well-founded recursion in presheaves on the ordinal {lit}`ω`
 
 guarded recursion, equation morphism, M-type, corecursion, bisimulation
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

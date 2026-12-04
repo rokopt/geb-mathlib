@@ -9,7 +9,8 @@ public import Geb.Prototypes.InteractionNet.ConfigAgentPairContext
 public import Geb.Prototypes.InteractionNet.ConfigInteractionLeaves
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The unchanged context of an interaction
 
@@ -25,8 +26,6 @@ matching independently of the two cells that graph contraction removes.
 
 interaction net, compiler, context, root, leaf, named wiring
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

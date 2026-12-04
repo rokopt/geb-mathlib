@@ -8,7 +8,8 @@ module
 public import Geb.Prototypes.Definition.Presentation.Slice.Term
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Equational presentations over a slice polynomial endofunctor
 
@@ -60,8 +61,6 @@ equal values ({lit}`Slice.Presentation.evalS_src`), by induction on the witness 
 
 equational presentation, many-sorted algebra, slice polynomial functor, coequalizer, quotient
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

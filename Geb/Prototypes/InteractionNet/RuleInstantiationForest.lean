@@ -9,7 +9,8 @@ public import Geb.Prototypes.InteractionNet.RuleInstantiationAllocation
 public import Geb.Prototypes.InteractionNet.ForestAttachmentContext
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Compiling the instantiated rule forest
 
@@ -30,8 +31,6 @@ the replacement leaf occurrences, all cell labels and the closed-wire count.
 
 interaction net, compiler, rule, substitution, forest, attachment
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

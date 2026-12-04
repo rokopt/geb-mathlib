@@ -7,7 +7,8 @@ module
 
 public import Geb.Prototypes.Kernel.Durable
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The markup of comments
 
@@ -53,8 +54,6 @@ the modules {lit}`M₁ … Mₖ`, the name {lit}`x` refers to the first of {lit}
 
 documentation, markup, comment, reference, Verso
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

@@ -7,7 +7,8 @@ module
 
 public import GebTests.Prototypes.FreeTopos.TranslationSources
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The checker's times on the theorems of Gödel's T
 
@@ -27,8 +28,6 @@ normalization and by weak head normal forms first.
 
 internal language, Gödel's T, translation, measurement, benchmark
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

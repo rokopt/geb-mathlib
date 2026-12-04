@@ -8,7 +8,8 @@ module
 public import Geb.Prototypes.RoseTree.Spine  -- shake: keep; the docstrings' name roles need it
 public import Mathlib.Tactic.NormNum
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The serialization at word level
 
@@ -42,8 +43,6 @@ fixed-width fields are written most significant bit first, as the list form
 
 serialization, bit buffer, machine word, recognizer, decoder
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

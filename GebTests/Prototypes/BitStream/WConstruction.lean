@@ -8,7 +8,8 @@ module
 public import Geb.Prototypes.BitStream.WConstruction
 public meta import Geb.Prototypes.BitStream.WConstruction -- shake: keep; #guard needs it
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Executable observations of streams constructed from W-types
 
@@ -20,7 +21,6 @@ compiled dependent W-eliminator and the slice/presheaf W-tree encodings.
 
 bitstream, W-type, M-type, corecursion, test
 -/
-set_option doc.verso true
 set_option linter.privateModule false
 
 open Geb.BitStream.WConstruction

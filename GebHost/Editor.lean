@@ -8,7 +8,8 @@ module
 public import GebHost.Navigation
 public import Geb.Prototypes.Kernel.Holes
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Editor formatting and source obligations
 
@@ -26,8 +27,6 @@ in those same snapshots. Recovered syntax is never passed to the hole checker.
 
 editor, formatting, holes, source locations
 -/
-
-set_option doc.verso true
 
 open Geb Geb.Kernel Geb.Kernel.Document
 

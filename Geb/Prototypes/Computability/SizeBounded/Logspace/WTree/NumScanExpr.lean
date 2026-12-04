@@ -9,7 +9,8 @@ public import Geb.Prototypes.Computability.SizeBounded.Logspace.WTree.NumScan
 public import Geb.Prototypes.Computability.SizeBounded.Logspace.WTree.ExprBase
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The numeral scanner as a successor-free expression
 
@@ -60,8 +61,6 @@ length as the scanner's value does.
 
 logspace, simultaneous recursion on notation, binary numeral, scanner
 -/
-
-set_option doc.verso true
 
 namespace Geb.SizeBounded.Logspace.WTree.NumExpr
 

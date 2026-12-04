@@ -9,7 +9,8 @@ public import Geb.Prototypes.InteractionNet.Contraction
 public import Geb.Prototypes.InteractionNet.WiringEmbedding
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Contraction in an ambient graph
 
@@ -32,8 +33,6 @@ and makes it possible to compare contractions without repeatedly changing endpoi
 
 interaction net, contraction, graph embedding, local rewiring
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

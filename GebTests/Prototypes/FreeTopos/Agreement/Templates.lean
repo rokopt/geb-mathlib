@@ -9,7 +9,8 @@ public import Geb.Prototypes.Kernel.MirrorName
 public import GebMirror.Metalogic
 public import Mathlib.CategoryTheory.Category.Init
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Instances of generic Geb definitions in the mirror
 
@@ -33,8 +34,6 @@ This module states each such function once. The command {lit}`template_equations
 
 template, module, agreement, mirror
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

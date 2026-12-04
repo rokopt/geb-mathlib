@@ -12,7 +12,8 @@ public import Geb.Prototypes.InteractionNet.FiniteCells
 public import Geb.Prototypes.InteractionNet.WiringCompose
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Contraction inside a boundary context
 
@@ -30,8 +31,6 @@ their commutation therefore preserves both partners and closed-wire counts.
 
 interaction net, compiler, graph, contraction, context, boundary, closed wire
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

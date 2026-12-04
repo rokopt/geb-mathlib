@@ -8,7 +8,8 @@ module
 public import Geb.Prototypes.PHOAS.Scoped
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Paranatural families for polynomial profunctors
 
@@ -53,8 +54,6 @@ For the pointwise free monad, {lit}`Scoped.recOn` and {lit}`Scoped.fold_unique` 
 
 PHOAS, paranatural transformation, polynomial profunctor, binding signature
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

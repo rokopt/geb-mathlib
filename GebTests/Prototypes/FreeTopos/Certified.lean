@@ -53,7 +53,8 @@ public import GebTests.Prototypes.FreeTopos.Certified.Substitution
 public import GebTests.Prototypes.FreeTopos.Certified.TreeCases
 public import GebTests.Prototypes.FreeTopos.Certified.Weakening
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The developments of the internal language, read from their certificates
 

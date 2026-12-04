@@ -5,7 +5,8 @@ Authors: Terence Rokop
 -/
 module
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Names in emitted Lean mirrors
 
@@ -14,8 +15,6 @@ The Geb compiler writes each definition in a Lean namespace. For names such as
 The loader looks up that identifier with {lit}`mirrorName`. Proofs referring to
 the same definition can use its original Geb spelling with {lit}`gebMirror%`.
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

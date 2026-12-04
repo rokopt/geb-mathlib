@@ -8,7 +8,8 @@ module
 public import Geb.Prototypes.InteractionNet.KernelValue
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Recovering runtime data shapes
 
@@ -21,8 +22,6 @@ These facts justify constructor dispatch on represented data.
 
 interaction net, kernel, representation, pair, list, constructor
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

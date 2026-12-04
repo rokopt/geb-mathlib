@@ -14,7 +14,8 @@ public import GebTests.Prototypes.FreeTopos.DatatypeList
 public meta import GebTests.Prototypes.FreeTopos.DatatypeList -- shake: keep
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The datatype language's soundness at the keywords' forms, proved in the internal language
 
@@ -45,8 +46,6 @@ validity of the theorems of the developments after these is composed from it in
 
 internal language, logical relation, datatypes, certificate, test
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

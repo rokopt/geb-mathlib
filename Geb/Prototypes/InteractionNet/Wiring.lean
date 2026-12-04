@@ -8,7 +8,8 @@ module
 public import Mathlib.Logic.Equiv.Basic
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Wire matchings and transport
 
@@ -35,8 +36,6 @@ are accounted for separately in a net. This separates the ordinary wires and loo
 
 interaction net, matching, involution, wire, renaming
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

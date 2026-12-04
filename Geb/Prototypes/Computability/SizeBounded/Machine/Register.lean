@@ -8,7 +8,8 @@ module
 public import Cslib.Computability.Machines.Turing.MultiTape.Configuration
 public import Mathlib.Algebra.Order.Ring.Nat
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Registers of the machine calculus
 
@@ -47,8 +48,6 @@ the bound.
 
 Turing machine, register, bitstring
 -/
-
-set_option doc.verso true
 
 namespace Geb.SizeBounded.Machine
 

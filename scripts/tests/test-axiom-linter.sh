@@ -23,12 +23,12 @@ tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
 failed=0
 
-# The `#lint` command is provided by `Batteries.Tactic.Lint`; the
+# The `#lint` command is provided by `Batteries.Linter`; the
 # linter itself is registered via `import GebMeta`. The env_linter
 # is selected by its base name `detectNonstandardAxiom`.
 cat > "$tmp/Bad.lean" <<'EOF'
 import GebMeta
-import Batteries.Tactic.Lint
+import Batteries.Linter
 axiom badAx : (1 : Nat) = 2
 theorem usesBad : (1 : Nat) = 2 := badAx
 #lint only detectNonstandardAxiom
@@ -36,7 +36,7 @@ EOF
 
 cat > "$tmp/Good.lean" <<'EOF'
 import GebMeta
-import Batteries.Tactic.Lint
+import Batteries.Linter
 theorem fine : True := True.intro
 #lint only detectNonstandardAxiom
 EOF
@@ -64,7 +64,7 @@ fi
 
 cat > "$tmp/Choice.lean" <<'EOF'
 import GebMeta
-import Batteries.Tactic.Lint
+import Batteries.Linter
 theorem usesChoice : True := (Classical.em True).elim (fun _ => trivial) (fun _ => trivial)
 #lint only detectNonstandardAxiom
 EOF

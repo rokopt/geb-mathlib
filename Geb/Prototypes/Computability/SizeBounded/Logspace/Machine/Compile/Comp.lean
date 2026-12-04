@@ -9,7 +9,8 @@ public import Geb.Prototypes.Computability.SizeBounded.Logspace.Machine.Compile.
 public import Geb.Prototypes.Computability.SizeBounded.Machine.Compile.Bound
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Correctness of a substitution node's compilation
 
@@ -44,8 +45,6 @@ statements mention {name}`Turing.MultiTapeTM.runFrom` and
 
 Turing machine, compilation, correctness, substitution, logspace
 -/
-
-set_option doc.verso true
 
 namespace Geb.SizeBounded.Logspace.Machine
 

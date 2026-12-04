@@ -45,6 +45,7 @@
   - [Concrete-syntax prototype](#concrete-syntax-prototype)
   - [Prose-conformance pass over the concrete-syntax survey](#prose-conformance-pass-over-the-concrete-syntax-survey)
   - [Lambda arrow in `GebTests/Mathlib/CategoryTheory/ElementaryTopos.lean`](#lambda-arrow-in-gebtestsmathlibcategorytheoryelementarytoposlean)
+  - [Declarations over mathlib's length limit](#declarations-over-mathlibs-length-limit)
 - [Triggers (do when condition fires)](#triggers-do-when-condition-fires)
 
 <!-- END doctoc generated TOC please keep comment here to allow auto update -->
@@ -1327,6 +1328,19 @@ frontmatter, and its § Coding style lists `↦` among the Unicode forms
 mathlib uses; every other `.lean` file in the repository follows it.
 Correcting these is a separate concern from any current branch per
 [CONTRIBUTING.md](CONTRIBUTING.md) § Concern shape.
+
+### Declarations over mathlib's length limit
+
+mathlib's `linter.longDeclaration`, a member of `mathlibStandardSet`, rejects
+a command of more than 200 lines of code, comments and docstrings excluded.
+Each declaration over the limit carries
+`set_option linter.longDeclaration false in`, which
+`grep -rn 'linter.longDeclaration false' Geb GebTests` lists. Dividing such a
+declaration into helper lemmas removes its exemption. Those of
+`Geb/Mathlib/Data/PFunctor/IndRec/Category.lean` are divided before the
+module's extraction: mathlib's own tree holds one such exemption at the pinned
+revision, on a metaprogram (`Mathlib/Geometry/Manifold/Notation.lean`). The
+others are under `Geb/Prototypes/` and `GebTests/Prototypes/`.
 
 ## Triggers (do when condition fires)
 

@@ -16,7 +16,8 @@ public import GebTests.Prototypes.FreeTopos.Agreement.Reader
 public import GebTests.Prototypes.FreeTopos.Agreement.Tactics
 public import GebTests.Prototypes.FreeTopos.Agreement.Translation
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The metalogic's checker, translation, provers and tactics written in Geb agree with Lean's
 
@@ -112,8 +113,6 @@ combinator prover's other agreements).
 metalogic, checker, translation, prover, tactic, combinator, development, agreement, soundness,
 completeness
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

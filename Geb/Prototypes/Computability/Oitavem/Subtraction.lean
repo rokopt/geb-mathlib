@@ -8,7 +8,8 @@ module
 public import Geb.Prototypes.Computability.Oitavem.Word
 public import Mathlib.Tactic.Ring
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Digitwise subtraction of shortlex words
 
@@ -38,8 +39,6 @@ A machine must scan the virtual arguments and regenerate digits for output.
 
 binary arithmetic, subtraction, shortlex, carry
 -/
-
-set_option doc.verso true
 
 namespace Geb.Oitavem
 

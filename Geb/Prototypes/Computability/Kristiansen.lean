@@ -11,7 +11,8 @@ public import Geb.Prototypes.Computability.Kristiansen.Reference
 public import Geb.Prototypes.Computability.Kristiansen.MachineBound
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Kristiansen's word algebra
 
@@ -21,5 +22,3 @@ semantics, suffix invariant, logarithmic-size reference representation, and
 polynomial-time, linear-space CSLib machine bound. The representation theorem
 does not supply a logarithmic-space evaluation machine.
 -/
-
-set_option doc.verso true

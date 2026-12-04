@@ -9,7 +9,8 @@ public import GebTests.Prototypes.FreeTopos.DatatypeApply
 public meta import GebTests.Prototypes.FreeTopos.DatatypeData -- shake: keep
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The datatype language's soundness at datums
 
@@ -38,8 +39,6 @@ of a datum are kept folded, each opened by its equations one step at a time.
 
 internal language, logical relation, datatypes, soundness, test
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

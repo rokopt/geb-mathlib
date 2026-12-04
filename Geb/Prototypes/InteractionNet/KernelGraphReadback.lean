@@ -11,7 +11,8 @@ public import Geb.Prototypes.InteractionNet.KernelGraph
 public import Geb.Prototypes.InteractionNet.Observation
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Reading compiled kernel result graphs
 
@@ -33,8 +34,6 @@ remains. These results identify the canonical target of graph normalization.
 
 bootstrap, kernel, interaction net, compiler, graph, normal form, read-back
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

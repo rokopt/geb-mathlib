@@ -10,7 +10,8 @@ public import GebTests.Prototypes.FreeTopos.Certified.Expansion
 public import GebTests.Prototypes.FreeTopos.Certified.Substitution
 public import GebTests.Prototypes.FreeTopos.Certified.Weakening
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The stored certificates, checked by compiled code
 
@@ -28,8 +29,6 @@ three times its check takes, the program read and translated, in milliseconds.
 
 internal language, certificate, compiled evaluation, measurement, benchmark
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

@@ -9,7 +9,8 @@ public import Geb.Prototypes.Computability.Oitavem.Syntax
 public import Geb.Prototypes.Computability.SizeBounded.Logspace.WTree.Sig
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The bundle signature of Oitavem-coded bitstreams
 
@@ -66,8 +67,6 @@ a dispatch on the child's constructor.
 
 bitstream, M-type, slice polynomial functor, coded signature, logspace
 -/
-
-set_option doc.verso true
 
 namespace Geb.BitStream.Oitavem
 

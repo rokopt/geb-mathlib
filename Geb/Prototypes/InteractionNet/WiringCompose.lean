@@ -8,7 +8,8 @@ module
 public import Geb.Prototypes.InteractionNet.WiringEmbedding
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Composition of local gluing operations
 
@@ -30,8 +31,6 @@ allocated in a common endpoint space.
 
 interaction net, gluing, disjoint union, commutation
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

@@ -10,7 +10,8 @@ public import Geb.Prototypes.InteractionNet.WiringCompose
 public import Geb.Prototypes.InteractionNet.BoundaryComposition
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Successive boundary attachments compose
 
@@ -28,8 +29,6 @@ matching and the total number of closed wires.
 
 interaction net, graph, boundary, assembly, composition, closed wire
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

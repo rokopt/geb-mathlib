@@ -9,7 +9,8 @@ public import Geb.Prototypes.InteractionNet.AssemblyIso
 public import Geb.Prototypes.InteractionNet.BoundaryRenaming
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Renaming the components of a term forest
 
@@ -25,8 +26,6 @@ proofs transport these changes through disjoint union and boundary attachment.
 
 interaction net, compiler, forest, occurrence, isomorphism, assembly
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

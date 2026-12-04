@@ -9,7 +9,8 @@ public import Geb.Prototypes.BitStream.Oitavem.Sig
 public import Geb.Mathlib.Data.PFunctor.Presheaf.Arrow
 public import Geb.Mathlib.Data.PFunctor.Presheaf.Decidable
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Finiteness does not bound the cost of presheaf restriction
 
@@ -48,8 +49,6 @@ signature operations.
 
 presheaf, W-type, hereditary naturality, logspace, diagonalization
 -/
-
-set_option doc.verso true
 
 namespace Geb.Oitavem.PresheafCounterexample
 

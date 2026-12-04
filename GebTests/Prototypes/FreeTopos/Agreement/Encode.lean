@@ -8,7 +8,8 @@ module
 public import Geb.Prototypes.FreeTopos
 public import GebTests.Prototypes.FreeTopos.Agreement.Fold -- shake: keep; the names it exports
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The metalogic's data as the checker written in Geb represents it
 
@@ -34,8 +35,6 @@ rule's position over the node of the label's or the rule's data followed by its 
 
 encoding, rose tree, internal language, agreement
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

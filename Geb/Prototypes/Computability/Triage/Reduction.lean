@@ -8,7 +8,8 @@ module
 public import Geb.Prototypes.Computability.Triage.Syntax
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # One branch-first step of triage calculus
 
@@ -39,8 +40,6 @@ evaluating them.
 
 tree calculus, operational semantics, small step, evaluation context
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

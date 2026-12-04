@@ -9,7 +9,8 @@ public import Geb.Prototypes.InteractionNet.Program
 public import Geb.Prototypes.InteractionNet.Output
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Copying constructor leaves
 
@@ -28,8 +29,6 @@ requires composing the recursively allocated child copies.
 
 interaction net, copying, constructor, leaf, continuation, normalization
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

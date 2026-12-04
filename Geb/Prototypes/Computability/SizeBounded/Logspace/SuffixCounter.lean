@@ -8,7 +8,8 @@ module
 public import Geb.Prototypes.Computability.SizeBounded.Logspace.Combinators
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Counters as end segments of the input
 
@@ -57,8 +58,6 @@ segment, which drops the number from its own end segment.
 
 logspace, end segment, counter, simultaneous recursion on notation
 -/
-
-set_option doc.verso true
 
 namespace Geb.SizeBounded.Logspace
 

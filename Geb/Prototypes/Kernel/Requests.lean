@@ -8,7 +8,8 @@ module
 public import Geb.Prototypes.Kernel.Image
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Requests of a program to its host
 
@@ -78,8 +79,6 @@ executables perform the requests on the file system and run a step from its star
 
 bootstrap, kernel, host protocol, input and output, files
 -/
-
-set_option doc.verso true
 
 public section
 

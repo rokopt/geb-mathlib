@@ -14,7 +14,8 @@ public import GebTests.Prototypes.FreeTopos.Certified.Basic
 public meta import GebTests.Prototypes.FreeTopos.Certified.Basic -- shake: keep
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The datatype language's soundness at an atom, proved in the internal language
 
@@ -43,8 +44,6 @@ developments' theorems are valid in every model of the program is proved in
 
 internal language, logical relation, datatypes, certificate, test
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

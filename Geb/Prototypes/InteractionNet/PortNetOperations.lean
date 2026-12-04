@@ -9,7 +9,8 @@ public import Geb.Prototypes.InteractionNet.PortNet
 public import Mathlib.Data.FinEnum
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Disjoint graph families and elementary nets
 
@@ -33,8 +34,6 @@ used to interpret the roots and variable occurrences of interaction-calculus ter
 
 interaction net, disjoint union, cell, boundary, wire, syntax
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

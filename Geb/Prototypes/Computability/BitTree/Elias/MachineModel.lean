@@ -9,7 +9,8 @@ public import Geb.Prototypes.Computability.BitTree.Elias.Scanner
 public import Geb.Prototypes.Computability.BitTree.Elias.Counter
 public import Geb.Prototypes.Computability.BitTree.Elias.Machine
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Binary words at scanner boundaries
 
@@ -27,8 +28,6 @@ these descriptions also records the phases where a field is empty or initialized
 
 Elias delta code, simulation, binary counter
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

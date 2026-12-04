@@ -9,7 +9,8 @@ public import Geb.Prototypes.FreeTopos.Internal.Holes.Conditional
 public import Geb.Prototypes.FreeTopos.Internal.Holes.Sequent
 public import Geb.Prototypes.FreeTopos.Internal.Holes.Rose
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Closed conditional proofs
 
@@ -41,8 +42,6 @@ assert that every accepted sketch is translated successfully.
 
 internal language, proof hole, conditional certificate, induction
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

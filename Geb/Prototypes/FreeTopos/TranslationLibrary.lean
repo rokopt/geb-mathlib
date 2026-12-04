@@ -10,7 +10,8 @@ public import Geb.Prototypes.FreeTopos.Internal.Semantics
 public import Geb.Prototypes.FreeTopos.Translation
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The translation's library represents its specifications
 
@@ -63,8 +64,6 @@ stated of a function whose values are specified there alone.
 
 translation, internal language, bitstring, representation, functional relation
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

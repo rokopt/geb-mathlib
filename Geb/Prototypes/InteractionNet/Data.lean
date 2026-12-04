@@ -12,7 +12,8 @@ import Geb.Cslib.Foundations.Data.PFunctor.Free
 public import Geb.Mathlib.Logic.Equiv.Fin.Basic
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Constructor copying and erasure
 
@@ -46,8 +47,6 @@ in the bootstrap. It also applies to defunctionalized closures represented as da
 
 interaction net, copying, erasure, rose tree, read-back
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

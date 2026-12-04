@@ -7,7 +7,8 @@ module
 
 public import Geb.Prototypes.Computability.BitTreeScanner.Steps.Count
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The leaf count's chains
 
@@ -39,8 +40,6 @@ implementation notes explain.
 
 Turing machine, binary counter, borrow, Elias gamma code
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

@@ -9,7 +9,8 @@ public import Geb.Prototypes.Computability.TreeScanner.Steps
 public import Geb.Prototypes.Computability.BitTreeScanner.Steps.Cfg
 public import Geb.Prototypes.Computability.MultiTape.OutputString
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The two-pass tree scanner's steps and runs
 
@@ -63,8 +64,6 @@ the transition function's resolutions are
 
 Turing machine, transition, run, space bound
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

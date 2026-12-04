@@ -10,7 +10,8 @@ public import Geb.Mathlib.Data.PFunctor.Slice.Basic
 public import Geb.Prototypes.Definition.Presentation.Basic
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Well-sorted terms of a slice polynomial endofunctor
 
@@ -69,8 +70,6 @@ substitution ({lit}`Slice.evalS_bind`).
 
 slice polynomial functor, many-sorted term, free monad, well-sortedness, algebra
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

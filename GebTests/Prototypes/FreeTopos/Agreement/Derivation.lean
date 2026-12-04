@@ -7,7 +7,8 @@ module
 
 public import GebTests.Prototypes.FreeTopos.Agreement.Language
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The derivations and developments in the checker written in Geb
 
@@ -55,8 +56,6 @@ tests evaluated before its branches are simplified, so that the other rules' bra
 
 internal language, derivation, development, agreement, mirror
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

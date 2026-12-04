@@ -10,7 +10,8 @@ public meta import GebTests.Prototypes.FreeTopos.TranslationProofs -- shake: kee
 public import Geb.Prototypes.FreeTopos.Internal.ConvDevelopment -- shake: keep
 public meta import Geb.Prototypes.FreeTopos.Internal.ConvDevelopment -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The library's arithmetic at numerals, by conversion
 
@@ -35,8 +36,6 @@ equation is not proved.
 
 internal language, conversion, arithmetic, numeral, test
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

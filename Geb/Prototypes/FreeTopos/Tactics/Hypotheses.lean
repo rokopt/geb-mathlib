@@ -10,7 +10,8 @@ public import Geb.Prototypes.FreeTopos.Tactics.Reduction
 public import Geb.Prototypes.FreeTopos.Translation
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Proofs with hypotheses
 
@@ -35,8 +36,6 @@ and their rules at given indices ({name}`Geb.FreeTopos.Internal.Logic.impIC`).
 
 internal language, prover, tactic, hypothesis, implication
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

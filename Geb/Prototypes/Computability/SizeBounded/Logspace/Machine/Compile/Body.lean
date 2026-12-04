@@ -8,7 +8,8 @@ module
 public import Geb.Prototypes.Computability.SizeBounded.Logspace.Machine.Compile.Comp
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The transformers of a recursion node's loop bodies
 
@@ -56,8 +57,6 @@ statements mention {name}`Turing.MultiTapeTM.runFrom` and
 
 Turing machine, compilation, recursion, register allocation, logspace
 -/
-
-set_option doc.verso true
 
 namespace Geb.SizeBounded.Logspace.Machine
 

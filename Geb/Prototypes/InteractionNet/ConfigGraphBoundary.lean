@@ -9,7 +9,8 @@ public import Geb.Prototypes.InteractionNet.ConfigGraphPermutation
 public import Geb.Prototypes.InteractionNet.GraphConfluence
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Compiled configurations at a fixed boundary size
 
@@ -32,8 +33,6 @@ and reversals.
 
 interaction net, compiler, configuration, graph, boundary, execution
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

@@ -10,7 +10,8 @@ public import Geb.Prototypes.Computability.BitTree.Elias.Counter
 public import Geb.Prototypes.Computability.TreeScanner.Steps
 public import Geb.Prototypes.Computability.MultiTape.OutputString
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Execution of binary countdowns
 
@@ -27,8 +28,6 @@ more, retaining whether the decremented counter contains a one.
 
 Turing machine, binary counter, decrement, simulation
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

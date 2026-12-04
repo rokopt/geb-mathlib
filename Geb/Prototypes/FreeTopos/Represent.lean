@@ -9,7 +9,8 @@ public import Geb.Prototypes.FreeTopos.Coproducts
 public import Geb.Prototypes.FreeTopos.Converse
 public import Geb.Prototypes.FreeTopos.Relations
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Lean's functions represented by arrows of functional relations
 
@@ -51,8 +52,6 @@ number it enumerates.
 
 functional relation, logical relation, representation, model, elementary topos
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

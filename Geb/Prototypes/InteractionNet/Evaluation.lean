@@ -11,7 +11,8 @@ import Geb.Prototypes.InteractionNet.ProgramCorrect
 import Geb.Prototypes.InteractionNet.Substitution
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Composition of expression evaluations
 
@@ -34,8 +35,6 @@ entry. Closed result delivery therefore fills precisely the next phase's inputs.
 
 interaction net, expression, evaluation, composition, normalization
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

@@ -8,7 +8,8 @@ module
 public import GebTests.Prototypes.FreeTopos.InternalLogic -- shake: keep
 public meta import GebTests.Prototypes.FreeTopos.InternalLogic -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Rose trees in the internal language
 
@@ -31,8 +32,6 @@ under hypotheses about them, which hold at the construction.
 
 internal language, rose tree, fold, derivation
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

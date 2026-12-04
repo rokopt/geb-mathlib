@@ -8,7 +8,8 @@ module
 public import Geb.Prototypes.Definition.Presentation.OneStep
 public import GebTests.Prototypes.QuotientPRA.CommTree
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Commutative binary trees as a presentation
 
@@ -32,8 +33,6 @@ presheaf polynomial functor, to the classes of the corresponding W-type trees.
 
 commutativity, equational presentation, quotient inductive type, test
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

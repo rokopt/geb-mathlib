@@ -8,7 +8,8 @@ module
 public import Geb.Prototypes.Computability.Oitavem.Machine.Realizer.Reader
 public import Geb.Prototypes.Computability.Oitavem.Machine.Recursion
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Indexed generators with reusable work tapes
 
@@ -40,8 +41,6 @@ machines whose transitions CSLib selects by choice, are noncomputable.
 
 Turing machine, logarithmic space, indexed loop, generator
 -/
-
-set_option doc.verso true
 
 namespace Geb.Oitavem.Machine
 

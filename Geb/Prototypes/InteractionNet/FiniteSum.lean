@@ -10,7 +10,8 @@ import Mathlib.Data.Fin.SuccPred
 public import Mathlib.Data.Nat.Notation
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Finite sums for wire counting
 
@@ -32,8 +33,6 @@ recursors. The proofs therefore do not need an arbitrary choice of an enumeratio
 
 finite sum, port, wire, counting, constructive
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

@@ -8,7 +8,8 @@ module
 public import Geb.Prototypes.Computability.BitTree.EliasBinary.Simple
 public import Geb.Prototypes.Computability.MultiTape.OutputString
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The first pass
 
@@ -31,8 +32,6 @@ bit. The configuration reached is the boundary of the initial account of the sec
 
 Turing machine, simulation, binary counter, first pass
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

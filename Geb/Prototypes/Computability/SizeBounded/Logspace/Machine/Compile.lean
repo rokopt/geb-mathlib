@@ -15,7 +15,8 @@ public import Geb.Prototypes.Computability.SizeBounded.Logspace.Machine.Compile.
 public import Geb.Prototypes.Computability.SizeBounded.Logspace.Machine.Compile.Srn
 public import Geb.Prototypes.Computability.SizeBounded.Logspace.Machine.Compile.Theorem
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Compiling the subalgebra
 
@@ -28,5 +29,3 @@ transformers of the two loop bodies, the simultaneous recursion the two loops
 compute, the recursion case, and the theorem that every expression's
 compilation meets the contract.
 -/
-
-set_option doc.verso true

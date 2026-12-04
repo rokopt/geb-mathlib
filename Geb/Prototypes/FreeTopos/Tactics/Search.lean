@@ -9,7 +9,8 @@ public import Geb.Prototypes.FreeTopos.Tactics.Hypotheses
 public import Geb.Prototypes.FreeTopos.Tactics.Induction
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Proof search
 
@@ -30,8 +31,6 @@ by case analysis of a variable the sides are stuck on, each case the same way, t
 
 internal language, prover, tactic, proof search
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

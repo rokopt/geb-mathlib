@@ -9,7 +9,8 @@ public import Geb.Prototypes.InteractionNet.WiringGlue
 public import Geb.Mathlib.Data.FinEnum
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Reindexing a family of wire splices
 
@@ -25,8 +26,6 @@ nor its closed-wire count. The proof compares the two explicit enumerations as l
 
 interaction net, gluing, enumeration, renaming
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

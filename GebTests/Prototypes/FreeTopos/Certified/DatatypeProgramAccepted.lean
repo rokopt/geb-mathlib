@@ -9,7 +9,8 @@ public import GebTests.Prototypes.FreeTopos.Certified.DatatypeEntry
 public import GebTests.Prototypes.FreeTopos.Certified.DatatypeProgramMirror
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The soundness of the programs the compiler accepts
 
@@ -35,8 +36,6 @@ they declare that it keeps as hypotheses.
 
 internal language, logical relation, datatypes, kernel, evaluator, compiler, test
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

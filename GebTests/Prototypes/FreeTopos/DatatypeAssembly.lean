@@ -9,7 +9,8 @@ public import GebTests.Prototypes.FreeTopos.DatatypeApply
 public meta import GebTests.Prototypes.FreeTopos.DatatypeApply -- shake: keep
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The datatype language's soundness at applications at lists
 
@@ -54,8 +55,6 @@ label and children, a list by its cases.
 
 internal language, logical relation, datatypes, soundness, test
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

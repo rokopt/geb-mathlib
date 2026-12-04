@@ -9,7 +9,8 @@ public import Geb.Prototypes.Computability.SizeBounded.Machine.Loop.Basic
 import Geb.Prototypes.Computability.SizeBounded.Machine.Loop.Phases
 import Geb.Prototypes.Computability.SizeBounded.Machine.Loop.Iter
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The recursion loop's contract
 
@@ -41,8 +42,6 @@ statement mentions {name}`Turing.MultiTapeTM.runFrom` and
 
 Turing machine, loop, recursion, register
 -/
-
-set_option doc.verso true
 
 namespace Geb.SizeBounded.Machine
 

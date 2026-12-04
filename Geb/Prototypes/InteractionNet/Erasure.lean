@@ -9,7 +9,8 @@ public import Geb.Prototypes.InteractionNet.Program
 import Geb.Cslib.Foundations.Data.PFunctor.Free
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Erasure of constructor values
 
@@ -32,8 +33,6 @@ so no step of that continuation is taken before erasure finishes. No names are a
 
 interaction net, erasure, termination, constructor, continuation
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

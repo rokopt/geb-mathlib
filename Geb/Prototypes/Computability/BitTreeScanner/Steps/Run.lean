@@ -9,7 +9,8 @@ public import Geb.Prototypes.Computability.BitTreeScanner.Steps.Seek
 public import Geb.Prototypes.Computability.BitTreeScanner.Steps.Bit
 public import Geb.Prototypes.Computability.MultiTape.OutputString
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The two-pass tree scanner's run
 
@@ -41,8 +42,6 @@ implementation notes explain.
 
 Turing machine, tree, prefix code, Elias gamma code, two passes
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

@@ -9,7 +9,8 @@ public import Geb.Prototypes.ConcreteSyntax.Decimal
 public import Geb.Prototypes.RoseTree.Decorated
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Source documents in the authoring profile
 
@@ -84,8 +85,6 @@ end of the list or of the text, takes them as its trivia.
 
 S-expression, RFC 9804, comments, trivia, formatter, retraction, lossless syntax tree
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

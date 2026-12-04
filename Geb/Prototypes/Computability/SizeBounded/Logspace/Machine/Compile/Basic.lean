@@ -14,7 +14,8 @@ public import Geb.Prototypes.Computability.SizeBounded.Logspace.Machine.Primitiv
 public import Geb.Prototypes.Computability.SizeBounded.Machine.Compile.Correct
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Compiling the subalgebra into logarithmic-space programs
 
@@ -94,8 +95,6 @@ machine with the machine-level combination of its components mention
 
 Turing machine, compilation, register, logspace, recursion on notation
 -/
-
-set_option doc.verso true
 
 namespace Geb.SizeBounded.Logspace.Machine
 

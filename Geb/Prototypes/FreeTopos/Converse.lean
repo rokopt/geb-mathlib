@@ -11,7 +11,8 @@ public import Mathlib.Data.Part
 import Mathlib.Tactic.IntervalCases
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The model of a topos with chosen structure
 
@@ -52,8 +53,6 @@ of values of a sort are stated at that sort's type, the type evaluation produces
 
 elementary topos, model, partial Horn logic, chosen structure
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

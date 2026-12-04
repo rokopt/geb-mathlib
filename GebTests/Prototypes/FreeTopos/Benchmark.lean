@@ -10,7 +10,8 @@ public meta import Geb.Prototypes.FreeTopos.Check -- shake: keep
 public import Geb.Prototypes.FreeTopos.Prover -- shake: keep
 public meta import Geb.Prototypes.FreeTopos.Prover -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The theorems of Gödel's T, proved in the combinators
 
@@ -44,8 +45,6 @@ extension ({name}`Geb.FreeTopos.checkTopos`).
 
 elementary topos, prover, benchmark, lists, natural numbers
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

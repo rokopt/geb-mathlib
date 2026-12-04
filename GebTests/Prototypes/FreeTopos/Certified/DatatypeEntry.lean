@@ -9,7 +9,8 @@ public import GebTests.Prototypes.FreeTopos.Certified.DatatypeFolds
 public import GebTests.Prototypes.FreeTopos.Certified.DatatypeMirror
 public import GebTests.Prototypes.CheckMirror
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The passes succeed on the forms the expansion accepts
 
@@ -44,8 +45,6 @@ giving a state the absent name or a name and leaving a state that rejects as it 
 
 internal language, datatypes, kernel, mirror, compiler, test
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

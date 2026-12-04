@@ -10,7 +10,8 @@ import Geb.Prototypes.InteractionNet.KernelRules
 import Geb.Prototypes.InteractionNet.KernelValueShape
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Simulation of kernel recursion operations
 
@@ -26,8 +27,6 @@ applications at the current evaluator level already have represented net executi
 
 interaction net, kernel, simulation, iteration, fold, recursion
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

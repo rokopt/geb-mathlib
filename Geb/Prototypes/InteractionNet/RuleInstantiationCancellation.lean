@@ -10,7 +10,8 @@ public import Geb.Prototypes.InteractionNet.WiringRelocation
 public import Geb.Prototypes.InteractionNet.WiringCompose
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Cancelling internal variable extensions during rule instantiation
 
@@ -34,8 +35,6 @@ remain fixed. The remaining cuts are therefore precisely the argument attachment
 
 interaction net, instantiation, variable, cancellation, argument, gluing
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

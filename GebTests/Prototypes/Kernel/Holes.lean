@@ -8,7 +8,8 @@ module
 public import Geb.Prototypes.Kernel.Holes -- shake: keep
 public meta import Geb.Prototypes.Kernel.Holes -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Programs with holes
 
@@ -35,8 +36,6 @@ as in the kernel's examples.
 
 typed hole, test
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

@@ -9,7 +9,8 @@ public import Geb.Prototypes.Computability.SizeBounded.Logspace.Machine.While
 public import Geb.Prototypes.Computability.Oitavem.Machine.Generated
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Loops with output
 
@@ -33,8 +34,6 @@ These statements use CSLib's configurations and inherit their
 
 Turing machine, loop invariant, write-only output, logarithmic space
 -/
-
-set_option doc.verso true
 
 namespace Geb.Oitavem.Machine
 

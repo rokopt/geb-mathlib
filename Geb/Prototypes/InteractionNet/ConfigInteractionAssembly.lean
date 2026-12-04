@@ -10,7 +10,8 @@ public import Geb.Prototypes.InteractionNet.ConfigInteractionAllocation
 public import Geb.Prototypes.InteractionNet.RuleInstantiationForest
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Assembling the textual result of interaction
 
@@ -32,8 +33,6 @@ of the complete textual target.
 
 interaction net, compiler, interaction, equation, forest, assembly
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

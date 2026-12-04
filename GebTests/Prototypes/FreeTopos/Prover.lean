@@ -10,7 +10,8 @@ public meta import Geb.Prototypes.FreeTopos.Check -- shake: keep
 public import Geb.Prototypes.FreeTopos.Prover -- shake: keep
 public meta import Geb.Prototypes.FreeTopos.Prover -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The prover for the theory of an elementary topos
 
@@ -28,8 +29,6 @@ certificate the checker accepts.
 
 elementary topos, prover, test
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

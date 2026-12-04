@@ -9,7 +9,8 @@ public import Geb.Prototypes.Computability.SizeBounded.Machine.SeqFin
 public import Geb.Prototypes.Computability.SizeBounded.Logspace.Machine.Compile.Family
 public import Geb.Prototypes.Computability.SizeBounded.Machine.Emit
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The input-reading program contract
 
@@ -59,8 +60,6 @@ statements mention {name}`Turing.MultiTapeTM.runFrom` and
 
 Turing machine, program, contract, input tape, logspace
 -/
-
-set_option doc.verso true
 
 namespace Geb.SizeBounded.Logspace.Machine
 

@@ -11,7 +11,8 @@ public import Mathlib.Logic.Equiv.Functor
 public import Geb.Mathlib.Logic.Equiv.Basic
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The M-type constructed from W-types is mathlib's M-type
 
@@ -58,7 +59,6 @@ that the module stays free of {name}`Classical.choice`.
 
 M-type, W-type, finite approximation, equivalence, PFunctor
 -/
-set_option doc.verso true
 
 @[expose] public section
 

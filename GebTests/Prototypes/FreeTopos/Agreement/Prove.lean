@@ -8,7 +8,8 @@ module
 public import GebTests.Prototypes.FreeTopos.Agreement.Derivation
 public import Geb.Prototypes.FreeTopos.Internal.Prove
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The prover written in Geb
 
@@ -59,8 +60,6 @@ reduction as it is defined.
 
 prover, internal language, normalization, agreement, mirror
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

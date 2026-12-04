@@ -9,7 +9,8 @@ public import Mathlib.Logic.Embedding.Basic
 public import Mathlib.Tactic.TypeStar
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Inverse tables of finite embeddings
 
@@ -31,8 +32,6 @@ table is built by one write for each listed element, so an inverse lookup costs 
 
 embedding, inverse, array, table
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

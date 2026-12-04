@@ -9,7 +9,8 @@ public import Geb.Prototypes.Computability.BitTree.EliasBinary.Represent
 public import Geb.Prototypes.Computability.TreeScanner.Steps
 public import Geb.Prototypes.Computability.MultiTape.OutputString
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Single transitions of the scan
 
@@ -29,8 +30,6 @@ tagged digits that the phase proofs consume.
 
 Turing machine, simulation, transition
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

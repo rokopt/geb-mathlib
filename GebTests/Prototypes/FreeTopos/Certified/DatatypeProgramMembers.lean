@@ -8,7 +8,8 @@ module
 public import GebTests.Prototypes.FreeTopos.Certified.DatatypeMembers
 public import GebTests.Prototypes.FreeTopos.Certified.DatatypeProgramAccepted
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The definitions of the type of trees and of a datatype's, in an accepted program
 
@@ -31,8 +32,6 @@ in.
 
 internal language, datatypes, kernel, evaluator, compiler, test
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

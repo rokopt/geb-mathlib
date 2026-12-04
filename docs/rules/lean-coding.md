@@ -599,15 +599,16 @@ their Markdown docstrings; they render too, and are not converted.
   `-- shake: keep`, since the role runs at elaboration and leaves no
   constant reference for `lake shake` to see. Any other literal
   bracket is escaped, `\[` and `\]`, the `[text]` form being
-  reserved for links. A module sets the option itself, twice:
-  `set_option doc.verso true in` immediately before the module
-  docstring, which parses that docstring as Verso, and `set_option
-  doc.verso true` immediately after it, for the declarations. mathlib's
+  reserved for links. A module sets the option itself, by a
+  `set_option doc.verso true` line after the imports, followed by an
+  empty line and the module docstring, so that the module docstring
+  and every declaration docstring parse as Verso. mathlib's
   header linter (`linter.style.header`) requires the module docstring
-  to be the first command after the imports and reads through a
-  `set_option … in` prefix to the command it governs, so the `in` form
-  is the one it admits; the extracted file carries neither line
-  (§ Extraction below). The option is compile-time, so a
+  to be the first command after the imports and any `set_option`
+  command for a `doc.verso` option, and rejects a `set_option … in`
+  prefix on it, so this form is the one it admits, and the one
+  mathlib's own modules take; the extracted file does not carry the
+  line (§ Extraction below). The option is compile-time, so a
   consumer compiling the same file without it renders the markup
   literally, which is why extraction converts it.
 - Every code span carries a role: `{citeKey}` for a bibliography key,
@@ -651,8 +652,8 @@ their Markdown docstrings; they render too, and are not converted.
   Markdown form upstream expects: inside a docstring, a `{citeKey}` role
   becomes the bare `[Key]` form, any other role's code span becomes a
   bare code span, and an escaped bracket becomes the bare bracket;
-  outside any docstring, both `set_option doc.verso true` lines, with
-  and without `in`, and the `Lean.DocString.Syntax` and `GebMeta`
+  outside any docstring, a `set_option doc.verso true` line, with or
+  without `in`, and the `Lean.DocString.Syntax` and `GebMeta`
   imports are deleted. It
   converts exactly the four roles named above. Lean core registers others,
   `{lean}` and `{tactic}` among them; using one here means adding its
@@ -713,8 +714,9 @@ their Markdown docstrings; they render too, and are not converted.
   entries (`TODO.md` § Triggers, Verso's block definitions under
   `docBlame`). The manual
   library's `moreLeanArgs` disable `linter.hashCommand` (`#doc` is
-  the document syntax) and `linter.style.emptyLine` (an empty line
-  separates a document's blocks), and widen
+  the document syntax), `linter.style.emptyLine` (an empty line
+  separates a document's blocks) and `linter.longDeclaration` (a
+  block of prose is a command with no bound on its length), and widen
   `verso.code.warnLineLength` to 100.
 
 ## Lean 4 skill workflows

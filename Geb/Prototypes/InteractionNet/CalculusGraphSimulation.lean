@@ -11,7 +11,8 @@ public import Geb.Prototypes.InteractionNet.ConfigInteractionSimulation
 public import Geb.Prototypes.InteractionNet.GraphClosure
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Textual reductions refine graph execution
 
@@ -30,8 +31,6 @@ same ordered interface.
 
 interaction net, calculus, compiler, graph, simulation, refinement, execution
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

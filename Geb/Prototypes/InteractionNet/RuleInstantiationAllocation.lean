@@ -10,7 +10,8 @@ public import Geb.Prototypes.InteractionNet.ForestAttachment
 public import Geb.Prototypes.InteractionNet.TermGraphSum
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Endpoint allocation for rule instantiation
 
@@ -31,8 +32,6 @@ complete matching. This makes the variable-wire cancellations independent of ter
 
 interaction net, compiler, rule, instantiation, allocation, endpoint
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

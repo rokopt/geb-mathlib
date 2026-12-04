@@ -117,8 +117,8 @@ role_strip='s/(^|[^A-Za-z0-9.`])[{]citeKey[}]`([^`]*)`/\1[\2]/g; s/(^|[^A-Za-z0-
 
 # strip_line <line>: true when the strip pass deletes <line> outright:
 # an import line naming `Lean.DocString.Syntax` or `GebMeta`, in any
-# of the four import forms, or either `set_option doc.verso true`
-# command line, with or without its `in` suffix, each with or without
+# of the four import forms, or a `set_option doc.verso true`
+# command line, with or without an `in` suffix, each with or without
 # a trailing comment. None has meaning
 # upstream: they are what a literate module carries so that its
 # docstrings are checked Verso markup with the `{citeKey}` role

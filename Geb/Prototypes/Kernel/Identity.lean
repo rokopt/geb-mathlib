@@ -10,7 +10,8 @@ public import Geb.Prototypes.Kernel.Blake3
 public import Geb.Prototypes.Kernel.Strict
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Content identity
 
@@ -55,8 +56,6 @@ linked from ({lit}`migrate_link`), so migrating twice changes nothing ({lit}`mig
 
 content identity, CID, multihash, BLAKE3, linking
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

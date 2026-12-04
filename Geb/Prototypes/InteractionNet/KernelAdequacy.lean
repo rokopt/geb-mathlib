@@ -10,7 +10,8 @@ public import Geb.Prototypes.InteractionNet.Normalization
 import Geb.Prototypes.InteractionNet.Execution
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Adequacy of the kernel interaction system
 
@@ -31,8 +32,6 @@ sequential reducer reaches a normal configuration whose read-back is that denota
 
 interaction net, kernel, compiler, adequacy, normalization, denotation
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

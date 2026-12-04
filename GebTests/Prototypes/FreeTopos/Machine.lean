@@ -12,7 +12,8 @@ public meta import Geb.Prototypes.FreeTopos.Internal.ByMachine -- shake: keep
 public import GebTests.Prototypes.FreeTopos.Stored -- shake: keep
 public meta import GebTests.Prototypes.FreeTopos.Stored -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The environment machine at the library's arithmetic
 
@@ -41,8 +42,6 @@ store reads back the rules of a step.
 
 internal language, abstract machine, conversion, arithmetic, numeral, test
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

@@ -9,7 +9,8 @@ public import Geb.Prototypes.InteractionNet.ConfigGraph
 public import Geb.Prototypes.InteractionNet.ForestIso
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Configuration graph invariance under occurrence renaming
 
@@ -27,8 +28,6 @@ whenever the occurrence correspondence preserves equal wire names.
 
 interaction net, compiler, configuration, occurrence, isomorphism, renaming
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

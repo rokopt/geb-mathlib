@@ -11,7 +11,8 @@ public import Geb.Prototypes.Kernel.Basic
 public import Geb.Prototypes.GoedelT.Equations
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The translation of the kernel into the internal language
 
@@ -58,8 +59,6 @@ tail's number of times and then once or twice.
 
 internal language, System T, translation, rose tree, bitstring, bijective numeration
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

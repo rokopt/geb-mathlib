@@ -11,7 +11,8 @@ public import Geb.Prototypes.Computability.MultiTape.OutputString
 import all Init.Data.Nat.Control
 import Std.Data.HashMap.Lemmas
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # An executable configuration
 
@@ -68,8 +69,6 @@ which depend on {lit}`Classical.choice`.
 
 Turing machine, configuration, execution, hash map
 -/
-
-set_option doc.verso true
 
 namespace Geb.SizeBounded.Machine
 

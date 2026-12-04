@@ -7,7 +7,8 @@ module
 
 public import Geb.Prototypes.Computability.Oitavem.Machine.Realizer.Initial
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Compositional realization of Logs expressions
 
@@ -38,8 +39,6 @@ recursor. The executable programs use no choice. The machine contracts inherit
 
 logspace, function algebra, composition, Turing machine
 -/
-
-set_option doc.verso true
 
 namespace Geb.Oitavem
 

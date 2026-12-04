@@ -2997,6 +2997,7 @@ theorem navWeight_reindex (Bout : Type uB) (iout : Bout → I) (Bin : Type uB)
                 (_L ++ [(⟨Bout, iout⟩ : SupObj.{uB, uI} I)]) X)))
           ih))
 
+set_option linter.longDeclaration false in
 /-- The all-unresolved navigation square: the copower injection into
 the all-unresolved classifier summand, pushed through the Lemma 4
 isomorphism, is the copower injection at the reindexed weight followed
@@ -3336,6 +3337,7 @@ theorem navInj_nil (Bout : Type uB) (iout : Bout → I) (Bin : Type uB)
         (deltaInto I O Bin K (iout ∘ g)
           (FreeCoprodCompDisc.plus.{uI, uB, max uA uB} I ⟨Bout, iout⟩ X))))
 
+set_option linter.longDeclaration false in
 /-- The cons-inclusion equation: the navigation inclusion at the
 unresolved-subtype data, composed with the classifier-summand
 inclusion conjugated through the tower isomorphisms, is `IR.navInj`

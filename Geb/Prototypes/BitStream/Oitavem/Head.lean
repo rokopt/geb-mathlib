@@ -9,7 +9,8 @@ public import Geb.Prototypes.BitStream.Oitavem.Tail
 public import Geb.Prototypes.Computability.Oitavem.Size
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The head of a coded bitstream
 
@@ -57,8 +58,6 @@ bound is not proved here.
 
 bitstream, M-type, corecursion, evaluator, expression size
 -/
-
-set_option doc.verso true
 
 namespace Geb.BitStream.Oitavem
 

@@ -8,7 +8,8 @@ module
 public import GebTests.Prototypes.Stage0 -- shake: keep
 public meta import GebTests.Prototypes.Stage0 -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The serializer's list processing
 
@@ -22,8 +23,6 @@ the depth of the input tree.
 
 serializer, bootstrap, image, stack, test
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

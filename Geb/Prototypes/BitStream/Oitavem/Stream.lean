@@ -9,7 +9,8 @@ public import Geb.Prototypes.Computability.Oitavem.Syntax
 public import Geb.Prototypes.BitStream.WConstruction
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The stream an expression codes
 
@@ -42,8 +43,6 @@ whose value is empty, and a later empty value is not observed.
 
 bitstream, M-type, corecursion, logspace
 -/
-
-set_option doc.verso true
 
 namespace Geb.BitStream.Oitavem
 

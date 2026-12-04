@@ -11,7 +11,8 @@ public import Geb.Prototypes.Computability.MultiTape.RunFrom
 public import Geb.Prototypes.Computability.MultiTape.Computes
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Time from work space
 
@@ -46,8 +47,6 @@ module belongs to {lit}`GebMeta.classicalAllowedModules`.
 
 Turing machine, logarithmic space, polynomial time, configuration counting
 -/
-
-set_option doc.verso true
 
 namespace Geb.Oitavem.Machine
 

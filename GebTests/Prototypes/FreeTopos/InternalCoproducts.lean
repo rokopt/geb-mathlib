@@ -8,7 +8,8 @@ module
 public import GebTests.Prototypes.FreeTopos.InternalLogic -- shake: keep
 public meta import GebTests.Prototypes.FreeTopos.InternalLogic -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Coproducts and the initial object in the internal language
 
@@ -28,8 +29,6 @@ initial type.
 
 internal language, coproduct, initial object, case analysis, derivation
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

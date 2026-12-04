@@ -10,7 +10,8 @@ public import Geb.Prototypes.InteractionNet.ConfigInteractionAllocation
 public import Geb.Prototypes.InteractionNet.RuleInstantiationForest
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Boundary positions in the complete interaction result
 
@@ -31,8 +32,6 @@ roots and internal leaf occurrences stay in the rule's closure boundary.
 
 interaction net, compiler, interaction, boundary, root, leaf, occurrence
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

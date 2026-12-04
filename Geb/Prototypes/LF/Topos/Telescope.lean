@@ -9,7 +9,8 @@ public import Geb.Prototypes.FreeTopos.Internal.ObjectSubst
 public import Geb.Prototypes.LF.Topos.Compose
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The instantiation of telescopes of the signature
 
@@ -59,8 +60,6 @@ the substitutions having values at the encodings of types ({lit}`hsubs_tm_encTy`
 
 logical framework, LF, hereditary substitution, telescope, internal language
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 
@@ -735,6 +734,7 @@ theorem lamBody_osubstF {s b : MTerm} (h : lamBody s = some b) (τ : ℕ → Par
   obtain ⟨a, rfl⟩ := lamBody_eq_some.mp h
   rfl
 
+set_option linter.longDeclaration false in
 open FreeTopos.Internal (substF objAt) in
 /-- At a base type, decoding commutes with the substitution of a type for the LF variable of an
 object variable: where an expression decodes at an offset to a term whose variables are below

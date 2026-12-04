@@ -9,7 +9,8 @@ public import Geb.Prototypes.InteractionNet.Calculus
 public import Geb.Mathlib.Logic.Equiv.Fin.Basic
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # First-order programs as interaction systems
 
@@ -46,8 +47,6 @@ mechanical interface for writing local rules; the sequential calculus is in
 
 interaction net, first-order program, compilation, defunctionalization, environment
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

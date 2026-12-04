@@ -11,7 +11,8 @@ public import Geb.Prototypes.FreeTopos.Internal.Proofs
 public import Geb.Prototypes.PartialHorn.Completeness
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The completeness of the internal language
 
@@ -53,8 +54,6 @@ context's product, its codomain and its arrow in place, since each is in their s
 
 internal language, Mitchell–Bénabou language, completeness, proof certificate, round trip
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

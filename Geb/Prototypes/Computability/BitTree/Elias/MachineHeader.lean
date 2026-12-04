@@ -10,7 +10,8 @@ public import Geb.Prototypes.Computability.BitTree.Elias.MachineCounter
 public import Geb.Prototypes.Computability.BitTree.Elias.MachineNormalize
 public import Geb.Prototypes.Computability.MultiTape.OutputString
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Executing the two binary delta-header fields
 
@@ -33,8 +34,6 @@ These are correspondence statements for Cslib execution and inherit
 
 Elias delta code, Turing machine, header, simulation
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

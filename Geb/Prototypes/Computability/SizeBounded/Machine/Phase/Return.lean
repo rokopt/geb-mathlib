@@ -7,7 +7,8 @@ module
 
 public import Geb.Prototypes.Computability.SizeBounded.Machine.Seq
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The return phases
 
@@ -56,8 +57,6 @@ composite's transition function composes its components' by
 
 Turing machine, register, head position
 -/
-
-set_option doc.verso true
 
 namespace Geb.SizeBounded.Machine
 

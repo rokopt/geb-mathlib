@@ -8,7 +8,8 @@ module
 public import Geb.Prototypes.Kernel.Reader
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The printer of kernel terms
 
@@ -46,8 +47,6 @@ documents, keeps what a person wrote.
 
 printer, reader, retraction, decompilation
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

@@ -9,7 +9,8 @@ public import Geb.Prototypes.InteractionNet.ContractionPorts
 public import Geb.Prototypes.InteractionNet.RemainingCells
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Renaming the results of independent contractions
 
@@ -30,8 +31,6 @@ port positions are unchanged.
 
 interaction net, contraction, renaming, endpoint, allocation
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

@@ -7,7 +7,8 @@ module
 
 public import Geb.Prototypes.Definition.Presentation.Free
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The free monoid as a presentation
 
@@ -33,8 +34,6 @@ one-step equations expresses them.
 
 free monoid, equational presentation, associativity, unit law, test
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

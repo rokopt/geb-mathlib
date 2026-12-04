@@ -8,7 +8,8 @@ module
 public import Geb.Prototypes.Computability.BitTreeScanner.Scan
 meta import GebMeta  -- shake: keep; supplies the citeKey docstring role
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The redundant binary counter for the pending count
 
@@ -89,8 +90,6 @@ literals, and the canonical form's test is a {name}`decide` rather than
 
 binary counter, redundant number system, amortised analysis, pending count
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

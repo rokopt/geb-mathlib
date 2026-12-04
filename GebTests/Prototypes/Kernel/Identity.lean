@@ -10,7 +10,8 @@ public meta import Geb.Prototypes.Kernel.Annotation -- shake: keep
 public import GebTests.Prototypes.Stage0 -- shake: keep
 public meta import GebTests.Prototypes.Stage0 -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Content identity examples
 
@@ -29,8 +30,6 @@ renaming, and agree between Geb and Lean.
 
 BLAKE3, CID, content identity, test
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

@@ -12,7 +12,8 @@ import Mathlib.Data.Fintype.Sets
 import Mathlib.Data.Fintype.Inv
 public import Geb.Prototypes.Typechecker
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Tests for decision-problem limit and colimit instances
 
@@ -35,7 +36,6 @@ of products. The combined sufficient conditions have the elementary-topos interf
 
 decision problem, terminal object, initial object, instance, elementary topos
 -/
-set_option doc.verso true
 
 set_option linter.privateModule false
 

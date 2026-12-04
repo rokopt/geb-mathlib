@@ -10,7 +10,8 @@ public import Geb.Prototypes.Computability.BitTree.Elias.ScannerCorrect
 public import Geb.Prototypes.Computability.MultiTape.OutputString
 public import Geb.Prototypes.Computability.MultiTape.Rename
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Resource bounds for the Elias-length recognizer
 
@@ -40,8 +41,6 @@ re-encoding of the work alphabet is the remaining step to that predicate.
 
 Elias delta code, Turing machine, running time, work space
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

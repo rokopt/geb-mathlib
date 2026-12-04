@@ -7,7 +7,8 @@ module
 
 public import Geb.Prototypes.Computability.SizeBounded.Machine.Compile.Family
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Valuations after a family of fresh register writers
 
@@ -34,8 +35,6 @@ outputs on the original valuation. It is the two-tape form of
 
 Turing machine, composition, register allocation, logspace
 -/
-
-set_option doc.verso true
 
 namespace Geb.SizeBounded.Logspace.Machine
 

@@ -9,7 +9,8 @@ public import Geb.Prototypes.Computability.Oitavem.Word
 public import Geb.Mathlib.Computability.BellantoniCook.Basic
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The initial functions and recursion schemes of Logs
 
@@ -47,8 +48,6 @@ offset after the parameters.
 
 implicit complexity, logspace, safe recursion, function algebra
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

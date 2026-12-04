@@ -8,7 +8,8 @@ module
 public import Geb.Prototypes.InteractionNet.KernelSaturation
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Simulation of kernel application
 
@@ -25,8 +26,6 @@ spine, while source paths remain static runtime attributes.
 
 interaction net, kernel, closure, application, simulation, constant
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

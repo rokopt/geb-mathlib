@@ -10,7 +10,8 @@ public import Geb.Prototypes.FreeTopos.Internal.Compile
 public import Geb.Prototypes.FreeTopos.Internal.Typing
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The derivations of the internal language
 
@@ -106,8 +107,6 @@ one's.
 
 internal language, derivation, proof checker, rewriting, induction, local set theory
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

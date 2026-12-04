@@ -10,7 +10,8 @@ public import GebTests.Prototypes.FreeTopos.Certified.DatatypeFolds
 public import GebTests.Prototypes.FreeTopos.DatatypeProgramStep
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The remaining hypotheses of the datatype language's soundness, in Lean
 
@@ -49,8 +50,6 @@ built the same way from the values of the globals the kernel loads.
 
 internal language, logical relation, datatypes, kernel, test
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

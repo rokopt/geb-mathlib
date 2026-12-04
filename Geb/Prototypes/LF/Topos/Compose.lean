@@ -11,7 +11,8 @@ public import Geb.Prototypes.LF.Metatheory.Strengthen
 public import Geb.Prototypes.LF.Topos.Adequacy
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The compositionality of the decoding of the internal language
 
@@ -42,8 +43,6 @@ terms ranging over terms alone ({citeKey}`HarperLicata2007`, Section 2.4, for su
 
 logical framework, LF, adequacy, compositionality, substitution, subordination
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 
@@ -134,6 +133,7 @@ theorem lamBody_rename {s b : MTerm} (h : lamBody s = some b) (ρ : ℕ → ℕ)
   obtain ⟨a, rfl⟩ := lamBody_eq_some.mp h
   rfl
 
+set_option linter.longDeclaration false in
 /-- Decoding commutes with renaming: a renaming that moves the variables past one offset to the
 same positions past another renames the decoding at the first offset to the decoding at the
 second. -/
@@ -521,6 +521,7 @@ theorem decTy_hsub {α : SimpleTy} {off j : ℕ} {A n A' : Expr} {a : PartialHor
   subst hA
   exact decTy_encTy _ a A'' hA''
 
+set_option linter.longDeclaration false in
 /-- Decoding commutes with hereditary substitution: the decoding of an expression into which a
 term is substituted for a variable of a term is the decoded expression with the decoded term
 substituted for the variable, at the offset below. -/

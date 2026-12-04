@@ -9,7 +9,8 @@ public import Geb.Prototypes.Computability.SizeBounded.Machine.Program
 import Geb.Prototypes.Computability.SizeBounded.Machine.Emit
 import Geb.Prototypes.Computability.SizeBounded.Machine.Phase.Return
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The input-reading phases
 
@@ -53,8 +54,6 @@ machine's own transition, selected by choice in CSLib, agrees with it.
 
 Turing machine, input tape, register
 -/
-
-set_option doc.verso true
 
 namespace Geb.SizeBounded.Machine
 

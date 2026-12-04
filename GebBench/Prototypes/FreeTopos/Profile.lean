@@ -9,7 +9,8 @@ public import GebTests.Prototypes.FreeTopos.DatatypeBase
 public import GebTests.Prototypes.FreeTopos.Stored
 public import GebTests.Prototypes.FreeTopos.Substitution
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Where the base checker's time goes
 
@@ -36,8 +37,6 @@ so the profile runs with the stack limit raised, as {lit}`slow-checks.yml` runs 
 
 internal language, derivation, checker, profile, benchmark
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

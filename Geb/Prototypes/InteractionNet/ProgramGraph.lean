@@ -11,7 +11,8 @@ public import Geb.Prototypes.InteractionNet.ProgramCorrect
 public import Geb.Prototypes.InteractionNet.GraphRuntimeAdequacy
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # First-order programs in the graph runtime
 
@@ -36,8 +37,6 @@ configuration has one name with two occurrences and compiles directly to a runti
 
 interaction net, first-order program, compiler, graph runtime, execution
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

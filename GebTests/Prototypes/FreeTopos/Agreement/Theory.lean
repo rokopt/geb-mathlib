@@ -7,7 +7,8 @@ module
 
 public import GebTests.Prototypes.FreeTopos.Agreement.Base
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The theory of an elementary topos in the checker written in Geb
 
@@ -23,8 +24,6 @@ elementary topos with the data objects, {name}`Geb.FreeTopos.theory`, block by b
 
 elementary topos, partial Horn theory, agreement, mirror
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

@@ -8,7 +8,8 @@ module
 public import Geb.Prototypes.PHOAS.Basic
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Context extension and binding layers
 
@@ -31,8 +32,6 @@ whole terms in extended contexts.
 
 PHOAS, binding signature, context extension, functor category
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

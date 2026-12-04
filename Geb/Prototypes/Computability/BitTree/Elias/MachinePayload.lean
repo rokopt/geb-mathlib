@@ -8,7 +8,8 @@ module
 public import Geb.Prototypes.Computability.BitTree.Elias.MachineHeader
 public import Geb.Prototypes.Computability.MultiTape.OutputString
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Executing raw leaf payloads
 
@@ -25,8 +26,6 @@ transition count and the work-tape interval visited by every execution prefix.
 
 Elias delta code, Turing machine, payload, simulation
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

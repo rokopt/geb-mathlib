@@ -9,7 +9,8 @@ public import Geb.Prototypes.Definition.Presentation.Free
 public import Geb.Prototypes.QuotientPRA.Initial
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # One-step equations as presentations
 
@@ -44,8 +45,6 @@ them ({lit}`Presentation.clsEquiv`, {lit}`Presentation.clsEquiv_op`).
 
 equational presentation, quotient inductive type, initial algebra, one-step equation
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

@@ -12,7 +12,8 @@ public import Geb.Prototypes.InteractionNet.PortNetSum
 public import Geb.Prototypes.InteractionNet.WiringRelocation
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Cancelling variable replacements in an elimination forest
 
@@ -24,8 +25,6 @@ forest and one replacement, joined at the selected leaf and replacement root.
 
 interaction net, compiler, elimination, substitution, forest, wire
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

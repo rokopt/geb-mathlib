@@ -11,7 +11,8 @@ public import Init.Data.Vector.Lemmas
 public import Init.Data.List.OfFn
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Array storage for wire matchings
 
@@ -37,8 +38,6 @@ Allocation appends a disjoint matching with fresh endpoint indices.
 
 interaction net, runtime, array, allocation, local rewiring, refinement
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

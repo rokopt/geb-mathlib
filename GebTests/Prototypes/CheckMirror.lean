@@ -10,7 +10,8 @@ public import GebMirror.Kernel
 public import Geb.Prototypes.Kernel.Subst
 public import Batteries.Tactic.SeqFocus
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The type checker written in Geb decides as the kernel's
 
@@ -40,8 +41,6 @@ types; nodes of a label or arity no rule has give nothing on both sides.
 
 type checking, agreement, mirror
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

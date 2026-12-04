@@ -11,7 +11,8 @@ public import GebTests.Prototypes.FreeTopos.Agreement.Conversion -- shake: keep
 public meta import GebTests.Prototypes.FreeTopos.Agreement.Conversion -- shake: keep
 public meta import GebMirror.Metalogic -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The conversion checker written in Geb at the library's arithmetic
 
@@ -48,8 +49,6 @@ written in Geb ({lit}`bootstrap/free-topos/conversion.geb`) gives the state that
 
 internal language, abstract machine, conversion, arithmetic, numeral, mirror, test
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

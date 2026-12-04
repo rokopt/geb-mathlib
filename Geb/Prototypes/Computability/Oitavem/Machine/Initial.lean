@@ -7,7 +7,8 @@ module
 
 public import Geb.Prototypes.Computability.Oitavem.Machine.MapOutput
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Streaming initial word functions
 
@@ -45,8 +46,6 @@ reading transitions CSLib selects by choice, are noncomputable.
 
 Turing machine, logarithmic space, word arithmetic, finite-state transducer
 -/
-
-set_option doc.verso true
 
 namespace Geb.Oitavem.Machine
 

@@ -7,7 +7,8 @@ module
 
 public import Lean.Data.Json
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # JSON at the host boundary
 
@@ -30,8 +31,6 @@ while paths already read as host strings remain JSON strings.
 
 JSON, host, protocol
 -/
-
-set_option doc.verso true
 
 public section
 

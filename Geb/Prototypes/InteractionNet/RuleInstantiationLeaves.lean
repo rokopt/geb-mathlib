@@ -9,7 +9,8 @@ public import Geb.Prototypes.InteractionNet.RuleLeafPartition
 public import Geb.Prototypes.InteractionNet.RuleInstantiationCells
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Leaf occurrences under linear rule instantiation
 
@@ -26,8 +27,6 @@ separates argument occurrences from internal wire occurrences and preserves thei
 
 interaction net, compiler, rule, instantiation, leaf, occurrence, fresh name
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

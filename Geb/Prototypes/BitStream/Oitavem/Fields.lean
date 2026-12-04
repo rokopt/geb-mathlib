@@ -9,7 +9,8 @@ public import Geb.Prototypes.BitStream.Oitavem.Sig
 public import Geb.Prototypes.Computability.SizeBounded.Logspace.WTree.SigEdge
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The numerals of a label as expressions
 
@@ -54,8 +55,6 @@ the word holds that many codes there.
 
 logspace, binary numeral, coded signature, label
 -/
-
-set_option doc.verso true
 
 namespace Geb.BitStream.Oitavem.FieldExpr
 

@@ -8,7 +8,8 @@ module
 public import Cslib.Computability.Machines.Turing.MultiTape.Deterministic
 public import Mathlib.Tactic.TypeStar
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The runs of a machine given by its transition function
 
@@ -37,8 +38,6 @@ through that function.
 
 Turing machine, transition function, evaluation
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

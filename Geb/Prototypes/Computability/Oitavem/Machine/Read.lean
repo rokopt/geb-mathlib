@@ -11,7 +11,8 @@ public import Geb.Prototypes.Computability.SizeBounded.Machine.Primitives.Copy
 public import Geb.Prototypes.Computability.SizeBounded.Logspace.Machine.Phase.Dec
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Reusable word readers
 
@@ -54,8 +55,6 @@ The machine contracts use CSLib configurations and inherit their
 
 Turing machine, logarithmic space, word reader, register preservation
 -/
-
-set_option doc.verso true
 
 namespace Geb.Oitavem.Machine
 

@@ -9,7 +9,8 @@ public import Geb.Prototypes.Computability.SizeBounded.Logspace.EliasTree.Expr
 public import Geb.Prototypes.Computability.BitTree.Elias.ScannerCorrect
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Correctness of the successor-free Elias-length tree recognizer
 
@@ -55,8 +56,6 @@ segments is a comparison of numbers.
 logspace, simultaneous recursion on notation, Elias delta code, binary tree,
 recognizer, correctness
 -/
-
-set_option doc.verso true
 
 namespace Geb.SizeBounded.Logspace.EliasTree
 

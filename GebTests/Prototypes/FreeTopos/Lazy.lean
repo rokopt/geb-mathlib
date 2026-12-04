@@ -10,7 +10,8 @@ public meta import GebTests.Prototypes.FreeTopos.Literals -- shake: keep
 public import Geb.Prototypes.FreeTopos.Tactics.Reduction -- shake: keep
 public meta import Geb.Prototypes.FreeTopos.Tactics.Reduction -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Reduction deciding blocked data first
 
@@ -32,8 +33,6 @@ proved.
 
 internal language, prover, tactic, normalization, test
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

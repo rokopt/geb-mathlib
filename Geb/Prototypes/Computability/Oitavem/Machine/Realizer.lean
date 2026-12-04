@@ -11,7 +11,8 @@ public import Geb.Prototypes.Computability.SizeBounded.Machine.Compile.Family
 public import Geb.Prototypes.Computability.SizeBounded.Logspace.Machine.Wrapper
 public import Mathlib.Logic.Equiv.Fin.Basic
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Generators with a protected environment
 
@@ -55,8 +56,6 @@ noncomputable, since CSLib selects its transition by choice.
 
 Turing machine, logarithmic space, generator, environment, composition
 -/
-
-set_option doc.verso true
 
 namespace Geb.Oitavem.Machine
 

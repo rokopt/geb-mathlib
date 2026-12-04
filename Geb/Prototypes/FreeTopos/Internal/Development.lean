@@ -8,7 +8,8 @@ module
 public import Geb.Prototypes.FreeTopos.Internal.Proofs
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The soundness of the internal language's developments
 
@@ -70,8 +71,6 @@ the truth of its formula ({lit}`valid_unfoldAll_holds_of_checkDev`).
 
 internal language, development, soundness, definitional extension, certificate
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 
@@ -537,6 +536,7 @@ theorem defn_val_snoc {G : Globals} (hG : G.WF)
       (getElem?_of_prefix hpre (by simp [hlen])) hvars hws hv
   exact ⟨hbody.congr hop rfl rfl, hop⟩
 
+set_option linter.longDeclaration false in
 /-- Each declaration's check keeps the invariant, when the constants it ends with are among the
 final ones. -/
 theorem DevInv.step {G G' : Globals} {E E' : Array Entry} (h : DevInv M Gf G E) {d : Decl}

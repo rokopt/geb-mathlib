@@ -9,7 +9,8 @@ public import Geb.Prototypes.InteractionNet.KernelGraph
 public import Geb.Prototypes.Kernel.Modules
 public import GebTests.Prototypes.Kernel
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The phases of the graph runtime's steps
 
@@ -46,8 +47,6 @@ those of computing the number of the state's endpoints
 
 interaction net, graph runtime, partner array, compaction, measurement, benchmark
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

@@ -7,7 +7,8 @@ module
 
 public import Geb.Prototypes.Computability.Oitavem.Word
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Digitwise addition of a bounded carry to a shortlex word
 
@@ -38,8 +39,6 @@ not by itself prove a Turing-machine space bound.
 
 binary arithmetic, addition, carry, shortlex
 -/
-
-set_option doc.verso true
 
 namespace Geb.Oitavem
 

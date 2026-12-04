@@ -12,7 +12,8 @@ public import Geb.Prototypes.InteractionNet.GraphConfluence
 public import Geb.Prototypes.InteractionNet.TermGraphNormal
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Equation-free configurations compile to normal graphs
 
@@ -30,8 +31,6 @@ normality for the canonical final configurations reached by the sequential calcu
 
 interaction net, compiler, configuration, normal form, principal port, graph
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

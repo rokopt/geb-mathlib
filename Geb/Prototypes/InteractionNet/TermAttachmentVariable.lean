@@ -9,7 +9,8 @@ public import Geb.Prototypes.InteractionNet.TermGraphSubstitution
 public import Geb.Prototypes.InteractionNet.TermGraphAttachment
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Cancellation of a variable fragment
 
@@ -27,8 +28,6 @@ This is the variable case of graph substitution.
 
 interaction net, compiler, variable, substitution, cancellation
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

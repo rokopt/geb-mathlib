@@ -7,7 +7,8 @@ module
 
 public import Geb.Prototypes.Computability.BitTree.EliasBinary.Layout
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # A binary-counter machine for Elias-length trees
 
@@ -45,8 +46,6 @@ two and three are tagged digits. A mismatch tape carries a marker at its origin.
 
 Turing machine, binary counter, Elias delta code, bitstring tree
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

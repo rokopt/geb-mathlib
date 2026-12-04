@@ -9,7 +9,8 @@ public import Geb.Prototypes.BitStream.Oitavem.Label
 public import Geb.Prototypes.BitStream.Oitavem.Edge
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The recognizer of expressions of Logs at every arity
 
@@ -46,8 +47,6 @@ in the machine module.
 
 bitstream, logspace, recognizer, coded signature
 -/
-
-set_option doc.verso true
 
 namespace Geb.BitStream.Oitavem
 

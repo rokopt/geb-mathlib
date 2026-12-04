@@ -7,11 +7,11 @@ module
 
 public import Geb.Prototypes.InteractionNet.WiringEmbedding
 public import Geb.Prototypes.InteractionNet.PortNet
-public import Mathlib.Data.Finset.Attr
 public import Mathlib.Tactic.SetLike
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Joining two open graph boundaries
 
@@ -33,8 +33,6 @@ before its internal wires and equation roots are closed.
 
 interaction net, graph, boundary, composition, joining, closed wire
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

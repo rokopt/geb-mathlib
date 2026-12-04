@@ -8,7 +8,8 @@ module
 public import Geb.Cslib.Foundations.Data.PFunctor.Free
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Polynomial profunctors and parametric higher-order syntax
 
@@ -47,8 +48,6 @@ identifies these with mathlib's explicit end. No relational parametricity axiom 
 
 polynomial profunctor, free monad, end, higher-order abstract syntax
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

@@ -9,7 +9,8 @@ public import Geb.Prototypes.FreeTopos.Internal.Conversion
 public import Geb.Prototypes.FreeTopos.Internal.Development
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # Developments with certificates of the conversion checker
 
@@ -54,8 +55,6 @@ development's check is the check of its declarations, each of the first kind.
 
 internal language, development, conversion, relative soundness, certificate
 -/
-
-set_option doc.verso true
 
 @[expose] public section
 

@@ -8,7 +8,8 @@ module
 public import Geb.Prototypes.BitStream.Oitavem.Label
 meta import GebMeta -- shake: keep
 
-set_option doc.verso true in
+set_option doc.verso true
+
 /-!
 # The edge check of the bundle signature as an expression
 
@@ -44,8 +45,6 @@ after, so that no dispatch on either shape's constructor is needed.
 
 logspace, coded signature, edge, recognizer
 -/
-
-set_option doc.verso true
 
 namespace Geb.BitStream.Oitavem.EdgeExpr
 
