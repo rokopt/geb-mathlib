@@ -4119,6 +4119,15 @@ import-direction rules above are enforced by
   runs of `Typing.checkAll` from `DatatypeProgram.lean`. Runs compose over
   concatenation, a run over the program's markers appends them in order,
   and a run from a rejection preserves the environment and the rejected name.
+  `datatype-clauses.proofs.geb` imports the case document and proves the
+  development of `DatatypeClauses.lean`: the erasure of a clause
+  converges to a value related at the clause's type where the scrutinee
+  passes the test of the clause's constructor, the erasure keeps the
+  parts of a clause's metadata that the typing reads, and the chain of
+  conditionals the erasure writes of a case analysis's clauses converges
+  to a value related at the clauses' type, by induction on the clauses,
+  given the soundness of the clauses' bodies; and a member of a datatype
+  passes the test of one of the constructors of the datatype's marker.
   `scripts/proofs.sh` proves and replays them all, and
   `slow-checks.yml` runs it. Statements over the datatype language's
   datatypes remain to be exposed.
