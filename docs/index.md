@@ -4103,6 +4103,15 @@ import-direction rules above are enforced by
   `decode-case.proofs.geb` imports the decoding and datum documents and
   proves soundness at `(decode D t f c)` from soundness at its tree,
   function and default.
+  `datatype-case.proofs.geb` imports that document and the folds
+  document and proves the development of `DatatypeCase.lean`: a
+  constructor's test holds at the constructor's label alone, the
+  constructor a clause names passes its test where some constructor of
+  its label does, and the bindings the erasure writes of a clause's
+  variables, to the heads of the scrutinee's children remaining, converge
+  to a value related at the type the typing's walk of the variables
+  gives, by induction on the variables, given the soundness of the
+  clause's body at every context.
   `scripts/proofs.sh` proves and replays them all, and
   `slow-checks.yml` runs it. Statements over the datatype language's
   datatypes remain to be exposed.

@@ -500,6 +500,9 @@ headed by `datum`, `decode`, `case` and `cata`. The decoding lemmas in `datatype
 import the representation document for its theorem that no reader keyword names
 a typed source form's erased expansion. The decoding and datum documents together
 supply the premises of the soundness proof in `decode-case.proofs.geb`.
+`datatype-case.proofs.geb` imports that document and the folds document
+and proves the soundness of the walk of a clause's fields in a case
+analysis, of `DatatypeCase.lean`.
 Each further port goes in a document that imports
 the developments it uses. The section on the atom gives what the first port
 found of the proof runner's costs, a companion's default normal form and
@@ -6851,7 +6854,11 @@ documents and proves the soundness at every list, of
 `DatatypeLists.lean`, given that at its elements and at the lists headed
 by `datum`, `decode`, `case` and `cata`. From this list theorem,
 `datatype-sound.proofs.geb` derives soundness at every tree under the
-four keyword hypotheses of `DatatypeSound.lean`. The syntax of
+four keyword hypotheses of `DatatypeSound.lean`.
+`datatype-case.proofs.geb` imports the documents of the soundness at a
+decoding and at the fold constants and proves the soundness of the walk
+of a clause's fields in a case analysis, of `DatatypeCase.lean`, given
+that of the clause's body. The syntax of
 statements and proof scripts
 is a step of the sequence ({ref "authoring-sequence"}[The sequence and its
 acceptance]). It adds no rule to the metalogic: a script is a program for
@@ -9667,7 +9674,16 @@ integrated in sequence.
   `bootstrap/proofs/datatype-sound.proofs.geb`. At each node the induction
   proves soundness both at the node and at its children, giving the list
   theorem its hypotheses about the children and grandchildren.
-  Proof documents state
+  `bootstrap/proofs/datatype-case.proofs.geb` imports the documents of
+  the soundness at a decoding and at the fold constants and proves the
+  `datatype-case` development of `DatatypeCase.lean`: a constructor's
+  test holds at the constructor's label alone, and the constructor a
+  clause names passes its test where some constructor of its label does;
+  and the bindings the erasure writes of a clause's variables, each to
+  the head of the scrutinee's children remaining and those to their
+  tail, converge to a value related at the type the typing's walk of the
+  variables gives, given the soundness of the clause's body at every
+  context. Proof documents state
   theorems over the datatype language
   ({ref "typed-statements"}[Statements over the datatype language]), and
   the case analysis of a member of a datatype, which a proof about the
