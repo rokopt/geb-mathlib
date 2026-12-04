@@ -211,6 +211,8 @@ in a case analysis, of `DatatypeCase.lean`, given that of the clause's
 body. The document `bootstrap/proofs/datatype-den.proofs.geb` imports it and
 proves the rules of `DatatypeRecognizer.lean` for the denotations of
 the forms the recognizer generator writes.
+`bootstrap/proofs/datatype-program.proofs.geb` imports the tree lemmas
+and proves the checker's runs over program forms from `DatatypeProgram.lean`.
 The Bootstrap chapter's authoring table states what of the proof syntax,
 holes and editor acceptance remains.
 

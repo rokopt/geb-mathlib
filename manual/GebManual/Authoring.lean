@@ -1783,6 +1783,11 @@ recover the elements of a list value and `unquote-quotations` to recover
 the trees from their quotations. Both lemmas follow by list induction.
 In the rule for a binding, the body denotes its value
 under the bound name in the scope and the bound value in the environment.
+`bootstrap/proofs/datatype-program.proofs.geb` uses the tree lemmas to
+prove the checker's runs over program forms. Its `marker-partition`
+names the fold in `Datatype.markersFirst`. The induction in `markers-run`
+uses the tail's hypothesis at the existing markers when the head is an
+ordinary form and at those markers with the head appended when it is a marker.
 
 # The cache of a development
 %%%

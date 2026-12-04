@@ -4115,6 +4115,10 @@ import-direction rules above are enforced by
   The document `datatype-den.proofs.geb` imports it and proves the denotation rules
   of `DatatypeRecognizer.lean` for the generator's variables, numerals,
   lists, primitive applications, binding and conditional.
+  `datatype-program.proofs.geb` imports the tree lemmas and proves the
+  runs of `Typing.checkAll` from `DatatypeProgram.lean`. Runs compose over
+  concatenation, a run over the program's markers appends them in order,
+  and a run from a rejection preserves the environment and the rejected name.
   `scripts/proofs.sh` proves and replays them all, and
   `slow-checks.yml` runs it. Statements over the datatype language's
   datatypes remain to be exposed.

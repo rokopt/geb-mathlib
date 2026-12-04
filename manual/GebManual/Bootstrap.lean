@@ -505,6 +505,8 @@ and proves the soundness of the walk of a clause's fields in a case
 analysis, of `DatatypeCase.lean`. The `datatype-den.proofs.geb` document
 imports the case document and proves what the forms written by the
 recognizer generator denote (`denDev` in `DatatypeRecognizer.lean`).
+The checker's runs over program forms (`programDev` in `DatatypeProgram.lean`)
+are in `datatype-program.proofs.geb`, which imports the tree lemmas.
 Each further port goes in a document that imports
 the developments it uses. The section on the atom gives what the first port
 found of the proof runner's costs, a companion's default normal form and
@@ -6869,6 +6871,10 @@ of a clause's fields in a case analysis, of `DatatypeCase.lean`, given
 that of the clause's body. From this document, `datatype-den.proofs.geb`
 derives the denotations of the numerals, variables, lists, primitive
 applications, binding and conditional the recognizer generator writes.
+`datatype-program.proofs.geb` proves that checking a concatenation composes
+the two runs, checking the markers selected by `Datatype.markersFirst`
+appends them to the environment's markers in source order, and a run
+from a rejected state preserves both the environment and the rejected name.
 The syntax of statements and proof scripts is a step of the sequence
 ({ref "authoring-sequence"}[The sequence and its
 acceptance]). It adds no rule to the metalogic: a script is a program for
@@ -9696,7 +9702,11 @@ integrated in sequence.
   context. The document `bootstrap/proofs/datatype-den.proofs.geb`
   proves the `datatype-den` development of `DatatypeRecognizer.lean`.
   Each rule gives the value of a writer form from the values of its
-  operands and the reader's hypotheses about its names. Proof documents state
+  operands and the reader's hypotheses about its names.
+  `bootstrap/proofs/datatype-program.proofs.geb` proves the
+  `datatype-program` development of `DatatypeProgram.lean` for the runs
+  of `Typing.checkAll` over concatenated forms, markers and forms following
+  a rejection. Proof documents state
   theorems over the datatype language
   ({ref "typed-statements"}[Statements over the datatype language]), and
   the case analysis of a member of a datatype, which a proof about the
