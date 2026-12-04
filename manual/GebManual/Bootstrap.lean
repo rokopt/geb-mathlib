@@ -6311,9 +6311,10 @@ and whose other parameters are term variables and hypotheses, so
 symmetry and transitivity, stated for every type, decode to theorems in
 one object variable; the fold at one, whose step is a parameter of a
 family of functions, which no variable of the language is, is checked
-in LF alone. On the same machine,
-with Canonical at revision `1d80841` of CanonicalLean (tag `v4.34.0`
-since its release was replaced) under Lean v4.35.0-rc4, the signature
+in LF alone. On an AArch64 host under WSL2 with sixteen logical
+processors exposed (Arm Cortex-A725), with Canonical at revision
+`f0c55fa` (tag `v4.37.0-rc2`) of the fork of CanonicalLean that
+`lake-manifest.json` pins, under Lean v4.37.0-rc2, the signature
 with its list, rose-tree, congruence, coproduct and initial-object
 declarations, every declaration offered, and a timeout of 120 s, every
 term returned checked:
@@ -6329,11 +6330,11 @@ term returned checked:
   * The same
 *
   * Congruence of `succ`
-  * Found, 9 ms, by congruence
   * Found, 6 ms, by congruence
+  * Found, 7 ms, by congruence
 *
   * `natRec C z s (succ zero) = s z`
-  * Found, 25 ms, by the fold's rules and substitution of equals
+  * Found, 13 ms, by the fold's rules and substitution of equals
   * Found, 3 ms, by reflexivity
 *
   * `n + 0 = n` and `m + succ n = succ (m + n)`
@@ -6341,23 +6342,23 @@ term returned checked:
   * Found, 5 ms or less each, by reflexivity
 *
   * `0 + n = n`
-  * Found, 46 ms, by induction
-  * Found, 29 ms, by induction
+  * Found, 53 ms, by induction
+  * Found, 41 ms, by induction and congruence
 *
   * `succ m + n = succ (m + n)`
   * Not found in 120 s
-  * Found, 117 ms, by induction and congruence
+  * Found, 90 ms, by induction and congruence
 *
   * `lam (λ x. x) = lam (λ x. app (lam (λ y. y)) x)`
-  * Found, 254 ms, by extensionality and β
+  * Found, 321 ms, by extensionality and β
   * Found, 6 ms, by reflexivity
 *
   * `foldr cons nil xs = xs`
-  * Found, 1292 ms, by induction
-  * Found, 39 ms, by induction and congruence
+  * Found, 3012 ms, by induction
+  * Found, 67 ms, by induction and congruence
 *
   * `foldr cons nil xs = xs` for every element type
-  * Found, 1487 ms, by induction
+  * Found, 2766 ms, by induction
   * Found, 57 ms, by induction and congruence
 *
   * Uniqueness of the right fold, its hypothesis at a construction an
@@ -6367,22 +6368,28 @@ term returned checked:
 *
   * Associativity of appending
   * Not found in 120 s
-  * Found, 6.3 s, by induction and congruence
+  * Found, 9.7 s, by induction and congruence
 *
   * `foldr cons nil (foldr cons nil xs) = xs`, the theorem
     `foldr cons nil xs = xs` for every element type declared past the
     signature
-  * Found, 279 ms, by the theorem at `nat` twice and substitution of
+  * Found, 348 ms, by the theorem at `nat` twice and substitution of
     equals
-  * Found, 193 ms, the same
+  * Found, 239 ms, the same
 *
   * `foldr cons nil (foldr cons nil xs) = xs` for every element type,
     with the same theorem
-  * Found, 156 ms, by the theorem at the object variable twice and
+  * Found, 320 ms, by the theorem at the object variable twice and
     substitution of equals
-  * Found, 319 ms, the same
+  * Found, 289 ms, the same
 :::
 
+The times of this table and of the table of the quotient's goals below
+are those of one run of every goal; a second run, with a timeout of
+60 s, found the same goals, each within a factor of 1.7 of its time in
+the first. A term found may apply congruence by the identity function to
+a proof in one run and not in the other, which the descriptions leave
+out.
 Every term found for a goal of the internal fragment decoded to a
 certificate of the language that its checker accepts, in its object
 variables, the declaration of
@@ -6411,8 +6418,8 @@ every declaration other than a type former whose type mentions only
 declarations so reached, which are the rules and term formers that speak
 of the goal's types. Offered only those, every goal found before was
 found again, most in less time, modulo the rules
-`succ m + n = succ (m + n)` in 24 ms rather than 117 ms; the
-associativity in 17.4 s rather than 6.3 s.
+`succ m + n = succ (m + n)` in 24 ms rather than 90 ms; the
+associativity in 28.7 s rather than 9.7 s.
 
 Addition is the fold of its second argument from the first by the
 successor, a fold with a parameter. The measurements agree with the
@@ -6425,7 +6432,7 @@ each the declaration of a theorem of the internal language. The quotient
 of the pairs of natural numbers by the relation of equal sums, declared
 on the definition of addition with the descents of the sum and of the sum
 with zero added, gives the following, every declaration offered, with a
-timeout of 60 s, every term returned checking in LF:
+timeout of 120 s, every term returned checking in LF:
 
 :::table +header
 *
@@ -6434,24 +6441,23 @@ timeout of 60 s, every term returned checking in LF:
   * Modulo the rules
 *
   * The descent of the sum at an image is the sum
-  * Found, 24 ms, the computation of the descent under congruence by the
-    identity
   * Found, 4 ms, the computation of the descent
+  * Found, 3 ms, the computation of the descent
 *
   * The descent of the sum at the image of `(m, 0)` is `m`
-  * Not found in 60 s
-  * Found, 17 ms, by substitution of equals into the computation of the
+  * Not found in 120 s
+  * Found, 15 ms, by substitution of equals into the computation of the
     descent along the unfolding of addition
 *
   * A pair and the pair whose second component has zero added have one
     image
   * Found, 128 ms, by congruence of the projection and the computation of
     the fold substituted into the unfolding of addition
-  * Found, 10 ms, by congruence of the projection and the unfolding
+  * Found, 11 ms, by congruence of the projection and the unfolding
 *
   * The two descents agree on every element of the quotient
-  * Not found in 60 s
-  * Found, in 7.6 s and in 13 s in two runs, by induction on the quotient,
+  * Not found in 120 s
+  * Found, in 12.6 s and in 18.3 s in two runs, by induction on the quotient,
     its premise the two
     computations of the descents and the unfolding of addition
 :::
@@ -6464,7 +6470,7 @@ computation of the descent at a pair, an instance normal only after the
 computation rules of pairs, decodes to a certificate the conversion
 checker accepts. Offered only
 the relevant declarations, the first three goals are found as before;
-the agreement of the descents is not found in 60 s, the projection, the
+the agreement of the descents is not found in 120 s, the projection, the
 induction on the quotient and the computations of the descents excluded,
 their types mentioning the product, a type former the goal does not
 mention.
