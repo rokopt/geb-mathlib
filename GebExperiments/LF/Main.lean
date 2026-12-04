@@ -7,7 +7,8 @@ module
 
 public import GebExperiments.LF.Bridge
 public import Geb.Prototypes.LF.Topos
-public import Geb.Prototypes.FreeTopos.Internal.Prove
+public import Geb.Prototypes.FreeTopos.Internal.ConvDevelopment
+public import Geb.Prototypes.FreeTopos.Internal.Provers
 
 /-!
 # Canonical on the internal language of a topos
@@ -276,7 +277,7 @@ def defGoals : List Goal :=
 
 section Quotient
 
-open FreeTopos.Internal (Term Decl)
+open FreeTopos.Internal (Term ConvDecl)
 
 /-- The pairs of natural numbers. -/
 def natPair : PartialHorn.Tree := FreeTopos.prod FreeTopos.nat FreeTopos.nat
@@ -298,11 +299,11 @@ sums on `devGlobals`: the quotient, with the theorem that related pairs have equ
 respect of the relation by the sum, the relation itself, and the sum's descent; and the respect
 of the relation by the sum with zero added, by normalization under the relation, and its
 descent. -/
-def quotDecls : Option (List Decl) := do
-  let ds : List Decl := [.quotient 0 natPair sameSum,
+def quotDecls : Option (List ConvDecl) := do
+  let ds : List ConvDecl := [.quotient 0 natPair sameSum,
     .language ⟨0, [natPair, natPair], [sameSum], sameSum⟩ (RoseTree.node (.hyp 0) []),
     .descent 9 FreeTopos.nat (sumT 0) 1]
-  let (G, E) ← FreeTopos.Internal.checkDev devGlobals #[] ds
+  let (G, E, _) ← FreeTopos.Internal.checkConvDev devGlobals #[] ds
   let d ← FreeTopos.Internal.byNorm G E 0 [.hyp 0] 16 [natPair, natPair] [sameSum] (sum0T 1)
     (sum0T 0)
   pure (ds ++ [.language ⟨0, [natPair, natPair], [sameSum], Term.eq (sum0T 1) (sum0T 0)⟩ d,
@@ -310,7 +311,8 @@ def quotDecls : Option (List Decl) := do
 
 /-- The development `quotDecls`, where it checks. -/
 def quotDev? : Option Dev :=
-  quotDecls.bind fun ds ↦ (FreeTopos.Internal.checkDev devGlobals #[] ds).map fun (G, E) ↦ ⟨G, E⟩
+  quotDecls.bind fun ds ↦
+    (FreeTopos.Internal.checkConvDev devGlobals #[] ds).map fun (G, E, _) ↦ ⟨G, E⟩
 
 /-- The development `quotDecls`, or `lemmaDev` where it does not check. -/
 def quotDev : Dev := quotDev?.getD lemmaDev
