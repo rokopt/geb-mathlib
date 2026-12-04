@@ -108,7 +108,13 @@ own requires a prior `lake build`.
   parinfer's modes (§ Source documents and the formatter); and
   `geb-doc --check` accepts the comments of every manifest and of its
   program's sources (§ Documentation).
-- `lake build GebTests`, then `scripts/certificates.sh check` (the
+- `lake build GebTests`, then `lake build GebExperiments lf-canonical`
+  (the experiments with Canonical, which call definitions of `Geb` and
+  which no default target, test or CI job builds, so that this build is
+  the one check that a change to those definitions leaves them
+  compiling; where the solver's native library is absent, Lake fetches
+  the release of Canonical that holds it), then
+  `scripts/certificates.sh check` (the
   searches, in parallel; § Certificates), skipped while its inputs are
   those recorded at its last passing run
   (`.lake/certificates-check.stamp`), then
