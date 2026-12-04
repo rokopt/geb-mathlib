@@ -4112,6 +4112,9 @@ import-direction rules above are enforced by
   to a value related at the type the typing's walk of the variables
   gives, by induction on the variables, given the soundness of the
   clause's body at every context.
+  The document `datatype-den.proofs.geb` imports it and proves the denotation rules
+  of `DatatypeRecognizer.lean` for the generator's variables, numerals,
+  lists, primitive applications, binding and conditional.
   `scripts/proofs.sh` proves and replays them all, and
   `slow-checks.yml` runs it. Statements over the datatype language's
   datatypes remain to be exposed.

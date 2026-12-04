@@ -208,7 +208,9 @@ from soundness at `t`, `f` and `c`.
 `bootstrap/proofs/datatype-case.proofs.geb` imports that document and the
 folds document and proves the soundness of the walk of a clause's fields
 in a case analysis, of `DatatypeCase.lean`, given that of the clause's
-body.
+body. The document `bootstrap/proofs/datatype-den.proofs.geb` imports it and
+proves the rules of `DatatypeRecognizer.lean` for the denotations of
+the forms the recognizer generator writes.
 The Bootstrap chapter's authoring table states what of the proof syntax,
 holes and editor acceptance remains.
 

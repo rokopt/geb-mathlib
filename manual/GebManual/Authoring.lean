@@ -1774,6 +1774,15 @@ the list value of the children's quotations at the lists of trees
 document took 104 minutes and wrote a 43.9-megabyte certificate, whose
 replay took 66 minutes; both ran beside other builds and checks on the same
 machine.
+`bootstrap/proofs/datatype-den.proofs.geb` imports the case document.
+Its predicate `writer-denotes` states that the reader resolves a source
+expression after numeral expansion, and the resolved term converges to
+the specified value. For a binary primitive, both operands remain stable
+at the sum of their thresholds. The node rule uses `list-of-values` to
+recover the elements of a list value and `unquote-quotations` to recover
+the trees from their quotations. Both lemmas follow by list induction.
+In the rule for a binding, the body denotes its value
+under the bound name in the scope and the bound value in the environment.
 
 # The cache of a development
 %%%
