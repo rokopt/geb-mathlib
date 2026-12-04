@@ -1,0 +1,1000 @@
+; The datatype-den development of GebTests/Prototypes/FreeTopos/DatatypeRecognizer.lean.
+; Each rule gives the value of a form written by Recognize, from what its operands denote.
+; A list value stores its elements as a chain of constructors; the node primitive reads that
+; chain and unquotes its elements to obtain the children.
+(proofs 8 (program datatype-soundness) (import datatype-case.proofs.geb) (abbreviation Ts (List T))
+  (abbreviation Ctx (Prod Ts Ts))
+  (abbreviation trees lambek unfold-rebuild map-id)
+  (abbreviation tree-type (kernel 0))
+  (abbreviation list-value (Eval.ofList tree-type xs))
+  (abbreviation quotations (Eval.mapT (lam ((t T)) (Eval.valQuote t)) xs))
+  (abbreviation packed (node Bits (pair (lib bnil) xs)))
+  (theorem list-of-values
+    (internal () (forall ((xs Ts)) (equal (Eval.listOf list-value) (Prelude.some packed))))
+    (by
+      (with-rules ((para-first T) trees (folded (lib equal)))
+        (induction xs (x rest ih) (reduce full) (reduce-hypotheses full (ih) (reduce full ih)))))
+    (normal full (para-first T) trees))
+  (theorem unquote-quotations
+    (internal ()
+      (forall ((xs Ts))
+        (equal (Eval.allSomeT (Eval.mapT (lam ((v T)) (Eval.unquote v)) quotations))
+          (Prelude.some packed))))
+    (by
+      (with-rules (trees)
+        (induction xs (x rest ih) (reduce full) (reduce-hypotheses full (ih) (reduce full ih)))))
+    (normal full trees))
+  (abbreviation opaque
+    (folded Reader.resolve Reader.expandNums Reader.lookupAbbrev Reader.indexOf Typing.decimalChars
+      Reader.numeral
+      Eval.evStep
+      Eval.apStep
+      Eval.next))
+  (abbreviation common-context (R Ctx) (nums Ts) (names Ts) (tys Ts) (sc Ts) (env Ts))
+  (abbreviation ctx-args R nums names tys sc env)
+  (abbreviation eval-term (lam ((k Nat)) ((fst (level-at (fst R) k)) env t)))
+  (abbreviation exact-value (lam ((v T)) (equal v w)))
+  ; Denotation records the resolved term and a level from which its evaluation has the given
+  ; value. The convergence predicate of the evaluator expresses the same condition at equality.
+  (definition writer-denotes (common-context (e T) (w T)) Omega
+    (exists T
+      (lam ((t T))
+        (and (equal (Reader.resolve tys names (Reader.expandNums nums e) sc) (Prelude.some t))
+          (converges eval-term exact-value)))))
+  (abbreviation stable-value
+    (all Nat (lam ((k Nat)) (equal (eval-term (plus n k)) (Prelude.some w)))))
+  ; Convergence to equality with w is equivalent to returning w at all levels above a threshold.
+  (theorem writer-value-converges
+    (internal ()
+      (forall ((R Ctx) (env Ts) (t T) (n Nat) (w T))
+        (assuming (stable stable-value) (converges eval-term exact-value))))
+    (by
+      (unfold-formula
+        (exists-intro n
+          (exists-intro w
+            (and-intro (hypothesis stable)
+              (obtain refl-w value-itself () (w) (matches refl-w full)))))))
+    (normal full trees opaque))
+  (theorem writer-convergence-stabilizes
+    (internal ()
+      (forall ((R Ctx) (env Ts) (t T) (w T))
+        (assuming (cv (converges eval-term exact-value))
+          (exists Nat (lam ((n Nat)) stable-value)))))
+    (by
+      (with-rules (trees opaque)
+        (unfold-hypothesis cv witness
+          (exists-elim witness (n values)
+            (exists-elim values (v facts)
+              (and-elim facts (stable same)
+                (exists-intro n
+                  (all-intro k
+                    (all-elim stable k at-k
+                      (reduce-hypothesis same actual full ()
+                        (congruence actual (vals (z T) (Prelude.some z))
+                          (with-rules (trees (folded Prelude.some))
+                            (reduce-hypothesis vals opts full ()
+                              (matches at-k full opts))))))))))))))
+    (normal full trees opaque))
+  (abbreviation evaluation succ-plus zero-plus plus-succ eval-first eval-fold-node next-fst
+    level-succ
+    next-snd
+    trees
+    opaque)
+  (abbreviation denotes writer-denotes ctx-args)
+  (abbreviation resolved-e
+    (equal (Reader.resolve tys names (Reader.expandNums nums e) sc) (Prelude.some t)))
+  ; Expose the resolved term and its threshold together when using a denotation as a premise.
+  (theorem open-writer-denotation
+    (internal ()
+      (forall (common-context (e T) (w T))
+        (assuming (given (denotes e w))
+          (exists T (lam ((t T)) (and resolved-e (exists Nat (lam ((n Nat)) stable-value))))))))
+    (by
+      (unfold-hypothesis given witness
+        (exists-elim witness (t facts)
+          (and-elim facts (resolved cv)
+            (exists-intro t
+              (and-intro (hypothesis resolved)
+                (use writer-convergence-stabilizes () (R env t w) (hypothesis cv))))))))
+    (normal full trees opaque))
+  (theorem writer-denotation
+    (internal ()
+      (forall (common-context (e T) (w T) (t T) (n Nat))
+        (assuming (resolved resolved-e) (stable stable-value) (denotes e w))))
+    (by
+      (unfold-formula
+        (exists-intro t
+          (and-intro (hypothesis resolved)
+            (use writer-value-converges () (R env t n w) (hypothesis stable))))))
+    (normal full trees opaque))
+  (abbreviation reader-ops Reader.resolve Reader.expandNums Reader.lookupAbbrev Reader.indexOf
+    Typing.decimalChars)
+  (abbreviation unabbreviated
+    (lam ((a T))
+      (implies
+        (lib cond Omega (lib lab (Prelude.isSome (Reader.lookupAbbrev (Reader.nameOf a) nums))) true
+          false)
+        false)))
+  (abbreviation outside
+    (lam ((a T) (ns Ts))
+      (implies
+        (lib cond Omega (lib lab (Prelude.isSome (Reader.indexOf (Reader.nameOf a) ns))) true false)
+        false)))
+  (abbreviation reading number-leaf nums-list nums-atom resolve-atom walk-head walk-tail trees
+    (folded reader-ops))
+  (abbreviation primitive-term (node Bits (pair (lib lab (kernel 22)) (cons T p (nil T)))))
+  (abbreviation applied-primitive
+    (Reader.app (Reader.app primitive-term t-first-operand) t-second-operand))
+  (abbreviation read-operands read-first-operand read-second-operand)
+  (abbreviation at-operands at-first-operand at-second-operand)
+  (abbreviation two-above (succ (succ n)))
+  ; At two successor levels both applications of a binary primitive can run. Move the operands
+  ; to the sum of their thresholds before invoking the resolution and evaluation rules.
+  (abbreviation resolve-both-operands
+    (with-rules (trees opaque)
+      (all-elim resolve-form t-first-operand resolve-form1
+        (all-elim resolve-form1 t-second-operand resolve-form2
+          (imp-elim resolve-form2 (hypothesis read-first-operand) resolve-form3
+            (imp-elim resolve-form3 (hypothesis read-second-operand) resolve-form4
+              (matches resolve-form4 full)))))))
+  (abbreviation apply-at-common-level
+    (all-elim eval-form t-first-operand eval-form1
+      (all-elim eval-form1 t-second-operand eval-form2
+        (all-elim eval-form2 (plus (plus n-first-operand n-second-operand) j) eval-form3
+          (imp-elim eval-form3 (matches at-first-operand full) eval-form4
+            (imp-elim eval-form4 (matches at-second-operand full) eval-form5
+              (matches eval-form5 full)))))))
+  (abbreviation evaluate-both-operands
+    (with-rules (succ-plus plus-succ trees opaque)
+      (obtain aligned-first-operand stable-right ()
+        ((lam ((k Nat)) ((fst (level-at (fst R) k)) env t-first-operand)) x n-first-operand
+         n-second-operand)
+        (matches stable-first-operand full)
+        (obtain aligned-second-operand stable-left ()
+          ((lam ((k Nat)) ((fst (level-at (fst R) k)) env t-second-operand)) y n-second-operand
+           n-first-operand)
+          (matches stable-second-operand full)
+          (all-intro j
+            (all-elim aligned-first-operand (succ (succ j)) at-first-operand
+              (all-elim aligned-second-operand (succ (succ j)) at-second-operand
+                apply-at-common-level)))))))
+  (theorem binary-primitive-denotes
+    (internal ()
+      (forall (common-context (e T) (x T) (b T) (y T) (s T) (w T) (p T))
+        (assuming (first-operand (denotes e x)) (second-operand (denotes b y))
+          (resolve-form
+            (all T
+              (lam ((t-first-operand T))
+                (all T
+                  (lam ((t-second-operand T))
+                    (implies
+                      (equal (Reader.resolve tys names (Reader.expandNums nums e) sc)
+                        (Prelude.some t-first-operand))
+                      (implies
+                        (equal (Reader.resolve tys names (Reader.expandNums nums b) sc)
+                          (Prelude.some t-second-operand))
+                        (equal (Reader.resolve tys names (Reader.expandNums nums s) sc)
+                          (Prelude.some applied-primitive)))))))))
+          (eval-form
+            (all T
+              (lam ((t-first-operand T))
+                (all T
+                  (lam ((t-second-operand T))
+                    (all Nat
+                      (lam ((n Nat))
+                        (implies
+                          (equal ((fst (level-at (fst R) two-above)) env t-first-operand)
+                            (Prelude.some x))
+                          (implies
+                            (equal ((fst (level-at (fst R) two-above)) env t-second-operand)
+                              (Prelude.some y))
+                            (equal ((fst (level-at (fst R) two-above)) env applied-primitive)
+                              (Prelude.some w)))))))))))
+          (denotes s w))))
+    (by
+      (obtain witness-first-operand open-writer-denotation () (ctx-args e x)
+        (hypothesis first-operand)
+        (exists-elim witness-first-operand (t-first-operand facts-first-operand)
+          (and-elim facts-first-operand (read-first-operand levels-first-operand)
+            (exists-elim levels-first-operand (n-first-operand stable-first-operand)
+              (obtain witness-second-operand open-writer-denotation () (ctx-args b y)
+                (hypothesis second-operand)
+                (exists-elim witness-second-operand (t-second-operand facts-second-operand)
+                  (and-elim facts-second-operand (read-second-operand levels-second-operand)
+                    (exists-elim levels-second-operand (n-second-operand stable-second-operand)
+                      (use writer-denotation ()
+                        (ctx-args s w applied-primitive
+                          (succ (succ (plus n-first-operand n-second-operand))))
+                        resolve-both-operands
+                        evaluate-both-operands))))))))))
+    (normal full trees opaque))
+  ; Literal digits and variables. A variable reads at its position in the scope and evaluates
+  ; to the entry at that position in the environment.
+  (theorem den-zero
+    (internal ()
+      (forall (common-context)
+        (assuming (plain (unabbreviated Recognize.zero))
+          (denotes Recognize.zero (Eval.valQuote (kernel 0))))))
+    (by
+      (use writer-denotation ()
+        (ctx-args Recognize.zero (Eval.valQuote (kernel 0))
+          (node Bits (pair (lib lab (kernel 15)) (cons T (kernel 0) (nil T))))
+          (succ zero))
+        (with-rules (trees (folded reader-ops))
+          (obtain empty-plain absent-test ()
+            ((Reader.lookupAbbrev (Reader.nameOf Recognize.zero) nums))
+            (matches plain head)
+            (reduce-hypotheses full (empty-plain) (reduce full empty-plain reading))))
+        (with-rules (eval-step-quote evaluation) (all-intro j (reduce full)))))
+    (normal full trees opaque))
+  (theorem den-one
+    (internal ()
+      (forall (common-context)
+        (assuming (plain (unabbreviated Recognize.one))
+          (denotes Recognize.one (Eval.valQuote (kernel 1))))))
+    (by
+      (use writer-denotation ()
+        (ctx-args Recognize.one (Eval.valQuote (kernel 1))
+          (node Bits (pair (lib lab (kernel 15)) (cons T (kernel 1) (nil T))))
+          (succ zero))
+        (with-rules (trees (folded reader-ops))
+          (obtain empty-plain absent-test ()
+            ((Reader.lookupAbbrev (Reader.nameOf Recognize.one) nums))
+            (matches plain head)
+            (reduce-hypotheses full (empty-plain) (reduce full empty-plain reading))))
+        (with-rules (eval-step-quote evaluation) (all-intro j (reduce full)))))
+    (normal full trees opaque))
+  (abbreviation variable-term (node Bits (pair (lib lab (kernel 8)) (cons T i (nil T)))))
+  (abbreviation value-at-index
+    (equal (Prelude.nth env (node Bits (pair (lib lab i) (nil T)))) (Prelude.some w)))
+  (abbreviation evaluate-variable
+    (with-rules (eval-step-var evaluation)
+      (reduce-hypotheses full (entry) (all-intro j (reduce full entry)))))
+  (theorem den-var-n
+    (internal ()
+      (forall (common-context (i T) (w T))
+        (assuming (plain (unabbreviated Recognize.vN))
+          (position (equal (Reader.indexOf (Reader.nameOf Recognize.vN) sc) (Prelude.some i)))
+          (entry value-at-index)
+          (denotes Recognize.vN w))))
+    (by
+      (use writer-denotation () (ctx-args Recognize.vN w variable-term (succ zero))
+        (with-rules (trees (folded reader-ops))
+          (reduce-hypotheses full (position)
+            (obtain empty-plain absent-test ()
+              ((Reader.lookupAbbrev (Reader.nameOf Recognize.vN) nums))
+              (matches plain head)
+              (reduce-hypotheses full (empty-plain) (reduce full empty-plain position reading)))))
+        evaluate-variable))
+    (normal full trees opaque))
+  (theorem den-var-l
+    (internal ()
+      (forall (common-context (i T) (w T))
+        (assuming (plain (unabbreviated Recognize.vL))
+          (position (equal (Reader.indexOf (Reader.nameOf Recognize.vL) sc) (Prelude.some i)))
+          (entry value-at-index)
+          (denotes Recognize.vL w))))
+    (by
+      (use writer-denotation () (ctx-args Recognize.vL w variable-term (succ zero))
+        (with-rules (trees (folded reader-ops))
+          (reduce-hypotheses full (position)
+            (obtain empty-plain absent-test ()
+              ((Reader.lookupAbbrev (Reader.nameOf Recognize.vL) nums))
+              (matches plain head)
+              (reduce-hypotheses full (empty-plain) (reduce full empty-plain position reading)))))
+        evaluate-variable))
+    (normal full trees opaque))
+  (theorem den-var-r
+    (internal ()
+      (forall (common-context (i T) (w T))
+        (assuming (plain (unabbreviated Recognize.vR))
+          (position (equal (Reader.indexOf (Reader.nameOf Recognize.vR) sc) (Prelude.some i)))
+          (entry value-at-index)
+          (denotes Recognize.vR w))))
+    (by
+      (use writer-denotation () (ctx-args Recognize.vR w variable-term (succ zero))
+        (with-rules (trees (folded reader-ops))
+          (reduce-hypotheses full (position)
+            (obtain empty-plain absent-test ()
+              ((Reader.lookupAbbrev (Reader.nameOf Recognize.vR) nums))
+              (matches plain head)
+              (reduce-hypotheses full (empty-plain) (reduce full empty-plain position reading)))))
+        evaluate-variable))
+    (normal full trees opaque))
+  (theorem den-var-c
+    (internal ()
+      (forall (common-context (i T) (w T))
+        (assuming (plain (unabbreviated Recognize.vC))
+          (position (equal (Reader.indexOf (Reader.nameOf Recognize.vC) sc) (Prelude.some i)))
+          (entry value-at-index)
+          (denotes Recognize.vC w))))
+    (by
+      (use writer-denotation () (ctx-args Recognize.vC w variable-term (succ zero))
+        (with-rules (trees (folded reader-ops))
+          (reduce-hypotheses full (position)
+            (obtain empty-plain absent-test ()
+              ((Reader.lookupAbbrev (Reader.nameOf Recognize.vC) nums))
+              (matches plain head)
+              (reduce-hypotheses full (empty-plain) (reduce full empty-plain position reading)))))
+        evaluate-variable))
+    (normal full trees opaque))
+  (theorem den-var-a
+    (internal ()
+      (forall (common-context (i T) (w T))
+        (assuming (plain (unabbreviated Recognize.vA))
+          (position (equal (Reader.indexOf (Reader.nameOf Recognize.vA) sc) (Prelude.some i)))
+          (entry value-at-index)
+          (denotes Recognize.vA w))))
+    (by
+      (use writer-denotation () (ctx-args Recognize.vA w variable-term (succ zero))
+        (with-rules (trees (folded reader-ops))
+          (reduce-hypotheses full (position)
+            (obtain empty-plain absent-test ()
+              ((Reader.lookupAbbrev (Reader.nameOf Recognize.vA) nums))
+              (matches plain head)
+              (reduce-hypotheses full (empty-plain) (reduce full empty-plain position reading)))))
+        evaluate-variable))
+    (normal full trees opaque))
+  (theorem den-var-t
+    (internal ()
+      (forall (common-context (i T) (w T))
+        (assuming (plain (unabbreviated Recognize.vT))
+          (position (equal (Reader.indexOf (Reader.nameOf Recognize.vT) sc) (Prelude.some i)))
+          (entry value-at-index)
+          (denotes Recognize.vT w))))
+    (by
+      (use writer-denotation () (ctx-args Recognize.vT w variable-term (succ zero))
+        (with-rules (trees (folded reader-ops))
+          (reduce-hypotheses full (position)
+            (obtain empty-plain absent-test ()
+              ((Reader.lookupAbbrev (Reader.nameOf Recognize.vT) nums))
+              (matches plain head)
+              (reduce-hypotheses full (empty-plain) (reduce full empty-plain position reading)))))
+        evaluate-variable))
+    (normal full trees opaque))
+  ; Primitive applications. The closed index determines the primitive the reader selects once
+  ; the name has passed its scope, global-name and numeral-abbreviation tests.
+  (theorem index-primitive-child
+    (internal ()
+      (equal (Reader.indexOf (Reader.nameOf Recognize.rChild) Reader.primNames)
+        (Prelude.some (kernel 2))))
+    (by (reduce full trees))
+    (normal full trees opaque))
+  (abbreviation keyword-tests (reduce full) (reduce full) (reduce full) (reduce full) (reduce full)
+    (reduce full)
+    (reduce full)
+    (reduce full)
+    (reduce full)
+    (reduce full)
+    (reduce full)
+    (reduce full)
+    (reduce full)
+    (reduce full))
+  (abbreviation resolved-arguments
+    (Reader.allSome (list-rec (nil T) (c r) (cons T (Reader.resolve tys names c sc) r) cs)))
+  (theorem resolve-application-child
+    (internal ()
+      (forall ((tys Ts) (names Ts) (sc Ts) (cs Ts))
+        (equal (Reader.resolve tys names (Recognize.sx (cons T Recognize.rChild cs)) sc)
+          (Reader.appsOpt (Reader.resolve tys names Recognize.rChild sc) resolved-arguments))))
+    (by
+      (with-rules (trees (folded Reader.resolve Reader.appsOpt Reader.allSome))
+        (obtain applied resolve-app () (tys names sc Recognize.rChild cs) keyword-tests
+          (matches applied full))))
+    (normal full trees (folded Reader.resolve Reader.appsOpt Reader.allSome)))
+  (abbreviation compute-at-operands
+    (reduce-hypotheses full (at-operands) (reduce full at-operands)))
+  (abbreviation binary-operands (hypothesis first-operand) (hypothesis second-operand))
+  (theorem den-child
+    (internal ()
+      (forall (common-context (e T) (x T) (b T) (y T))
+        (assuming (local (outside Recognize.rChild sc)) (global (outside Recognize.rChild names))
+          (plain (unabbreviated Recognize.rChild))
+          (first-operand (denotes e (Eval.valQuote x)))
+          (second-operand (denotes b (Eval.valQuote y)))
+          (denotes (Recognize.s3 Recognize.rChild e b)
+            (Eval.valQuote ((kernel (lam ((u T) (v T)) (child u v))) x y))))))
+    (by
+      (use binary-primitive-denotes ()
+        (ctx-args e (Eval.valQuote x) b (Eval.valQuote y) (Recognize.s3 Recognize.rChild e b)
+          (Eval.valQuote ((kernel (lam ((u T) (v T)) (child u v))) x y))
+          (kernel 2))
+        binary-operands
+        (all-intro t-first-operand
+          (all-intro t-second-operand
+            (assume read-first-operand
+              (assume read-second-operand
+                (with-rules (trees (folded reader-ops))
+                  (reduce-hypotheses full (read-operands)
+                    (obtain empty-local absent-test ()
+                      ((Reader.indexOf (Reader.nameOf Recognize.rChild) sc))
+                      (matches local full)
+                      (reduce-hypotheses full (empty-local)
+                        (obtain empty-global absent-test ()
+                          ((Reader.indexOf (Reader.nameOf Recognize.rChild) names))
+                          (matches global full)
+                          (reduce-hypotheses full (empty-global)
+                            (obtain empty-plain absent-test ()
+                              ((Reader.lookupAbbrev (Reader.nameOf Recognize.rChild) nums))
+                              (matches plain head)
+                              (reduce-hypotheses full (empty-plain)
+                                (reduce full empty-local empty-global empty-plain read-operands
+                                  resolve-application-child
+                                  index-primitive-child
+                                  reading)))))))))))))
+        (all-intro t-first-operand
+          (all-intro t-second-operand
+            (all-intro n
+              (assume at-first-operand
+                (assume at-second-operand
+                  (with-rules
+                    (eval-step-app eval-step-prim apply-prim-child-0 apply-prim-child-1 evaluation)
+                    compute-at-operands))))))))
+    (normal full trees opaque))
+  (theorem index-primitive-eq
+    (internal ()
+      (equal (Reader.indexOf (Reader.nameOf Recognize.rEq) Reader.primNames)
+        (Prelude.some (kernel 10))))
+    (by (reduce full trees))
+    (normal full trees opaque))
+  (theorem resolve-application-eq
+    (internal ()
+      (forall ((tys Ts) (names Ts) (sc Ts) (cs Ts))
+        (equal (Reader.resolve tys names (Recognize.sx (cons T Recognize.rEq cs)) sc)
+          (Reader.appsOpt (Reader.resolve tys names Recognize.rEq sc) resolved-arguments))))
+    (by
+      (with-rules (trees (folded Reader.resolve Reader.appsOpt Reader.allSome))
+        (obtain applied resolve-app () (tys names sc Recognize.rEq cs) keyword-tests
+          (matches applied full))))
+    (normal full trees (folded Reader.resolve Reader.appsOpt Reader.allSome)))
+  (theorem den-eq
+    (internal ()
+      (forall (common-context (e T) (x T) (b T) (y T))
+        (assuming (local (outside Recognize.rEq sc)) (global (outside Recognize.rEq names))
+          (plain (unabbreviated Recognize.rEq))
+          (first-operand (denotes e (Eval.valQuote x)))
+          (second-operand (denotes b (Eval.valQuote y)))
+          (denotes (Recognize.s3 Recognize.rEq e b)
+            (Eval.valQuote ((kernel (lam ((u T) (v T)) (eq u v))) x y))))))
+    (by
+      (use binary-primitive-denotes ()
+        (ctx-args e (Eval.valQuote x) b (Eval.valQuote y) (Recognize.s3 Recognize.rEq e b)
+          (Eval.valQuote ((kernel (lam ((u T) (v T)) (eq u v))) x y))
+          (kernel 10))
+        binary-operands
+        (all-intro t-first-operand
+          (all-intro t-second-operand
+            (assume read-first-operand
+              (assume read-second-operand
+                (with-rules (trees (folded reader-ops))
+                  (reduce-hypotheses full (read-operands)
+                    (obtain empty-local absent-test ()
+                      ((Reader.indexOf (Reader.nameOf Recognize.rEq) sc))
+                      (matches local full)
+                      (reduce-hypotheses full (empty-local)
+                        (obtain empty-global absent-test ()
+                          ((Reader.indexOf (Reader.nameOf Recognize.rEq) names))
+                          (matches global full)
+                          (reduce-hypotheses full (empty-global)
+                            (obtain empty-plain absent-test ()
+                              ((Reader.lookupAbbrev (Reader.nameOf Recognize.rEq) nums))
+                              (matches plain head)
+                              (reduce-hypotheses full (empty-plain)
+                                (reduce full empty-local empty-global empty-plain read-operands
+                                  resolve-application-eq
+                                  index-primitive-eq
+                                  reading)))))))))))))
+        (all-intro t-first-operand
+          (all-intro t-second-operand
+            (all-intro n
+              (assume at-first-operand
+                (assume at-second-operand
+                  (with-rules
+                    (eval-step-app eval-step-prim apply-prim-eq-0 apply-prim-eq-1 evaluation)
+                    compute-at-operands))))))))
+    (normal full trees opaque))
+  (theorem index-primitive-lt
+    (internal ()
+      (equal (Reader.indexOf (Reader.nameOf Recognize.rLt) Reader.primNames)
+        (Prelude.some (kernel 11))))
+    (by (reduce full trees))
+    (normal full trees opaque))
+  (theorem resolve-application-lt
+    (internal ()
+      (forall ((tys Ts) (names Ts) (sc Ts) (cs Ts))
+        (equal (Reader.resolve tys names (Recognize.sx (cons T Recognize.rLt cs)) sc)
+          (Reader.appsOpt (Reader.resolve tys names Recognize.rLt sc) resolved-arguments))))
+    (by
+      (with-rules (trees (folded Reader.resolve Reader.appsOpt Reader.allSome))
+        (obtain applied resolve-app () (tys names sc Recognize.rLt cs) keyword-tests
+          (matches applied full))))
+    (normal full trees (folded Reader.resolve Reader.appsOpt Reader.allSome)))
+  (theorem den-lt
+    (internal ()
+      (forall (common-context (e T) (x T) (b T) (y T))
+        (assuming (local (outside Recognize.rLt sc)) (global (outside Recognize.rLt names))
+          (plain (unabbreviated Recognize.rLt))
+          (first-operand (denotes e (Eval.valQuote x)))
+          (second-operand (denotes b (Eval.valQuote y)))
+          (denotes (Recognize.s3 Recognize.rLt e b)
+            (Eval.valQuote ((kernel (lam ((u T) (v T)) (lt u v))) x y))))))
+    (by
+      (use binary-primitive-denotes ()
+        (ctx-args e (Eval.valQuote x) b (Eval.valQuote y) (Recognize.s3 Recognize.rLt e b)
+          (Eval.valQuote ((kernel (lam ((u T) (v T)) (lt u v))) x y))
+          (kernel 11))
+        binary-operands
+        (all-intro t-first-operand
+          (all-intro t-second-operand
+            (assume read-first-operand
+              (assume read-second-operand
+                (with-rules (trees (folded reader-ops))
+                  (reduce-hypotheses full (read-operands)
+                    (obtain empty-local absent-test ()
+                      ((Reader.indexOf (Reader.nameOf Recognize.rLt) sc))
+                      (matches local full)
+                      (reduce-hypotheses full (empty-local)
+                        (obtain empty-global absent-test ()
+                          ((Reader.indexOf (Reader.nameOf Recognize.rLt) names))
+                          (matches global full)
+                          (reduce-hypotheses full (empty-global)
+                            (obtain empty-plain absent-test ()
+                              ((Reader.lookupAbbrev (Reader.nameOf Recognize.rLt) nums))
+                              (matches plain head)
+                              (reduce-hypotheses full (empty-plain)
+                                (reduce full empty-local empty-global empty-plain read-operands
+                                  resolve-application-lt
+                                  index-primitive-lt
+                                  reading)))))))))))))
+        (all-intro t-first-operand
+          (all-intro t-second-operand
+            (all-intro n
+              (assume at-first-operand
+                (assume at-second-operand
+                  (with-rules
+                    (eval-step-app eval-step-prim apply-prim-lt-0 apply-prim-lt-1 evaluation)
+                    compute-at-operands))))))))
+    (normal full trees opaque))
+  (theorem index-primitive-add
+    (internal ()
+      (equal (Reader.indexOf (Reader.nameOf Recognize.rAdd) Reader.primNames)
+        (Prelude.some (kernel 5))))
+    (by (reduce full trees))
+    (normal full trees opaque))
+  (theorem resolve-application-add
+    (internal ()
+      (forall ((tys Ts) (names Ts) (sc Ts) (cs Ts))
+        (equal (Reader.resolve tys names (Recognize.sx (cons T Recognize.rAdd cs)) sc)
+          (Reader.appsOpt (Reader.resolve tys names Recognize.rAdd sc) resolved-arguments))))
+    (by
+      (with-rules (trees (folded Reader.resolve Reader.appsOpt Reader.allSome))
+        (obtain applied resolve-app () (tys names sc Recognize.rAdd cs) keyword-tests
+          (matches applied full))))
+    (normal full trees (folded Reader.resolve Reader.appsOpt Reader.allSome)))
+  (theorem den-add
+    (internal ()
+      (forall (common-context (e T) (x T) (b T) (y T))
+        (assuming (local (outside Recognize.rAdd sc)) (global (outside Recognize.rAdd names))
+          (plain (unabbreviated Recognize.rAdd))
+          (first-operand (denotes e (Eval.valQuote x)))
+          (second-operand (denotes b (Eval.valQuote y)))
+          (denotes (Recognize.s3 Recognize.rAdd e b)
+            (Eval.valQuote ((kernel (lam ((u T) (v T)) (add u v))) x y))))))
+    (by
+      (use binary-primitive-denotes ()
+        (ctx-args e (Eval.valQuote x) b (Eval.valQuote y) (Recognize.s3 Recognize.rAdd e b)
+          (Eval.valQuote ((kernel (lam ((u T) (v T)) (add u v))) x y))
+          (kernel 5))
+        binary-operands
+        (all-intro t-first-operand
+          (all-intro t-second-operand
+            (assume read-first-operand
+              (assume read-second-operand
+                (with-rules (trees (folded reader-ops))
+                  (reduce-hypotheses full (read-operands)
+                    (obtain empty-local absent-test ()
+                      ((Reader.indexOf (Reader.nameOf Recognize.rAdd) sc))
+                      (matches local full)
+                      (reduce-hypotheses full (empty-local)
+                        (obtain empty-global absent-test ()
+                          ((Reader.indexOf (Reader.nameOf Recognize.rAdd) names))
+                          (matches global full)
+                          (reduce-hypotheses full (empty-global)
+                            (obtain empty-plain absent-test ()
+                              ((Reader.lookupAbbrev (Reader.nameOf Recognize.rAdd) nums))
+                              (matches plain head)
+                              (reduce-hypotheses full (empty-plain)
+                                (reduce full empty-local empty-global empty-plain read-operands
+                                  resolve-application-add
+                                  index-primitive-add
+                                  reading)))))))))))))
+        (all-intro t-first-operand
+          (all-intro t-second-operand
+            (all-intro n
+              (assume at-first-operand
+                (assume at-second-operand
+                  (with-rules
+                    (eval-step-app eval-step-prim apply-prim-add-0 apply-prim-add-1 evaluation)
+                    compute-at-operands))))))))
+    (normal full trees opaque))
+  (theorem index-primitive-arity
+    (internal ()
+      (equal (Reader.indexOf (Reader.nameOf Recognize.rArity) Reader.primNames)
+        (Prelude.some (kernel 1))))
+    (by (reduce full trees))
+    (normal full trees opaque))
+  (theorem resolve-application-arity
+    (internal ()
+      (forall ((tys Ts) (names Ts) (sc Ts) (cs Ts))
+        (equal (Reader.resolve tys names (Recognize.sx (cons T Recognize.rArity cs)) sc)
+          (Reader.appsOpt (Reader.resolve tys names Recognize.rArity sc) resolved-arguments))))
+    (by
+      (with-rules (trees (folded Reader.resolve Reader.appsOpt Reader.allSome))
+        (obtain applied resolve-app () (tys names sc Recognize.rArity cs) keyword-tests
+          (matches applied full))))
+    (normal full trees (folded Reader.resolve Reader.appsOpt Reader.allSome)))
+  (theorem den-arity
+    (internal ()
+      (forall (common-context (e T) (x T))
+        (assuming (local (outside Recognize.rArity sc)) (global (outside Recognize.rArity names))
+          (plain (unabbreviated Recognize.rArity))
+          (first-operand (denotes e (Eval.valQuote x)))
+          (denotes (Recognize.s2 Recognize.rArity e)
+            (Eval.valQuote ((kernel (lam ((u T)) (arity u))) x))))))
+    (by
+      (obtain witness-first-operand open-writer-denotation () (ctx-args e (Eval.valQuote x))
+        (hypothesis first-operand)
+        (exists-elim witness-first-operand (t-first-operand facts-first-operand)
+          (and-elim facts-first-operand (read-first-operand levels-first-operand)
+            (exists-elim levels-first-operand (n-first-operand stable-first-operand)
+              (use writer-denotation ()
+                (ctx-args (Recognize.s2 Recognize.rArity e)
+                  (Eval.valQuote ((kernel (lam ((u T)) (arity u))) x))
+                  (Reader.app (node Bits (pair (lib lab (kernel 22)) (cons T (kernel 1) (nil T))))
+                    t-first-operand)
+                  (succ (succ n-first-operand)))
+                (with-rules (trees (folded reader-ops))
+                  (reduce-hypotheses full (read-first-operand)
+                    (obtain empty-local absent-test ()
+                      ((Reader.indexOf (Reader.nameOf Recognize.rArity) sc))
+                      (matches local full)
+                      (reduce-hypotheses full (empty-local)
+                        (obtain empty-global absent-test ()
+                          ((Reader.indexOf (Reader.nameOf Recognize.rArity) names))
+                          (matches global full)
+                          (reduce-hypotheses full (empty-global)
+                            (obtain empty-plain absent-test ()
+                              ((Reader.lookupAbbrev (Reader.nameOf Recognize.rArity) nums))
+                              (matches plain head)
+                              (reduce-hypotheses full (empty-plain)
+                                (reduce full empty-local empty-global empty-plain read-first-operand
+                                  resolve-application-arity
+                                  index-primitive-arity
+                                  reading)))))))))
+                (with-rules (eval-step-app eval-step-prim apply-prim-arity-0 evaluation)
+                  (all-intro j
+                    (all-elim stable-first-operand (succ (succ j)) at-first-operand
+                      (reduce-hypotheses full (at-first-operand)
+                        (reduce full at-first-operand)))))))))))
+    (normal full trees opaque))
+  (theorem index-primitive-node
+    (internal ()
+      (equal (Reader.indexOf (Reader.nameOf Recognize.rNode) Reader.primNames)
+        (Prelude.some (kernel 3))))
+    (by (reduce full trees))
+    (normal full trees opaque))
+  (theorem resolve-application-node
+    (internal ()
+      (forall ((tys Ts) (names Ts) (sc Ts) (cs Ts))
+        (equal (Reader.resolve tys names (Recognize.sx (cons T Recognize.rNode cs)) sc)
+          (Reader.appsOpt (Reader.resolve tys names Recognize.rNode sc) resolved-arguments))))
+    (by
+      (with-rules (trees (folded Reader.resolve Reader.appsOpt Reader.allSome))
+        (obtain applied resolve-app () (tys names sc Recognize.rNode cs) keyword-tests
+          (matches applied full))))
+    (normal full trees (folded Reader.resolve Reader.appsOpt Reader.allSome)))
+  (theorem den-node
+    (internal ()
+      (forall (common-context (e T) (x T) (b T) (xs Ts))
+        (assuming (local (outside Recognize.rNode sc)) (global (outside Recognize.rNode names))
+          (plain (unabbreviated Recognize.rNode))
+          (first-operand (denotes e (Eval.valQuote x)))
+          (second-operand (denotes b (Eval.ofList tree-type quotations)))
+          (denotes (Recognize.s3 Recognize.rNode e b)
+            (Eval.valQuote (node Bits (pair (lib lab x) xs)))))))
+    (by
+      (use binary-primitive-denotes ()
+        (ctx-args e (Eval.valQuote x) b (Eval.ofList tree-type quotations)
+          (Recognize.s3 Recognize.rNode e b)
+          (Eval.valQuote (node Bits (pair (lib lab x) xs)))
+          (kernel 3))
+        binary-operands
+        (all-intro t-first-operand
+          (all-intro t-second-operand
+            (assume read-first-operand
+              (assume read-second-operand
+                (with-rules (trees (folded reader-ops))
+                  (reduce-hypotheses full (read-operands)
+                    (obtain empty-local absent-test ()
+                      ((Reader.indexOf (Reader.nameOf Recognize.rNode) sc))
+                      (matches local full)
+                      (reduce-hypotheses full (empty-local)
+                        (obtain empty-global absent-test ()
+                          ((Reader.indexOf (Reader.nameOf Recognize.rNode) names))
+                          (matches global full)
+                          (reduce-hypotheses full (empty-global)
+                            (obtain empty-plain absent-test ()
+                              ((Reader.lookupAbbrev (Reader.nameOf Recognize.rNode) nums))
+                              (matches plain head)
+                              (reduce-hypotheses full (empty-plain)
+                                (reduce full empty-local empty-global empty-plain read-operands
+                                  resolve-application-node
+                                  index-primitive-node
+                                  reading)))))))))))))
+        (all-intro t-first-operand
+          (all-intro t-second-operand
+            (all-intro n
+              (assume at-first-operand
+                (assume at-second-operand
+                  (with-rules
+                    (eval-step-app eval-step-prim apply-prim-node-0 apply-prim-node-1 list-of-values
+                      unquote-quotations
+                      evaluation)
+                    compute-at-operands))))))))
+    (normal full trees opaque))
+  ; The writer constructs lists of values. A binding evaluates its body in the extended
+  ; environment. The conditional selects a branch by the label of the quoted guard.
+  (theorem den-nil
+    (internal ()
+      (forall (common-context)
+        (assuming (plain-nil (unabbreviated Recognize.rNil))
+          (plain-type (unabbreviated Recognize.rT))
+          (denotes (Recognize.s2 Recognize.rNil Recognize.rT) (Eval.ofList tree-type (nil T))))))
+    (by
+      (use writer-denotation ()
+        (ctx-args (Recognize.s2 Recognize.rNil Recognize.rT) (Eval.ofList tree-type (nil T))
+          (node Bits (pair (lib lab (kernel 19)) (cons T tree-type (nil T))))
+          (succ zero))
+        (with-rules (trees (folded reader-ops))
+          (obtain empty-plain-nil absent-test ()
+            ((Reader.lookupAbbrev (Reader.nameOf Recognize.rNil) nums))
+            (matches plain-nil head)
+            (reduce-hypotheses full (empty-plain-nil)
+              (obtain empty-plain-type absent-test ()
+                ((Reader.lookupAbbrev (Reader.nameOf Recognize.rT) nums))
+                (matches plain-type head)
+                (reduce-hypotheses full (empty-plain-type)
+                  (reduce full empty-plain-nil empty-plain-type resolve-nil read-tree-type
+                    reading))))))
+        (with-rules (eval-step-nil evaluation) (all-intro j (reduce full)))))
+    (normal full trees opaque))
+  (abbreviation resolve-list-construction
+    (with-rules (trees (folded reader-ops))
+      (reduce-hypotheses full (read-head read-tail)
+        (obtain empty-plain absent-test ()
+          ((Reader.lookupAbbrev (Reader.nameOf Recognize.rCons) nums))
+          (matches plain head)
+          (reduce-hypotheses full (empty-plain)
+            (reduce full empty-plain read-head read-tail resolve-cons reading))))))
+  (abbreviation evaluate-list-construction
+    (with-rules (eval-step-cons evaluation)
+      (obtain aligned-head stable-right ()
+        ((lam ((k Nat)) ((fst (level-at (fst R) k)) env t-head)) x n-head n-tail)
+        (matches stable-head full)
+        (obtain aligned-tail stable-left ()
+          ((lam ((k Nat)) ((fst (level-at (fst R) k)) env t-tail)) list-value n-tail n-head)
+          (matches stable-tail full)
+          (all-intro j
+            (all-elim aligned-head (succ j) at-head
+              (all-elim aligned-tail (succ j) at-tail
+                (reduce-hypotheses full (at-head at-tail) (reduce full at-head at-tail)))))))))
+  (theorem den-cons
+    (internal ()
+      (forall (common-context (e T) (b T) (x T) (xs Ts))
+        (assuming (plain (unabbreviated Recognize.rCons)) (head (denotes e x))
+          (tail (denotes b list-value))
+          (denotes (Recognize.s3 Recognize.rCons e b) (Eval.ofList tree-type (cons T x xs))))))
+    (by
+      (obtain witness-head open-writer-denotation () (ctx-args e x) (hypothesis head)
+        (exists-elim witness-head (t-head facts-head)
+          (and-elim facts-head (read-head levels-head)
+            (exists-elim levels-head (n-head stable-head)
+              (obtain witness-tail open-writer-denotation () (ctx-args b list-value)
+                (hypothesis tail)
+                (exists-elim witness-tail (t-tail facts-tail)
+                  (and-elim facts-tail (read-tail levels-tail)
+                    (exists-elim levels-tail (n-tail stable-tail)
+                      (use writer-denotation ()
+                        (ctx-args (Recognize.s3 Recognize.rCons e b)
+                          (Eval.ofList tree-type (cons T x xs))
+                          (Reader.node2 (kernel 20) t-head t-tail)
+                          (succ (plus n-head n-tail)))
+                        resolve-list-construction
+                        evaluate-list-construction))))))))))
+    (normal full trees opaque))
+  (abbreviation resolve-binding
+    (with-rules (trees (folded reader-ops))
+      (reduce-hypotheses full (read-bound read-body)
+        (obtain empty-plain-let absent-test ()
+          ((Reader.lookupAbbrev (Reader.nameOf Recognize.rLet) nums))
+          (matches plain-let head)
+          (reduce-hypotheses full (empty-plain-let)
+            (obtain empty-plain-type absent-test ()
+              ((Reader.lookupAbbrev (Reader.nameOf Recognize.rT) nums))
+              (matches plain-type head)
+              (reduce-hypotheses full (empty-plain-type)
+                (obtain empty-plain-binder absent-test ()
+                  ((Reader.lookupAbbrev (Reader.nameOf Recognize.vN) nums))
+                  (matches plain-binder head)
+                  (reduce-hypotheses full (empty-plain-binder)
+                    (reduce full empty-plain-let empty-plain-type empty-plain-binder read-bound
+                      read-body
+                      resolve-let
+                      read-tree-type
+                      reading))))))))))
+  (abbreviation evaluate-binding
+    (with-rules (eval-step-app eval-step-lam apply-closure evaluation)
+      (obtain aligned-bound stable-right ()
+        ((lam ((k Nat)) ((fst (level-at (fst R) k)) env t-bound)) x n-bound n-body)
+        (matches stable-bound full)
+        (obtain aligned-body stable-left ()
+          ((lam ((k Nat)) ((fst (level-at (fst R) k)) (cons T x env) t-body)) w n-body n-bound)
+          (matches stable-body full)
+          (all-intro j
+            (all-elim aligned-bound (succ (succ j)) at-bound
+              (all-elim aligned-body j at-body
+                (reduce-hypotheses full (at-bound at-body) (reduce full at-bound at-body)))))))))
+  (theorem den-let
+    (internal ()
+      (forall (common-context (e T) (b T) (x T) (w T))
+        (assuming (plain-let (unabbreviated Recognize.rLet))
+          (plain-type (unabbreviated Recognize.rT))
+          (plain-binder (unabbreviated Recognize.vN))
+          (bound (denotes e x))
+          (body
+            (writer-denotes R nums names tys (cons T (Reader.nameOf Recognize.vN) sc) (cons T x env)
+              b
+              w))
+          (denotes
+            (Recognize.sx
+              (cons T Recognize.rLet
+                (cons T Recognize.vN (cons T Recognize.rT (cons T e (cons T b (nil T)))))))
+            w))))
+    (by
+      (obtain witness-bound open-writer-denotation () (ctx-args e x) (hypothesis bound)
+        (exists-elim witness-bound (t-bound facts-bound)
+          (and-elim facts-bound (read-bound levels-bound)
+            (exists-elim levels-bound (n-bound stable-bound)
+              (obtain witness-body open-writer-denotation ()
+                (R nums names tys (cons T (Reader.nameOf Recognize.vN) sc) (cons T x env) b w)
+                (hypothesis body)
+                (exists-elim witness-body (t-body facts-body)
+                  (and-elim facts-body (read-body levels-body)
+                    (exists-elim levels-body (n-body stable-body)
+                      (use writer-denotation ()
+                        (ctx-args
+                          (Recognize.sx
+                            (cons T Recognize.rLet
+                              (cons T Recognize.vN
+                                (cons T Recognize.rT (cons T e (cons T b (nil T)))))))
+                          w
+                          (Reader.app (Reader.node2 (kernel 9) tree-type t-body) t-bound)
+                          (succ (succ (plus n-bound n-body))))
+                        resolve-binding
+                        evaluate-binding))))))))))
+    (normal full trees opaque))
+  (abbreviation resolve-conditional
+    (with-rules (trees (folded reader-ops))
+      (reduce-hypotheses full (read-guard read-yes read-no-branch)
+        (obtain empty-plain absent-test ()
+          ((Reader.lookupAbbrev (Reader.nameOf Recognize.rIf) nums))
+          (matches plain head)
+          (reduce-hypotheses full (empty-plain)
+            (reduce full empty-plain read-guard read-yes read-no-branch resolve-if reading))))))
+  (abbreviation select-quoted-branch
+    (obtain labels list-cases (Bit) ((lib lab x))
+      (or-elim labels (empty nonempty)
+        (reduce-hypotheses full (empty) (reduce full empty at-guard at-yes at-no-branch))
+        (exists-elim nonempty (bit tail-exists)
+          (exists-elim tail-exists (bits nonzero)
+            (reduce-hypotheses full (nonzero)
+              (reduce full nonzero at-guard at-yes at-no-branch)))))))
+  (abbreviation evaluate-conditional-at-level
+    (all-intro j
+      (all-elim aligned-guard (succ j) at-guard
+        (all-elim aligned-yes (succ j) at-yes
+          (all-elim aligned-no-branch (succ j) at-no-branch
+            (reduce-hypotheses full (at-guard at-yes at-no-branch) select-quoted-branch))))))
+  (abbreviation evaluate-conditional
+    (with-rules (eval-step-cond evaluation)
+      (obtain pair-guard stable-right ()
+        ((lam ((k Nat)) ((fst (level-at (fst R) k)) env t-guard)) (Eval.valQuote x) n-guard n-yes)
+        (matches stable-guard full)
+        (obtain aligned-guard stable-right ()
+          ((lam ((k Nat)) ((fst (level-at (fst R) k)) env t-guard)) (Eval.valQuote x)
+           (plus n-guard n-yes)
+           n-no-branch)
+          (matches pair-guard full)
+          (obtain pair-yes stable-left ()
+            ((lam ((k Nat)) ((fst (level-at (fst R) k)) env t-yes)) (Eval.valQuote y) n-yes n-guard)
+            (matches stable-yes full)
+            (obtain aligned-yes stable-right ()
+              ((lam ((k Nat)) ((fst (level-at (fst R) k)) env t-yes)) (Eval.valQuote y)
+               (plus n-guard n-yes)
+               n-no-branch)
+              (matches pair-yes full)
+              (obtain aligned-no-branch stable-left ()
+                ((lam ((k Nat)) ((fst (level-at (fst R) k)) env t-no-branch)) (Eval.valQuote z)
+                 n-no-branch
+                 (plus n-guard n-yes))
+                (matches stable-no-branch full)
+                evaluate-conditional-at-level)))))))
+  (abbreviation denote-conditional-at-sum
+    (use writer-denotation ()
+      (ctx-args (Recognize.s4 Recognize.rIf a b c) (Eval.valQuote (lib cond T (lib lab x) y z))
+        (node Bits
+          (pair (lib lab (kernel 16)) (cons T t-guard (cons T t-yes (cons T t-no-branch (nil T))))))
+        (succ (plus (plus n-guard n-yes) n-no-branch)))
+      resolve-conditional
+      evaluate-conditional))
+  (theorem den-if
+    (internal ()
+      (forall (common-context (a T) (b T) (c T) (x T) (y T) (z T))
+        (assuming (plain (unabbreviated Recognize.rIf)) (guard (denotes a (Eval.valQuote x)))
+          (yes (denotes b (Eval.valQuote y)))
+          (no-branch (denotes c (Eval.valQuote z)))
+          (denotes (Recognize.s4 Recognize.rIf a b c)
+            (Eval.valQuote (lib cond T (lib lab x) y z))))))
+    (by
+      (obtain witness-guard open-writer-denotation () (ctx-args a (Eval.valQuote x))
+        (hypothesis guard)
+        (exists-elim witness-guard (t-guard facts-guard)
+          (and-elim facts-guard (read-guard levels-guard)
+            (exists-elim levels-guard (n-guard stable-guard)
+              (obtain witness-yes open-writer-denotation () (ctx-args b (Eval.valQuote y))
+                (hypothesis yes)
+                (exists-elim witness-yes (t-yes facts-yes)
+                  (and-elim facts-yes (read-yes levels-yes)
+                    (exists-elim levels-yes (n-yes stable-yes)
+                      (obtain witness-no-branch open-writer-denotation ()
+                        (ctx-args c (Eval.valQuote z))
+                        (hypothesis no-branch)
+                        (exists-elim witness-no-branch (t-no-branch facts-no-branch)
+                          (and-elim facts-no-branch (read-no-branch levels-no-branch)
+                            (exists-elim levels-no-branch (n-no-branch stable-no-branch)
+                              denote-conditional-at-sum)))))))))))))
+    (normal full trees opaque))
+  ; Recognize.num writes the decimal characters of a label. The value is the number those
+  ; characters read as after expansion.
+  (theorem den-numeral
+    (internal ()
+      (forall (common-context (x T) (m T))
+        (assuming (plain (unabbreviated (Recognize.num x)))
+          (digits (equal (Reader.numeral (Typing.decimalChars x)) (Prelude.some m)))
+          (fixed
+            (lib cond Omega
+              (lib lab
+                (charsFixed (lam ((u T)) (Reader.expandNums nums u)) (Typing.decimalChars x)))
+              true
+              false))
+          (denotes (Recognize.num x) (Eval.valQuote m)))))
+    (by
+      (use writer-denotation ()
+        (ctx-args (Recognize.num x) (Eval.valQuote m)
+          (node Bits (pair (lib lab (kernel 15)) (cons T m (nil T))))
+          (succ zero))
+        (with-rules (trees (folded Reader.numeral charsFixed reader-ops))
+          (obtain fixed-digits chars-fixed () (nums (Typing.decimalChars x))
+            (imp-elim fixed-digits (hypothesis fixed) unchanged
+              (reduce-hypotheses full (unchanged)
+                (reduce-hypotheses full (digits)
+                  (obtain empty-plain absent-test ()
+                    ((Reader.lookupAbbrev (Reader.nameOf (Recognize.num x)) nums))
+                    (matches plain head)
+                    (reduce-hypotheses full (empty-plain)
+                      (reduce full (folded Reader.numeral charsFixed reader-ops) unchanged
+                        empty-plain
+                        digits
+                        reading))))))))
+        (with-rules (eval-step-quote evaluation) (all-intro j (reduce full)))))
+    (normal full trees opaque)))
