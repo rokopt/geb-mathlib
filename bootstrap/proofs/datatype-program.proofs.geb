@@ -1,0 +1,117 @@
+; The runs of Typing.checkAll over program forms, from the datatype-program development of
+; GebTests/Prototypes/FreeTopos/DatatypeProgram.lean.
+(proofs 8 (program datatype-soundness) (import trees.proofs.geb) (abbreviation Ts (List T))
+  (abbreviation Env (Prod Ts (Prod Ts (Prod Ts (Prod Ts (Prod Ts Ts))))))
+  (abbreviation State (Prod Env T))
+  (abbreviation append "(Seq.append Typing.Tx)")
+  (abbreviation nothing "(Option.nothing Typing.Name)")
+  (abbreviation just "(Option.just Typing.Name)")
+  (abbreviation steps (folded Typing.checkStep Typing.checkRun))
+  (abbreviation states (folded Typing.checkAll Typing.checkStep Typing.checkRun))
+  (abbreviation tree-rules lambek map-id)
+
+  (theorem forms-append-nil (internal () (forall ((xs Ts)) (equal (append xs (nil T)) xs)))
+    (by (induction xs (x rest ih) (reduce full) (reduce-hypotheses full (ih) (reduce full ih))))
+    (normal full (folded append)))
+
+  (theorem forms-append-snoc
+    (internal ()
+      (forall ((ys Ts) (x T) (xs Ts))
+        (equal (append (append xs (cons T x (nil T))) ys) (append xs (cons T x ys)))))
+    (by (induction xs (h rest ih) (reduce full) (reduce-hypotheses full (ih) (reduce full ih))))
+    (normal full (folded append)))
+
+  ; Running checkAll on the head alone also accounts for its special treatment of a template.
+  (theorem check-all-append
+    (internal ()
+      (forall ((xs Ts))
+        (all Ts
+          (lam ((ys Ts))
+            (all State
+              (lam ((s State))
+                (equal (Typing.checkAll s (append xs ys))
+                  (Typing.checkAll (Typing.checkAll s xs) ys))))))))
+    (by
+      (with-rules (tree-rules steps)
+        (induction xs (f rest ih) (all-intro ys (all-intro s (reduce full)))
+          (holds ih (tail-run)
+            (all-intro ys
+              (all-intro s
+                (all-elim tail-run ys at-ys
+                  (all-elim at-ys (Typing.checkAll s (cons T f (nil T))) at-step
+                    (matches at-step full)))))))))
+    (normal full tree-rules states))
+
+  (abbreviation marker (node Bits (pair (lib lab (kernel 9)) cs)))
+  (theorem check-step-marker
+    (internal ()
+      (forall ((E Env) (cs Ts))
+        (equal (Typing.checkStep (pair E nothing) marker)
+          (pair (Typing.withMs E (append (Typing.envMs E) (cons T marker (nil T)))) nothing))))
+    (by (reduce full tree-rules (folded append)))
+    (normal full tree-rules (folded Typing.checkStep append)))
+
+  ; The two lists that Datatype.markersFirst concatenates.
+  (definition marker-partition ((fs Ts)) (Prod Ts Ts)
+    (kernel
+      (foldr T (Prod Ts Ts)
+        (lam ((f T) (p (Prod Ts Ts)))
+          (if (eq (label f) 9) (pair (cons f (fst p)) (snd p)) (pair (fst p) (cons f (snd p)))))
+        (pair (nil T) (nil T))
+        fs)))
+  (theorem markers-first-partition
+    (internal ()
+      (forall ((fs Ts))
+        (equal (Datatype.markersFirst fs)
+          (append (fst (marker-partition fs)) (snd (marker-partition fs))))))
+    (by (reduce full (unfold marker-partition) tree-rules (folded append)))
+    (normal full (folded Datatype.markersFirst append)))
+
+  (abbreviation marker-run-rules forms-append-nil forms-append-snoc check-step-marker
+    (unfold marker-partition)
+    tree-rules
+    (folded Typing.checkStep Typing.checkRun append))
+  (theorem markers-run
+    (internal ()
+      (forall ((fs Ts))
+        (all Env
+          (lam ((E Env))
+            (all Ts
+              (lam ((ms Ts))
+                (equal
+                  (Typing.checkAll (pair (Typing.withMs E ms) nothing) (fst (marker-partition fs)))
+                  (pair (Typing.withMs E (append ms (fst (marker-partition fs)))) nothing))))))))
+    (by
+      (with-rules (marker-run-rules)
+        (induction fs (f rest ih) (all-intro E (all-intro ms (reduce full)))
+          (holds ih (tail-run)
+            (all-intro E
+              (all-intro ms
+                (all-elim tail-run E at-env
+                  (all-elim at-env ms same
+                    (tree-cases f (lbl cs) lambek
+                      (bits-cases lbl 5 (matches same full) (9)
+                        (all-elim at-env (append ms (cons T marker (nil T))) advanced
+                          (matches advanced full))))))))))))
+    (normal full tree-rules states (folded append)))
+
+  (abbreviation rejected (pair E (just name)))
+  (theorem check-step-rejected
+    (internal () (forall ((E Env) (name T) (f T)) (equal (Typing.checkStep rejected f) rejected)))
+    (by (reduce full tree-rules))
+    (normal full tree-rules (folded Typing.checkStep)))
+  (theorem check-all-rejected
+    (internal ()
+      (forall ((fs Ts))
+        (all Env
+          (lam ((E Env)) (all T (lam ((name T)) (equal (Typing.checkAll rejected fs) rejected)))))))
+    (by
+      (with-rules (tree-rules steps check-step-rejected)
+        (induction fs (f rest ih) (all-intro E (all-intro name (reduce full)))
+          (holds ih (tail-run)
+            (all-intro E
+              (all-intro name
+                (all-elim tail-run E at-env
+                  (all-elim at-env name at-name
+                    (tree-cases f (lbl cs) lambek (bits-cases lbl 5 (matches at-name full)))))))))))
+    (normal full tree-rules states)))
