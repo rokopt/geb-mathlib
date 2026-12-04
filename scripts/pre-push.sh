@@ -110,6 +110,14 @@ bash scripts/authoring.sh check
 step "lake build GebTests (prerequisite for lake shake)"
 lake build GebTests
 
+# The experiments with Canonical call definitions of `Geb` and are in no
+# default target, test or CI job, so this build is the one check that a
+# change to those definitions leaves them compiling. Where the solver's
+# native library is absent, Lake fetches the release of Canonical that
+# holds it.
+step "lake build GebExperiments lf-canonical (the experiments with Canonical)"
+lake build GebExperiments lf-canonical
+
 # The searches' certificates are a function of the generator's compiled
 # code and of the committed certificates it reads, as ci.yml keys a
 # passing search (docs/rules/ci-and-workflow.md § Certificates), so the
