@@ -1,0 +1,21 @@
+Omit inline proof states from the Geb literate site.
+
+The pinned literate renderer uses the default code options. Its TOML
+configuration cannot disable proof states, whose HTML takes the site
+over the GitHub Pages size limit. Set the option in the module-page
+renderer so the highlighted proof scripts still appear.
+
+https://github.com/leanprover/verso/blob/822fb5789080d95bd20302e90cea438d1c2af396/src/verso/Verso/Code/Highlighted.lean#L747-L767
+https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits
+
+diff --git a/src/verso-literate-html/LiterateHtmlMain.lean b/src/verso-literate-html/LiterateHtmlMain.lean
+--- a/src/verso-literate-html/LiterateHtmlMain.lean
++++ b/src/verso-literate-html/LiterateHtmlMain.lean
+@@ -229,6 +229,6 @@ private def renderModBody (mod : LitMod) (resolved : ResolvedConfig)
+   let emitCtx := { ctx with
+     options := {}
+     traverseContext := { currentModule := mod.name }
+-    codeOptions := {}
++    codeOptions := { inlineProofStates := false }
+   }
+   let hlCtx : HighlightHtmlM.Context Literate := { emitCtx with options := emitCtx.codeOptions }

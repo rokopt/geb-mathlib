@@ -1498,6 +1498,9 @@ others are under `Geb/Prototypes/` and `GebTests/Prototypes/`.
   doc-gen4 pin bump, at which point the documentation build's
   measurements are re-taken and this entry is removed once the
   module docstring reaches the page.
+- When the pinned Verso exposes `inlineProofStates` in its literate
+  site configuration, disable proof states in `literate.toml` and
+  remove [the renderer patch](scripts/patches/verso/literate-omit-proof-states.patch).
 - **Verso's manual renders a Markdown module docstring wrongly**:
   `VersoLiterate.modToPage`, the conversion `includeLiterate` runs on
   a module's literate JSON, maps a Markdown soft line break to nothing,
