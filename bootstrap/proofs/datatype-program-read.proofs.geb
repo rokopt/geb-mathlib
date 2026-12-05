@@ -1,0 +1,383 @@
+; The reader and the typing of program forms, from programReadDev and programCheckDev in
+; GebTests/Prototypes/FreeTopos/DatatypeProgramRuns.lean.
+(proofs 8 (program datatype-soundness) (import normalization-base.proofs.geb)
+  (import datatype-program.proofs.geb)
+  (abbreviation Ts (List T))
+  (abbreviation Entries (Prod Ts (Prod Ts (Prod Ts Ts))))
+  (abbreviation Prog (Prod T Entries))
+  (abbreviation trees lambek unfold-rebuild map-id)
+  (abbreviation n0 (lib bnil))
+  (abbreviation n1 (lib b0 n0))
+  (abbreviation yes (lam ((v T)) (lib cond Omega (lib lab v) true false)))
+  (abbreviation atom (lam ((w T)) (node Bits (pair n1 (lib children w)))))
+  (abbreviation reading (folded Reader.progStep))
+
+  (theorem reader-step-failed
+    (internal ()
+      (forall ((s Prog) (f T))
+        (assuming (failed (equal (lib lab (fst s)) n0))
+          (equal (Reader.progStep s f) (pair (kernel 0) (snd s))))))
+    (by (reduce full failed trees))
+    (normal full trees reading))
+
+  (definition reader-run ((fs Ts) (s Prog)) Prog
+    (kernel
+      ((foldr T (Arrow Prog Prog)
+         (lam ((f T) (k (Arrow Prog Prog)) (q Prog)) (k (Reader.progStep q f)))
+         (lam ((q Prog)) q)
+         fs) s)))
+  (theorem reader-run-failed
+    (internal ()
+      (forall ((fs Ts))
+        (all Prog
+          (lam ((s Prog))
+            (implies (equal (lib lab (fst s)) n0) (equal (lib lab (fst (reader-run fs s))) n0))))))
+    (by
+      (with-rules (trees reading (unfold reader-run))
+        (induction fs (f rest ih) (all-intro s (assume failed (matches failed full)))
+          (holds ih (tail-run)
+            (all-intro s
+              (assume failed
+                (all-elim tail-run (Reader.progStep s f) at-step
+                  (obtain step reader-step-failed () (s f) (hypothesis failed)
+                    (imp-elim at-step (reduce full step) at-rest (matches at-rest full))))))))))
+    (normal full trees reading))
+
+  ; A keyword test determines the entire head atom. This lets each abbreviation use its
+  ; own keyword throughout the reader and the typing.
+  (theorem named-atom
+    (internal () (forall ((h T) (kw T)) (implies (yes (Reader.named h kw)) (equal h (atom kw)))))
+    (by
+      (assume named
+        (with-rules (trees (folded (lib equal)))
+          (obtain flag some-test-label () (h)
+            (or-elim flag (absent present)
+              (reduce-hypotheses full (absent) (absurd named full absent))
+              (reduce-hypotheses full (present)
+                (obtain bits eq-bits-sound () (n1)
+                  (all-elim bits (lib lab h) at-label
+                    (imp-elim at-label (reduce full present) head-label
+                      (obtain sound equal-sound () ((Reader.nameOf h))
+                        (all-elim sound kw at-name
+                          (imp-elim at-name (matches named full present) same
+                            (congruence same (chars (z T) (lib children z))
+                              (obtain shape tree-node () (h)
+                                (exists-elim shape (l tail)
+                                  (exists-elim tail (cs node-eq)
+                                    (reduce-hypothesis head-label at-node full (node-eq)
+                                      (reduce-hypothesis chars node-chars full (node-eq)
+                                        (reduce full node-eq at-node node-chars)))))))))))))))))))
+    (normal full trees (folded Reader.named)))
+
+  ; All three forms require an atomic, fresh name and a present result. The failure state
+  ; preserves the old entries; the success state contains the entries written by the form.
+  (definition guarded-reader-step ((a T) (fresh T) (present T) (old Entries) (updated Entries)) Prog
+    (kernel (if (if a fresh 0) (if present (pair 1 updated) (pair 0 old)) (pair 0 old))))
+  (abbreviation guarded (guarded-reader-step a fresh present old updated))
+  (theorem accepted-reader-step
+    (internal ()
+      (forall ((a T) (fresh T) (present T) (old Entries) (updated Entries))
+        (assuming (accepted (yes (fst guarded)))
+          (and (yes a)
+            (and (yes fresh) (and (yes present) (equal guarded (pair (kernel 1) updated))))))))
+    (by
+      (with-rules (trees (unfold guarded-reader-step))
+        (obtain ca list-cases (Bit) ((lib lab a))
+          (or-elim ca (za sa) (reduce-hypotheses full (za) (absurd accepted full za))
+            (exists-elim sa (b ea)
+              (exists-elim ea (bs a-cons)
+                (obtain cf list-cases (Bit) ((lib lab fresh))
+                  (or-elim cf (zf sf)
+                    (reduce-hypotheses full (a-cons zf) (absurd accepted full a-cons zf))
+                    (exists-elim sf (c ef)
+                      (exists-elim ef (cs fresh-cons)
+                        (obtain cp list-cases (Bit) ((lib lab present))
+                          (or-elim cp (zp sp)
+                            (reduce-hypotheses full (a-cons fresh-cons zp)
+                              (absurd accepted full a-cons fresh-cons zp))
+                            (exists-elim sp (d ep)
+                              (exists-elim ep (ds present-cons)
+                                (reduce-hypotheses full (a-cons fresh-cons present-cons)
+                                  (with-rules (a-cons fresh-cons present-cons)
+                                    (and-intro (reduce full)
+                                      (and-intro (reduce full)
+                                        (and-intro (reduce full) (reduce full)))))))))))))))))))))
+
+  ; The reader appends a definition to the names and terms and prepends an abbreviation
+  ; to the corresponding table. All three forms read the name in the incoming state.
+  (abbreviation entries (pair tys (pair nums (pair names terms))))
+  (abbreviation reader-state (pair (kernel 1) entries))
+  (abbreviation form-of
+    (lam ((head T)) (node Bits (pair (lib b1 n0) (cons T head (cons T n (cons T x (nil T))))))))
+  (abbreviation name-of (Reader.nameOf n))
+  (abbreviation fresh-name (Reader.isFresh tys nums names name-of))
+  (abbreviation read-rules trees
+    (folded Reader.isFresh Reader.resolve Reader.readType Reader.numOf Reader.expandNums))
+  (abbreviation atomic-name (yes (Reader.isAtom n)))
+  (abbreviation read-def-value (Reader.resolve tys names (Reader.expandNums nums x) (nil T)))
+  (abbreviation def-entries
+    (pair tys
+      (pair nums
+        (pair (Prelude.append names (Prelude.single name-of))
+          (Prelude.append terms (Prelude.single (Prelude.get read-def-value)))))))
+  (abbreviation read-def-step (Reader.progStep reader-state (form-of Datatype.aDef)))
+  (theorem reader-def
+    (internal ()
+      (forall ((tys Ts) (nums Ts) (names Ts) (terms Ts) (n T) (x T))
+        (assuming (accepted (yes (fst read-def-step)))
+          (and atomic-name
+            (and (yes fresh-name)
+              (and (yes (Prelude.isSome read-def-value))
+                (equal read-def-step (pair (kernel 1) def-entries))))))))
+    (by
+      (with-rules (read-rules (unfold guarded-reader-step))
+        (obtain result accepted-reader-step ()
+          ((Reader.isAtom n) fresh-name (Prelude.isSome read-def-value) entries def-entries)
+          (matches accepted full)
+          (matches result full))))
+    (normal full read-rules reading (folded Reader.named)))
+  (abbreviation read-deftype-value (Reader.readType tys x))
+  (abbreviation deftype-entries
+    (pair (cons T (Reader.node2 (kernel 0) name-of (Prelude.get read-deftype-value)) tys)
+      (pair nums (pair names terms))))
+  (abbreviation read-deftype-step (Reader.progStep reader-state (form-of h)))
+  (theorem reader-deftype
+    (internal ()
+      (forall ((tys Ts) (nums Ts) (names Ts) (terms Ts) (h T) (n T) (x T))
+        (assuming (earlier-def (implies (yes (Reader.named h Reader.kwDef)) false))
+          (keyword (yes (Reader.named h Reader.kwDeftype)))
+          (accepted (yes (fst read-deftype-step)))
+          (and atomic-name
+            (and (yes fresh-name)
+              (and (yes (Prelude.isSome read-deftype-value))
+                (equal read-deftype-step (pair (kernel 1) deftype-entries))))))))
+    (by
+      (with-rules (read-rules (unfold guarded-reader-step))
+        (obtain named-head named-atom () (h Reader.kwDeftype)
+          (imp-elim named-head (hypothesis keyword) head-is-atom
+            (obtain result accepted-reader-step ()
+              ((Reader.isAtom n) fresh-name (Prelude.isSome read-deftype-value) entries
+               deftype-entries)
+              (matches accepted full head-is-atom)
+              (matches result full head-is-atom))))))
+    (normal full read-rules reading (folded Reader.named)))
+  (abbreviation read-defnum-value (Reader.numOf nums x))
+  (abbreviation defnum-entries
+    (pair tys
+      (pair (cons T (Reader.node2 (kernel 0) name-of (Prelude.get read-defnum-value)) nums)
+        (pair names terms))))
+  (abbreviation read-defnum-step (Reader.progStep reader-state (form-of h)))
+  (theorem reader-defnum
+    (internal ()
+      (forall ((tys Ts) (nums Ts) (names Ts) (terms Ts) (h T) (n T) (x T))
+        (assuming (earlier-def (implies (yes (Reader.named h Reader.kwDef)) false))
+          (earlier-deftype (implies (yes (Reader.named h Reader.kwDeftype)) false))
+          (keyword (yes (Reader.named h Reader.kwDefnum)))
+          (accepted (yes (fst read-defnum-step)))
+          (and atomic-name
+            (and (yes fresh-name)
+              (and (yes (Prelude.isSome read-defnum-value))
+                (equal read-defnum-step (pair (kernel 1) defnum-entries))))))))
+    (by
+      (with-rules (read-rules (unfold guarded-reader-step))
+        (obtain named-head named-atom () (h Reader.kwDefnum)
+          (imp-elim named-head (hypothesis keyword) head-is-atom
+            (obtain result accepted-reader-step ()
+              ((Reader.isAtom n) fresh-name (Prelude.isSome read-defnum-value) entries
+               defnum-entries)
+              (matches accepted full head-is-atom)
+              (matches result full head-is-atom))))))
+    (normal full read-rules reading (folded Reader.named)))
+  (theorem postulate-deftype-apart
+    (internal ()
+      (forall ((h T))
+        (assuming (postulate (yes (Reader.named h Typing.kwPostulate)))
+          (keyword (yes (Reader.named h Reader.kwDeftype)))
+          false)))
+    (by
+      (with-rules (trees)
+        (obtain named-head named-atom () (h Typing.kwPostulate)
+          (imp-elim named-head (hypothesis postulate) head-is-atom
+            (absurd keyword full head-is-atom))))))
+  (theorem postulate-defnum-apart
+    (internal ()
+      (forall ((h T))
+        (assuming (postulate (yes (Reader.named h Typing.kwPostulate)))
+          (keyword (yes (Reader.named h Reader.kwDefnum)))
+          false)))
+    (by
+      (with-rules (trees)
+        (obtain named-head named-atom () (h Typing.kwPostulate)
+          (imp-elim named-head (hypothesis postulate) head-is-atom
+            (absurd keyword full head-is-atom))))))
+
+  ; The typing records a rejection in the second component of its state. Its tag suffices
+  ; to show that checking any further forms preserves the entire state.
+  (abbreviation Env (Prod Ts (Prod Ts (Prod Ts (Prod Ts (Prod Ts Ts))))))
+  (abbreviation State (Prod Env T))
+  (abbreviation nothing "(Option.nothing Typing.Name)")
+  (abbreviation check-rules trees (folded Typing.synIn Typing.readTy Reader.numeral))
+  (theorem present-tag
+    (internal ()
+      (forall ((m T)) (assuming (found (yes (Prelude.isSome m))) (equal (lib lab m) n1))))
+    (by
+      (with-rules (trees)
+        (obtain sound eq-bits-sound () (n1)
+          (all-elim sound (lib lab m) at-tag
+            (imp-elim at-tag (matches found full) same (hypothesis same)))))))
+  (theorem absent-label
+    (internal ()
+      (forall ((b Bits))
+        (assuming (absent (implies (lib cond Omega b true false) false)) (equal b n0))))
+    (by
+      (obtain label-cases list-cases (Bit) (b)
+        (or-elim label-cases (empty nonempty) (matches empty full)
+          (exists-elim nonempty (bit tail-witness)
+            (exists-elim tail-witness (bits built)
+              (imp-elim absent (reduce full built) contra (absurd contra full))))))))
+  (abbreviation rejected (Prelude.isSome (snd s)))
+  (theorem check-one-stuck
+    (internal ()
+      (forall ((s State) (f T))
+        (assuming (failure (yes rejected)) (equal (Typing.checkAll s (cons T f (nil T))) s))))
+    (by
+      (with-rules (check-rules (folded Typing.checkRun))
+        (obtain tag present-tag () ((snd s)) (hypothesis failure)
+          (tree-cases f (l cs) lambek (bits-cases l 5 (reduce full tag))))))
+    (normal full check-rules (folded Typing.checkAll)))
+  (theorem check-all-stuck
+    (internal ()
+      (forall ((fs Ts))
+        (all State (lam ((s State)) (implies (yes rejected) (equal (Typing.checkAll s fs) s))))))
+    (by
+      (induction fs (f rest ih) (all-intro s (assume failure (reduce full check-rules)))
+        (holds ih (tail-run)
+          (all-intro s
+            (assume failure
+              (with-rules (trees (folded Typing.checkAll))
+                (all-elim tail-run s at-state
+                  (imp-elim at-state (hypothesis failure) tail
+                    (obtain one check-one-stuck () (s f) (hypothesis failure)
+                      (obtain cat check-all-append () ((cons T f (nil T)))
+                        (all-elim cat rest at-rest
+                          (all-elim at-rest s runs
+                            (reduce-hypothesis runs combined full ()
+                              (reduce full combined one tail))))))))))))))
+    (normal full check-rules (folded Typing.checkAll)))
+
+  ; Successful steps extend the definitions, type aliases or numeral names of the environment.
+  (abbreviation state-ok (lam ((env Env)) (pair env nothing)))
+  (abbreviation check-name (Typing.atomName n))
+  (abbreviation checked-from (lam ((head T)) (Typing.checkStep (pair E r) (form-of head))))
+  (abbreviation initial (Prelude.isSome r))
+  (abbreviation checked (lam ((s State)) (Prelude.isSome (snd s))))
+  ; Matching an optional type binds its first child. Splitting its fields makes the
+  ; bound value and Prelude.get reduce to the same tree, also when there are no fields.
+  (abbreviation check-def-value (Typing.synIn E (nil T) x))
+  (abbreviation checked-def-env
+    (Typing.withDefs E
+      ("(Seq.append Typing.Abbr)" (Typing.envDefs E)
+        ("(Seq.single Typing.Abbr)" (Typing.abbr check-name (Prelude.get check-def-value))))))
+  (abbreviation check-def-step (checked-from Datatype.aDef))
+  (theorem check-def
+    (internal ()
+      (forall ((E Env) (r T) (n T) (x T))
+        (assuming (unrejected (implies (yes initial) false))
+          (success (implies (yes (checked check-def-step)) false))
+          (and (yes (Prelude.isSome check-def-value))
+            (equal check-def-step (state-ok checked-def-env))))))
+    (by
+      (with-rules (check-rules)
+        (obtain initial-eq absent-label () ((lib lab initial)) (matches unrejected full)
+          (reduce-hypothesis initial-eq empty-initial full ()
+            (obtain body-cases list-cases (Bit) ((lib lab (Prelude.isSome check-def-value)))
+              (or-elim body-cases (empty-body nonempty-body)
+                (reduce-hypotheses full (empty-body)
+                  (imp-elim success (reduce full empty-initial empty-body) contra
+                    (absurd contra full)))
+                (exists-elim nonempty-body (bit tail-witness)
+                  (exists-elim tail-witness (bits body-present)
+                    (reduce-hypotheses full (body-present)
+                      (and-intro (reduce full body-present)
+                        (obtain cs list-cases (T) ((lib children check-def-value))
+                          (or-elim cs (empty-fields nonempty-fields)
+                            (reduce-hypotheses full (empty-fields)
+                              (reduce full empty-initial body-present empty-fields))
+                            (exists-elim nonempty-fields (value pair-fields)
+                              (exists-elim pair-fields (fields has-fields)
+                                (reduce-hypotheses full (has-fields)
+                                  (reduce full empty-initial body-present has-fields))))))))))))))))
+    (normal full check-rules (folded Typing.checkStep Reader.named)))
+  (abbreviation check-deftype-value (Typing.readTy E x))
+  (abbreviation checked-deftype-env
+    (Typing.withAl E
+      (cons T (Typing.abbr check-name (Prelude.get check-deftype-value)) (Typing.envAl E))))
+  (abbreviation check-deftype-step (checked-from h))
+  (theorem check-deftype
+    (internal ()
+      (forall ((E Env) (r T) (h T) (n T) (x T))
+        (assuming (earlier-def (implies (yes (Reader.named h Reader.kwDef)) false))
+          (keyword (yes (Reader.named h Reader.kwDeftype)))
+          (unrejected (implies (yes initial) false))
+          (success (implies (yes (checked check-deftype-step)) false))
+          (and (yes (Prelude.isSome check-deftype-value))
+            (equal check-deftype-step (state-ok checked-deftype-env))))))
+    (by
+      (with-rules (check-rules)
+        (obtain named-head named-atom () (h Reader.kwDeftype)
+          (imp-elim named-head (hypothesis keyword) head-is-atom
+            (obtain initial-eq absent-label () ((lib lab initial)) (matches unrejected full)
+              (reduce-hypothesis initial-eq empty-initial full ()
+                (obtain body-cases list-cases (Bit) ((lib lab (Prelude.isSome check-deftype-value)))
+                  (or-elim body-cases (empty-body nonempty-body)
+                    (reduce-hypotheses full (empty-body)
+                      (imp-elim success (reduce full empty-initial head-is-atom empty-body) contra
+                        (absurd contra full)))
+                    (exists-elim nonempty-body (bit tail-witness)
+                      (exists-elim tail-witness (bits body-present)
+                        (reduce-hypotheses full (body-present)
+                          (and-intro (reduce full body-present)
+                            (obtain cs list-cases (T) ((lib children check-deftype-value))
+                              (or-elim cs (empty-fields nonempty-fields)
+                                (reduce-hypotheses full (empty-fields)
+                                  (reduce full empty-initial head-is-atom body-present
+                                    empty-fields))
+                                (exists-elim nonempty-fields (value pair-fields)
+                                  (exists-elim pair-fields (fields has-fields)
+                                    (reduce-hypotheses full (has-fields)
+                                      (reduce full empty-initial head-is-atom body-present
+                                        has-fields))))))))))))))))))
+    (normal full check-rules (folded Typing.checkStep Reader.named)))
+  (abbreviation check-defnum-value (Reader.numeral (lib children check-name)))
+  (abbreviation checked-defnum-env
+    (Typing.withNums E
+      ("(Seq.append Typing.Name)" (Typing.envNums E) ("(Seq.single Typing.Name)" check-name))))
+  (abbreviation check-defnum-step (checked-from h))
+  (theorem check-defnum
+    (internal ()
+      (forall ((E Env) (r T) (h T) (n T) (x T))
+        (assuming (earlier-def (implies (yes (Reader.named h Reader.kwDef)) false))
+          (earlier-deftype (implies (yes (Reader.named h Reader.kwDeftype)) false))
+          (keyword (yes (Reader.named h Reader.kwDefnum)))
+          (unrejected (implies (yes initial) false))
+          (success (implies (yes (checked check-defnum-step)) false))
+          (and (equal (lib lab (Prelude.isSome check-defnum-value)) n0)
+            (equal check-defnum-step (state-ok checked-defnum-env))))))
+    (by
+      (with-rules (check-rules)
+        (obtain named-head named-atom () (h Reader.kwDefnum)
+          (imp-elim named-head (hypothesis keyword) head-is-atom
+            (obtain initial-eq absent-label () ((lib lab initial)) (matches unrejected full)
+              (reduce-hypothesis initial-eq empty-initial full ()
+                (obtain body-cases list-cases (Bit) ((lib lab (Prelude.isSome check-defnum-value)))
+                  (or-elim body-cases (empty-body nonempty-body)
+                    (reduce-hypotheses full (empty-body)
+                      (and-intro (reduce full empty-body)
+                        (reduce full empty-initial head-is-atom empty-body)))
+                    (exists-elim nonempty-body (bit tail-witness)
+                      (exists-elim tail-witness (bits body-present)
+                        (reduce-hypotheses full (body-present)
+                          (imp-elim success (reduce full empty-initial head-is-atom body-present)
+                            contra
+                            (absurd contra full)))))))))))))
+    (normal full check-rules (folded Typing.checkStep Reader.named))))
