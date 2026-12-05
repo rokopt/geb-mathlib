@@ -510,6 +510,9 @@ are in `datatype-program.proofs.geb`, which imports the tree lemmas.
 `datatype-clauses.proofs.geb` imports the case document and proves the
 soundness of the chain of a case analysis's clauses, of
 `DatatypeClauses.lean`.
+`datatype-case-sound.proofs.geb` imports the clauses document and proves
+the soundness at every list the keyword of case analyses heads, of
+`DatatypeCaseSound.lean`.
 Each further port goes in a document that imports
 the developments it uses. The section on the atom gives what the first port
 found of the proof runner's costs, a companion's default normal form and
@@ -6881,6 +6884,10 @@ from a rejected state preserves both the environment and the rejected name.
 `datatype-clauses.proofs.geb` imports the case document and proves the
 soundness of the chain of a case analysis's clauses, of
 `DatatypeClauses.lean`, given that of the clauses' bodies.
+`datatype-case-sound.proofs.geb` imports the clauses document and proves
+the soundness at every list the keyword of case analyses heads, of
+`DatatypeCaseSound.lean`, given that at the list's elements and at their
+children.
 The syntax of statements and proof scripts is a step of the sequence
 ({ref "authoring-sequence"}[The sequence and its
 acceptance]). It adds no rule to the metalogic: a script is a program for
@@ -9722,7 +9729,18 @@ integrated in sequence.
   writes of the clauses converges to a value related at the clauses'
   type, by induction on the clauses, given the soundness of their
   bodies; and a member of a datatype passes the test of one of the
-  constructors of the datatype's marker. Proof documents state
+  constructors of the datatype's marker.
+  `bootstrap/proofs/datatype-case-sound.proofs.geb` imports the clauses
+  document and proves the `datatype-case-sound` development of
+  `DatatypeCaseSound.lean`: where the expansion's parts of the clauses
+  are present, each clause has two elements and the metadata have the
+  shape the expansion writes; the soundness at expanded forms holds at
+  the typing's node of a case analysis, the scrutinee bound once around
+  the chain of the clauses, given that at the scrutinee and at each
+  body; and the soundness holds at every list the keyword of case
+  analyses heads, given that at the list's elements and at their
+  children, a list of fewer elements than a case analysis has being
+  read as an application of the keyword's atom. Proof documents state
   theorems over the datatype language
   ({ref "typed-statements"}[Statements over the datatype language]), and
   the case analysis of a member of a datatype, which a proof about the

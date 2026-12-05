@@ -216,6 +216,10 @@ and proves the checker's runs over program forms from `DatatypeProgram.lean`.
 `bootstrap/proofs/datatype-clauses.proofs.geb` imports the case document
 and proves the soundness of the chain of a case analysis's clauses, of
 `DatatypeClauses.lean`, given that of the clauses' bodies.
+`bootstrap/proofs/datatype-case-sound.proofs.geb` imports the clauses
+document and proves the soundness at every list the keyword of case
+analyses heads, of `DatatypeCaseSound.lean`, given that at the list's
+elements and at their children.
 The Bootstrap chapter's authoring table states what of the proof syntax,
 holes and editor acceptance remains.
 

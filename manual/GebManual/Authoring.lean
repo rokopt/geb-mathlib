@@ -1885,6 +1885,86 @@ other builds and checks, the replay beside the pre-push checklist with its
 searches of certificates, on an AArch64 host under WSL2 with sixteen logical
 processors exposed (Arm Cortex-A725), on which the times of the chain's
 script above were also taken.
+`bootstrap/proofs/datatype-case-sound.proofs.geb` imports the clauses
+document and proves the soundness at every list the keyword of case
+analyses heads, the development `datatype-case-sound` of
+`GebTests/Prototypes/FreeTopos/DatatypeCaseSound.lean`. The expansion reads
+a list of the keyword, a scrutinee and at least one clause as the typing's
+node of the datatype's atom, the scrutinee's expansion, the list of the
+clauses' metadata and the clauses' bodies (`expand-case`), where the
+scrutinee's expansion is present and the clauses' parts, the value of
+`Datatype.clauseParts`, are present. The document restates that
+function by its pieces (`clause-parts-value`), the optional metadata of a
+clause being a definition of the document (`clause-metadata`); the Lean
+development finds the function from a clause to its metadata in the
+normal form of the parts. `clause-parts-present` states what the parts'
+presence gives: the clauses' expansions are present, each clause has two
+elements, the metadata are shaped as the expansion writes them, a list
+whose second and third elements are lists, and the bodies are the expanded
+clauses' second elements. The metadata are collected over the clauses but
+an else clause, so that each clause has two elements where each but the
+last has and the last has (`drop-last-all`), which the document proves by
+the reversal of a list onto an accumulator (`reverse-all`,
+`reverse-first`), as the function that drops a list's last element
+unfolds. `clause-bodies-sound` gives the soundness at expanded forms at
+each body from the soundness at the clauses' children, a clause's
+expansion being decided by the cases of its label and of its elements
+(`clause-body-sound`). `expanded-case-sound` is the soundness at expanded
+forms at the typing's node, given that at the scrutinee and at each body.
+`case-typed` decides the tests of the typing of a case analysis
+(`type-case`): the datatype's form is read as a type that names the
+datatype, the scrutinee has that type, and the node's type is that of the
+clauses at the datatype's constructors. `case-erasure` writes the erasure
+as the binding of the scrutinee around the chain of the clauses
+(`erase-case`, with `erasure-of-clauses` and `erase-metas` of the clauses
+document), which the expansion of the numeral abbreviations and the reader
+preserve (`nums-scrutinee-binding`, `scrutinee-binding-resolved`). The
+scrutinee's term converges to a value related at the datatype, which is
+the quotation of a member (`related-member`, the converse of
+`datum-related`), and some constructor passes its test at the member
+(`member-constructors`). `clauses-converge` then discharges the hypotheses
+of `chain-sound`: the typing of the clauses decides that an else clause
+follows them or their labels cover the constructors' (`clauses-typing`,
+`covered-label-among`); the clauses' types are present at the value of
+their agreement (`agreement-all`); the erased bodies are sound at the
+typing's results at the bodies (`bodies-link`), by induction on the
+bodies, and as many (`lengths-agree`); the expansion of the numeral
+abbreviations fixes the characters of the metadata's atoms
+(`metadata-fixed`); and the names of the primitives the erasure writes are
+in no scope of the context's names and are no definition's
+(`children-name-unscoped` and the theorems after it). The variables and
+hypotheses of a statement are read against the names of every theorem of
+the development, those of the documents importing its document included,
+so a document declares no theorem under a name that a statement of a
+document it imports binds: `label-unscoped` and `equality-unscoped` are
+hypotheses of `label-test-resolved` of the clauses document, and the
+theorems of this document are named after the abbreviations of the
+primitives' names. `case-analysis-sound` is
+the soundness at the source form, the instance of `expanded-case-sound` at
+the statement's variables (`expanded-instance`). The expansion reads a
+list of the keyword and fewer elements as an application of the keyword's
+atom, which may name a variable. The Lean development cites there its
+theorem of applications at expanded forms. `apply-sound` of
+`datatype-apply.proofs.geb` is stated at source forms, with the equation
+of the expansion as a hypothesis under the tests that no keyword of the
+expansion names the head, which the keyword's atom fails; the document
+therefore proves the soundness at an application with the equation of the
+expansion at the list itself as the hypothesis (`as-application-sound`),
+by the steps of the script of `apply-sound`, the equations of the typing,
+the erasure and the reader cited as theorems (`type-app`, `erase-app`,
+`resolve-app`), and from it the soundness at an atom's application
+(`atom-as-application-sound`), as `atom-application-sound` of
+`datatype-assembly.proofs.geb` follows from `application-sound`. Neither
+theorem names the keyword of case analyses.
+`case-source-sound` is the soundness at every list the keyword heads,
+given that at the list's elements and at their children; at a list of
+fewer elements than a case analysis has it proves the equation of the
+expansion by reduction and cites `atom-as-application-sound`, and
+`case-headed-sound` states it in the form in which `every-tree-sound` of
+`datatype-sound.proofs.geb` takes it as a hypothesis. With the imported
+theorems cached, proving the document took 152 minutes and wrote a
+51.9-megabyte certificate, whose replay took 93 minutes; both ran beside
+proofs of other documents on the same host.
 
 # The cache of a development
 %%%
