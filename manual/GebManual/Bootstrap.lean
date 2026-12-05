@@ -507,6 +507,9 @@ imports the case document and proves what the forms written by the
 recognizer generator denote (`denDev` in `DatatypeRecognizer.lean`).
 The checker's runs over program forms (`programDev` in `DatatypeProgram.lean`)
 are in `datatype-program.proofs.geb`, which imports the tree lemmas.
+`datatype-clauses.proofs.geb` imports the case document and proves the
+soundness of the chain of a case analysis's clauses, of
+`DatatypeClauses.lean`.
 Each further port goes in a document that imports
 the developments it uses. The section on the atom gives what the first port
 found of the proof runner's costs, a companion's default normal form and
@@ -6875,6 +6878,9 @@ applications, binding and conditional the recognizer generator writes.
 the two runs, checking the markers selected by `Datatype.markersFirst`
 appends them to the environment's markers in source order, and a run
 from a rejected state preserves both the environment and the rejected name.
+`datatype-clauses.proofs.geb` imports the case document and proves the
+soundness of the chain of a case analysis's clauses, of
+`DatatypeClauses.lean`, given that of the clauses' bodies.
 The syntax of statements and proof scripts is a step of the sequence
 ({ref "authoring-sequence"}[The sequence and its
 acceptance]). It adds no rule to the metalogic: a script is a program for
@@ -9706,7 +9712,17 @@ integrated in sequence.
   `bootstrap/proofs/datatype-program.proofs.geb` proves the
   `datatype-program` development of `DatatypeProgram.lean` for the runs
   of `Typing.checkAll` over concatenated forms, markers and forms following
-  a rejection. Proof documents state
+  a rejection.
+  `bootstrap/proofs/datatype-clauses.proofs.geb` imports the case
+  document and proves the `datatype-clauses` development of
+  `DatatypeClauses.lean`: the erasure of a clause converges to a value
+  related at the clause's type where the scrutinee passes the test of
+  the clause's constructor; the erasure keeps the parts of a clause's
+  metadata that the typing reads; the chain of conditionals the erasure
+  writes of the clauses converges to a value related at the clauses'
+  type, by induction on the clauses, given the soundness of their
+  bodies; and a member of a datatype passes the test of one of the
+  constructors of the datatype's marker. Proof documents state
   theorems over the datatype language
   ({ref "typed-statements"}[Statements over the datatype language]), and
   the case analysis of a member of a datatype, which a proof about the

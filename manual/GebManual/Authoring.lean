@@ -1788,6 +1788,103 @@ prove the checker's runs over program forms. Its `marker-partition`
 names the fold in `Datatype.markersFirst`. The induction in `markers-run`
 uses the tail's hypothesis at the existing markers when the head is an
 ordinary form and at those markers with the head appended when it is a marker.
+`bootstrap/proofs/datatype-clauses.proofs.geb` imports the case document and
+proves the soundness of the chain of a case analysis's clauses, the
+development `datatype-clauses` of
+`GebTests/Prototypes/FreeTopos/DatatypeClauses.lean`. The erasure holds the
+scrutinee under a name of the implementation's and writes a clause as the
+binding of the scrutinee's children remaining around the walk of the
+clause's fields. `clause-sound` is the soundness at a clause whose
+constructor's test the scrutinee passes, from `fields-walk-sound` at the
+constructor's field types and the scrutinee's children, and `clause-at` that
+at the clause whose label is the scrutinee's, where some constructor passes
+its test: the typing selects the clause's constructor by the numeral of the
+clause's label, and `selected-constructor` gives the test of the one
+selected. The erasure of a case analysis erases the clauses' metadata before
+it writes the chain, and the typing reads the metadata as written:
+`erase-metadata` states that the erasure keeps the label's atom and the two
+lists of variables of a clause's metadata, where the label's characters are
+a numeral and the typing admits each variable as a binder, which
+`walk-binders` proves of a clause whose walk gives a type.
+`typed-clause-metadata` composes the two at a clause the typing gives a
+type: it decides the numeral of the clause's label and the selection of one
+constructor, a failure refuting the type's presence, and concludes the
+numeral's presence and what `erase-metadata` does. The chain and the
+typing's list of the clauses' types are folds over the metadata whose values
+are functions of the bodies remaining. The document declares each as a
+definition (`clauses-erasure`, `clauses-types`) with its equations at the
+empty list and at a construction, and proves each equal to the compiler's
+function (`erasure-of-clauses`, `clauses-typing`). `chain-sound` is the
+soundness of the chain by induction on the metadata, the bodies and the
+typings' results universally quantified, given the soundness of each body at
+its typing (the definition `bodies-sound`, a predicate of the list of
+results), that the clauses' types are one type, and that the scrutinee's
+label is a clause's or an else clause follows the clauses. At no metadata
+the chain is the else clause's body. At a clause before others with one body
+remaining, the clause is untested: a clause after it would be typed at no
+body's typing, which gives no type (`clause-untyped`), so the clause is the
+last, its label is the scrutinee's by the covering, and `clause-at` applies
+at the parts of its metadata that the erasure keeps
+(`typed-clause-metadata`). With more bodies the clause is tested: its label
+is an atom of a numeral, the numeral being present, the expansion of the
+numeral abbreviations fixes the test (`nums-label-test`), the reader
+resolves the test and the conditional (`label-test-resolved`,
+`conditional-resolved`), the kernel types the two branches
+(`typed-conditional-then`, `typed-conditional-else`), and the conditional
+converges (`conditional-converges`) at the test's value
+(`label-test-converges`), which is decided: `clause-at` where the labels are
+equal, and the induction hypothesis at the bodies and the typings' results
+remaining otherwise. The typing and the erasure compare the lengths of the
+lists of bodies and of typings' results; the comparisons are decided by
+lemmas on the comparison at successors (`lt-succ-succ` and the theorems
+after it), whose normal forms keep the comparison folded so that their left
+sides are those the script's reductions present. The equations of the two
+folds keep it folded as well, the sides of a companion being in the normal
+form its theorem states: with the comparison unfolded in the chain's
+equation at a construction, the test that a clause is before the last body
+was not decided at bodies of unknown number, and the hypothesis that the
+reader resolves the chain did not reduce to the conditional's. The
+hypotheses that neither list is longer than the other are the negations of
+the tests' truths: the equation of a test's label with the empty bitstring
+reduces, under the equations of a case that decides the test true, to an
+equation of two numerals, which `absurd` does not reduce to falsity. The
+script of the chain keeps folded the typing of a clause (`Typing.clauseTy`)
+and the erasure's binding of a clause's variables (`Datatype.bindVars`),
+with the builders of the conditional and of its test:
+`typed-clause-metadata` gives what the typing decides of a clause, and
+`erased-bindings` equates the bindings at the erased metadata with those at
+the metadata, where the erasure keeps the lists of variables. A step that
+matches a hypothesis names the equations of its case under which the
+hypothesis and the goal agree, in place of every equation of the case, and
+the hypothesis that the kernel types the chain's resolution is reduced once,
+before the two steps that match it at the conditional's branches. With the
+typing and the bindings unfolded and every step naming the equations of its
+case, the script, checked apart from the document beside other checks, ended
+in 1564 seconds; as written it ends in 139. Of the rules `(folded NAME…)` in
+one list the first alone names the definitions kept folded, so a rule set
+composed of abbreviations holds one such rule: with one in the abbreviation
+of the lengths' rules, before the rule set's own, the definitions that the
+latter names were unfolded, and the scripts of the chain did not end in five
+minutes. After the chain the document proves `member-constructors`, that a
+member of a datatype passes the test of one of the constructors of the
+datatype's marker. `fold-children` states, of the kernel's fold of trees at
+any step, that the fold's values at a node's children are the right fold
+collecting the fold's value at each child, by which `memberships-node`
+equates the memberships at a node with the markers' values under the test of
+a marker's constructors, and `at-index-map` gives the element of those
+values at the datatype's index. The Lean development reads that function and
+the children's values off the normal form of the memberships; the document
+states them. `erase-metas` states that the elements of the erasure of the
+list of the clauses' metadata are the metadata's erasures; the Lean
+development's lemma that no keyword names the erasure of a list follows from
+the label of that erasure (`erase-list-label` of
+`datatype-assembly.proofs.geb`), which the script cites. With the imported
+theorems cached, proving the document took 110 minutes and wrote a
+48.2-megabyte certificate, whose replay took 90 minutes; both ran beside
+other builds and checks, the replay beside the pre-push checklist with its
+searches of certificates, on an AArch64 host under WSL2 with sixteen logical
+processors exposed (Arm Cortex-A725), on which the times of the chain's
+script above were also taken.
 
 # The cache of a development
 %%%
