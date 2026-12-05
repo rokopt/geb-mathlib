@@ -31,6 +31,7 @@ def benchmarks : List (String × IO Unit) :=
     ("FreeTopos.ByMachine", GebBench.Prototypes.FreeTopos.ByMachine.run),
     ("FreeTopos.MachineMirror", GebBench.Prototypes.FreeTopos.MachineMirror.run),
     ("FreeTopos.Profile", GebBench.Prototypes.FreeTopos.Profile.run),
+    ("FreeTopos.StepCost", GebBench.Prototypes.FreeTopos.StepCost.run),
     ("InteractionNet.GraphRuntime", GebBench.Prototypes.InteractionNet.GraphRuntime.run),
     ("Kernel.Blake3Mirror", GebBench.Prototypes.Kernel.Blake3Mirror.run)]
 
