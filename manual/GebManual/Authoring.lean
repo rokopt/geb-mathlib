@@ -1788,6 +1788,13 @@ prove the checker's runs over program forms. Its `marker-partition`
 names the fold in `Datatype.markersFirst`. The induction in `markers-run`
 uses the tail's hypothesis at the existing markers when the head is an
 ordinary form and at those markers with the head appended when it is a marker.
+`bootstrap/proofs/datatype-program-read.proofs.geb` imports the program document and
+`normalization-base.proofs.geb`. Its `named-atom` theorem uses the soundness of equality
+to recover the head atom from a successful keyword test. The reader and typing proofs
+can then reduce the clauses for that keyword.
+The reader proofs use `accepted-reader-step` to recover the checks on the name and body
+and the entries written by each form. In the typing proofs, splitting the fields of a
+present type identifies the field bound by the match with the value of `Prelude.get`.
 `bootstrap/proofs/datatype-clauses.proofs.geb` imports the case document and
 proves the soundness of the chain of a case analysis's clauses, the
 development `datatype-clauses` of

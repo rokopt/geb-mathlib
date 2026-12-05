@@ -213,6 +213,9 @@ proves the rules of `DatatypeRecognizer.lean` for the denotations of
 the forms the recognizer generator writes.
 `bootstrap/proofs/datatype-program.proofs.geb` imports the tree lemmas
 and proves the checker's runs over program forms from `DatatypeProgram.lean`.
+Its successor `bootstrap/proofs/datatype-program-read.proofs.geb` uses the
+equality lemmas of `normalization-base.proofs.geb` to prove `programReadDev`
+and `programCheckDev` of `DatatypeProgramRuns.lean`.
 `bootstrap/proofs/datatype-clauses.proofs.geb` imports the case document
 and proves the soundness of the chain of a case analysis's clauses, of
 `DatatypeClauses.lean`, given that of the clauses' bodies.

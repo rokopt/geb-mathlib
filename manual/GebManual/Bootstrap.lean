@@ -507,6 +507,9 @@ imports the case document and proves what the forms written by the
 recognizer generator denote (`denDev` in `DatatypeRecognizer.lean`).
 The checker's runs over program forms (`programDev` in `DatatypeProgram.lean`)
 are in `datatype-program.proofs.geb`, which imports the tree lemmas.
+`datatype-program-read.proofs.geb` continues it with the reader and typing steps
+at definitions and at type and numeral abbreviations (`programReadDev` and
+`programCheckDev` in `DatatypeProgramRuns.lean`).
 `datatype-clauses.proofs.geb` imports the case document and proves the
 soundness of the chain of a case analysis's clauses, of
 `DatatypeClauses.lean`.
@@ -6881,6 +6884,9 @@ applications, binding and conditional the recognizer generator writes.
 the two runs, checking the markers selected by `Datatype.markersFirst`
 appends them to the environment's markers in source order, and a run
 from a rejected state preserves both the environment and the rejected name.
+The reader's run in `datatype-program-read.proofs.geb` preserves failure. An accepted
+definition appends the fresh name and resolved term, and an accepted abbreviation
+extends the corresponding list of type or numeral abbreviations.
 `datatype-clauses.proofs.geb` imports the case document and proves the
 soundness of the chain of a case analysis's clauses, of
 `DatatypeClauses.lean`, given that of the clauses' bodies.
@@ -9720,6 +9726,10 @@ integrated in sequence.
   `datatype-program` development of `DatatypeProgram.lean` for the runs
   of `Typing.checkAll` over concatenated forms, markers and forms following
   a rejection.
+  `bootstrap/proofs/datatype-program-read.proofs.geb` uses those runs and the
+  equality lemmas of `normalization-base.proofs.geb` to prove the reader's and
+  typing's steps at `def`, `deftype` and `defnum` and the preservation of failure
+  through their runs.
   `bootstrap/proofs/datatype-clauses.proofs.geb` imports the case
   document and proves the `datatype-clauses` development of
   `DatatypeClauses.lean`: the erasure of a clause converges to a value

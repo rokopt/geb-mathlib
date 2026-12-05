@@ -4119,6 +4119,11 @@ import-direction rules above are enforced by
   runs of `Typing.checkAll` from `DatatypeProgram.lean`. Runs compose over
   concatenation, a run over the program's markers appends them in order,
   and a run from a rejection preserves the environment and the rejected name.
+  `datatype-program-read.proofs.geb` imports that document and
+  `normalization-base.proofs.geb` for the `datatype-program-read` development
+  of `DatatypeProgramRuns.lean`.
+  The reader and typing steps give the changes to their states at a definition,
+  a type abbreviation and a numeral abbreviation. Both runs preserve failure.
   `datatype-clauses.proofs.geb` imports the case document and proves the
   development of `DatatypeClauses.lean`: the erasure of a clause
   converges to a value related at the clause's type where the scrutinee
