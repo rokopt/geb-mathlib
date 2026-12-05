@@ -706,11 +706,13 @@ the sections below detail:
     certificates]).
   * In progress. Stronger checkers admitted beside it by relative
     soundness, each by a translation of its certificates into the
-    metalogic's derivations ({ref "metalogic-and-checker"}[The
-    metalogic and its checker]). Two are required by the bootstrap: the
-    checker with a step of conversion to a normal form under named
-    rules, the evaluation of primitives at literals among its rules, and
-    the checker of holes, admitted beside it
+    metalogic's derivations, proved in Lean during the bootstrap
+    ({ref "metalogic-and-checker"}[The metalogic and its checker]). Two
+    are required by the bootstrap: the checker with a step of conversion
+    to a normal form under named rules, the evaluation of primitives at
+    literals among its rules, whose acceptance remains the recorded
+    measurement of the provers' bound, and the checker of holes in
+    proofs, admitted beside it
     ({ref "the-next-phase"}[The next phase]). The first is written in
     Lean beside the Lean checker (`Geb.FreeTopos.Internal.convCheck`),
     its rules decided by the measurement of the next phase: each step of
@@ -788,7 +790,9 @@ Extension:
   ({ref "rfc9804-syntaxes"}[The syntaxes of RFC 9804]); a printer for the
   kernel's terms with the retraction law
   ({ref "kernel-in-lean"}[The kernel runs in Lean]).
-* In progress. {ref "authoring-compatibility"}[Authoring across bootstrap
+* Complete, its acceptance met, the parts it leaves stated with their
+  states in the plan's table of the states of its sections.
+  {ref "authoring-compatibility"}[Authoring across bootstrap
   revisions]: preservation of source documents, bindings and dependency
   references through format changes. Checked filling of one contextual
   term hole in Lean, source documents keeping comments as decorations with
@@ -1193,13 +1197,21 @@ The following are fixed; the plan builds on them.
 * Stronger checkers. The bootstrap requires two: first the checker with
   a step of conversion to a normal form under named rules, the evaluation
   of primitives at literals a family of its rules, and second the checker
-  of holes, admitted beside the first. The checker of shared certificates
+  of holes in proofs, admitted beside the first. During the bootstrap
+  each is admitted by a proof in Lean that its soundness rests on that of
+  the checker it is admitted beside, and by the proof in Lean that its
+  transcription into Geb agrees with it; the proof in the metalogic
+  follows the bootstrap ({ref "metalogic-and-checker"}[The metalogic and
+  its checker]). The checker of shared certificates
   becomes a requirement only if measurement of checking or storing cached
   certificates calls for it, and is otherwise an early item after the
   bootstrap ({ref "the-next-phase"}[The next phase]). The checker of holes
-  in programs is written now, in Lean, in the suspending form with
-  explicit work items and a budget, to be transcribed into Geb and proved
-  to agree ({ref "typed-holes"}[Typed holes]).
+  in programs is not a stronger checker: it checks no certificate, leaves
+  the kernel's type checker unchanged, and is a tool of the Lean host,
+  written in the suspending form with explicit work items and a budget.
+  Its transcription into Geb, proved in Lean to agree, follows the
+  bootstrap with the Geb-native refinement search, which shares its
+  implementation ({ref "typed-holes"}[Typed holes]).
 * Libraries. The prover's public contract is any checked certificate of
   the statement, behind an abstraction clients may check or cite but not
   inspect; exact agreement with the Lean prover is a milestone of the
@@ -1704,7 +1716,10 @@ checkers' results are functions of the context and the hypotheses, so
 the proposition is stated of functions, and its induction hypothesis
 covers the contexts and hypotheses of the premises, as the type
 checker's preservation of types by substitution is proved (the section
-on Gödel's T). That a checker is sound, every certificate
+on Gödel's T). During the bootstrap the proposition is proved in Lean of
+the checkers written in Lean, and carried to their transcriptions into
+Geb by the proofs of their agreement; its proof in the metalogic follows
+the bootstrap (below). That a checker is sound, every certificate
 it accepts valid, is a statement about the denotation of kernel terms,
 which no kernel term computes (below); it is stated in the metalogic,
 whose topos has System T's evaluator, and no checker proves itself
@@ -2260,16 +2275,14 @@ section below opens with a table of the states of its parts.
     deferred until durable identifiers are published
 *
   * {ref "authoring-compatibility"}[Authoring across bootstrap revisions]
-  * In progress
-  * Complete for readable and strict documents, module imports and exports,
-    kernel diagnostics and holes, proof goals and replay, and the editor
-    services described in {ref "editing"}[Editing], and for the located
-    diagnostics and the holes of the datatype language, and for
-    polymorphic definitions. The datatype language's completion clears
-    the way for explicit assembly. The
-    downstream client supplies the consumer for filesystem requests and
-    value migration ({ref "downstream-authoring"}[A Geb library and its
-    downstream application]).
+  * Complete
+  * Named telescopes and propositions as module parameters: waiting on
+    their first consumers; the further requirements: in progress, each
+    with its contract stated and no remainder information a source
+    supplies; fillings of holes searched against specifications: ready;
+    richer navigation and expression-level prose in the literate pages:
+    ready; a general Language Server Protocol interface and tree-sitter
+    support: waiting on clients that need them
 *
   * {ref "goedel-t"}[Gödel's T]
   * Complete
@@ -2282,7 +2295,12 @@ section below opens with a table of the states of its parts.
     the checker and the translation written in Geb and the proofs of
     their agreement: complete; the prover, its tactics and the
     combinator prover written in Geb and the proofs of their agreement:
-    complete; stronger checkers: in progress; the base checker's
+    complete; stronger checkers: in progress, the checker of holes in
+    proofs complete, and the checker with a step of conversion in
+    progress, its acceptance remaining the recorded measurement of the
+    provers' bound
+    ({ref "conversion-continuation"}[Completing the checker with a step
+    of conversion]); the base checker's
     evaluation in the checker written in Geb and the prover's reduction
     as compiled in the prover written in Geb: complete
 :::
@@ -4383,7 +4401,10 @@ tag := "authoring-compatibility"
   * Complete
 *
   * Hygienic elaboration, explicit assembly and patterns
-  * Hygienic elaboration and patterns: complete. Explicit assembly: ready
+  * Complete: hygienic elaboration, patterns, and explicit assembly, by
+    the manifests and the linker
+    ({ref "files-editions"}[Files, editions and the host boundary],
+    {ref "content-identity"}[Content identity])
 *
   * Polymorphic definitions
     ({ref "polymorphic-definitions"}[Polymorphic definitions])
@@ -4417,7 +4438,7 @@ tag := "authoring-compatibility"
     development, and no remainder is information a source supplies
 *
   * Acceptance
-  * The documented examples compile, convert and replay. The downstream client
+  * Met. The documented examples compile, convert and replay. The downstream client
     imports the library manifest, requests files and migrates a saved setting.
     The editor tests check that an ill-typed edit to the imported library is reported
     ({ref "downstream-authoring"}[A Geb library and its downstream application]).
@@ -6046,10 +6067,13 @@ so a program with holes is accepted only when its lambda-lifting checks at
 some types of its holes. That every such program is accepted, the
 completeness of the unification, is tested and not proved. The command
 `geb-kernel holes` displays each hole's context and expected type, and
-reports a program without holes as complete. Fillings with holes of their
-own, the steps the refinement search takes, and the transcription into
-Geb, proved in Lean to agree by the method of the metalogic's checker,
-follow.
+reports a program without holes as complete. The checker is a tool of the
+Lean host, as the report of the datatype language's holes is, and nothing
+the bootstrap trusts reads its result. Fillings with holes of their own
+and the steps the refinement search takes follow the bootstrap with the
+Geb-native refinement search ({ref "search-synthesis"}[Search and
+synthesis]), and with them the transcription of the checker into Geb,
+proved in Lean to agree by the method of the metalogic's checker.
 
 ### Search and synthesis
 %%%
@@ -7377,7 +7401,13 @@ about which the soundness development states its theorem.
 *
   * Hygienic elaboration, explicit assembly and patterns
   * Shadowing a primitive cannot alter generated operations; emitted names
-    capture no definition; imports resolve deterministically; failures name
+    capture no definition; a program is assembled explicitly, from the
+    sources its manifest names in the manifest's order, a linear extension
+    of the order in which they depend on one another, with no scan of
+    directories, and each name resolves, through the imports, to one
+    definition of those sources, a name that resolves to none or to more
+    than one being rejected
+    ({ref "files-editions"}[Files, editions and the host boundary]); failures name
     a source occurrence and preserve existing outputs; a pattern writes the
     `&` its declaration writes, and a field written `_` is not bound;
     named fields retain their bindings even when unused
@@ -7428,11 +7458,11 @@ tag := "logic"
   * Complete
 *
   * Proofs about kernel programs, in the metalogic
-  * In progress: the prelude's lists and labels, a structural recursion,
+  * Complete: the prelude's lists and labels, a structural recursion,
     the preservation of types by weakening and by substitution, the
     identity of the datatype language's expansion and the reader's
     inverse to the printer complete, and the admission of stronger
-    checkers ready
+    checkers in the metalogic following the bootstrap
 *
   * Metalogic: the rule set and its soundness
   * Complete: the rule set, its checker and their soundness in every
@@ -7712,14 +7742,14 @@ Gödel's T states the following, and the metalogic proves it.
     kernel forms, complete;
   * the reader's inverse to the printer, complete: the reader and the
     printer written in Geb proved to agree with Lean's, which carries
-    the Lean retraction across;
-  * the admission of a stronger checker by the proof that a Geb
-    program translates its certificates into the metalogic's
-    derivations with the same conclusions, ready: it is admitted beside
-    the metalogic's checker written in Geb, whose agreement with the
-    Lean checker is proved.
+    the Lean retraction across.
 * After the bootstrap: equational theorems about programs, in the
-  metalogic.
+  metalogic, and the admission of a stronger checker by the proof, in
+  the metalogic, that a Geb program translates its certificates into the
+  metalogic's derivations with the same conclusions, beside the
+  metalogic's checker written in Geb, whose agreement with the Lean
+  checker is proved. During the bootstrap that proposition is proved in
+  Lean ({ref "metalogic-and-checker"}[The metalogic and its checker]).
 
 The preservation of types by weakening is proved in the metalogic
 (`GebTests/Prototypes/FreeTopos/Weakening.lean`): for every environment
@@ -9889,7 +9919,25 @@ agreement.
 The provers and the tactics, in Lean and in Geb, name by its steps the
 reductions whose derivations have more nodes than a bound, and the
 stored certificates are its certificates, their reductions within the
-bound. This
+bound.
+Acceptance: the checker in Lean is proved sound relative to the base
+checker ({name}`Geb.FreeTopos.Internal.convCheck_sound`); the checker
+written in Geb and its check of a development are proved in Lean to agree
+with it; the provers and the tactics written in Geb are proved to
+construct exactly the Lean ones' certificates; and the provers' bound
+({name}`Geb.FreeTopos.Internal.stepBound`) is fixed by a measurement
+recorded in {ref "measurements"}[The measurements], the stored
+certificates being those the provers construct at that bound. The value
+of the bound is not a condition: a bound above the nodes of every stored
+derivation, at which the stored certificates hold no step, meets it as a
+lower bound does. The bound decides, reduction by reduction, the trade
+the Poincaré principle names {citep BarendregtBarendsen2002}[]: a step
+replaces a derivation by a computation the checker performs, which
+shortens the certificate and lengthens its check where the reduction
+rewrites little of the term it traverses. The questions of
+{ref "conversion-open"}[The questions that remain open] bear on the
+bound's value and on the time of the checks, and are not conditions of
+the acceptance. This
 section states what is written, the steps in their order with what
 remains of them, and the constraints each of them carries.
 
@@ -10393,7 +10441,9 @@ tag := "conversion-open"
   the rules its reduction applies, so that the check tries no other at a
   node, takes the time of the derivation's check is not measured, nor is
   a bound relative to the size of the term reduced, which would keep the
-  derivations of the reductions that rewrite little of it.
+  derivations of the reductions that rewrite little of it. Either changes
+  the provers and their bound, and neither the checker nor its soundness,
+  so the acceptance of this section does not wait on them.
 * The reach of the step of the machine. The step `machine` reduces by
   the environment machine; on the product of numerals of six decimal
   digits, in one run of the bench, the base checker takes 27.1 seconds,
