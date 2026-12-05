@@ -4128,6 +4128,16 @@ import-direction rules above are enforced by
   to a value related at the clauses' type, by induction on the clauses,
   given the soundness of the clauses' bodies; and a member of a datatype
   passes the test of one of the constructors of the datatype's marker.
+  `datatype-case-sound.proofs.geb` imports the clauses document and proves
+  the development of `DatatypeCaseSound.lean`: where the expansion's parts
+  of a case analysis's clauses are present, each clause has two elements
+  and the metadata have the shape the expansion writes; the soundness at
+  expanded forms holds at the typing's node of a case analysis, the
+  scrutinee bound once around the chain of the clauses, given that at the
+  scrutinee and at each body; and the soundness holds at every list the
+  keyword of case analyses heads, given that at the list's elements and
+  at their children, a list of fewer elements than a case analysis has
+  being read as an application of the keyword's atom.
   `scripts/proofs.sh` proves and replays them all, and
   `slow-checks.yml` runs it. Statements over the datatype language's
   datatypes remain to be exposed.
