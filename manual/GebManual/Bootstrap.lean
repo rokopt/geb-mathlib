@@ -524,6 +524,8 @@ are in `datatype-program.proofs.geb`, which imports the tree lemmas.
 `datatype-program-read.proofs.geb` continues it with the reader and typing steps
 at definitions and at type and numeral abbreviations (`programReadDev` and
 `programCheckDev` in `DatatypeProgramRuns.lean`).
+`datatype-program-expand.proofs.geb` continues it with the expansion's steps
+(`programExpandDev`).
 `datatype-clauses.proofs.geb` imports the case document and proves the
 soundness of the chain of a case analysis's clauses, of
 `DatatypeClauses.lean`.
@@ -6965,6 +6967,9 @@ from a rejected state preserves both the environment and the rejected name.
 The reader's run in `datatype-program-read.proofs.geb` preserves failure. An accepted
 definition appends the fresh name and resolved term, and an accepted abbreviation
 extends the corresponding list of type or numeral abbreviations.
+The expansion's step in `datatype-program-expand.proofs.geb` writes a definition's
+or a function's expanded body and adds a type abbreviation to the declarations, and
+its run preserves failure.
 `datatype-clauses.proofs.geb` imports the case document and proves the
 soundness of the chain of a case analysis's clauses, of
 `DatatypeClauses.lean`, given that of the clauses' bodies.
@@ -9849,6 +9854,9 @@ integrated in sequence.
   equality lemmas of `normalization-base.proofs.geb` to prove the reader's and
   typing's steps at `def`, `deftype` and `defnum` and the preservation of failure
   through their runs.
+  `bootstrap/proofs/datatype-program-expand.proofs.geb` proves the expansion's
+  steps at `def`, `deftype`, `defnum` and `defn` and the preservation of
+  failure through its run.
   `bootstrap/proofs/datatype-clauses.proofs.geb` imports the case
   document and proves the `datatype-clauses` development of
   `DatatypeClauses.lean`: the erasure of a clause converges to a value

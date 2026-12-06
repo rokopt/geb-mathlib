@@ -4167,6 +4167,12 @@ import-direction rules above are enforced by
   of `DatatypeProgramRuns.lean`.
   The reader and typing steps give the changes to their states at a definition,
   a type abbreviation and a numeral abbreviation. Both runs preserve failure.
+  `datatype-program-expand.proofs.geb` imports the read document for the
+  `datatype-program-expand` development. The expansion's step at a definition
+  or a function expands the body under the declarations and writes the
+  definition; at a type abbreviation it adds the alias to the declarations, and
+  at a numeral abbreviation it writes the form unchanged; its run preserves
+  failure.
   `datatype-clauses.proofs.geb` imports the case document and proves the
   development of `DatatypeClauses.lean`: the erasure of a clause
   converges to a value related at the clause's type where the scrutinee
