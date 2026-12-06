@@ -505,6 +505,8 @@ and proves the soundness of the walk of a clause's fields in a case
 analysis, of `DatatypeCase.lean`. The `datatype-den.proofs.geb` document
 imports the case document and proves what the forms written by the
 recognizer generator denote (`denDev` in `DatatypeRecognizer.lean`).
+`datatype-walk.proofs.geb` continues it with the walk of a constructor's
+fields and the test of the rest of its children (`walkDev`).
 The checker's runs over program forms (`programDev` in `DatatypeProgram.lean`)
 are in `datatype-program.proofs.geb`, which imports the tree lemmas.
 `datatype-program-read.proofs.geb` continues it with the reader and typing steps
@@ -6920,6 +6922,10 @@ of a clause's fields in a case analysis, of `DatatypeCase.lean`, given
 that of the clause's body. From this document, `datatype-den.proofs.geb`
 derives the denotations of the numerals, variables, lists, primitive
 applications, binding and conditional the recognizer generator writes.
+`datatype-walk.proofs.geb` proves that the writer's test of a constructor's
+fields denotes a bit true exactly where the typing's walk of the fields
+accepts them, and that the right fold of the test of the remaining children
+denotes a bit true exactly where the walk's end holds.
 `datatype-program.proofs.geb` proves that checking a concatenation composes
 the two runs, checking the markers selected by `Datatype.markersFirst`
 appends them to the environment's markers in source order, and a run
@@ -9786,6 +9792,9 @@ integrated in sequence.
   proves the `datatype-den` development of `DatatypeRecognizer.lean`.
   Each rule gives the value of a writer form from the values of its
   operands and the reader's hypotheses about its names.
+  `bootstrap/proofs/datatype-walk.proofs.geb` proves the `datatype-walk`
+  development, the walk of a constructor's field tests and the right fold
+  of the test of the rest of its children.
   `bootstrap/proofs/datatype-program.proofs.geb` proves the
   `datatype-program` development of `DatatypeProgram.lean` for the runs
   of `Typing.checkAll` over concatenated forms, markers and forms following
