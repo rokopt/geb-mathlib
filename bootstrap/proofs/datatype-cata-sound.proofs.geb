@@ -1,0 +1,928 @@
+; The soundness of the datatype language's stage-1 compiler at a structural recursion: the
+; development datatype-cata-sound of GebTests/Prototypes/FreeTopos/DatatypeCataSound.lean. The
+; kernel's fold of trees whose step sees the node, at a step whose value at a node is a suspended
+; result related at the node where the results at its children are related to them, converges at
+; every tree to such a result; and the erasure of a structural recursion, where the reader resolves
+; it, resolves to the kernel's term of its parts' resolutions.
+
+(proofs 8 (program datatype-soundness) (import datatype-cata-chain.proofs.geb)
+  ; The type of lists of trees, the contexts of the relation, the typing environments; and the rules
+  ; of the induction over lists of the fold of the datatype language's soundness at a fold
+  ; (datatype-folds.proofs.geb).
+  (abbreviation Ts (List T))
+  (abbreviation Ctx (Prod Ts Ts))
+  (abbreviation EvE (Arrow Ts T))
+  (abbreviation Ord (Sum Unit Bit))
+  (abbreviation vocabulary apply-closure nth-cons-succ add-one-folded cmp-succ-folded
+    lt-zero-succ-folded
+    (rebuild-tail-folded T)
+    (iter-succ-folded Ts)
+    eval-first
+    check-first
+    (para-first T)
+    (para-first EvE)
+    check-fold-node
+    eval-fold-node
+    equal-fold
+    equal-node
+    succ-not-0
+    succ-not-1
+    succ-not-2
+    succ-not-3
+    type-in-fold
+    next-fst
+    next-snd
+    level-succ
+    lambek
+    unfold-rebuild
+    map-id
+    check-node-var
+    check-node-lam
+    check-node-app
+    check-node-unit
+    check-node-pair
+    check-node-fst
+    check-node-snd
+    check-node-quote
+    check-node-cond
+    check-node-fold
+    check-node-iter
+    check-node-nil
+    check-node-cons
+    check-node-foldr
+    check-node-prim
+    check-node-ref
+    check-node-lcase
+    check-node-para
+    eval-step-var
+    eval-step-lam
+    eval-step-app
+    eval-step-unit
+    eval-step-pair
+    eval-step-fst
+    eval-step-snd
+    eval-step-quote
+    eval-step-cond
+    eval-step-fold
+    eval-step-iter
+    eval-step-nil
+    eval-step-cons
+    eval-step-foldr
+    eval-step-prim
+    eval-step-ref
+    eval-step-lcase
+    eval-step-para
+    typed-related-tree
+    related-unit
+    related-prod
+    typed-related-arrow
+    typed-related-list
+    rebuild-succ-normal
+    rebuild-add-normal
+    rebuild-succ
+    rebuild-pred
+    (rebuild-lcase Bit Ord)
+    (rebuild-lcase Bit Bits)
+    (folded (lib equal) Check.typeIn Check.checkNode Eval.evStep Eval.apStep Eval.next))
+  (abbreviation kit plus-zero plus-succ zero-plus succ-plus plus-assoc vocabulary (unfold all-of)
+    (rebuild-tail-folded Omega))
+  (abbreviation collect-child-hypotheses
+    (with-rules (kit)
+      (induction cs (y ys ih) (assume h (reduce full))
+        (holds ih (ihf)
+          (assume h
+            (congruence h (g1 (z (List Omega)) (lib headD Omega (equal unit unit) z))
+              (reduce-hypotheses full (g1)
+                (holds g1 (g2)
+                  (holds g2 (g3)
+                    (congruence h (g4 (z (List Omega)) (lib tail Omega z))
+                      (reduce-hypotheses full (g4)
+                        (imp-elim ihf (matches g4 full) hall
+                          (reduced full
+                            (and-intro (matches g3 full) (matches hall full)))))))))))))))
+  (abbreviation Ts (List T))
+  (abbreviation Env (Prod Ts (Prod Ts (Prod Ts (Prod Ts (Prod Ts Ts))))))
+  (abbreviation n0 (lib bnil))
+  ; As in datatype-cata.proofs.geb: a suspended result w of a tree t related, where the tree's
+  ; memberships pass the test of a field of the datatype d, at the type of a suspended result of the
+  ; result type Rt.
+  (abbreviation thunk-type (Typing.tyArrow Typing.tyUnit Rt))
+  (abbreviation thunk-related
+    (implies
+      (lib cond Omega
+        (lib lab (Typing.fieldOk (Typing.envMs E) d (Typing.memberships (Typing.envMs E) t)))
+        true
+        false)
+      ((typed-related R thunk-type) w)))
+  ; The hypothesis of the fold whose step sees the node at the step f, the type A of the results'
+  ; list value, the relation's context R, the typing environment E, the datatype d and the result
+  ; type Rt: at every tree t and results rs, the step's application to the tree's quotation and to
+  ; the results' list value converges to a value w which, the results related to the tree's
+  ; children, is a suspended result of the tree related; and the fold's convergence at the tree t at
+  ; every such step.
+  (abbreviation para-step-related
+    (all T
+      (lam ((t T))
+        (all Ts
+          (lam ((rs Ts))
+            (converges
+              (lam ((k Nat))
+                (Eval.bindO ((snd (level-at (fst R) k)) f (Eval.valQuote t))
+                  (lam ((g T)) ((snd (level-at (fst R) k)) g (Eval.ofList A rs)))))
+              (lam ((w T))
+                (implies ((results-related R E d Rt (lib children t)) rs) thunk-related))))))))
+  (abbreviation para-results-at
+    (all Ctx
+      (lam ((R Ctx))
+        (all Env
+          (lam ((E Env))
+            (all T
+              (lam ((d T))
+                (all T
+                  (lam ((Rt T))
+                    (all T
+                      (lam ((A T))
+                        (all T
+                          (lam ((f T))
+                            (implies para-step-related
+                              (converges
+                                (lam ((k Nat)) (Eval.paraVal (snd (level-at (fst R) k)) A f t))
+                                (lam ((w T)) thunk-related))))))))))))))))
+  ; As in datatype-cata.proofs.geb: the rules of the lemmas of trees and the functions the
+  ; reductions keep folded; the names of the atoms the erasure of a structural recursion writes; the
+  ; rules of the reader's resolution of the builders; and the test that an application's head is no
+  ; keyword's name.
+  (abbreviation trees lambek unfold-rebuild map-id)
+  (abbreviation kept-functions (lib equal) Check.typeIn Check.checkNode Eval.evStep Eval.apStep
+    Eval.next
+    Reader.resolveAtom
+    Reader.resolveList
+    Typing.synAtom
+    Typing.synList
+    Datatype.expandCase
+    Datatype.expandCata
+    Datatype.expandExpr
+    Typing.synCase
+    Typing.synCata
+    Typing.synIn
+    Datatype.eraseCase
+    Datatype.eraseCata
+    Datatype.eraseExpr
+    Reader.expandNums
+    Reader.resolve
+    Reader.lookupAbbrev
+    Reader.indexOf
+    Reader.numeral
+    Typing.lookupName
+    Typing.hasName
+    srcForm
+    charsFixed
+    Typing.keywordTx
+    Typing.boundNames
+    Reader.primNames
+    Reader.reservedNames
+    Typing.memberOf
+    Typing.nameOk
+    "(Option.allJust Typing.Tx)"
+    Datatype.curried
+    Reader.readDatum
+    Reader.readType
+    Typing.readTy
+    Eval.listOf)
+  (abbreviation kept (folded kept-functions))
+  (abbreviation n1 (lib b0 (lib bnil)))
+  (abbreviation name-aO (node Bits (pair n0 (lib children Datatype.aO))))
+  (abbreviation name-aK (node Bits (pair n0 (lib children Datatype.aK))))
+  (abbreviation name-aU (node Bits (pair n0 (lib children Datatype.aU))))
+  (abbreviation name-aUnit (node Bits (pair n0 (lib children Datatype.aUnit))))
+  (abbreviation name-aUnitV (node Bits (pair n0 (lib children Datatype.aUnitV))))
+  (abbreviation name-aArrow (node Bits (pair n0 (lib children Datatype.aArrow))))
+  (abbreviation builder-resolution resolve-keyword-lcase resolve-keyword-foldr resolve-lam-one
+    resolve-nil
+    resolve-atom
+    resolve-pair
+    resolve-snd
+    resolve-fst
+    resolve-cons
+    index-of-cons
+    index-after-cons
+    index-of-nil
+    index-after-nil
+    trees
+    (folded Reader.resolve Reader.indexOf Reader.readType))
+  (abbreviation unnamed-head
+    (unfold-formula
+      (and-intro (reduce full trees)
+        (and-intro (reduce full trees)
+          (and-intro (reduce full trees)
+            (and-intro (reduce full trees)
+              (and-intro (reduce full trees)
+                (and-intro (reduce full trees)
+                  (and-intro (reduce full trees)
+                    (and-intro (reduce full trees)
+                      (and-intro (reduce full trees)
+                        (and-intro (reduce full trees)
+                          (and-intro (reduce full trees)
+                            (and-intro (reduce full trees)
+                              (and-intro (reduce full trees) (reduce full trees))))))))))))))))
+  (abbreviation lambda-label (lib b0 (lib b1 (lib b0 n0))))
+  (abbreviation application-label (lib b1 (lib b1 (lib b0 n0))))
+  (abbreviation n2 (lib b1 (lib bnil)))
+  (abbreviation unit-label (lib b0 (lib b0 n2)))
+  (abbreviation tree-type (node Bits (pair n0 (nil T))))
+  (abbreviation n25 (lib b0 (lib b1 (lib b0 (lib b1 (lib bnil))))))
+  ; The erasure of a structural recursion, at the result type's form r, the scrutinee's s and the
+  ; chain of its clauses ch: the kernel's fold of trees whose step sees the node, at the suspended
+  ; result, applied to the unit value; the same erasure at the parts' expansions of the numeral
+  ; abbreviations nums; and the scope of the chain.
+  (abbreviation para-form
+    (Datatype.sx4 Datatype.aPara (Datatype.thTy r)
+      (Datatype.sLam2 Datatype.aO Datatype.aT Datatype.aK (Datatype.sList (Datatype.thTy r))
+        (Datatype.sLam1 Datatype.aU Datatype.aUnit ch))
+      s))
+  (abbreviation cata-erasure (Datatype.sx2 para-form Datatype.aUnitV))
+  (abbreviation cata-erasure-expanded
+    (Datatype.sx2
+      (Datatype.sx4 Datatype.aPara (Datatype.thTy (Reader.expandNums nums r))
+        (Datatype.sLam2 Datatype.aO Datatype.aT Datatype.aK
+          (Datatype.sList (Datatype.thTy (Reader.expandNums nums r)))
+          (Datatype.sLam1 Datatype.aU Datatype.aUnit (Reader.expandNums nums ch)))
+        (Reader.expandNums nums s))
+      Datatype.aUnitV))
+  (abbreviation chain-scope (cons T name-aU (cons T name-aK (cons T name-aO sc))))
+  ; The kernel's term of the erasure of a structural recursion, at the resolutions of its chain and
+  ; scrutinee and the readings of its types.
+  (abbreviation cata-kernel-term
+    (node Bits
+      (pair application-label
+        (cons T
+          (node Bits
+            (pair application-label
+              (cons T
+                (node Bits
+                  (pair application-label
+                    (cons T
+                      (node Bits
+                        (pair n25
+                          (cons T (Prelude.get (Reader.readType tys (Datatype.thTy r))) (nil T))))
+                      (cons T
+                        (node Bits
+                          (pair lambda-label
+                            (cons T tree-type
+                              (cons T
+                                (node Bits
+                                  (pair lambda-label
+                                    (cons T
+                                      (Prelude.get
+                                        (Reader.readType tys (Datatype.sList (Datatype.thTy r))))
+                                      (cons T
+                                        (node Bits
+                                          (pair lambda-label
+                                            (cons T
+                                              (Prelude.get (Reader.readType tys Datatype.aUnit))
+                                              (cons T
+                                                (Prelude.get
+                                                  (Reader.resolve tys names ch chain-scope))
+                                                (nil T)))))
+                                        (nil T)))))
+                                (nil T)))))
+                        (nil T)))))
+                (cons T (Prelude.get (Reader.resolve tys names s sc)) (nil T)))))
+          (cons T (node Bits (pair unit-label (nil T))) (nil T))))))
+  ; A list of trees is equal to itself: a formula, which the scripts match where a predicate is an
+  ; equality with a list, as value-itself of datatype-case.proofs.geb at a tree.
+  (theorem list-itself (internal () (forall ((xs Ts)) (equal xs xs))) (by (reduce full))
+    (normal full))
+  ; The values of a function at each of the children converging, each to a suspended result of its
+  ; child related, the values collected converge to a node of suspended results related to the
+  ; children (results-related of datatype-cata.proofs.geb): by induction on the children, as
+  ; all-converge of normalization-const.proofs.geb, the head's and the rest's stabilities shifted to
+  ; the sum of their thresholds.
+  (theorem results-converge
+    (internal ()
+      (forall ((R Ctx) (E Env) (d T) (Rt T) (cs Ts))
+        (all (Arrow Nat (Arrow T T))
+          (lam ((F (Arrow Nat (Arrow T T))))
+            (implies
+              (all-of (lam ((t T)) (converges (lam ((k Nat)) (F k t)) (lam ((w T)) thunk-related)))
+                cs)
+              (converges (lam ((k Nat)) (Eval.allSomeT (Eval.mapT (F k) cs)))
+                (lam ((w T)) ((results-related R E d Rt cs) (lib children w)))))))))
+    (by
+      (with-rules (kit (unfold results-related))
+        (induction cs (y ys ih)
+          (all-intro F
+            (assume h
+              (unfold-formula
+                (exists-intro zero
+                  (exists-intro (node Bits (pair n0 (nil T)))
+                    (and-intro (all-intro k (reduce full))
+                      (obtain same list-itself () ((nil T)) (matches same full))))))))
+          (holds ih (ihf)
+            (all-intro F
+              (assume h
+                (reduce-hypothesis h h2 full ()
+                  (and-elim h2 (hc hr)
+                    (unfold-hypothesis hc hc2
+                      (exists-elim hc2 (m1 hc3)
+                        (exists-elim hc3 (w1 hc4)
+                          (and-elim hc4 (s1 r1)
+                            (all-elim ihf F i1
+                              (imp-elim i1 (matches hr full) i2
+                                (unfold-hypothesis i2 i3
+                                  (exists-elim i3 (m2 i4)
+                                    (exists-elim i4 (w2 i5)
+                                      (and-elim i5 (s2 r2)
+                                        (obtain t1 stable-right ()
+                                          ((lam ((k Nat)) (F k y)) w1 m1 m2)
+                                          (matches s1 full)
+                                          (obtain t2 stable-left ()
+                                            ((lam ((k Nat)) (Eval.allSomeT (Eval.mapT (F k) ys))) w2
+                                             m2
+                                             m1)
+                                            (matches s2 full)
+                                            (unfold-formula
+                                              (exists-intro (plus m1 m2)
+                                                (exists-intro
+                                                  (node Bits
+                                                    (pair n0 (cons T w1 (lib children w2))))
+                                                  (and-intro
+                                                    (all-intro k
+                                                      (all-elim t1 k u1
+                                                        (reduce-hypothesis u1 u1n full ()
+                                                          (all-elim t2 k u2
+                                                            (reduce-hypothesis u2 u2n full ()
+                                                              (reduce full u1n u2n))))))
+                                                    (reduced full
+                                                      (exists-intro w1
+                                                        (exists-intro (lib children w2)
+                                                          (and-intro
+                                                            (obtain same list-itself ()
+                                                              ((cons T w1 (lib children w2)))
+                                                              (matches same full))
+                                                            (and-intro (matches r1 full)
+                                                              (matches r2
+                                                                full))))))))))))))))))))))))))))))
+    (normal full kit))
+  ; The hypothesis of an induction on trees at the fold's convergence (para-results-at) gives it at
+  ; each of the children: as typed-para-converges-all of datatype-folds.proofs.geb.
+  (theorem para-results-all
+    (internal ()
+      (forall ((cs Ts))
+        (implies
+          (equal (list-rec (nil Omega) (t r) (cons Omega (equal para-results-at true) r) cs)
+            (list-rec (nil Omega) (t r) (cons Omega (equal unit unit) r) cs))
+          (all-of (lam ((t T)) para-results-at) cs))))
+    (by collect-child-hypotheses)
+    (normal full kit))
+  ; The kernel's fold of trees whose step sees the node, at a step whose value at a node is a
+  ; suspended result of the node related where the results at its children are related to them,
+  ; converges at every tree to a suspended result of the tree related: by induction on trees, as
+  ; typed-para-converges of datatype-folds.proofs.geb, the children's values converging together to
+  ; results related to them (results-converge) and the step's application at those results by the
+  ; hypothesis.
+  (theorem para-results (internal () (forall ((t T)) para-results-at))
+    (by
+      (with-rules (para-val-children (para-first T) (para-children-first T) kit)
+        (tree-induction t (l cs ih)
+          (obtain ra para-results-all () (cs)
+            (imp-elim ra (hypothesis ih) hall
+              (all-intro R
+                (all-intro E
+                  (all-intro d
+                    (all-intro Rt
+                      (all-intro A
+                        (all-intro f
+                          (assume hf
+                            (obtain mono all-of-monotone () (cs)
+                              (all-elim mono (lam ((t T)) para-results-at) mono1
+                                (all-elim mono1
+                                  (lam ((c T))
+                                    (converges
+                                      (lam ((k Nat))
+                                        (Eval.paraVal (snd (level-at (fst R) k)) A f c))
+                                      (lam ((w T)) ((lam ((t T)) thunk-related) c))))
+                                  mono2
+                                  (imp-elim mono2 (matches hall full) mono3
+                                    (imp-elim mono3
+                                      (all-intro x
+                                        (assume hx
+                                          (reduce-hypothesis hx hx2 full ()
+                                            (all-elim hx2 R j1
+                                              (all-elim j1 E j2
+                                                (all-elim j2 d j3
+                                                  (all-elim j3 Rt j4
+                                                    (all-elim j4 A j5
+                                                      (all-elim j5 f j6
+                                                        (imp-elim j6 (matches hf full) j7
+                                                          (matches j7 full)))))))))))
+                                      hq
+                                      (obtain ac results-converge () (R E d Rt cs)
+                                        (all-elim ac
+                                          (lam ((k Nat) (c T))
+                                            (Eval.paraVal (snd (level-at (fst R) k)) A f c))
+                                          ac1
+                                          (imp-elim ac1 (matches hq full) ac2
+                                            (unfold-hypothesis ac2 ac3
+                                              (exists-elim ac3 (N ac4)
+                                                (exists-elim ac4 (r ac5)
+                                                  (and-elim ac5 (sC rC)
+                                                    (all-elim hf (node Bits (pair l cs)) a1
+                                                      (all-elim a1 (lib children r) a2
+                                                        (unfold-hypothesis a2 a3
+                                                          (exists-elim a3 (m1 a4)
+                                                            (exists-elim a4 (w a5)
+                                                              (and-elim a5 (s1 rw)
+                                                                (reduce-hypothesis rw rw1 full ()
+                                                                  (imp-elim rw1 (matches rC full)
+                                                                    rw2
+                                                                    (obtain c1 stable-right ()
+                                                                      ((lam ((k Nat))
+                                                                         (Eval.allSomeT
+                                                                           (Eval.mapT
+                                                                             (lam ((c T))
+                                                                               (Eval.paraVal
+                                                                                 (snd
+                                                                                   (level-at (fst R)
+                                                                                     k))
+                                                                                 A
+                                                                                 f
+                                                                                 c))
+                                                                             cs))) r N m1)
+                                                                      (matches sC full)
+                                                                      (obtain d1 stable-left ()
+                                                                        ((lam ((k Nat))
+                                                                           (Eval.bindO
+                                                                             ((snd
+                                                                                (level-at (fst R)
+                                                                                  k)) f
+                                                                              (Eval.valQuote
+                                                                                (node Bits
+                                                                                  (pair l cs))))
+                                                                             (lam ((g T))
+                                                                               ((snd
+                                                                                  (level-at (fst R)
+                                                                                    k)) g
+                                                                                (Eval.ofList A
+                                                                                  (lib children
+                                                                                    r)))))) w m1 N)
+                                                                        (matches s1 full)
+                                                                        (unfold-formula
+                                                                          (exists-intro (plus N m1)
+                                                                            (exists-intro w
+                                                                              (and-intro
+                                                                                (all-intro k
+                                                                                  (all-elim c1 k x1
+                                                                                    (reduce-hypothesis
+                                                                                      x1
+                                                                                      x1n
+                                                                                      full
+                                                                                      ()
+                                                                                      (all-elim d1 k
+                                                                                        x2
+                                                                                        (reduce-hypothesis
+                                                                                          x2
+                                                                                          x2n
+                                                                                          full
+                                                                                          ()
+                                                                                          (reduce
+                                                                                            full
+                                                                                            x1n
+                                                                                            x2n))))))
+                                                                                (matches rw2
+                                                                                  full)))))))))))))))))))))))))))))))))))))))
+    (normal full kit))
+  ; The name of the keyword of the fold whose step sees the node is reserved, so excluded from the
+  ; numeral abbreviations.
+  (theorem para-excluded
+    (internal ()
+      (lib cond Omega
+        (lib lab
+          (Prelude.or (Prelude.isSome (Reader.indexOf Reader.kwPara Reader.reservedNames))
+            (Prelude.or (implName Reader.kwPara)
+              (Prelude.isSome (Reader.numeral (lib children Reader.kwPara))))))
+        true
+        false))
+    (by (reduce full))
+    (normal full trees))
+  ; The expansion of the numeral abbreviations at the erasure of a structural recursion, where no
+  ; numeral abbreviation names a keyword, is the erasure at its parts' expansions, each atom the
+  ; erasure writes being excluded, so unabbreviated (excluded-unabbreviated of
+  ; datatype-case.proofs.geb).
+  (theorem nums-cata-erasure
+    (internal ()
+      (forall ((nums Ts) (r T) (s T) (ch T))
+        (assuming (coherent (keywords-coherent nums))
+          (equal (Reader.expandNums nums cata-erasure) cata-erasure-expanded))))
+    (by
+      (obtain plain-0 excluded-unabbreviated () (nums Reader.kwPara) (hypothesis coherent)
+        (use para-excluded () ())
+        (obtain plain-1 excluded-unabbreviated () (nums name-aO) (hypothesis coherent)
+          (use aO-excluded () ())
+          (obtain plain-2 excluded-unabbreviated () (nums Reader.kwT) (hypothesis coherent)
+            (use tree-type-excluded () ())
+            (obtain plain-3 excluded-unabbreviated () (nums name-aK) (hypothesis coherent)
+              (use aK-excluded () ())
+              (obtain plain-4 excluded-unabbreviated () (nums name-aU) (hypothesis coherent)
+                (use aU-excluded () ())
+                (obtain plain-5 excluded-unabbreviated () (nums name-aUnit) (hypothesis coherent)
+                  (use aUnit-excluded () ())
+                  (obtain plain-6 excluded-unabbreviated () (nums name-aUnitV) (hypothesis coherent)
+                    (use aUnitV-excluded () ())
+                    (obtain plain-7 excluded-unabbreviated () (nums Reader.kwLam)
+                      (hypothesis coherent)
+                      (use lam-excluded () ())
+                      (obtain plain-8 excluded-unabbreviated () (nums Reader.kwList)
+                        (hypothesis coherent)
+                        (use list-type-excluded () ())
+                        (obtain plain-9 excluded-unabbreviated () (nums name-aArrow)
+                          (hypothesis coherent)
+                          (use aArrow-excluded () ())
+                          (with-rules (trees (folded Reader.lookupAbbrev))
+                            (reduce-hypotheses full
+                              (plain-0 plain-1 plain-2 plain-3 plain-4 plain-5 plain-6 plain-7
+                                plain-8
+                                plain-9)
+                              (reduce full plain-0 plain-1 plain-2 plain-3 plain-4 plain-5 plain-6
+                                plain-7
+                                plain-8
+                                plain-9))))))))))))))
+    (normal full trees kept))
+  ; The reader resolves the abstraction of the step of a structural recursion's fold over the node,
+  ; of the tree type, and the results, of a type it reads, to the kernel's abstractions over the
+  ; body's resolution under the names of the results and the node, and resolves none of it where it
+  ; does not resolve the body. By normalization.
+  (theorem step-resolved
+    (internal ()
+      (forall ((b T) (body T) (tys Ts) (names Ts) (sc Ts) (Bd T))
+        (assuming
+          (rbody
+            (equal (Reader.resolve tys names body (cons T name-aK (cons T name-aO sc)))
+              (Prelude.some Bd)))
+          (tb (equal (lib lab (Reader.readType tys b)) n1))
+          (equal
+            (Reader.resolve tys names (Datatype.sLam2 Datatype.aO Datatype.aT Datatype.aK b body)
+              sc)
+            (Prelude.some
+              (node Bits
+                (pair lambda-label
+                  (cons T tree-type
+                    (cons T
+                      (node Bits
+                        (pair lambda-label
+                          (cons T (Prelude.get (Reader.readType tys b)) (cons T Bd (nil T)))))
+                      (nil T))))))))))
+    (by
+      (with-rules (builder-resolution resolve-keyword-para read-tree-type)
+        (reduce-hypotheses full (rbody tb) (reduce full rbody tb))))
+    (normal full trees (folded Reader.resolve Reader.indexOf Reader.readType)))
+  (theorem step-unresolved
+    (internal ()
+      (forall ((b T) (body T) (tys Ts) (names Ts) (sc Ts))
+        (assuming
+          (absent
+            (equal
+              (lib lab
+                (Prelude.isSome
+                  (Reader.resolve tys names body (cons T name-aK (cons T name-aO sc)))))
+              n0))
+          (tb (equal (lib lab (Reader.readType tys b)) n1))
+          (equal
+            (Reader.resolve tys names (Datatype.sLam2 Datatype.aO Datatype.aT Datatype.aK b body)
+              sc)
+            Prelude.none))))
+    (by
+      (with-rules (builder-resolution resolve-keyword-para read-tree-type)
+        (reduce-hypotheses full (absent tb) (reduce full absent tb))))
+    (normal full trees (folded Reader.resolve Reader.indexOf Reader.readType)))
+  ; The reader resolves the keyword form of the fold whose step sees the node, its type a reading
+  ; and its step and scrutinee resolved, to the kernel's fold at the type's reading applied to their
+  ; resolutions (resolve-keyword-para of datatype-folds.proofs.geb), and resolves none of it where
+  ; it does not read the type, resolve the step or resolve the scrutinee. By normalization.
+  (theorem para-resolved
+    (internal ()
+      (forall ((a T) (f T) (x T) (tys Ts) (names Ts) (sc Ts))
+        (assuming (ta (equal (lib lab (Reader.readType tys a)) n1))
+          (rf (equal (lib lab (Reader.resolve tys names f sc)) n1))
+          (rx (equal (lib lab (Reader.resolve tys names x sc)) n1))
+          (equal (Reader.resolve tys names (Datatype.sx4 Datatype.aPara a f x) sc)
+            (Prelude.some
+              (node Bits
+                (pair application-label
+                  (cons T
+                    (node Bits
+                      (pair application-label
+                        (cons T
+                          (node Bits
+                            (pair n25 (cons T (Prelude.get (Reader.readType tys a)) (nil T))))
+                          (cons T (Prelude.get (Reader.resolve tys names f sc)) (nil T)))))
+                    (cons T (Prelude.get (Reader.resolve tys names x sc)) (nil T))))))))))
+    (by
+      (with-rules (builder-resolution resolve-keyword-para read-tree-type)
+        (reduce-hypotheses full (ta rf rx) (reduce full ta rf rx))))
+    (normal full trees (folded Reader.resolve Reader.indexOf Reader.readType)))
+  (theorem para-untyped
+    (internal ()
+      (forall ((a T) (f T) (x T) (tys Ts) (names Ts) (sc Ts))
+        (assuming (absent (equal (lib lab (Prelude.isSome (Reader.readType tys a))) n0))
+          (equal (Reader.resolve tys names (Datatype.sx4 Datatype.aPara a f x) sc) Prelude.none))))
+    (by
+      (with-rules (builder-resolution resolve-keyword-para read-tree-type)
+        (reduce-hypotheses full (absent) (reduce full absent))))
+    (normal full trees (folded Reader.resolve Reader.indexOf Reader.readType)))
+  (theorem para-step-unresolved
+    (internal ()
+      (forall ((a T) (f T) (x T) (tys Ts) (names Ts) (sc Ts))
+        (assuming (ta (equal (lib lab (Reader.readType tys a)) n1))
+          (absent (equal (lib lab (Prelude.isSome (Reader.resolve tys names f sc))) n0))
+          (equal (Reader.resolve tys names (Datatype.sx4 Datatype.aPara a f x) sc) Prelude.none))))
+    (by
+      (with-rules (builder-resolution resolve-keyword-para read-tree-type)
+        (reduce-hypotheses full (ta absent) (reduce full ta absent))))
+    (normal full trees (folded Reader.resolve Reader.indexOf Reader.readType)))
+  (theorem para-scrutinee-unresolved
+    (internal ()
+      (forall ((a T) (f T) (x T) (tys Ts) (names Ts) (sc Ts))
+        (assuming (ta (equal (lib lab (Reader.readType tys a)) n1))
+          (rf (equal (lib lab (Reader.resolve tys names f sc)) n1))
+          (absent (equal (lib lab (Prelude.isSome (Reader.resolve tys names x sc))) n0))
+          (equal (Reader.resolve tys names (Datatype.sx4 Datatype.aPara a f x) sc) Prelude.none))))
+    (by
+      (with-rules (builder-resolution resolve-keyword-para read-tree-type)
+        (reduce-hypotheses full (ta rf absent) (reduce full ta rf absent))))
+    (normal full trees (folded Reader.resolve Reader.indexOf Reader.readType)))
+  ; The reader resolves the application of the fold to the unit value, the unit value's name in
+  ; neither the scope nor the definitions' names, to the kernel's application of the fold's
+  ; resolution to the unit, and resolves none of it where it does not resolve the fold. By
+  ; normalization, the fold's form no keyword's name (resolve-applied of decode-case.proofs.geb).
+  (theorem unit-applied-resolved
+    (internal ()
+      (forall ((a T) (f T) (x T) (tys Ts) (names Ts) (sc Ts) (P T))
+        (assuming
+          (rp
+            (equal (Reader.resolve tys names (Datatype.sx4 Datatype.aPara a f x) sc)
+              (Prelude.some P)))
+          (unscoped (equal (lib lab (Prelude.isSome (Reader.indexOf name-aUnitV sc))) n0))
+          (undefined (equal (lib lab (Prelude.isSome (Reader.indexOf name-aUnitV names))) n0))
+          (equal
+            (Reader.resolve tys names
+              (Datatype.sx2 (Datatype.sx4 Datatype.aPara a f x) Datatype.aUnitV)
+              sc)
+            (Prelude.some
+              (node Bits
+                (pair application-label
+                  (cons T P (cons T (node Bits (pair unit-label (nil T))) (nil T))))))))))
+    (by
+      (with-rules (builder-resolution)
+        (obtain applied resolve-applied ()
+          (tys names sc (Datatype.sx4 Datatype.aPara a f x) Datatype.aUnitV)
+          unnamed-head
+          (reduce-hypotheses full (applied rp unscoped undefined)
+            (reduce full applied rp unscoped undefined)))))
+    (normal full trees (folded Reader.resolve Reader.indexOf Reader.readType)))
+  (theorem unit-applied-unresolved
+    (internal ()
+      (forall ((a T) (f T) (x T) (tys Ts) (names Ts) (sc Ts))
+        (assuming
+          (absent
+            (equal
+              (lib lab
+                (Prelude.isSome (Reader.resolve tys names (Datatype.sx4 Datatype.aPara a f x) sc)))
+              n0))
+          (equal
+            (Reader.resolve tys names
+              (Datatype.sx2 (Datatype.sx4 Datatype.aPara a f x) Datatype.aUnitV)
+              sc)
+            Prelude.none))))
+    (by
+      (with-rules (builder-resolution)
+        (obtain applied resolve-applied ()
+          (tys names sc (Datatype.sx4 Datatype.aPara a f x) Datatype.aUnitV)
+          unnamed-head
+          (reduce-hypotheses full (applied absent) (reduce full applied absent)))))
+    (normal full trees (folded Reader.resolve Reader.indexOf Reader.readType)))
+  ; Where the reader resolves the erasure of a structural recursion, the unit value's name in
+  ; neither the scope nor the definitions' names, it reads the result type's form and resolves the
+  ; chain under the names of the unit, the results and the node and the scrutinee, and the erasure's
+  ; resolution is the kernel's term of these: each part's reading or resolution is decided, an
+  ; absent one refuting the hypothesis by the lemmas of the parts unresolved, and the present ones
+  ; composed by the lemmas of the parts resolved.
+  (theorem cata-erasure-resolved
+    (internal ()
+      (forall ((tys Ts) (names Ts) (sc Ts) (r T) (s T) (ch T))
+        (assuming
+          (resolved
+            (lib cond Omega (lib lab (Prelude.isSome (Reader.resolve tys names cata-erasure sc)))
+              true
+              false))
+          (unscoped (equal (lib lab (Prelude.isSome (Reader.indexOf name-aUnitV sc))) n0))
+          (undefined (equal (lib lab (Prelude.isSome (Reader.indexOf name-aUnitV names))) n0))
+          (and (lib cond Omega (lib lab (Prelude.isSome (Reader.readType tys r))) true false)
+            (and
+              (lib cond Omega (lib lab (Prelude.isSome (Reader.resolve tys names ch chain-scope)))
+                true
+                false)
+              (and
+                (lib cond Omega (lib lab (Prelude.isSome (Reader.resolve tys names s sc))) true
+                  false)
+                (equal (Reader.resolve tys names cata-erasure sc)
+                  (Prelude.some cata-kernel-term))))))))
+    (by
+      (with-rules (builder-resolution read-thunk-of read-list-of read-unit-of read-tree-type)
+        (obtain c-typ present-cases () ((Reader.readType tys r))
+          (or-elim c-typ (z-typ o-typ)
+            (reduce-hypothesis z-typ typ full ()
+              (obtain para-none para-untyped ()
+                ((Datatype.thTy r)
+                 (Datatype.sLam2 Datatype.aO Datatype.aT Datatype.aK
+                   (Datatype.sList (Datatype.thTy r))
+                   (Datatype.sLam1 Datatype.aU Datatype.aUnit ch))
+                 s
+                 tys
+                 names
+                 sc)
+                (reduce full typ)
+                (obtain whole unit-applied-unresolved ()
+                  ((Datatype.thTy r)
+                   (Datatype.sLam2 Datatype.aO Datatype.aT Datatype.aK
+                     (Datatype.sList (Datatype.thTy r))
+                     (Datatype.sLam1 Datatype.aU Datatype.aUnit ch))
+                   s
+                   tys
+                   names
+                   sc)
+                  (reduce-hypotheses full (para-none) (reduce full para-none))
+                  (reduce-hypotheses full (whole) (absurd resolved full whole)))))
+            (reduce-hypothesis o-typ typ full ()
+              (obtain c-chn present-cases () ((Reader.resolve tys names ch chain-scope))
+                (or-elim c-chn (z-chn o-chn)
+                  (reduce-hypothesis z-chn chn full ()
+                    (obtain lam-none lam-unit-unresolved ()
+                      (Datatype.aUnit ch tys names (cons T name-aK (cons T name-aO sc)))
+                      (reduce full)
+                      (reduce full chn)
+                      (obtain step-none step-unresolved ()
+                        ((Datatype.sList (Datatype.thTy r))
+                         (Datatype.sLam1 Datatype.aU Datatype.aUnit ch)
+                         tys
+                         names
+                         sc)
+                        (reduce-hypotheses full (lam-none) (reduce full lam-none))
+                        (reduce full typ)
+                        (obtain para-none para-step-unresolved ()
+                          ((Datatype.thTy r)
+                           (Datatype.sLam2 Datatype.aO Datatype.aT Datatype.aK
+                             (Datatype.sList (Datatype.thTy r))
+                             (Datatype.sLam1 Datatype.aU Datatype.aUnit ch))
+                           s
+                           tys
+                           names
+                           sc)
+                          (reduce full typ)
+                          (reduce-hypotheses full (step-none) (reduce full step-none))
+                          (obtain whole unit-applied-unresolved ()
+                            ((Datatype.thTy r)
+                             (Datatype.sLam2 Datatype.aO Datatype.aT Datatype.aK
+                               (Datatype.sList (Datatype.thTy r))
+                               (Datatype.sLam1 Datatype.aU Datatype.aUnit ch))
+                             s
+                             tys
+                             names
+                             sc)
+                            (reduce-hypotheses full (para-none) (reduce full para-none))
+                            (reduce-hypotheses full (whole) (absurd resolved full whole)))))))
+                  (reduce-hypothesis o-chn chn full ()
+                    (obtain c-scr present-cases () ((Reader.resolve tys names s sc))
+                      (or-elim c-scr (z-scr o-scr)
+                        (reduce-hypothesis z-scr scr full ()
+                          (obtain lam-some lam-unit-resolved ()
+                            (Datatype.aUnit ch tys names (cons T name-aK (cons T name-aO sc)))
+                            (reduce full)
+                            (reduce full chn)
+                            (obtain step-some step-resolved ()
+                              ((Datatype.sList (Datatype.thTy r))
+                               (Datatype.sLam1 Datatype.aU Datatype.aUnit ch)
+                               tys
+                               names
+                               sc
+                               (node Bits
+                                 (pair lambda-label
+                                   (cons T (Prelude.get (Reader.readType tys Datatype.aUnit))
+                                     (cons T (Prelude.get (Reader.resolve tys names ch chain-scope))
+                                       (nil T))))))
+                              (matches lam-some full)
+                              (reduce full typ)
+                              (obtain para-none para-scrutinee-unresolved ()
+                                ((Datatype.thTy r)
+                                 (Datatype.sLam2 Datatype.aO Datatype.aT Datatype.aK
+                                   (Datatype.sList (Datatype.thTy r))
+                                   (Datatype.sLam1 Datatype.aU Datatype.aUnit ch))
+                                 s
+                                 tys
+                                 names
+                                 sc)
+                                (reduce full typ)
+                                (reduce-hypotheses full (step-some) (reduce full step-some))
+                                (reduce full scr)
+                                (obtain whole unit-applied-unresolved ()
+                                  ((Datatype.thTy r)
+                                   (Datatype.sLam2 Datatype.aO Datatype.aT Datatype.aK
+                                     (Datatype.sList (Datatype.thTy r))
+                                     (Datatype.sLam1 Datatype.aU Datatype.aUnit ch))
+                                   s
+                                   tys
+                                   names
+                                   sc)
+                                  (reduce-hypotheses full (para-none) (reduce full para-none))
+                                  (reduce-hypotheses full (whole) (absurd resolved full whole)))))))
+                        (reduce-hypothesis o-scr scr full ()
+                          (obtain lam-some lam-unit-resolved ()
+                            (Datatype.aUnit ch tys names (cons T name-aK (cons T name-aO sc)))
+                            (reduce full)
+                            (reduce full chn)
+                            (obtain step-some step-resolved ()
+                              ((Datatype.sList (Datatype.thTy r))
+                               (Datatype.sLam1 Datatype.aU Datatype.aUnit ch)
+                               tys
+                               names
+                               sc
+                               (node Bits
+                                 (pair lambda-label
+                                   (cons T (Prelude.get (Reader.readType tys Datatype.aUnit))
+                                     (cons T (Prelude.get (Reader.resolve tys names ch chain-scope))
+                                       (nil T))))))
+                              (matches lam-some full)
+                              (reduce full typ)
+                              (obtain para-some para-resolved ()
+                                ((Datatype.thTy r)
+                                 (Datatype.sLam2 Datatype.aO Datatype.aT Datatype.aK
+                                   (Datatype.sList (Datatype.thTy r))
+                                   (Datatype.sLam1 Datatype.aU Datatype.aUnit ch))
+                                 s
+                                 tys
+                                 names
+                                 sc)
+                                (reduce full typ)
+                                (reduce-hypotheses full (step-some) (reduce full step-some))
+                                (reduce full scr)
+                                (obtain whole unit-applied-resolved ()
+                                  ((Datatype.thTy r)
+                                   (Datatype.sLam2 Datatype.aO Datatype.aT Datatype.aK
+                                     (Datatype.sList (Datatype.thTy r))
+                                     (Datatype.sLam1 Datatype.aU Datatype.aUnit ch))
+                                   s
+                                   tys
+                                   names
+                                   sc
+                                   (node Bits
+                                     (pair application-label
+                                       (cons T
+                                         (node Bits
+                                           (pair application-label
+                                             (cons T
+                                               (node Bits
+                                                 (pair n25
+                                                   (cons T
+                                                     (Prelude.get
+                                                       (Reader.readType tys (Datatype.thTy r)))
+                                                     (nil T))))
+                                               (cons T
+                                                 (node Bits
+                                                   (pair lambda-label
+                                                     (cons T tree-type
+                                                       (cons T
+                                                         (node Bits
+                                                           (pair lambda-label
+                                                             (cons T
+                                                               (Prelude.get
+                                                                 (Reader.readType tys
+                                                                   (Datatype.sList
+                                                                     (Datatype.thTy r))))
+                                                               (cons T
+                                                                 (node Bits
+                                                                   (pair lambda-label
+                                                                     (cons T
+                                                                       (Prelude.get
+                                                                         (Reader.readType tys
+                                                                           Datatype.aUnit))
+                                                                       (cons T
+                                                                         (Prelude.get
+                                                                           (Reader.resolve tys names
+                                                                             ch
+                                                                             chain-scope))
+                                                                         (nil T)))))
+                                                                 (nil T)))))
+                                                         (nil T)))))
+                                                 (nil T)))))
+                                         (cons T (Prelude.get (Reader.resolve tys names s sc))
+                                           (nil T))))))
+                                  (reduce-hypotheses full (para-some step-some)
+                                    (reduce full para-some step-some))
+                                  (hypothesis unscoped)
+                                  (hypothesis undefined)
+                                  (and-intro (reduce full typ)
+                                    (and-intro (reduce full chn)
+                                      (and-intro (reduce full scr)
+                                        (reduce-hypotheses full (whole)
+                                          (reduce full whole))))))))))))))))))))
+    (normal full trees (folded Reader.resolve Reader.indexOf Reader.readType))))
