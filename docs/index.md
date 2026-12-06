@@ -4121,6 +4121,13 @@ import-direction rules above are enforced by
   true exactly where the typing's walk accepts the field, and the right fold
   of the test of the remaining children, after the removal of those the
   fields account for, denotes a bit true exactly where the walk's end holds.
+  `datatype-recognizer.proofs.geb` imports the walk document for the
+  `recognizerDev` development of `DatatypeRecognizer.lean`. The writer's test
+  of a datatype's constructors denotes a bit true exactly where one of the
+  constructors of the datatype's marker passes the typing's test, the
+  constructors having at most one of each label; the fold of a function whose
+  steps converge converges to the function's quotation; and the writer's list
+  of the bits of the closure denotes the quotations of the tree's memberships.
   `datatype-program.proofs.geb` imports the tree lemmas and proves the
   runs of `Typing.checkAll` from `DatatypeProgram.lean`. Runs compose over
   concatenation, a run over the program's markers appends them in order,

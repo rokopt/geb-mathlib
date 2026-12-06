@@ -1792,6 +1792,21 @@ the sum of their thresholds; the removal and the right fold are its instances.
 on the children, from the denotation of the fold's step at every bit so far and
 child's bits (`rest-body-denotes`). The step's reading does not depend on the
 environment, so its term at every environment is the one read at the first.
+`bootstrap/proofs/datatype-recognizer.proofs.geb` imports the walk document.
+Its `data-denotes` proves the test of a list of constructors by induction on the
+list, the constructors' labels unique (`uniq-tail`, `uniq-head`). The typing's
+marker at a datatype's index has a large normal form, so `element-at-marker`
+states the bit's denotation at a marker variable, given the writer's marker and
+the typing's constructors there, and `element-denotes` instantiates it at the
+marker of the index (`marker-of-at`). `fold-exact` proves the fold's
+convergence by induction on trees, the children's values converging together
+(`values-converge`); `binary-denotes` is the two-operand case of
+`ternary-denotes`, of which the writer's fold is an instance.
+A rule whose left side normalizes to a variable, as that of `lib children` at a node
+of variable children does under the tree rules, applies to every term of its type, and
+a reduction with it exhausted the memory of a check; the document states no such rule.
+With the walk document's theorems cached, checking the document took 69 minutes, at a
+peak of 13.5 gigabytes.
 `bootstrap/proofs/datatype-program.proofs.geb` uses the tree lemmas to
 prove the checker's runs over program forms. Its `marker-partition`
 names the fold in `Datatype.markersFirst`. The induction in `markers-run`
