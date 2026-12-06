@@ -4128,6 +4128,14 @@ import-direction rules above are enforced by
   constructors having at most one of each label; the fold of a function whose
   steps converge converges to the function's quotation; and the writer's list
   of the bits of the closure denotes the quotations of the tree's memberships.
+  `datatype-recognizer-fold.proofs.geb` imports the recognizer document for
+  the `recognizerFoldDev` development. The writer's step denotes a function
+  whose fold converges at every tree to the quotation of the tree's bits; the
+  recognizer's abstraction denotes a function converging to the bit at the
+  closure's first datatype; the closure begins with the datatype it is taken
+  of; and a datatype's recognizer, where the writer gives one, defines its name
+  over an abstraction converging to a bit true exactly at the datatype's
+  members.
   `datatype-program.proofs.geb` imports the tree lemmas and proves the
   runs of `Typing.checkAll` from `DatatypeProgram.lean`. Runs compose over
   concatenation, a run over the program's markers appends them in order,

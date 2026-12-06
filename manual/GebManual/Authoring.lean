@@ -1807,6 +1807,17 @@ of variable children does under the tree rules, applies to every term of its typ
 a reduction with it exhausted the memory of a check; the document states no such rule.
 With the walk document's theorems cached, checking the document took 69 minutes, at a
 peak of 13.5 gigabytes.
+`bootstrap/proofs/datatype-recognizer-fold.proofs.geb` imports the recognizer
+document. `step-denotes` and `recognizer-abstraction-denotes` read the body's
+term once, at the empty tree, and identify it with the term read at every other
+tree, as `rest-den` does; the scopes the binders extend keep the primitives'
+names absent (`outside-step-child`, `outside-one-child`). The closure's first
+datatype is kept by the addition of datatypes, a step of the closure and its
+iteration, each by induction (`add-fold-head`, `close-fold-head`,
+`iter-head`), so the bit at the first position of a tree's bits is the
+datatype's (`recognizer-denotes`).
+With the recognizer document's theorems cached, checking the document took 71 minutes,
+at a peak of 14.7 gigabytes.
 `bootstrap/proofs/datatype-program.proofs.geb` uses the tree lemmas to
 prove the checker's runs over program forms. Its `marker-partition`
 names the fold in `Datatype.markersFirst`. The induction in `markers-run`

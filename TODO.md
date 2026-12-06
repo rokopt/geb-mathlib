@@ -217,6 +217,9 @@ right fold of the test of the rest of its children.
 Its successor `bootstrap/proofs/datatype-recognizer.proofs.geb` proves
 `recognizerDev`: the test of a datatype's constructors, the convergence of the
 recognizer's fold, and the bits of a tree's memberships.
+Its successor `bootstrap/proofs/datatype-recognizer-fold.proofs.geb` proves
+`recognizerFoldDev`: the denotation of the recognizer's step and abstraction,
+the closure's first datatype, and the recognizer of a datatype.
 `bootstrap/proofs/datatype-program.proofs.geb` imports the tree lemmas
 and proves the checker's runs over program forms from `DatatypeProgram.lean`.
 Its successor `bootstrap/proofs/datatype-program-read.proofs.geb` uses the
