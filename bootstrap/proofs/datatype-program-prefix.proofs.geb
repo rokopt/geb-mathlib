@@ -1,0 +1,111 @@
+; The beginnings of the reader's, the typing's and the expansion's runs, and the reversal of
+; forms, from programPrefixDev in GebTests/Prototypes/FreeTopos/DatatypeProgramRuns.lean.
+(proofs 8 (program datatype-soundness) (import datatype-program-expand.proofs.geb)
+  (abbreviation Ts (List T))
+  (abbreviation Entries (Prod Ts (Prod Ts (Prod Ts Ts))))
+  (abbreviation Prog (Prod T Entries))
+  (abbreviation XP (Prod T (Prod Ts Ts)))
+  (abbreviation Env (Prod Ts (Prod Ts (Prod Ts (Prod Ts (Prod Ts Ts))))))
+  (abbreviation State (Prod Env T))
+  (abbreviation trees lambek unfold-rebuild map-id)
+  (abbreviation n0 (lib bnil))
+  (abbreviation yes (lam ((v T)) (lib cond Omega (lib lab v) true false)))
+  (abbreviation append "(Seq.append Typing.Tx)")
+  (abbreviation reverse "(Seq.reverse Typing.Tx)")
+
+  ; A test that is some value holds, and the concatenation of forms is associative.
+  (theorem some-truth
+    (internal () (forall ((t T)) (assuming (some (yes (Prelude.isSome t))) (yes t))))
+    (by
+      (with-rules (trees)
+        (obtain c list-cases (Bit) ((lib lab t))
+          (or-elim c (z s) (reduce-hypotheses full (z) (absurd some full z))
+            (exists-elim s (b s2)
+              (exists-elim s2 (bs nz) (reduce-hypotheses full (nz) (reduce full nz)))))))))
+  (theorem append-assoc
+    (internal ()
+      (forall ((xs Ts))
+        (all Ts
+          (lam ((ys Ts))
+            (all Ts
+              (lam ((zs Ts)) (equal (append (append xs ys) zs) (append xs (append ys zs)))))))))
+    (by
+      (with-rules (trees)
+        (induction xs (x rest ih) (all-intro ys (all-intro zs (reduce full)))
+          (holds ih (ihf)
+            (all-intro ys
+              (all-intro zs
+                (all-elim ihf ys i1
+                  (all-elim i1 zs i2 (reduce-hypotheses full (i2) (reduce full i2))))))))))
+    (normal full (folded append)))
+
+  ; A run that ends without a rejection, or in a state that has not failed, began so.
+  (theorem check-prefix
+    (internal ()
+      (forall ((fs Ts) (s State))
+        (assuming (ok (implies (yes (Prelude.isSome (snd (Typing.checkAll s fs)))) false))
+          (implies (yes (Prelude.isSome (snd s))) false))))
+    (by
+      (assume r
+        (obtain cs check-all-stuck () (fs)
+          (all-elim cs s c1
+            (imp-elim c1 (hypothesis r) same
+              (imp-elim ok (with-rules (trees same (folded Typing.checkAll)) (matches r full)) f
+                (hypothesis f)))))))
+    (normal full trees (folded Typing.checkAll)))
+  (theorem read-prefix
+    (internal ()
+      (forall ((fs Ts) (s Prog)) (assuming (ok (yes (fst (reader-run fs s)))) (yes (fst s)))))
+    (by
+      (with-rules (trees (folded reader-run))
+        (obtain c list-cases (Bit) ((lib lab (fst s)))
+          (or-elim c (z nz0)
+            (obtain rf reader-run-failed () (fs)
+              (all-elim rf s r1 (imp-elim r1 (matches z full) r2 (absurd ok full r2))))
+            (exists-elim nz0 (b s2) (exists-elim s2 (bs nz) (reduce full nz)))))))
+    (normal full trees (folded reader-run)))
+  (theorem xp-prefix
+    (internal () (forall ((es Ts) (s XP)) (assuming (ok (yes (fst (xp-run es s)))) (yes (fst s)))))
+    (by
+      (with-rules (trees (folded xp-run))
+        (obtain c list-cases (Bit) ((lib lab (fst s)))
+          (or-elim c (z nz0)
+            (obtain rf xp-failed () (es)
+              (all-elim rf s r1 (imp-elim r1 (matches z full) r2 (absurd ok full r2))))
+            (exists-elim nz0 (b s2) (exists-elim s2 (bs nz) (reduce full nz)))))))
+    (normal full trees (folded xp-run)))
+
+  ; The reversal of a concatenation onto forms is that of the second list onto the first's, so the
+  ; reversal of a list with a form after it is the form before the list's reversal.
+  (definition rev-run ((xs Ts) (acc Ts)) Ts
+    (kernel
+      ((foldr T (Arrow Ts Ts) (lam ((x T) (k (Arrow Ts Ts)) (a Ts)) (k (cons x a))) (lam ((a Ts)) a)
+         xs) acc)))
+  (theorem rev-run-append
+    (internal ()
+      (forall ((xs Ts))
+        (all Ts
+          (lam ((ys Ts))
+            (all Ts
+              (lam ((acc Ts))
+                (equal (rev-run (append xs ys) acc) (rev-run ys (rev-run xs acc)))))))))
+    (by
+      (with-rules (trees (unfold rev-run))
+        (induction xs (x rest ih) (all-intro ys (all-intro acc (reduce full)))
+          (holds ih (ihf)
+            (all-intro ys
+              (all-intro acc
+                (all-elim ihf ys i1
+                  (all-elim i1 (cons T x acc) i2
+                    (reduce-hypotheses full (i2) (reduce full i2))))))))))
+    (normal full trees (folded append rev-run)))
+  (theorem reverse-snoc
+    (internal ()
+      (forall ((xs Ts) (x T))
+        (equal (reverse (append xs (cons T x (nil T)))) (cons T x (reverse xs)))))
+    (by
+      (with-rules (trees (unfold rev-run))
+        (obtain ra rev-run-append () (xs)
+          (all-elim ra (cons T x (nil T)) r1
+            (all-elim r1 (nil T) r2 (reduce-hypotheses full (r2) (reduce full r2)))))))
+    (normal full trees (folded append))))

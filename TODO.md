@@ -241,6 +241,8 @@ and `programCheckDev` of `DatatypeProgramRuns.lean`.
 Its successor `bootstrap/proofs/datatype-program-expand.proofs.geb` proves
 `programExpandDev`: the expansion's steps at definitions, abbreviations and
 functions, and the preservation of failure through its run.
+Its successor `bootstrap/proofs/datatype-program-prefix.proofs.geb` proves
+`programPrefixDev`: the beginnings of the runs and the reversal of forms.
 `bootstrap/proofs/datatype-clauses.proofs.geb` imports the case document
 and proves the soundness of the chain of a case analysis's clauses, of
 `DatatypeClauses.lean`, given that of the clauses' bodies.

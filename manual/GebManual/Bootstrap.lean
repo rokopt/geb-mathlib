@@ -526,6 +526,8 @@ at definitions and at type and numeral abbreviations (`programReadDev` and
 `programCheckDev` in `DatatypeProgramRuns.lean`).
 `datatype-program-expand.proofs.geb` continues it with the expansion's steps
 (`programExpandDev`).
+`datatype-program-prefix.proofs.geb` continues it with the beginnings of the runs
+(`programPrefixDev`).
 `datatype-clauses.proofs.geb` imports the case document and proves the
 soundness of the chain of a case analysis's clauses, of
 `DatatypeClauses.lean`.
@@ -6970,6 +6972,9 @@ extends the corresponding list of type or numeral abbreviations.
 The expansion's step in `datatype-program-expand.proofs.geb` writes a definition's
 or a function's expanded body and adds a type abbreviation to the declarations, and
 its run preserves failure.
+A run in `datatype-program-prefix.proofs.geb` that ends without failure began
+without it, and the reversal of a list with a form after it is the form before
+the list's reversal.
 `datatype-clauses.proofs.geb` imports the case document and proves the
 soundness of the chain of a case analysis's clauses, of
 `DatatypeClauses.lean`, given that of the clauses' bodies.
@@ -9857,6 +9862,8 @@ integrated in sequence.
   `bootstrap/proofs/datatype-program-expand.proofs.geb` proves the expansion's
   steps at `def`, `deftype`, `defnum` and `defn` and the preservation of
   failure through its run.
+  `bootstrap/proofs/datatype-program-prefix.proofs.geb` proves the beginnings
+  of the runs and the reversal of forms.
   `bootstrap/proofs/datatype-clauses.proofs.geb` imports the case
   document and proves the `datatype-clauses` development of
   `DatatypeClauses.lean`: the erasure of a clause converges to a value
