@@ -7,6 +7,7 @@ module
 
 import GebTests.Prototypes.Definition.Basic
 import GebTests.Prototypes.Definition.Vertex
+import GebTests.Prototypes.Definition.VertexPath
 import GebTests.Prototypes.Definition.Solution
 import GebTests.Prototypes.Definition.Guarded
 import GebTests.Prototypes.Definition.Presentation

@@ -368,17 +368,6 @@ Concern shape.
   through a redirect.** On 2026-09-16 the `HigherOrderCO/HVM` repository was
   renamed `HVM1`; the stable location of the paper is
   `https://github.com/HigherOrderCO/HVM2/blob/main/paper/HVM2.pdf`.
-- **`docs/concrete-syntaxes.md` misstates Unison's hashing and the Lean hash
-  implementations.** Every Unison hash input begins with a hashing-version
-  token (`hashingVersion = Tag 2` in
-  `unison-hashing-v2/src/Unison/Hashing/V2/Tokenizable.hs`), and the codebase
-  records a `hash_version` for each hash, so the statement that Unison has no
-  hash-version concept is incorrect. Unison's ordering of a cycle's members
-  collapses references to members into one shared environment entry rather
-  than removing them, and the order is incomplete (unisonweb/unison issue
-  2787). Pure-Lean SHA-256 (`etheorem/leansha256`,
-  `pure-algebra/lean4-hash`) and BLAKE3 (`argumentcomputer/Blake3.lean`) now
-  exist, contradicting the statement that there is no pure-Lean SHA-2.
 
 ### Polynomial functors
 
