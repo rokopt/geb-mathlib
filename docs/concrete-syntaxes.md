@@ -19,6 +19,7 @@
   - [Wrapper model, environment model, and the occurrence pitfall](#wrapper-model-environment-model-and-the-occurrence-pitfall)
   - [Lexical comments are not durable](#lexical-comments-are-not-durable)
 - [Canonicalization: two nested quotients, not one](#canonicalization-two-nested-quotients-not-one)
+- [Content identity as implemented](#content-identity-as-implemented)
 - [Merkle hashing as a catamorphism](#merkle-hashing-as-a-catamorphism)
 - [Structural content-addressing specification](#structural-content-addressing-specification)
 - [Format-by-format evaluation](#format-by-format-evaluation)
@@ -50,9 +51,10 @@
 Geb specifies its abstract syntax and leaves the concrete syntax open:
 anything admitting a reliable extraction to the abstract syntax tree
 is a valid concrete syntax. This document fixes the laws such an
-extraction must satisfy, specifies the structural content addressing
-built on the abstract syntax, surveys existing standards suitable for
-the concrete role, and states the implementation roadmap.
+extraction must satisfy, records the content identity the kernel
+implements and a per-node structural alternative to it, surveys
+existing standards suitable for the concrete role, and states the
+implementation roadmap.
 
 ## Status
 
@@ -72,8 +74,17 @@ trees spelled as whitespace-separated parenthesized text, with tests in
 [Local verification](#local-verification) records the facts the
 implementation fixes; [Roadmap](#roadmap) states the staging and
 supersedes the format-by-format sections where the two differ.
+[Content identity as implemented](#content-identity-as-implemented)
+records the identifiers of the bootstrap kernel's definitions and
+modules, and supersedes
+[Merkle hashing as a catamorphism](#merkle-hashing-as-a-catamorphism)
+and
+[Structural content-addressing specification](#structural-content-addressing-specification)
+where they differ: those two sections state a per-node alternative that
+the implementation does not adopt.
 
-This section, § Local verification, § Roadmap with § Relation to
+This section, § Content identity as implemented, § Local
+verification, § Roadmap with § Relation to
 existing repository content, § Caveats, § References's opening
 paragraph, § Readable S-expressions (R7RS, EDN, sexplib) together with
 the readable form's profile decisions in § Canonical S-expressions
@@ -468,13 +479,92 @@ Amazon's Ion Hash is the clearest existing endorsement of this split: it
 hashes at the data-model level and guarantees the same hash for a value
 independent of whether it was written in Ion text or Ion binary.
 
+## Content identity as implemented
+
+The bootstrap kernel identifies its definitions and modules by content;
+the decisions are recorded in the bootstrap chapter,
+[manual/GebManual/Bootstrap.lean](../manual/GebManual/Bootstrap.lean)
+§ Definitions, references and identity and § Content identity, and in
+[definitions.md](definitions.md) § Content identity.
+
+- **Identifier.** A definition's identifier is the CIDv1 of its
+  payload: `uvarint(1) ‖ uvarint(0x55) ‖ multihash`, the codec `raw`
+  over the payload's bytes, the multihash
+  `uvarint(0x1e) ‖ uvarint(32) ‖ BLAKE3(bytes)`
+  (`Geb.Kernel.Identity.cidOf`, `multihash` and `varint` in
+  [Geb/Prototypes/Kernel/Identity.lean](../Geb/Prototypes/Kernel/Identity.lean)).
+  The table of multicodecs names no code for canonical S-expressions;
+  `raw` stands until one is registered for Geb's blocks, and a change of
+  codec or hash gives new identifiers, not a new format.
+- **Payload.** The payload is the S-expression
+  `(geb-def/v1 geb-kernel/v1 (imports…) body)` in the canonical encoding
+  of RFC 9804 (`Geb.Kernel.Identity.Payload.bytes`). Its imports are the
+  identifiers of the definitions its body refers to, each once, in the
+  order of their first references; its body is the kernel term with
+  each reference node, label `23`, relabelled to the position of its
+  identifier among the imports (`payloadOf`). The first two atoms
+  version the schema and the semantic profile separately from the hash.
+  Names are no part of a payload, and bound variables are de Bruijn
+  indices, so renaming a definition or a binder changes no identifier.
+  `Geb.Kernel.Document.readDoc_canonOf` reads the canonical encoding of
+  a well-formed S-expression of bytes back to it, so the encoding is
+  injective on such S-expressions; `Payload.sexp` builds only
+  well-formed S-expressions of bytes, though no theorem states it.
+- **Migration and linking.** The kernel refers to a definition by its
+  position in a bundle, a de Bruijn level, and is unchanged: `migrate`
+  computes the payloads and identifiers of a bundle in dependency order,
+  and `link` returns positions from payloads. `migrate_link` states that
+  migrating a linked bundle of `Canonical` payloads gives them back, and
+  `migrate_idem` that migrating twice changes nothing.
+- **Modules.** A module's identifier is the CIDv1 of
+  `(geb-module/v1 (members…) (exports…))`, its members by the
+  identifiers of their payloads and its exports by the identifiers of
+  the definitions they denote, computed from the leaves of the tree of
+  modules up
+  ([Geb/Prototypes/Kernel/ModuleIdentity.lean](../Geb/Prototypes/Kernel/ModuleIdentity.lean)).
+- **Annotations.** Names and comments are kept in a table keyed by a
+  definition and a vertex of its term, the list of child positions from
+  the root. The migration moves no vertex (`migrate_shape`), so a key
+  re-keyed from a position to an identifier addresses the same node
+  (`valid_rekey`, in
+  [Geb/Prototypes/Kernel/Annotation.lean](../Geb/Prototypes/Kernel/Annotation.lean)).
+  The table is a relation, so definitions with equal payloads keep
+  separate annotations, as
+  [Wrapper model, environment model, and the occurrence pitfall](#wrapper-model-environment-model-and-the-occurrence-pitfall)
+  requires.
+- **Hash.** BLAKE3 in its default mode with a 32-byte digest is written
+  in Lean
+  ([Geb/Prototypes/Kernel/Blake3.lean](../Geb/Prototypes/Kernel/Blake3.lean)),
+  tested against the official vectors, and in Geb by arithmetic on
+  natural numbers
+  ([bootstrap/blake3.geb](../bootstrap/blake3.geb)), where the Lean the
+  stage-1 compiler emits runs the Lean definition in its place.
+  [bootstrap/identity.geb](../bootstrap/identity.geb) computes payloads,
+  identifiers, the migration, the linker, the annotation table and the
+  identifiers of modules, and the tests compare each with Lean's.
+  `geb-defs --identities` writes each definition's name and identifier
+  in the multibase base16 form.
+
+The payload is hashed whole, once per definition, as Dhall hashes a
+normal form. The Merkle structure is at the granularity of definitions:
+a payload contains the identifiers of its dependencies, so the
+definitions form a Merkle DAG and the modules a Merkle tree. The
+domain-separation tags and per-node digests of the two sections below
+are not used; per-node digests, a content store, networking, CAR
+archives and deduplication across graphs are storage features the
+bootstrap chapter defers. The payload and the format of identifiers are
+not frozen: the chapter defers that until durable identifiers are
+published.
+
 ## Merkle hashing as a catamorphism
 
-This section and the next are specification, not implementation. No
-production-grade hash function is reachable from Lean yet — see
-[Ecosystem notes](#ecosystem-notes) for what does exist and why it
-disclaims cryptographic use — so the fold is not written;
-[Roadmap](#roadmap) stage 3 carries it.
+This section and the next specify a per-node alternative that is not
+implemented. The implemented identity hashes each definition's payload
+whole
+([Content identity as implemented](#content-identity-as-implemented)).
+The fold below would give each subtree an address of its own, the form
+the per-node digests that the bootstrap chapter defers to storage would
+take.
 
 A Merkle hash is a catamorphism over the initial algebra with a hash
 algebra `h : F(Digest) → Digest`; the unique fold `⦇h⦈ : μF → Digest` is
@@ -516,14 +606,18 @@ Flat versus Merkle: Dhall hashes the *whole* canonical CBOR encoding of
 the normal form (one digest per definition); a Merkle fold hashes every
 subtree. The Merkle form costs one digest per node but yields
 per-subtree addresses, incremental recomputation, and the easiest Lean
-proofs, because it is literally a fold. Recommendation: Merkle as the
-primary definition, with the whole-block digest arising anyway as the
-block CID of the canonical encoding.
+proofs, because it is literally a fold. The implementation takes the
+flat form at the granularity of a definition, the whole-block digest
+being the CID of the payload's canonical encoding, and obtains the
+Merkle structure between definitions through their imports.
 
 ## Structural content-addressing specification
 
+This specification is a candidate, not adopted
+([Content identity as implemented](#content-identity-as-implemented)).
 Let `H` be a cryptographic hash carrying its multicodec identifier
-(SHA3-256, multicodec `0x16`, to start; SHA3-512 is `0x14`). Let
+(BLAKE3, multicodec `0x1e`, as the implemented identity uses; SHA3-256
+is `0x16`). Let
 `uvarint` be shortest-form unsigned LEB128, `‖` byte concatenation, and
 let the tags be distinct ASCII strings **of equal length**:
 
@@ -550,18 +644,21 @@ docMH (k, d)         = MH(H, tagDoc ‖ enc(coreMH (k, erase d))
 
 Notes:
 
-1. **Multihash all the way down, unlike Unison.** So far as the public
-   documentation shows, Unison stores a bare digest: a hash is "a
-   512-bit SHA3 digest of a term or a type's internal structure,
-   excluding all names", rendered in base32Hex, with no algorithm
-   identifier alongside it and no documented hash-version concept. That
-   is a hash-agility liability. Encoding each child
-   digest as a multihash costs two varints per child digest and buys: a
-   self-describing algorithm, a migration path, and — because multihash
-   is length-prefixed and therefore self-delimiting — the concatenation
-   injectivity the fold needs, *without* a fixed-length side condition.
-   With SHA3-256 both varints are single bytes, so the cost is two bytes
-   per child digest. Every argument to `H` above is uniquely parseable:
+1. **Multihash all the way down.** Unison's documentation describes a
+   hash as "a 512-bit SHA3 digest of a term or a type's internal
+   structure, excluding all names", rendered in base32Hex, with no
+   algorithm identifier in the rendered hash. Unison versions its
+   hashing inside the hash input instead: every input begins with a
+   hashing-version token (`hashingVersion = Tag 2` in
+   `unison-hashing-v2/src/Unison/Hashing/V2/Tokenizable.hs`), and its
+   codebase records a `hash_version` for each hash. Encoding each child
+   digest as a multihash costs two varints per child digest and buys: an
+   algorithm named in the identifier itself, a migration path, and —
+   because multihash is length-prefixed and therefore self-delimiting —
+   the concatenation injectivity the fold needs, *without* a
+   fixed-length side condition. With BLAKE3 or SHA3-256 both varints are
+   single bytes, so the cost is two bytes per child digest. Every
+   argument to `H` above is uniquely parseable:
    a 16-byte tag, then self-delimiting fields, so the leaf and fork
    preimage sets are disjoint and each is injective in its arguments.
 2. **`k` is part of the root identity.** The same numeric tree read over
@@ -594,7 +691,9 @@ Notes:
 6. **Addressing wrapper.** In **binary**, a CIDv1 is
    `uvarint(version) ‖ uvarint(multicodec) ‖ multihash`. Multibase is
    prepended only when the binary CID is rendered as a **string**.
-   Blocks of canonical CBOR bytes get ordinary CIDs; `coreMH` itself,
+   The implemented identifiers are CIDs of codec `raw` over canonical
+   S-expression bytes. Blocks of canonical CBOR bytes would get ordinary
+   CIDs likewise; `coreMH` itself,
    not being the hash of a standard block, travels either as a small
    IPLD block naming the scheme and digest or as a Geb-versioned
    identifier. Bundles ship as CARv1 archives. Note also that DAG-CBOR
@@ -1222,28 +1321,35 @@ hash literal to an unambiguous prefix. Mechanics worth copying:
 - bound variables are replaced by positional references — Unison hashes
   abstract binding trees, making the hash alpha-invariant;
 - mutually recursive groups are hashed as a *cycle*: each member gets
-  `#x.n` where `x` is the cycle's hash and `n` an index, with the cycle
-  put in canonical order by sorting members by their individual hashes
-  computed with the cycle edges removed;
+  `#x.n` where `x` is the cycle's hash and `n` an index, with the
+  members ordered by hashes computed with every reference to a member
+  collapsed into one shared environment entry; the order is not total
+  on symmetric cycles
+  ([unison#2787](https://github.com/unisonweb/unison/issues/2787));
 - data constructors hash as `#x#c` (type hash, constructor index);
   built-ins as `##Name`.
 
-One thing **not** to copy: the published scheme stores a bare digest
-with no algorithm identifier and no documented hash-version concept.
-Geb should use multihash and explicit versioning throughout, as
-specified above.
+Unison versions its hashing by a token inside the hash input, and its
+rendered hashes name no algorithm. Geb's identifiers are multihashes
+inside CIDs, which name the algorithm and the codec, and the payload's
+schema and profile tags version what is hashed
+([Content identity as implemented](#content-identity-as-implemented)).
 
-Geb's current name-free, binder-free AST needs none of the ABT
-machinery yet; the cycle-order trick and ABTs are what to adopt when
-references and binders arrive. Whether identity then remains purely
-syntactic or quotients by α (or more) is a language-semantics decision
-and must be made in the Geb specification, not delegated to a
-serialization format.
+The kernel's terms bind by de Bruijn indices, so its identifiers are
+α-invariant without ABT machinery, and its references are those of a
+well-founded bundle, so it has no cycles. A block of several members is
+to be hashed in its written order and a member referred to by the
+block's digest and a direction
+([definitions.md](definitions.md) § Content identity); sorting the
+members by digests does not order a symmetric cycle. Whether identity
+quotients by more than α is a language-semantics decision for the Geb
+specification, not one delegated to a serialization format.
 
 **Dhall.** Semantic integrity checks resolve imports, β-normalize,
 α-normalize, encode in the standard binary CBOR form, SHA-256 the bytes,
 and prefix the digest with its algorithm for agility. Dhall is the
-flat-hash design point against which the Merkle choice above is argued;
+flat-hash design point that the implemented identity follows at the
+granularity of a definition;
 issue #242 supplies the "version everything feeding the hash" lesson.
 
 **git, Nix, IPLD.** git: a Merkle store hashing
@@ -1377,7 +1483,8 @@ and `[]` for absent `links`, as `Ann.links` defaults:
 ```
 
 Ninety-one bytes. The block CID of these bytes is the storage address;
-`coreMH` of the tree is the semantic identity.
+under the per-node candidate, `coreMH` of the tree is its structural
+identity.
 
 ## Local verification
 
@@ -1607,22 +1714,28 @@ and side-table document presentations.
   (`Lean.Data.Json.Parser`, built on `Std.Internal.Parsec`) contains
   `partial def`s, so the verified pipeline needs its own total parser.
 - No Lean 4 package exists for CBOR, canonical S-expressions, bencode,
-  or multihash/CID. `LeanSerde` (v0.2.0, MIT, updated 4 May 2026) emits
+  or multihash/CID; this repository writes its own canonical
+  S-expressions, varints, multihashes and CIDs. `LeanSerde` (v0.2.0,
+  MIT, updated 4 May 2026) emits
   CBOR and performs structural deduplication via a graph format with
   `{"ref": n}` back-references; it is a useful unverified reference
   implementation, not a conformance target.
-- Cryptographic hashing is the weakest link. `@gdncc/cryptography`
-  implements SHA3-224/256/384/512 and SHAKE128/256 in pure Lean 4 and
-  passes the NIST test vectors, but its own documentation says it must
-  not be used for cryptographic applications; the accompanying write-up
-  is Doussot, ePrint 2024/1880. There is no pure-Lean SHA-2 at all. The
-  realistic production route is FFI: `joehendrix/lean-crypto` already
-  links OpenSSL and libkeccak, and Lean's `@[extern]` makes binding
-  OpenSSL, libsodium, or BLAKE3 straightforward. This is why the hash
-  is a parameter in
-  [Structural content-addressing specification](#structural-content-addressing-specification)
-  rather than a fixed function: the fold's theorems will hold for any
-  `H`, and the choice of `H` is a deployment decision.
+- Cryptographic hashing in Lean. This repository's BLAKE3 is pure
+  Lean, written from the specification and tested against the official
+  vectors
+  ([Content identity as implemented](#content-identity-as-implemented)).
+  Elsewhere, `@gdncc/cryptography` implements SHA3-224/256/384/512 and
+  SHAKE128/256 in pure Lean 4 and passes the NIST test vectors, but its
+  own documentation says it must not be used for cryptographic
+  applications; the accompanying write-up is Doussot, ePrint 2024/1880.
+  [`etheorem/LeanSha256`](https://reservoir.lean-lang.org/@etheorem/LeanSha256)
+  is a pure-Lean SHA-256 tested against the NIST CAVP vectors, and
+  [`argumentcomputer/Blake3`](https://reservoir.lean-lang.org/@argumentcomputer/Blake3)
+  offers C and Rust bindings beside a pure-Lean implementation. None of
+  these is a proof of the hash's specification, and collision resistance
+  is an assumption in every case. The hash is a parameter in
+  [Structural content-addressing specification](#structural-content-addressing-specification):
+  the fold's theorems hold for any `H`.
 - Verified-parsing leverage: EverCBOR and EverCDDL (F*, RFC 8949 §4.2,
   with non-malleability proofs) as a differential-testing oracle and as
   methodology; ASN1★ for how a non-malleability argument is structured;
@@ -1641,17 +1754,16 @@ and side-table document presentations.
 ## Roadmap
 
 The order is: get the bare tree round-tripping in four syntaxes, then
-lift to the annotated document, then hash. Settling `annCanon`, the
-multihash codes, the CID layout and the version numbers *normatively*
-first — as against writing them down as the candidate specification
-[Structural content-addressing specification](#structural-content-addressing-specification)
-is — would fix a component whose hash function does not yet exist in
-Lean — see
-[Ecosystem notes](#ecosystem-notes) — against no running code. What
-must be fixed before those identifiers are *used*, rather than before
-implementation begins, is the annotation vocabulary, the two key forms
-`(rootCoreId, path)` and `subtreeMH`, and version numbers for
-everything feeding a hash.
+lift to the annotated document, then hash. The kernel's content
+identity
+([Content identity as implemented](#content-identity-as-implemented))
+was built outside this order, on the bootstrap's own reader and
+canonical encoding, and supplies the hash, the multihash codes and the
+CID layout. What remains for this track's identifiers is the per-node
+fold over `Ast` and `Doc`, if a consumer of per-subtree addresses
+appears. What must be fixed before those identifiers are *used* is the
+annotation vocabulary, the two key forms `(rootCoreId, path)` and
+`subtreeMH`, and version numbers for everything feeding a hash.
 
 | Stage | Content | Status |
 | --- | --- | --- |
@@ -1661,11 +1773,12 @@ everything feeding a hash.
 | 1c | deterministic CBOR, bare tree, retraction proved | after 1b |
 | 1d | cross-syntax agreement theorem | after 1c |
 | 2 | lift every syntax from `Ast` to `Doc` | not started |
-| 3 | a hash that runs | not started |
-| 4 | CID, multibase, CAR | deferred |
+| 3 | a hash that runs | done (BLAKE3, for the kernel's identity) |
+| 3′ | the per-node fold over `Ast` | not scheduled |
+| 4 | CID, multibase, CAR | CID and multibase done for the kernel; CAR deferred |
 
-The table covers the scheduled stages; stage 5 below is contingent on
-language features that do not exist yet.
+The table covers the scheduled stages; stage 5, references and
+binders, is treated below.
 
 [Local verification](#local-verification) records which axioms the
 implemented modules' theorems reach. One implementation is too small a
@@ -1718,31 +1831,32 @@ document-level law. The same choice, one level up, is what
 [The side-table presentation](#the-side-table-presentation) requires of
 an annotation table.
 
-Stage 3 is a build problem before it is a proof problem. What is missing
-is a production-grade hash function: the pure-Lean SHA-3 that
-[Ecosystem notes](#ecosystem-notes) records passes the NIST vectors and
-disclaims cryptographic use. The realistic route is `@[extern]` against
-OpenSSL, libsodium or BLAKE3, and a verified pure-Lean hash is not
-available and is not on this path. The fold itself is specified in
-[Structural content-addressing specification](#structural-content-addressing-specification)
-and not written, since with no hash to run it would have no consumer.
-Its compositionality will be a consequence of the fold's computation
+Stage 3's hash runs: BLAKE3, written in Lean and in Geb and tested
+against the official vectors, identifies the kernel's definitions and
+modules. Stage 3′, the per-node fold specified in
+[Structural content-addressing specification](#structural-content-addressing-specification),
+is not written, since nothing yet consumes per-subtree addresses. Its
+compositionality would be a consequence of the fold's computation
 rule, which
 [Geb/Mathlib/Data/W/Basic.lean](../Geb/Mathlib/Data/W/Basic.lean)
-already states as `WType.elim_mk`; stage 3 inherits it rather than
-proving it again. `WType.elim_unique`, the converse, is what identifies
+already states as `WType.elim_mk`; it would inherit that rather than
+prove it again. `WType.elim_unique`, the converse, is what identifies
 an independently defined hash with the fold.
 
-Stage 4 is deferred in full. Validating syntax independence needs no
-content identifiers, multibase, CAR archives or IPLD interoperation;
-those are storage-interoperation features, taken up when a store
-exists.
+Stage 4's CIDs and their multibase base16 rendering exist for the
+kernel's definitions and modules. CAR archives and IPLD interoperation
+are storage features, taken up when a store exists; validating syntax
+independence needs none of them.
 
-Stage 5, when references and binders arrive: abstract binding trees
-for alpha-invariant hashing, and Unison-style cycle hashing by sorted
-sub-hashes. Whether identity then remains purely syntactic or
-quotients by α is a language-semantics decision for the Geb
-specification, not one to delegate to a serialization format.
+Stage 5, references and binders, is settled for the kernel: its
+binders are de Bruijn indices and its references the imports of a
+payload, so its identity is α-invariant and needs no abstract binding
+trees, and a well-founded bundle has no cycles. Blocks of several
+members, when they arrive, are hashed in their written order
+([Prior art on content-addressed code](#prior-art-on-content-addressed-code)).
+Whether identity quotients by more than α is a language-semantics
+decision for the Geb specification, not one to delegate to a
+serialization format.
 
 Thresholds that would change the plan: the switch thresholds in
 [Evaluating the candidates](#evaluating-the-candidates); publication
@@ -1915,7 +2029,9 @@ machinery needs it, which the parse and print layer does not.
   units, DAG-JSON sorts UTF-8 bytes. Restrict keys to 7-bit ASCII.
 - **Per-format canonical hashes identify documents, not values.** JCS,
   C14N, canonical csexp, and CBOR block hashes all differ across
-  encodings of the same tree; semantic identity is `coreMH` on `A`.
+  encodings of the same tree. The kernel's identity is the CID of a
+  definition's payload in one fixed encoding, the canonical one; under
+  the per-node candidate it would be `coreMH` on `A`.
 - **A concrete syntax needs a deterministic printer, not a normative
   canonical form.** Do not over-weight the latter when choosing one.
 - **`printDoc` must be injective**, so either the printer distinguishes
@@ -1953,10 +2069,10 @@ machinery needs it, which the parse and print layer does not.
   byte-identical under both. Integer bounds are a library matter; the
   specification documents the JavaScript safe-integer range.
 - **DAG-JSON reserves the key `"/"`.** Never use it as a Geb key.
-- **Lean crypto is research-grade.** `@gdncc/cryptography` disclaims
-  cryptographic use and there is no pure-Lean SHA-2; plan for FFI.
-  Round-trip laws are provable in Lean; collision resistance is an
-  assumption.
+- **No Lean hash is verified against its specification.** The
+  repository's BLAKE3 and the pure-Lean SHA-2 and SHA-3 packages are
+  tested against vectors, not proved. Round-trip laws are provable in
+  Lean; collision resistance is an assumption.
 - **Freshness.** RFC 9804 is June 2025; CBOR CDE was still
   `draft-ietf-cbor-cde-13` (October 2025, intended BCP) and not an RFC;
   Unison 1.0 is 25 November 2025; LeanSerde v0.2.0 is May 2026; the Lean
@@ -1971,7 +2087,7 @@ the Petit-Huguenin draft, R7RS, EDN, RFC 8259 and
 Uustalu and Vene 2011, all cited from Lean source, and RFC 6962, cited from
 [Merkle hashing as a catamorphism](#merkle-hashing-as-a-catamorphism)
 and [Prior art on content-addressed code](#prior-art-on-content-addressed-code)
-here, and from Lean source once roadmap stage 3 writes the fold.
+here, and from Lean source if roadmap stage 3′ writes the fold.
 Migrating the rest of this list into the `.bib` is part of the
 outstanding pass `TODO.md` records.
 
