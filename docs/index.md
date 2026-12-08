@@ -4190,6 +4190,11 @@ import-direction rules above are enforced by
   they do not, the former's forms are the latter's before the forms written;
   with one form written, the former's forms reversed are the form before the
   latter's.
+  `datatype-program-lists.proofs.geb` imports `datatype-atom.proofs.geb` for
+  the `datatype-program-lists` development: a name with no index among names
+  has the list's length as its index among them with the name after them, a
+  name with an index keeps it in the list before further names, and a list's
+  element at its length is that after it.
   `datatype-clauses.proofs.geb` imports the case document and proves the
   development of `DatatypeClauses.lean`: the erasure of a clause
   converges to a value related at the clause's type where the scrutinee

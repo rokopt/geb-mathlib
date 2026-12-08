@@ -1883,6 +1883,9 @@ the order the step makes them.
 `bootstrap/proofs/datatype-program-out.proofs.geb` imports the out-step document.
 `xp-run-out` is by induction on the forms, from the step's two cases, the concatenations
 reassociated where the step has not failed.
+`bootstrap/proofs/datatype-program-lists.proofs.geb` imports the atom document.
+Each of its theorems is by induction on the list, at a construction the head the name or
+the name in the rest.
 `bootstrap/proofs/datatype-clauses.proofs.geb` imports the case document and
 proves the soundness of the chain of a case analysis's clauses, the
 development `datatype-clauses` of
