@@ -1,0 +1,807 @@
+; The invariants a definition's reading preserves: the reader's names of definitions and the
+; definitions' relation to the typing environment, from programInvDev in
+; GebTests/Prototypes/FreeTopos/DatatypeProgramRuns.lean.
+(proofs 8 (program datatype-soundness) (import datatype-program-lookup.proofs.geb)
+  (abbreviation Ts (List T))
+  (abbreviation yes (lam ((v T)) (lib cond Omega (lib lab v) true false)))
+  (abbreviation lr lambek unfold-rebuild map-id add-one-folded cmp-succ-folded lt-zero-succ-folded
+    (rebuild-tail-folded T)
+    (iter-succ-folded Ts)
+    rebuild-succ-normal
+    rebuild-add-normal
+    rebuild-succ
+    rebuild-pred
+    nth-cons-succ
+    (folded (lib equal)))
+  (abbreviation declared
+    (lam ((ds Ts) (y T) (A T))
+      ("(Seq.append Typing.Abbr)" ds ("(Seq.single Typing.Abbr)" (Typing.abbr y A)))))
+  (abbreviation Env (Prod Ts (Prod Ts (Prod Ts (Prod Ts (Prod Ts Ts))))))
+  (abbreviation Ctx (Prod Ts Ts))
+  ; A name indexed among names, or among names with others before them, is indexed after more names
+  ; are appended, and a name equal to one of a list's is indexed in it.
+  (theorem index-snoc-cases
+    (internal ()
+      (forall ((xs Ts))
+        (all T
+          (lam ((x T))
+            (all T
+              (lam ((y T))
+                (implies
+                  (yes (Prelude.isSome (Reader.indexOf x (Prelude.append xs (Prelude.single y)))))
+                  (implies (implies (yes (Prelude.isSome (Reader.indexOf x xs))) false)
+                    (lib cond Omega (lib equal x y) true false)))))))))
+    (by
+      (with-rules (lr)
+        (induction xs (b tl ih)
+          (all-intro x
+            (all-intro y
+              (assume h1
+                (assume h2
+                  (obtain d3 list-cases (Bit) ((lib equal x y))
+                    (or-elim d3 (z3 s3)
+                      (reduce-hypotheses full (z3) (with-rules (z3 lr) (absurd h1 full)))
+                      (exists-elim s3 (b3 t3)
+                        (exists-elim t3 (bs3 c3)
+                          (reduce-hypotheses full (c3) (with-rules (c3 lr) (reduce full)))))))))))
+          (holds ih (ihf)
+            (all-intro x
+              (all-intro y
+                (assume h1
+                  (assume h2
+                    (obtain d0 list-cases (Bit) ((lib equal x b))
+                      (or-elim d0 (z0 s0)
+                        (reduce-hypotheses full (z0)
+                          (obtain d1 list-cases (Bit)
+                            ((lib lab
+                               (Prelude.isSome
+                                 (Reader.indexOf x (Prelude.append tl (Prelude.single y))))))
+                            (or-elim d1 (z1 s1)
+                              (reduce-hypotheses full (z1) (with-rules (z0 z1 lr) (absurd h1 full)))
+                              (exists-elim s1 (b1 t1)
+                                (exists-elim t1 (bs1 c1)
+                                  (reduce-hypotheses full (c1)
+                                    (obtain d2 list-cases (Bit)
+                                      ((lib lab (Prelude.isSome (Reader.indexOf x tl))))
+                                      (or-elim d2 (z2 s2)
+                                        (reduce-hypotheses full (z2)
+                                          (all-elim ihf x i0
+                                            (all-elim i0 y i1
+                                              (imp-elim i1 (with-rules (z0 c1 lr) (reduce full)) i2
+                                                (imp-elim i2
+                                                  (assume h (with-rules (z2 lr) (absurd h full)))
+                                                  i3
+                                                  (hypothesis i3))))))
+                                        (exists-elim s2 (b2 t2)
+                                          (exists-elim t2 (bs2 c2)
+                                            (reduce-hypotheses full (c2)
+                                              (imp-elim h2 (with-rules (z0 c2 lr) (reduce full)) f3
+                                                (absurd f3 full)))))))))))))
+                        (exists-elim s0 (b0 t0)
+                          (exists-elim t0 (bs0 c0)
+                            (reduce-hypotheses full (c0)
+                              (imp-elim h2 (with-rules (c0 lr) (reduce full)) f1
+                                (absurd f1 full)))))))))))))))
+    (normal full lr))
+  (theorem index-append-right
+    (internal ()
+      (forall ((ys Ts))
+        (all T
+          (lam ((x T))
+            (all Ts
+              (lam ((xs Ts))
+                (implies (yes (Prelude.isSome (Reader.indexOf x xs)))
+                  (yes (Prelude.isSome (Reader.indexOf x (Prelude.append ys xs)))))))))))
+    (by
+      (with-rules (lr)
+        (induction ys (b tl ih) (all-intro x (all-intro xs (assume g (matches g full))))
+          (holds ih (ihf)
+            (all-intro x
+              (all-intro xs
+                (assume g
+                  (obtain d4 list-cases (Bit) ((lib equal x b))
+                    (or-elim d4 (z4 s4)
+                      (reduce-hypotheses full (z4)
+                        (all-elim ihf x i0
+                          (all-elim i0 xs i1
+                            (imp-elim i1 (hypothesis g) i2
+                              (obtain d5 list-cases (Bit)
+                                ((lib lab
+                                   (Prelude.isSome (Reader.indexOf x (Prelude.append tl xs)))))
+                                (or-elim d5 (z5 s5)
+                                  (reduce-hypotheses full (z5)
+                                    (with-rules (z5 lr) (absurd i2 full)))
+                                  (exists-elim s5 (b5 t5)
+                                    (exists-elim t5 (bs5 c5)
+                                      (reduce-hypotheses full (c5)
+                                        (with-rules (z4 c5 lr) (reduce full)))))))))))
+                      (exists-elim s4 (b4 t4)
+                        (exists-elim t4 (bs4 c4)
+                          (reduce-hypotheses full (c4)
+                            (with-rules (c4 lr) (reduce full))))))))))))))
+    (normal full lr))
+  (definition any-eq ((x T) (xs Ts)) T
+    (kernel (foldr T T (lam ((y T) (r T)) (Prelude.or (equal x y) r)) 0 xs)))
+  (theorem index-any
+    (internal ()
+      (forall ((xs Ts))
+        (all T
+          (lam ((x T))
+            (implies (yes (any-eq x xs)) (yes (Prelude.isSome (Reader.indexOf x xs))))))))
+    (by
+      (with-rules (lr (unfold any-eq))
+        (induction xs (b tl ih) (all-intro x (assume g (absurd g full)))
+          (holds ih (ihf)
+            (all-intro x
+              (assume g
+                (obtain d6 list-cases (Bit) ((lib equal x b))
+                  (or-elim d6 (z6 s6)
+                    (reduce-hypotheses full (z6)
+                      (all-elim ihf x i0
+                        (imp-elim i0 (with-rules (z6 lr (unfold any-eq)) (matches g full)) i2
+                          (obtain d7 list-cases (Bit)
+                            ((lib lab (Prelude.isSome (Reader.indexOf x tl))))
+                            (or-elim d7 (z7 s7)
+                              (reduce-hypotheses full (z7)
+                                (with-rules (z7 lr (unfold any-eq)) (absurd i2 full)))
+                              (exists-elim s7 (b7 t7)
+                                (exists-elim t7 (bs7 c7)
+                                  (reduce-hypotheses full (c7)
+                                    (with-rules (z6 c7 lr (unfold any-eq)) (reduce full))))))))))
+                    (exists-elim s6 (b6 t6)
+                      (exists-elim t6 (bs6 c6)
+                        (reduce-hypotheses full (c6)
+                          (with-rules (c6 lr (unfold any-eq)) (reduce full)))))))))))))
+    (normal full lr))
+  ; A name that is not reserved is neither a primitive's nor the unit value's, and a fresh name is
+  ; neither reserved, nor among the names, nor an abbreviation's.
+  (abbreviation bit-one (inr Unit Unit unit))
+  (abbreviation bit-zero (inl Unit Unit unit))
+  (abbreviation reserved-literals
+    (cons T Reader.kwLam
+      (cons T Reader.kwLet
+        (cons T Reader.kwPair
+          (cons T Reader.kwFst
+            (cons T Reader.kwSnd
+              (cons T Reader.kwIf
+                (cons T Reader.kwQuote
+                  (cons T Reader.kwCons
+                    (cons T Reader.kwNil
+                      (cons T Reader.kwFold
+                        (cons T Reader.kwPara
+                          (cons T Reader.kwIter
+                            (cons T Reader.kwFoldr
+                              (cons T Reader.kwLcase
+                                (cons T Reader.kwUnitValue
+                                  (cons T Reader.kwDef
+                                    (cons T Reader.kwDeftype
+                                      (cons T Reader.kwDefnum
+                                        (cons T Reader.kwHole
+                                          (cons T
+                                            (node Bits
+                                              (pair (nil Bit)
+                                                (cons T
+                                                  (node Bits
+                                                    (pair
+                                                      (cons Bit bit-one
+                                                        (cons Bit bit-one
+                                                          (cons Bit bit-zero
+                                                            (cons Bit bit-one
+                                                              (cons Bit bit-zero (nil Bit))))))
+                                                      (nil T)))
+                                                  (cons T
+                                                    (node Bits
+                                                      (pair
+                                                        (cons Bit bit-zero
+                                                          (cons Bit bit-one
+                                                            (cons Bit bit-zero
+                                                              (cons Bit bit-zero
+                                                                (cons Bit bit-zero
+                                                                  (cons Bit bit-one (nil Bit)))))))
+                                                        (nil T)))
+                                                    (cons T
+                                                      (node Bits
+                                                        (pair
+                                                          (cons Bit bit-one
+                                                            (cons Bit bit-one
+                                                              (cons Bit bit-one
+                                                                (cons Bit bit-one
+                                                                  (cons Bit bit-zero
+                                                                    (cons Bit bit-one
+                                                                      (nil Bit)))))))
+                                                          (nil T)))
+                                                      (cons T
+                                                        (node Bits
+                                                          (pair
+                                                            (cons Bit bit-one
+                                                              (cons Bit bit-one
+                                                                (cons Bit bit-one
+                                                                  (cons Bit bit-one
+                                                                    (cons Bit bit-zero
+                                                                      (cons Bit bit-one
+                                                                        (nil Bit)))))))
+                                                            (nil T)))
+                                                        (nil T)))))))
+                                            (cons T
+                                              (node Bits
+                                                (pair (nil Bit)
+                                                  (cons T
+                                                    (node Bits
+                                                      (pair
+                                                        (cons Bit bit-one
+                                                          (cons Bit bit-one
+                                                            (cons Bit bit-zero
+                                                              (cons Bit bit-one
+                                                                (cons Bit bit-zero (nil Bit))))))
+                                                        (nil T)))
+                                                    (cons T
+                                                      (node Bits
+                                                        (pair
+                                                          (cons Bit bit-one
+                                                            (cons Bit bit-zero
+                                                              (cons Bit bit-one
+                                                                (cons Bit bit-zero
+                                                                  (cons Bit bit-zero
+                                                                    (cons Bit bit-one
+                                                                      (nil Bit)))))))
+                                                          (nil T)))
+                                                      (cons T
+                                                        (node Bits
+                                                          (pair
+                                                            (cons Bit bit-zero
+                                                              (cons Bit bit-zero
+                                                                (cons Bit bit-zero
+                                                                  (cons Bit bit-zero
+                                                                    (cons Bit bit-one
+                                                                      (cons Bit bit-one
+                                                                        (nil Bit)))))))
+                                                            (nil T)))
+                                                        (cons T
+                                                          (node Bits
+                                                            (pair
+                                                              (cons Bit bit-zero
+                                                                (cons Bit bit-zero
+                                                                  (cons Bit bit-one
+                                                                    (cons Bit bit-zero
+                                                                      (cons Bit bit-zero
+                                                                        (cons Bit bit-one
+                                                                          (nil Bit)))))))
+                                                              (nil T)))
+                                                          (nil T)))))))
+                                              (cons T Reader.kwT
+                                                (cons T Reader.kwUnit
+                                                  (cons T Reader.kwProd
+                                                    (cons T Reader.kwArrow
+                                                      (Prelude.single
+                                                        Reader.kwList)))))))))))))))))))))))))))
+  (theorem reserved-parts
+    (internal ()
+      (forall ((nm T))
+        (assuming
+          (u (implies (yes (Prelude.isSome (Reader.indexOf nm Reader.reservedNames))) false))
+          (implies
+            (yes
+              (Prelude.or (Prelude.isSome (Reader.indexOf nm Reader.primNames))
+                (node Bits (pair (lib equal nm Reader.kwUnitValue) (nil T)))))
+            false))))
+    (by
+      (with-rules
+        (lambek unfold-rebuild map-id (folded (lib equal) Reader.primNames Reader.indexOf))
+        (assume p
+          (obtain d12 list-cases (Bit) ((lib equal nm Reader.kwUnitValue))
+            (or-elim d12 (z12 s12)
+              (reduce-hypotheses full (z12)
+                (obtain d13 list-cases (Bit)
+                  ((lib lab (Prelude.isSome (Reader.indexOf nm Reader.primNames))))
+                  (or-elim d13 (z13 s13)
+                    (reduce-hypotheses full (z13)
+                      (with-rules
+                        (z12 z13 lambek unfold-rebuild map-id
+                          (folded (lib equal) Reader.primNames Reader.indexOf))
+                        (absurd p full)))
+                    (exists-elim s13 (b13 t13)
+                      (exists-elim t13 (bs13 c13)
+                        (reduce-hypotheses full (c13)
+                          (obtain r index-append-right () (reserved-literals)
+                            (all-elim r nm r1
+                              (all-elim r1 Reader.primNames r2
+                                (imp-elim r2
+                                  (with-rules
+                                    (c13 lambek unfold-rebuild map-id
+                                      (folded (lib equal) Reader.primNames Reader.indexOf))
+                                    (reduce full))
+                                  r3
+                                  (imp-elim u
+                                    (with-rules
+                                      (lambek unfold-rebuild map-id
+                                        (folded (lib equal) Reader.primNames Reader.indexOf
+                                          Prelude.append
+                                          Prelude.single
+                                          Reader.kwLam
+                                          Reader.kwLet
+                                          Reader.kwPair
+                                          Reader.kwFst
+                                          Reader.kwSnd
+                                          Reader.kwIf
+                                          Reader.kwQuote
+                                          Reader.kwCons
+                                          Reader.kwNil
+                                          Reader.kwFold
+                                          Reader.kwPara
+                                          Reader.kwIter
+                                          Reader.kwFoldr
+                                          Reader.kwLcase
+                                          Reader.kwUnitValue
+                                          Reader.kwDef
+                                          Reader.kwDeftype
+                                          Reader.kwDefnum
+                                          Reader.kwHole
+                                          Reader.kwT
+                                          Reader.kwUnit
+                                          Reader.kwProd
+                                          Reader.kwArrow
+                                          Reader.kwList))
+                                      (matches r3 full))
+                                    f
+                                    (hypothesis f))))))))))))
+              (exists-elim s12 (b12 t12)
+                (exists-elim t12 (bs12 c12)
+                  (reduce-hypotheses full (c12)
+                    (obtain es equal-sound () (nm)
+                      (all-elim es Reader.kwUnitValue e1
+                        (imp-elim e1
+                          (with-rules
+                            (c12 lambek unfold-rebuild map-id
+                              (folded (lib equal) Reader.primNames Reader.indexOf))
+                            (reduce full))
+                          e2
+                          (imp-elim u
+                            (with-rules (e2 lambek unfold-rebuild map-id (folded Reader.primNames))
+                              (reduce full))
+                            f
+                            (hypothesis f)))))))))))))
+    (normal full lambek unfold-rebuild map-id (folded (lib equal) Reader.primNames Reader.indexOf)))
+  (theorem fresh-parts
+    (internal ()
+      (forall ((nm T) (names Ts) (nums Ts) (tys Ts))
+        (assuming (fresh (yes (Reader.isFresh tys nums names nm)))
+          (and (implies (yes (Prelude.isSome (Reader.indexOf nm Reader.reservedNames))) false)
+            (and (implies (yes (Prelude.isSome (Reader.indexOf nm names))) false)
+              (and (implies (yes (Prelude.isSome (Reader.lookupAbbrev nm tys))) false)
+                (implies (yes (Prelude.isSome (Reader.lookupAbbrev nm nums))) false)))))))
+    (by
+      (with-rules
+        (lambek unfold-rebuild map-id
+          (folded (lib equal) Reader.primNames Reader.reservedNames Reader.indexOf
+            Reader.lookupAbbrev))
+        (obtain d8 list-cases (Bit)
+          ((lib lab (Prelude.isSome (Reader.indexOf nm Reader.reservedNames))))
+          (or-elim d8 (z8 s8)
+            (reduce-hypotheses full (z8)
+              (obtain d9 list-cases (Bit) ((lib lab (Prelude.isSome (Reader.indexOf nm names))))
+                (or-elim d9 (z9 s9)
+                  (reduce-hypotheses full (z9)
+                    (obtain d10 list-cases (Bit)
+                      ((lib lab (Prelude.isSome (Reader.lookupAbbrev nm tys))))
+                      (or-elim d10 (z10 s10)
+                        (reduce-hypotheses full (z10)
+                          (obtain d11 list-cases (Bit)
+                            ((lib lab (Prelude.isSome (Reader.lookupAbbrev nm nums))))
+                            (or-elim d11 (z11 s11)
+                              (reduce-hypotheses full (z11)
+                                (with-rules
+                                  (z8 z9 z10 z11 lambek unfold-rebuild map-id
+                                    (folded (lib equal) Reader.primNames Reader.reservedNames
+                                      Reader.indexOf
+                                      Reader.lookupAbbrev))
+                                  (and-intro (assume a0 (absurd a0 full))
+                                    (and-intro (assume a1 (absurd a1 full))
+                                      (and-intro (assume a2 (absurd a2 full))
+                                        (assume a3 (absurd a3 full)))))))
+                              (exists-elim s11 (b11 t11)
+                                (exists-elim t11 (bs11 c11)
+                                  (reduce-hypotheses full (c11)
+                                    (with-rules
+                                      (z8 z9 z10 c11 lambek unfold-rebuild map-id
+                                        (folded (lib equal) Reader.primNames Reader.reservedNames
+                                          Reader.indexOf
+                                          Reader.lookupAbbrev))
+                                      (absurd fresh full))))))))
+                        (exists-elim s10 (b10 t10)
+                          (exists-elim t10 (bs10 c10)
+                            (reduce-hypotheses full (c10)
+                              (with-rules
+                                (z8 z9 c10 lambek unfold-rebuild map-id
+                                  (folded (lib equal) Reader.primNames Reader.reservedNames
+                                    Reader.indexOf
+                                    Reader.lookupAbbrev))
+                                (absurd fresh full))))))))
+                  (exists-elim s9 (b9 t9)
+                    (exists-elim t9 (bs9 c9)
+                      (reduce-hypotheses full (c9)
+                        (with-rules
+                          (z8 c9 lambek unfold-rebuild map-id
+                            (folded (lib equal) Reader.primNames Reader.reservedNames Reader.indexOf
+                              Reader.lookupAbbrev))
+                          (absurd fresh full))))))))
+            (exists-elim s8 (b8 t8)
+              (exists-elim t8 (bs8 c8)
+                (reduce-hypotheses full (c8)
+                  (with-rules
+                    (c8 lambek unfold-rebuild map-id
+                      (folded (lib equal) Reader.primNames Reader.reservedNames Reader.indexOf
+                        Reader.lookupAbbrev))
+                    (absurd fresh full)))))))))
+    (normal full lambek unfold-rebuild map-id
+      (folded (lib equal) Reader.primNames Reader.reservedNames Reader.indexOf
+        Reader.lookupAbbrev)))
+  ; The reader's names and the typing environment's relation to the definitions, extended by a
+  ; definition of a fresh name.
+  (theorem names-extend
+    (internal ()
+      (forall ((nm T) (names Ts))
+        (assuming (hn (names-coherent names))
+          (hu (implies (yes (Prelude.isSome (Reader.indexOf nm Reader.reservedNames))) false))
+          (names-coherent (Prelude.append names (Prelude.single nm))))))
+    (by
+      (with-rules
+        (lambek unfold-rebuild map-id
+          (folded (lib equal) Reader.primNames Reader.reservedNames Reader.indexOf Prelude.append
+            Prelude.single))
+        (unfold-formula
+          (all-intro m
+            (assume hi
+              (assume hp
+                (obtain d14 list-cases (Bit) ((lib lab (Prelude.isSome (Reader.indexOf m names))))
+                  (or-elim d14 (z14 s14)
+                    (reduce-hypotheses full (z14)
+                      (obtain sc index-snoc-cases () (names)
+                        (all-elim sc m s1
+                          (all-elim s1 nm s2
+                            (imp-elim s2 (matches hi full) s3
+                              (imp-elim s3
+                                (assume a
+                                  (with-rules
+                                    (z14 lambek unfold-rebuild map-id
+                                      (folded (lib equal) Reader.primNames Reader.reservedNames
+                                        Reader.indexOf
+                                        Prelude.append
+                                        Prelude.single))
+                                    (absurd a full)))
+                                s4
+                                (obtain es equal-sound () (m)
+                                  (all-elim es nm e1
+                                    (imp-elim e1 (matches s4 full) e2
+                                      (obtain rp reserved-parts () (nm) (hypothesis hu)
+                                        (imp-elim rp
+                                          (with-rules
+                                            (e2 lambek unfold-rebuild map-id
+                                              (folded (lib equal) Reader.primNames
+                                                Reader.reservedNames
+                                                Reader.indexOf
+                                                Prelude.append
+                                                Prelude.single))
+                                            (matches hp full))
+                                          f
+                                          (hypothesis f))))))))))))
+                    (exists-elim s14 (b14 t14)
+                      (exists-elim t14 (bs14 c14)
+                        (reduce-hypotheses full (c14)
+                          (reduce-hypothesis hn hn2 full ((unfold names-coherent))
+                            (all-elim hn2 m h1
+                              (imp-elim h1
+                                (with-rules
+                                  (c14 lambek unfold-rebuild map-id
+                                    (folded (lib equal) Reader.primNames Reader.reservedNames
+                                      Reader.indexOf
+                                      Prelude.append
+                                      Prelude.single))
+                                  (reduce full))
+                                h2
+                                (imp-elim h2 (matches hp full) f (hypothesis f))))))))))))))))
+    (normal full lambek unfold-rebuild map-id
+      (folded (lib equal) Reader.primNames Reader.reservedNames Reader.indexOf Prelude.append
+        Prelude.single)))
+  (theorem glob-extend
+    (internal ()
+      (forall ((A T) (t T) (nm T) (names Ts) (E Env) (R Ctx))
+        (assuming (hg (typed-globals-related R E names))
+          (hf (implies (yes (Prelude.isSome (Reader.indexOf nm names))) false))
+          (ht (equal (Prelude.nth (fst R) (Prelude.length names)) (Prelude.some t)))
+          (hc
+            (converges (lam ((k Nat)) ((fst (level-at (fst R) k)) (nil T) t)) (typed-related R A)))
+          (typed-globals-related R (Typing.withDefs E (declared (Typing.envDefs E) nm A))
+            (Prelude.append names (Prelude.single nm))))))
+    (by
+      (with-rules
+        (lambek unfold-rebuild map-id
+          (folded (lib equal) Reader.indexOf Typing.lookupName Prelude.append Prelude.single
+            Prelude.nth
+            Prelude.length
+            "(Seq.append Typing.Abbr)"
+            "(Seq.single Typing.Abbr)"
+            Typing.abbr
+            typed-related
+            level-at
+            converges))
+        (unfold-formula
+          (all-intro m
+            (assume hT
+              (obtain d15 list-cases (Bit) ((lib equal nm m))
+                (or-elim d15 (z15 s15)
+                  (reduce-hypotheses full (z15)
+                    (obtain lo lookup-append-old () ((Typing.envDefs E))
+                      (all-elim lo m lo1
+                        (all-elim lo1 nm lo2
+                          (all-elim lo2 A lo3
+                            (imp-elim lo3
+                              (assume a
+                                (with-rules
+                                  (z15 lambek unfold-rebuild map-id
+                                    (folded (lib equal) Reader.indexOf Typing.lookupName
+                                      Prelude.append
+                                      Prelude.single
+                                      Prelude.nth
+                                      Prelude.length
+                                      "(Seq.append Typing.Abbr)"
+                                      "(Seq.single Typing.Abbr)"
+                                      Typing.abbr
+                                      typed-related
+                                      level-at
+                                      converges))
+                                  (absurd a full)))
+                              lo4
+                              (reduce-hypotheses full (lo4)
+                                (reduce-hypothesis hg hg2 full
+                                  ((unfold typed-globals-related) lambek unfold-rebuild map-id
+                                   (folded (lib equal) Reader.indexOf Typing.lookupName
+                                     Prelude.append
+                                     Prelude.single
+                                     Prelude.nth
+                                     Prelude.length
+                                     "(Seq.append Typing.Abbr)"
+                                     "(Seq.single Typing.Abbr)"
+                                     Typing.abbr
+                                     typed-related
+                                     level-at
+                                     converges))
+                                  (all-elim hg2 m g1
+                                    (imp-elim g1
+                                      (with-rules
+                                        (lo4 lambek unfold-rebuild map-id
+                                          (folded (lib equal) Reader.indexOf Typing.lookupName
+                                            Prelude.append
+                                            Prelude.single
+                                            Prelude.nth
+                                            Prelude.length
+                                            "(Seq.append Typing.Abbr)"
+                                            "(Seq.single Typing.Abbr)"
+                                            Typing.abbr
+                                            typed-related
+                                            level-at
+                                            converges))
+                                        (matches hT full))
+                                      g2
+                                      (exists-elim g2 (i g3)
+                                        (and-elim g3 (ei g4)
+                                          (exists-elim g4 (bb g5)
+                                            (and-elim g5 (eb cv)
+                                              (reduce-hypotheses full (ei eb)
+                                                (exists-intro i
+                                                  (and-intro
+                                                    (obtain ia index-append-old () (names)
+                                                      (all-elim ia m ia1
+                                                        (all-elim ia1 (Prelude.single nm) ia2
+                                                          (imp-elim ia2
+                                                            (with-rules
+                                                              (ei lambek unfold-rebuild map-id
+                                                                (folded (lib equal) Reader.indexOf
+                                                                  Typing.lookupName
+                                                                  Prelude.append
+                                                                  Prelude.single
+                                                                  Prelude.nth
+                                                                  Prelude.length
+                                                                  "(Seq.append Typing.Abbr)"
+                                                                  "(Seq.single Typing.Abbr)"
+                                                                  Typing.abbr
+                                                                  typed-related
+                                                                  level-at
+                                                                  converges))
+                                                              (reduce full))
+                                                            ia3
+                                                            (reduce-hypotheses full (ia3)
+                                                              (with-rules
+                                                                (ia3 ei lambek unfold-rebuild map-id
+                                                                  (folded (lib equal) Reader.indexOf
+                                                                    Typing.lookupName
+                                                                    Prelude.append
+                                                                    Prelude.single
+                                                                    Prelude.nth
+                                                                    Prelude.length
+                                                                    "(Seq.append Typing.Abbr)"
+                                                                    "(Seq.single Typing.Abbr)"
+                                                                    Typing.abbr
+                                                                    typed-related
+                                                                    level-at
+                                                                    converges))
+                                                                (reduce full)))))))
+                                                    (exists-intro bb
+                                                      (and-intro
+                                                        (with-rules
+                                                          (eb lambek unfold-rebuild map-id
+                                                            (folded (lib equal) Reader.indexOf
+                                                              Typing.lookupName
+                                                              Prelude.append
+                                                              Prelude.single
+                                                              Prelude.nth
+                                                              Prelude.length
+                                                              "(Seq.append Typing.Abbr)"
+                                                              "(Seq.single Typing.Abbr)"
+                                                              Typing.abbr
+                                                              typed-related
+                                                              level-at
+                                                              converges))
+                                                          (reduce full))
+                                                        (with-rules
+                                                          (lo4 lambek unfold-rebuild map-id
+                                                            (folded (lib equal) Reader.indexOf
+                                                              Typing.lookupName
+                                                              Prelude.append
+                                                              Prelude.single
+                                                              Prelude.nth
+                                                              Prelude.length
+                                                              "(Seq.append Typing.Abbr)"
+                                                              "(Seq.single Typing.Abbr)"
+                                                              Typing.abbr
+                                                              typed-related
+                                                              level-at
+                                                              converges))
+                                                          (matches cv full)))))))))))))))))))))
+                  (exists-elim s15 (b15 t15)
+                    (exists-elim t15 (bs15 c15)
+                      (reduce-hypotheses full (c15)
+                        (obtain es equal-sound () (nm)
+                          (all-elim es m e1
+                            (imp-elim e1
+                              (with-rules
+                                (c15 lambek unfold-rebuild map-id
+                                  (folded (lib equal) Reader.indexOf Typing.lookupName
+                                    Prelude.append
+                                    Prelude.single
+                                    Prelude.nth
+                                    Prelude.length
+                                    "(Seq.append Typing.Abbr)"
+                                    "(Seq.single Typing.Abbr)"
+                                    Typing.abbr
+                                    typed-related
+                                    level-at
+                                    converges))
+                                (reduce full))
+                              e2
+                              (reduce-hypotheses full (e2)
+                                (obtain ln lookup-append-new () ((Typing.envDefs E))
+                                  (all-elim ln m ln1
+                                    (all-elim ln1 A ln2
+                                      (imp-elim ln2
+                                        (assume a
+                                          (reduce-hypothesis hg hg2 full
+                                            ((unfold typed-globals-related) lambek unfold-rebuild
+                                             map-id
+                                             (folded (lib equal) Reader.indexOf Typing.lookupName
+                                               Prelude.append
+                                               Prelude.single
+                                               Prelude.nth
+                                               Prelude.length
+                                               "(Seq.append Typing.Abbr)"
+                                               "(Seq.single Typing.Abbr)"
+                                               Typing.abbr
+                                               typed-related
+                                               level-at
+                                               converges))
+                                            (all-elim hg2 m g1
+                                              (imp-elim g1 (matches a full) g2
+                                                (exists-elim g2 (i g3)
+                                                  (and-elim g3 (ei g4)
+                                                    (reduce-hypotheses full (ei)
+                                                      (imp-elim hf
+                                                        (with-rules
+                                                          (e2 ei lambek unfold-rebuild map-id
+                                                            (folded (lib equal) Reader.indexOf
+                                                              Typing.lookupName
+                                                              Prelude.append
+                                                              Prelude.single
+                                                              Prelude.nth
+                                                              Prelude.length
+                                                              "(Seq.append Typing.Abbr)"
+                                                              "(Seq.single Typing.Abbr)"
+                                                              Typing.abbr
+                                                              typed-related
+                                                              level-at
+                                                              converges))
+                                                          (reduce full))
+                                                        f
+                                                        (hypothesis f)))))))))
+                                        ln3
+                                        (reduce-hypotheses full (ln3)
+                                          (exists-intro (Prelude.length names)
+                                            (and-intro
+                                              (obtain iw index-new () (names)
+                                                (all-elim iw m iw1
+                                                  (imp-elim iw1
+                                                    (assume a
+                                                      (imp-elim hf
+                                                        (with-rules
+                                                          (e2 lambek unfold-rebuild map-id
+                                                            (folded (lib equal) Reader.indexOf
+                                                              Typing.lookupName
+                                                              Prelude.append
+                                                              Prelude.single
+                                                              Prelude.nth
+                                                              Prelude.length
+                                                              "(Seq.append Typing.Abbr)"
+                                                              "(Seq.single Typing.Abbr)"
+                                                              Typing.abbr
+                                                              typed-related
+                                                              level-at
+                                                              converges))
+                                                          (matches a full))
+                                                        f
+                                                        (hypothesis f)))
+                                                    iw2
+                                                    (reduce-hypotheses full (iw2)
+                                                      (with-rules
+                                                        (e2 iw2 lambek unfold-rebuild map-id
+                                                          (folded (lib equal) Reader.indexOf
+                                                            Typing.lookupName
+                                                            Prelude.append
+                                                            Prelude.single
+                                                            Prelude.nth
+                                                            Prelude.length
+                                                            "(Seq.append Typing.Abbr)"
+                                                            "(Seq.single Typing.Abbr)"
+                                                            Typing.abbr
+                                                            typed-related
+                                                            level-at
+                                                            converges))
+                                                        (reduce full))))))
+                                              (exists-intro t
+                                                (and-intro
+                                                  (with-rules
+                                                    (e2 lambek unfold-rebuild map-id
+                                                      (folded (lib equal) Reader.indexOf
+                                                        Typing.lookupName
+                                                        Prelude.append
+                                                        Prelude.single
+                                                        Prelude.nth
+                                                        Prelude.length
+                                                        "(Seq.append Typing.Abbr)"
+                                                        "(Seq.single Typing.Abbr)"
+                                                        Typing.abbr
+                                                        typed-related
+                                                        level-at
+                                                        converges))
+                                                    (matches ht full))
+                                                  (with-rules
+                                                    (e2 ln3 lambek unfold-rebuild map-id
+                                                      (folded (lib equal) Reader.indexOf
+                                                        Typing.lookupName
+                                                        Prelude.append
+                                                        Prelude.single
+                                                        Prelude.nth
+                                                        Prelude.length
+                                                        "(Seq.append Typing.Abbr)"
+                                                        "(Seq.single Typing.Abbr)"
+                                                        Typing.abbr
+                                                        typed-related
+                                                        level-at
+                                                        converges))
+                                                    (matches hc full)))))))))))))))))))))))))
+    (normal full lambek unfold-rebuild map-id
+      (folded (lib equal) Reader.indexOf Typing.lookupName Prelude.append Prelude.single Prelude.nth
+        Prelude.length
+        "(Seq.append Typing.Abbr)"
+        "(Seq.single Typing.Abbr)"
+        Typing.abbr
+        typed-related
+        level-at
+        converges))))

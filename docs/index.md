@@ -4200,6 +4200,11 @@ import-direction rules above are enforced by
   type among definitions' types has its type among them with it after them,
   a name with a type keeps it before further types, and the terms of the
   state the reader's run ends in are the state's before further ones.
+  `datatype-program-inv.proofs.geb` imports the lookup document for the
+  `datatype-program-inv` development: the reader's names with a name that is
+  not reserved after them are names of definitions, and the definitions'
+  relation to the typing environment extends by a definition whose term
+  converges to a value related at its type.
   `datatype-clauses.proofs.geb` imports the case document and proves the
   development of `DatatypeClauses.lean`: the erasure of a clause
   converges to a value related at the clause's type where the scrutinee
