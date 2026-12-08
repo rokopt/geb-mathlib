@@ -4184,6 +4184,12 @@ import-direction rules above are enforced by
   forms written ends in the same declarations with the same forms written
   before the forms written at the start, and where it has failed, so has the
   other.
+  `datatype-program-out.proofs.geb` imports the out-step document for the
+  `datatype-program-out` development: the expansion's runs from a state with
+  forms written and from the state with none both fail or neither, and where
+  they do not, the former's forms are the latter's before the forms written;
+  with one form written, the former's forms reversed are the form before the
+  latter's.
   `datatype-clauses.proofs.geb` imports the case document and proves the
   development of `DatatypeClauses.lean`: the erasure of a clause
   converges to a value related at the clause's type where the scrutinee

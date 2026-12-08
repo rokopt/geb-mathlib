@@ -246,6 +246,9 @@ Its successor `bootstrap/proofs/datatype-program-prefix.proofs.geb` proves
 Its successor `bootstrap/proofs/datatype-program-out-step.proofs.geb` proves
 `xpStepOut`: the expansion's step from a state with forms written against
 that from the state with none.
+Its successor `bootstrap/proofs/datatype-program-out.proofs.geb` proves
+`xpRunOut` and `typedFormsCons`: the expansion's run from a state with forms
+written against that from the state with none.
 `bootstrap/proofs/datatype-clauses.proofs.geb` imports the case document
 and proves the soundness of the chain of a case analysis's clauses, of
 `DatatypeClauses.lean`, given that of the clauses' bodies.
