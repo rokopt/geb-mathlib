@@ -1972,6 +1972,26 @@ expansion by reduction and cites `atom-as-application-sound`, and
 theorems cached, proving the document took 152 minutes and wrote a
 51.9-megabyte certificate, whose replay took 93 minutes; both ran beside
 proofs of other documents on the same host.
+`bootstrap/proofs/datatype-cata.proofs.geb` imports the case-sound document
+and proves the development `datatype-cata` of
+`GebTests/Prototypes/FreeTopos/DatatypeCata.lean`, the walk of a structural
+recursion's clause's fields. The typing of a clause (`Typing.cataFields`) and
+the erasure's bindings of its variables are restated as right folds over the
+clause's entries, each a variable and a flag whether it binds suspended
+results (`cata-typing`, `cata-bindings`), the typing's test of an entry a
+function kept folded (`cata-entry`). Before each fixed field the erasure
+splits the suspended results remaining at the field's; a flagged field's
+variable is bound to the forcing of its result, an unflagged one's to the head
+of the children remaining, and the remaining children's variable to the list
+of their results forced, or to the children. Each step's soundness
+(`step-flagged-sound`, `step-unflagged-sound`, `step-discarded-sound`)
+composes the step's resolution, the kernel's typing of each binding
+(`typed-binding`) and the bindings' convergence, and `cata-walk-sound` is the
+walk's soundness by induction on the entries, as `fields-walk-sound` of the
+case document is the case analysis's. With the imported theorems cached,
+proving the document took 131 minutes and wrote a 74.9-megabyte certificate,
+whose replay took 85 minutes; both ran beside proofs of other documents on the
+same host.
 
 # The cache of a development
 %%%

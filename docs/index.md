@@ -4143,6 +4143,14 @@ import-direction rules above are enforced by
   keyword of case analyses heads, given that at the list's elements and
   at their children, a list of fewer elements than a case analysis has
   being read as an application of the keyword's atom.
+  `datatype-cata.proofs.geb` imports the case-sound document and proves
+  the development of `DatatypeCata.lean`: the typing of a structural
+  recursion's clause and the erasure's bindings of its variables are
+  right folds over the clause's entries, each a variable and a flag
+  whether it binds suspended results, and the bindings converge to a value
+  related at the type the typing's walk of the entries gives, by induction
+  on the entries, given the soundness of the clause's body at every
+  context.
   `scripts/proofs.sh` proves and replays them all, and
   `slow-checks.yml` runs it. Statements over the datatype language's
   datatypes remain to be exposed.

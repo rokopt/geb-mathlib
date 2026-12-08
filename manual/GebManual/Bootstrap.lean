@@ -516,6 +516,9 @@ soundness of the chain of a case analysis's clauses, of
 `datatype-case-sound.proofs.geb` imports the clauses document and proves
 the soundness at every list the keyword of case analyses heads, of
 `DatatypeCaseSound.lean`.
+`datatype-cata.proofs.geb` imports the case-sound document and proves
+the soundness of the walk of a structural recursion's clause's fields,
+of `DatatypeCata.lean`.
 Each further port goes in a document that imports
 the developments it uses. The section on the atom gives what the first port
 found of the proof runner's costs, a companion's default normal form and
@@ -6918,6 +6921,9 @@ soundness of the chain of a case analysis's clauses, of
 the soundness at every list the keyword of case analyses heads, of
 `DatatypeCaseSound.lean`, given that at the list's elements and at their
 children.
+`datatype-cata.proofs.geb` imports the case-sound document and proves
+the soundness of the walk of a structural recursion's clause's fields,
+of `DatatypeCata.lean`, given that of the clause's body.
 The syntax of statements and proof scripts is a step of the sequence
 ({ref "authoring-sequence"}[The sequence and its
 acceptance]). It adds no rule to the metalogic: a script is a program for
@@ -9780,7 +9786,15 @@ integrated in sequence.
   body; and the soundness holds at every list the keyword of case
   analyses heads, given that at the list's elements and at their
   children, a list of fewer elements than a case analysis has being
-  read as an application of the keyword's atom. Proof documents state
+  read as an application of the keyword's atom.
+  `bootstrap/proofs/datatype-cata.proofs.geb` imports the case-sound
+  document and proves the `datatype-cata` development of
+  `DatatypeCata.lean`: the bindings the erasure writes of a structural
+  recursion's clause's variables, a flagged field's variable to the
+  forcing of its suspended result and an unflagged one's to the head of
+  the children remaining, converge to a value related at the type the
+  typing's walk of the entries gives, given the soundness of the clause's
+  body at every context. Proof documents state
   theorems over the datatype language
   ({ref "typed-statements"}[Statements over the datatype language]), and
   the case analysis of a member of a datatype, which a proof about the
