@@ -1895,6 +1895,9 @@ name, by induction on the names; `any-eq` names the test that a name is among na
 `bootstrap/proofs/datatype-program-kernel.proofs.geb` imports the normalization base.
 Its `kc-step` and `kc-run` name the kernel check's step and fold; `kc-typed` splits the run
 at the term, and the step there has not failed, its tests decided.
+`bootstrap/proofs/datatype-program-plain.proofs.geb` imports the normalization base.
+Its `plain-step` and `plain-run` name the test's step and fold; `plain-defined` decides the
+form's keyword tests and the body's test, refuting the body's failure by the run's success.
 `bootstrap/proofs/datatype-clauses.proofs.geb` imports the case document and
 proves the soundness of the chain of a case analysis's clauses, the
 development `datatype-clauses` of

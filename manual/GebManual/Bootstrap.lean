@@ -540,6 +540,8 @@ the typing's lookups and the reader's terms (`programLookupDev`).
 definition's reading preserves (`programInvDev`).
 `datatype-program-kernel.proofs.geb` imports the normalization base and proves
 the kernel check's runs over a program's terms (`programKernelDev`).
+`datatype-program-plain.proofs.geb` imports the normalization base and proves
+the test of the definitions' bodies (`programPlainDev`).
 `datatype-clauses.proofs.geb` imports the case document and proves the
 soundness of the chain of a case analysis's clauses, of
 `DatatypeClauses.lean`.
@@ -7003,6 +7005,8 @@ definitions, and the definitions' relation to the typing environment extends,
 when a definition is read.
 Where the kernel check in `datatype-program-kernel.proofs.geb` accepts a
 program's terms, each has a type given those before it.
+The body of a definition in `datatype-program-plain.proofs.geb` that the
+expansion writes at a plain form is a source form.
 `datatype-clauses.proofs.geb` imports the case document and proves the
 soundness of the chain of a case analysis's clauses, of
 `DatatypeClauses.lean`, given that of the clauses' bodies.
@@ -9904,6 +9908,8 @@ integrated in sequence.
   definition's reading preserves.
   `bootstrap/proofs/datatype-program-kernel.proofs.geb` proves the kernel
   check's runs over a program's terms.
+  `bootstrap/proofs/datatype-program-plain.proofs.geb` proves the test of
+  the definitions' bodies.
   `bootstrap/proofs/datatype-clauses.proofs.geb` imports the case
   document and proves the `datatype-clauses` development of
   `DatatypeClauses.lean`: the erasure of a clause converges to a value

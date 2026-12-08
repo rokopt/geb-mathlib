@@ -4211,6 +4211,12 @@ import-direction rules above are enforced by
   second list from the state its run over the first leaves, a run that ends
   without failure began without it, and where the check accepts a program's
   terms, a term among them has a type given those before it.
+  `datatype-program-plain.proofs.geb` imports
+  `normalization-base.proofs.geb` for the `datatype-program-plain`
+  development: a run of the test of the definitions' bodies that ends without
+  failure began without it, and the body of a definition the expansion's step
+  writes at a form that is no template's instance and declares no datatype is
+  a source form at the numeral abbreviations.
   `datatype-clauses.proofs.geb` imports the case document and proves the
   development of `DatatypeClauses.lean`: the erasure of a clause
   converges to a value related at the clause's type where the scrutinee
