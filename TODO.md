@@ -258,6 +258,9 @@ among declared types and the reader's terms extended by its steps.
 Its successor `bootstrap/proofs/datatype-program-inv.proofs.geb` proves
 `programInvDev`: the reader's names of definitions and the definitions'
 relation to the typing environment, extended by a definition.
+`bootstrap/proofs/datatype-program-kernel.proofs.geb` imports the
+normalization base and proves `programKernelDev`: where the kernel checks a
+program's terms, a term among them has a type given those before it.
 `bootstrap/proofs/datatype-clauses.proofs.geb` imports the case document
 and proves the soundness of the chain of a case analysis's clauses, of
 `DatatypeClauses.lean`, given that of the clauses' bodies.

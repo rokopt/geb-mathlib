@@ -1892,6 +1892,9 @@ documents. Its `rest-after` drops from a list as many elements as another has, a
 `bootstrap/proofs/datatype-program-inv.proofs.geb` imports the lookup document. A
 name indexed among names with a name after them is indexed among the names or is that
 name, by induction on the names; `any-eq` names the test that a name is among names.
+`bootstrap/proofs/datatype-program-kernel.proofs.geb` imports the normalization base.
+Its `kc-step` and `kc-run` name the kernel check's step and fold; `kc-typed` splits the run
+at the term, and the step there has not failed, its tests decided.
 `bootstrap/proofs/datatype-clauses.proofs.geb` imports the case document and
 proves the soundness of the chain of a case analysis's clauses, the
 development `datatype-clauses` of
