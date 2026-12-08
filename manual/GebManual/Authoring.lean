@@ -1886,6 +1886,9 @@ reassociated where the step has not failed.
 `bootstrap/proofs/datatype-program-lists.proofs.geb` imports the atom document.
 Each of its theorems is by induction on the list, at a construction the head the name or
 the name in the rest.
+`bootstrap/proofs/datatype-program-lookup.proofs.geb` imports the lists and read
+documents. Its `rest-after` drops from a list as many elements as another has, and
+`read-ext` is by induction on the forms, the step's terms before the rest's, reassociated.
 `bootstrap/proofs/datatype-clauses.proofs.geb` imports the case document and
 proves the soundness of the chain of a case analysis's clauses, the
 development `datatype-clauses` of
