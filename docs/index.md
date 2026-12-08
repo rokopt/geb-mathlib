@@ -4178,6 +4178,12 @@ import-direction rules above are enforced by
   expansion that ends without failure began without it, concatenation is
   associative, and the reversal of a list with a form after it is the form
   before the list's reversal.
+  `datatype-program-out-step.proofs.geb` imports the prefix document for the
+  `datatype-program-out-step` development: where the expansion's step from a
+  state with no forms written has not failed, the step from that state with
+  forms written ends in the same declarations with the same forms written
+  before the forms written at the start, and where it has failed, so has the
+  other.
   `datatype-clauses.proofs.geb` imports the case document and proves the
   development of `DatatypeClauses.lean`: the erasure of a clause
   converges to a value related at the clause's type where the scrutinee

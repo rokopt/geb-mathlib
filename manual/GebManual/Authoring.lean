@@ -1876,6 +1876,10 @@ expands, splitting the expansion's fields as the typing proofs do.
 `bootstrap/proofs/datatype-program-prefix.proofs.geb` imports the expansion document.
 A run that ends without failure began without it, by the runs' preservation of failure
 with the beginning's flag decided; `rev-run` names the fold that `Seq.reverse` unfolds to.
+`bootstrap/proofs/datatype-program-out-step.proofs.geb` imports the prefix document.
+Its `adj-out` appends forms to the forms a state that has not failed has written; the
+step commutes with it through the step's conditionals (`adj-cond`), its tests decided in
+the order the step makes them.
 `bootstrap/proofs/datatype-clauses.proofs.geb` imports the case document and
 proves the soundness of the chain of a case analysis's clauses, the
 development `datatype-clauses` of

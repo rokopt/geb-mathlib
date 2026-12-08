@@ -528,6 +528,8 @@ at definitions and at type and numeral abbreviations (`programReadDev` and
 (`programExpandDev`).
 `datatype-program-prefix.proofs.geb` continues it with the beginnings of the runs
 (`programPrefixDev`).
+`datatype-program-out-step.proofs.geb` continues it with the expansion's step
+from a state with forms written (`xpStepOut`).
 `datatype-clauses.proofs.geb` imports the case document and proves the
 soundness of the chain of a case analysis's clauses, of
 `DatatypeClauses.lean`.
@@ -6975,6 +6977,9 @@ its run preserves failure.
 A run in `datatype-program-prefix.proofs.geb` that ends without failure began
 without it, and the reversal of a list with a form after it is the form before
 the list's reversal.
+The expansion's step in `datatype-program-out-step.proofs.geb` from a state
+with forms written ends in the state of the step from the state with none, with
+the forms written before.
 `datatype-clauses.proofs.geb` imports the case document and proves the
 soundness of the chain of a case analysis's clauses, of
 `DatatypeClauses.lean`, given that of the clauses' bodies.
@@ -9864,6 +9869,8 @@ integrated in sequence.
   failure through its run.
   `bootstrap/proofs/datatype-program-prefix.proofs.geb` proves the beginnings
   of the runs and the reversal of forms.
+  `bootstrap/proofs/datatype-program-out-step.proofs.geb` proves the
+  expansion's step from a state with forms written.
   `bootstrap/proofs/datatype-clauses.proofs.geb` imports the case
   document and proves the `datatype-clauses` development of
   `DatatypeClauses.lean`: the erasure of a clause converges to a value
