@@ -1818,6 +1818,18 @@ iteration, each by induction (`add-fold-head`, `close-fold-head`,
 datatype's (`recognizer-denotes`).
 With the recognizer document's theorems cached, checking the document took 71 minutes,
 at a peak of 14.7 gigabytes.
+`bootstrap/proofs/datatype-constructor.proofs.geb` imports the recognizer-fold
+document. `field-atom-denotes` and `rest-atom-denotes` state the denotation of
+the atom of a constructor's field bound in the scope, the value the
+environment holds at its index, and `field-variable-related` and
+`rest-variable-related` relate that value at the field's type. A case on an
+option is decided by an equation for the label of its presence test
+(`both-present`, `when-present`, `then-present`). `cons-denotes` and
+`node-denotes` give the denotations of the writer's list and node forms, and
+`ctor-list` proves that of the writer's list of a constructor's fields by
+induction on the fields (`list-of-cons`, `walk-cons`). With the imported
+theorems cached, proving the document took 123 minutes and wrote a
+67.3-megabyte certificate, whose replay took 87 minutes.
 `bootstrap/proofs/datatype-program.proofs.geb` uses the tree lemmas to
 prove the checker's runs over program forms. Its `marker-partition`
 names the fold in `Datatype.markersFirst`. The induction in `markers-run`

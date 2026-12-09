@@ -220,6 +220,10 @@ recognizer's fold, and the bits of a tree's memberships.
 Its successor `bootstrap/proofs/datatype-recognizer-fold.proofs.geb` proves
 `recognizerFoldDev`: the denotation of the recognizer's step and abstraction,
 the closure's first datatype, and the recognizer of a datatype.
+Its successor `bootstrap/proofs/datatype-constructor.proofs.geb` proves
+`constructorDev`: the denotations of a constructor's fields' atoms, the
+typing of the parts of a constructor's definition, and the writer's list of
+a constructor's fields.
 `bootstrap/proofs/datatype-program.proofs.geb` imports the tree lemmas
 and proves the checker's runs over program forms from `DatatypeProgram.lean`.
 Its successor `bootstrap/proofs/datatype-program-read.proofs.geb` uses the

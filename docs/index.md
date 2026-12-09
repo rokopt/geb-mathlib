@@ -4136,6 +4136,12 @@ import-direction rules above are enforced by
   of; and a datatype's recognizer, where the writer gives one, defines its name
   over an abstraction converging to a bit true exactly at the datatype's
   members.
+  `datatype-constructor.proofs.geb` imports the recognizer-fold document
+  for the `constructorDev` development. The atom of a constructor's field
+  bound in the scope denotes the value the environment holds at its index,
+  and the writer's list of a constructor's fields, typed at the list of
+  trees, denotes the list of the quotations of trees of which the walk of the
+  marker's fields holds.
   `datatype-program.proofs.geb` imports the tree lemmas and proves the
   runs of `Typing.checkAll` from `DatatypeProgram.lean`. Runs compose over
   concatenation, a run over the program's markers appends them in order,

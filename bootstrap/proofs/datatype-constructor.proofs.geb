@@ -1,0 +1,1363 @@
+; The constructors' fields: the development datatype-constructor of
+; GebTests/Prototypes/FreeTopos/DatatypeConstructor.lean.
+
+(proofs 8 (program datatype-soundness) (import datatype-recognizer-fold.proofs.geb)
+  ; As in datatype-den.proofs.geb: the type of lists of trees, the context of a relation, the lemmas
+  ; of trees, the functions reductions keep folded, the variables and the arguments of the context
+  ; of a denotation, and the denotation in it.
+  (abbreviation Ts (List T))
+  (abbreviation Ctx (Prod Ts Ts))
+  (abbreviation trees lambek unfold-rebuild map-id)
+  (abbreviation opaque
+    (folded Reader.resolve Reader.expandNums Reader.lookupAbbrev Reader.indexOf Typing.decimalChars
+      Reader.numeral
+      Eval.evStep
+      Eval.apStep
+      Eval.next))
+  (abbreviation common-context (R Ctx) (nums Ts) (names Ts) (tys Ts) (sc Ts) (env Ts))
+  (abbreviation ctx-args R nums names tys sc env)
+  (abbreviation denotes writer-denotes ctx-args)
+  (abbreviation evaluation succ-plus zero-plus plus-succ eval-first eval-fold-node next-fst
+    level-succ
+    next-snd
+    trees
+    opaque)
+  (abbreviation reader-ops Reader.resolve Reader.expandNums Reader.lookupAbbrev Reader.indexOf
+    Typing.decimalChars)
+  (abbreviation reading number-leaf nums-list nums-atom resolve-atom walk-head walk-tail trees
+    (folded reader-ops))
+  (abbreviation evaluate-variable
+    (with-rules (eval-step-var evaluation)
+      (reduce-hypotheses full (entry) (all-intro j (reduce full entry)))))
+  ; As in datatype-walk.proofs.geb: the truth of a test, and that an atom names no numeral
+  ; abbreviation.
+  (abbreviation truth-of (lam ((a T)) (lib cond Omega (lib lab a) true false)))
+  (abbreviation unabbreviated
+    (lam ((a T))
+      (implies
+        (lib cond Omega (lib lab (Prelude.isSome (Reader.lookupAbbrev (Reader.nameOf a) nums))) true
+          false)
+        false)))
+  ; The characters of the atom of a constructor's field of the number k, the characters % and f
+  ; before the number's decimal digits, and the atom.
+  (abbreviation field-chars (cons T (kernel 37) (cons T (kernel 102) (Typing.decimalChars k))))
+  (abbreviation field-atom (node Bits (pair (lib b0 (lib bnil)) field-chars)))
+  ; The name of the atom of a field, its index in the scope, and the expansion of numeral
+  ; abbreviations as a function.
+  (abbreviation field-name (Reader.nameOf field-atom))
+  (abbreviation field-index (Reader.indexOf field-name sc))
+  (abbreviation expand-fn (lam ((x T)) (Reader.expandNums nums x)))
+  ; The name of the variable field's atom and its index in the scope.
+  (abbreviation rest-name (Reader.nameOf Datatype.aRest))
+  (abbreviation rest-index (Reader.indexOf rest-name sc))
+  ; As in datatype-atom.proofs.geb: the type of the typing's environments.
+  (abbreviation Env (Prod Ts (Prod Ts (Prod Ts (Prod Ts (Prod Ts Ts))))))
+  ; As in datatype-walk.proofs.geb: the refutation of a test.
+  (abbreviation refuted (lam ((a T)) (implies (truth-of a) false)))
+  ; As in datatype-atom.proofs.geb: the scope of a named context's names, with the numeral
+  ; abbreviations expanded.
+  (abbreviation first-of (kernel (lam ((e T)) (child e 0))))
+  (abbreviation the-scope (list-rec (nil T) (p r) (cons T (expName nums (first-of p)) r) cx))
+  ; As in datatype-list.proofs.geb: the rules of trees with the stage functions kept folded, and the
+  ; rules of the typing's fold at a node.
+  (abbreviation kept
+    (folded (lib equal) Check.typeIn Check.checkNode Eval.evStep Eval.apStep Eval.next
+      Reader.resolveAtom
+      Reader.resolveList
+      Typing.synAtom
+      Typing.synList
+      Datatype.expandCase
+      Datatype.expandCata
+      Datatype.expandExpr
+      Typing.synCase
+      Typing.synCata
+      Typing.synIn
+      Datatype.eraseCase
+      Datatype.eraseCata
+      Datatype.eraseExpr
+      Reader.expandNums
+      Reader.resolve
+      Reader.lookupAbbrev
+      Reader.indexOf
+      Reader.numeral
+      Typing.lookupName
+      Typing.hasName
+      srcForm
+      charsFixed
+      Typing.keywordTx
+      Typing.boundNames
+      Reader.primNames
+      Reader.reservedNames
+      Typing.memberOf
+      Typing.nameOk
+      "(Option.allJust Typing.Tx)"
+      Datatype.curried
+      Reader.readDatum
+      Reader.readType
+      Typing.readTy
+      Eval.listOf))
+  (abbreviation tree-rules lambek unfold-rebuild map-id kept)
+  (abbreviation Syn (Arrow Ts T))
+  (abbreviation TyResult (Prod T Syn))
+  (abbreviation TySusp (Arrow Unit TyResult))
+  (abbreviation list-fold-rules (unfold typing-result) (para-first TySusp)
+    (para-children-first TySusp)
+    walk-head
+    lambek
+    unfold-rebuild
+    map-id
+    (folded Check.typeIn Check.checkNode Eval.evStep Eval.apStep Eval.next Reader.resolveAtom
+      Reader.resolveList
+      Typing.synAtom
+      Typing.synList
+      Datatype.expandCase
+      Datatype.expandCata
+      Datatype.expandExpr
+      Typing.synCase
+      Typing.synCata
+      Datatype.eraseCase
+      Datatype.eraseCata
+      Datatype.eraseExpr
+      Reader.expandNums
+      Reader.resolve
+      Reader.lookupAbbrev
+      Reader.indexOf
+      Reader.numeral
+      Typing.lookupName
+      Typing.hasName
+      srcForm
+      charsFixed
+      Typing.keywordTx
+      Typing.boundNames
+      Reader.primNames
+      Reader.reservedNames
+      Typing.memberOf
+      Typing.nameOk
+      Typing.readTy
+      Typing.then1
+      Typing.both2
+      Typing.sameTy))
+  ; The form the typing rebuilds from a tree, the first component of its fold's value; the type the
+  ; annotation f of a coercion reads, and the types synthesized at a form.
+  (abbreviation raw (lam ((t T)) (fst (typing-result E t))))
+  (abbreviation annotation-type (Typing.readTy E (raw f)))
+  (abbreviation synthesized (lam ((t T)) (Typing.synIn E cx t)))
+  ; The rules of trees with the stage functions kept folded, and with them the tests and functions
+  ; of optional types that the coercions' typing combines.
+  (abbreviation coercion-rules lambek unfold-rebuild map-id
+    (folded (lib equal) Check.typeIn Check.checkNode Eval.evStep Eval.apStep Eval.next
+      Reader.resolveAtom
+      Reader.resolveList
+      Typing.synAtom
+      Typing.synList
+      Datatype.expandCase
+      Datatype.expandCata
+      Datatype.expandExpr
+      Typing.synCase
+      Typing.synCata
+      Typing.synIn
+      Datatype.eraseCase
+      Datatype.eraseCata
+      Datatype.eraseExpr
+      Reader.expandNums
+      Reader.resolve
+      Reader.lookupAbbrev
+      Reader.indexOf
+      Reader.numeral
+      Typing.lookupName
+      Typing.hasName
+      srcForm
+      charsFixed
+      Typing.keywordTx
+      Typing.boundNames
+      Reader.primNames
+      Reader.reservedNames
+      Typing.memberOf
+      Typing.nameOk
+      "(Option.allJust Typing.Tx)"
+      Datatype.curried
+      Reader.readDatum
+      Reader.readType
+      Typing.readTy
+      Eval.listOf
+      Typing.sameTy
+      Typing.eraseTy
+      Prelude.get
+      Prelude.isSome
+      Typing.both2
+      Typing.when))
+  ; As in datatype-list.proofs.geb: the rules of the erasure's fold at a node.
+  (abbreviation erase-rules (para-first (Arrow Unit T)) (para-children-first (Arrow Unit T)) lambek
+    unfold-rebuild
+    map-id
+    (folded Check.typeIn Check.checkNode Eval.evStep Eval.apStep Eval.next Reader.resolveAtom
+      Reader.resolveList
+      Typing.synAtom
+      Typing.synList
+      Datatype.expandCase
+      Datatype.expandCata
+      Datatype.expandExpr
+      Typing.synCase
+      Typing.synCata
+      Typing.synIn
+      Datatype.eraseCase
+      Datatype.eraseCata
+      Reader.expandNums
+      Reader.resolve
+      Reader.lookupAbbrev
+      Reader.indexOf
+      Reader.numeral
+      Typing.lookupName
+      Typing.hasName
+      srcForm
+      charsFixed
+      Typing.keywordTx
+      Typing.boundNames
+      Reader.primNames
+      Reader.reservedNames
+      Typing.memberOf
+      Typing.nameOk))
+  ; As in datatype-list.proofs.geb: the numerals 0 and 2 and the atom of the keyword of a list's
+  ; construction.
+  (abbreviation n0 (lib bnil))
+  (abbreviation n2 (lib b1 (lib bnil)))
+  (abbreviation n1 (lib b0 (lib bnil)))
+  (abbreviation cons-keyword (node Bits (pair n1 (lib children Reader.kwCons))))
+  ; The writer's construction of a list from the coercion of a head x to its annotation f and a rest
+  ; r.
+  (abbreviation cons-of-form
+    (node Bits (pair n2 (cons T cons-keyword (cons T (Typing.tOf f x) (cons T r (nil T)))))))
+  (abbreviation trees-type (Typing.tyList Typing.tyT))
+  ; As in datatype-atom.proofs.geb: the folded definitions without the typing's and the reader's
+  ; steps at an atom.
+  (abbreviation unfolding-atoms
+    (folded (lib equal) Check.typeIn Check.checkNode Eval.evStep Eval.apStep Eval.next
+      Reader.resolveList
+      Typing.synList
+      Datatype.expandCase
+      Datatype.expandCata
+      Datatype.expandExpr
+      Typing.synCase
+      Typing.synCata
+      Typing.synIn
+      Datatype.eraseCase
+      Datatype.eraseCata
+      Datatype.eraseExpr
+      Reader.expandNums
+      Reader.resolve
+      Reader.lookupAbbrev
+      Reader.indexOf
+      Reader.numeral
+      Typing.lookupName
+      Typing.hasName
+      srcForm
+      charsFixed
+      Typing.keywordTx
+      Typing.boundNames
+      Reader.primNames
+      Reader.reservedNames
+      Typing.memberOf
+      Typing.nameOk))
+  ; An atom of characters cs, and its name.
+  (abbreviation atom-form (node Bits (pair n1 cs)))
+  (abbreviation atom-name (node Bits (pair n0 cs)))
+  ; As in datatype-den.proofs.geb: the reading of a list's construction, the quotations of a list of
+  ; trees, and the operands of a binary primitive.
+  (abbreviation resolve-list-construction
+    (with-rules (trees (folded reader-ops))
+      (reduce-hypotheses full (read-head read-tail)
+        (obtain empty-plain absent-test ()
+          ((Reader.lookupAbbrev (Reader.nameOf Recognize.rCons) nums))
+          (matches plain head)
+          (reduce-hypotheses full (empty-plain)
+            (reduce full empty-plain read-head read-tail resolve-cons reading))))))
+  (abbreviation quotations (Eval.mapT (lam ((t T)) (Eval.valQuote t)) xs))
+  (abbreviation binary-operands (hypothesis first-operand) (hypothesis second-operand))
+  ; The list value of a head x and a rest w; and the evaluation of a list's construction to it, each
+  ; operand's level aligned with the other's.
+  (abbreviation cons-value (node Bits (pair (lib lab (kernel 20)) (cons T x (cons T w (nil T))))))
+  (abbreviation evaluate-cons-value
+    (with-rules (eval-step-cons evaluation)
+      (obtain aligned-head stable-right ()
+        ((lam ((k Nat)) ((fst (level-at (fst R) k)) env t-head)) x n-head n-tail)
+        (matches stable-head full)
+        (obtain aligned-tail stable-left ()
+          ((lam ((k Nat)) ((fst (level-at (fst R) k)) env t-tail)) w n-tail n-head)
+          (matches stable-tail full)
+          (all-intro j
+            (all-elim aligned-head (succ j) at-head
+              (all-elim aligned-tail (succ j) at-tail
+                (reduce-hypotheses full (at-head at-tail) (reduce full at-head at-tail)))))))))
+  ; As in datatype-den.proofs.geb: that a name is bound in neither the scope nor the globals, and
+  ; the hypotheses on the operands' readings and evaluations.
+  (abbreviation outside
+    (lam ((a T) (ns Ts))
+      (implies
+        (lib cond Omega (lib lab (Prelude.isSome (Reader.indexOf (Reader.nameOf a) ns))) true false)
+        false)))
+  (abbreviation read-operands read-first-operand read-second-operand)
+  (abbreviation at-operands at-first-operand at-second-operand)
+  ; As in datatype-recognizer.proofs.geb: the kernel's addition and subtraction of trees.
+  (abbreviation tree-add (kernel (lam ((u T) (v T)) (add u v))))
+  (abbreviation tree-sub (kernel (lam ((u T) (v T)) (sub u v))))
+  ; The atom of the field of index k; the right fold of the writer's list of a constructor's fields
+  ; fs, from the end's form z and the number nf of the fields, each field's annotation coercing the
+  ; atom of its index, counted from the last, with the count of the fields after it; the
+  ; representations of the field types with the abbreviations of the declarations dv expanded, as
+  ; the marker holds them; and the memberships of a list of trees in the markers' datatypes.
+  (abbreviation field-at (lam ((k T)) field-atom))
+  (abbreviation list-fold
+    (lam ((ts Ts))
+      (list-rec (pair (node Bits (pair (lib bnil) (nil T))) z) (y q)
+        (pair (tree-add (fst q) (kernel 1))
+          (node Bits
+            (pair n2
+              (cons T cons-keyword
+                (cons T (Typing.tOf y (field-at (tree-sub (tree-sub nf (kernel 1)) (fst q))))
+                  (cons T (snd q) (nil T)))))))
+        ts)))
+  (abbreviation reps
+    (lam ((ts Ts)) (list-rec (nil T) (y q) (cons T (Datatype.expandAliases dv y) q) ts)))
+  (abbreviation memberships-of
+    (lam ((ts Ts)) (list-rec (nil Ts) (y q) (cons Ts (Typing.memberships (snd R) y) q) ts)))
+  ; That a value of a field type F holds of the marker's reading of the type: at every tree whose
+  ; quotation the relation relates to the type the typing reads, the marker's test of the type at
+  ; the tree's memberships.
+  (abbreviation coh
+    (lam ((F T))
+      (all T
+        (lam ((t T))
+          (implies
+            ((typed-related R (Prelude.get (Typing.readTy E (fst (typing-result E F)))))
+             (Eval.valQuote t))
+            (truth-of
+              (Typing.fieldOk (snd R) (Datatype.expandAliases dv F)
+                (Typing.memberships (snd R) t))))))))
+  ; That the atoms of a constructor's fields, at every index, name no abbreviation, are fixed by the
+  ; expansion of the numeral abbreviations, and name nothing but a binder: no definition of the
+  ; typing environment, no primitive and not the unit value.
+  (abbreviation field-all
+    (all T
+      (lam ((k T))
+        (and (unabbreviated field-atom)
+          (and (truth-of (charsFixed expand-fn (Typing.decimalChars k)))
+            (and (refuted (Prelude.isSome (Typing.lookupName field-name (Typing.envDefs E))))
+              (and (refuted (Prelude.isSome (Reader.indexOf field-name Reader.primNames)))
+                (refuted (Reader.named field-atom Reader.kwUnitValue)))))))))
+  ; That an expression e denotes a list value of the quotations of trees of which the walk of a
+  ; constructor's field types fts holds, the constructor of label zero with the last field's flag
+  ; and type.
+  (abbreviation list-end
+    (lam ((fts Ts) (e T))
+      (exists Ts
+        (lam ((ts Ts))
+          (exists T
+            (lam ((w T))
+              (and (writer-denotes R nums names tys the-scope env e w)
+                (and (truth-of (Prelude.isSome (Eval.listOf w)))
+                  (and
+                    (equal (lib children (Prelude.get (Eval.listOf w)))
+                      (Eval.mapT (lam ((t T)) (Eval.valQuote t)) ts))
+                    (truth-of
+                      (Typing.ctorOk (snd R)
+                        (node Bits
+                          (pair (lib bnil)
+                            (cons T (node Bits (pair (lib bnil) (nil T)))
+                              (cons T (node Bits (pair (lib bnil) fts))
+                                (cons T flag (cons T rty (nil T)))))))
+                        (node Bits (pair (lib bnil) (nil T)))
+                        (memberships-of ts))))))))))))
+  ; The rules of trees with the reader's, the typing's, the erasure's and the evaluation's functions
+  ; kept folded.
+  (abbreviation list-rules lambek unfold-rebuild map-id
+    (folded Reader.resolve Reader.expandNums Reader.lookupAbbrev Reader.indexOf Typing.decimalChars
+      Reader.numeral
+      Eval.evStep
+      Eval.apStep
+      Eval.next
+      Typing.synIn
+      Datatype.eraseExpr
+      Typing.ctorOk
+      Typing.memberships
+      Typing.fieldOk
+      Datatype.expandAliases
+      Eval.listOf
+      Eval.mapT
+      Typing.readTy
+      Typing.lookupName
+      charsFixed
+      Reader.named
+      Prelude.isSome
+      Prelude.get))
+  ; The rules of trees with the markers' tests of a field and memberships kept folded, by which the
+  ; walk of a constructor's fields steps.
+  (abbreviation walk-rules lambek unfold-rebuild map-id
+    (folded Typing.fieldOk Typing.memberships Datatype.expandAliases)
+    (rebuild-lcase Ts T))
+  ; The atom of a constructor's field names no numeral: the first of its characters is no digit.
+  (theorem field-not-numeral
+    (internal () (forall ((k T)) (equal (Reader.numeral field-chars) Prelude.none)))
+    (by (with-rules (trees) (reduce full)))
+    (normal full trees opaque))
+  ; The atom of a constructor's field bound in the scope denotes the value the environment holds at
+  ; its index, where it names no abbreviation and its number's digits are fixed by the expansion of
+  ; the numeral abbreviations (chars-fixed of datatype-atom.proofs.geb).
+  (theorem field-atom-denotes
+    (internal ()
+      (forall (common-context (k T) (w T))
+        (assuming (plain (unabbreviated field-atom))
+          (fixed (truth-of (charsFixed expand-fn (Typing.decimalChars k))))
+          (indexed (truth-of (Prelude.isSome field-index)))
+          (entry
+            (equal (Prelude.nth env (node Bits (pair (lib lab (Prelude.get field-index)) (nil T))))
+              (Prelude.some w)))
+          (denotes field-atom w))))
+    (by
+      (use writer-denotation ()
+        (ctx-args field-atom w
+          (node Bits (pair (lib lab (kernel 8)) (cons T (Prelude.get field-index) (nil T))))
+          (succ zero))
+        (with-rules (trees (folded reader-ops))
+          (obtain cf0 chars-fixed () (nums (Typing.decimalChars k))
+            (imp-elim cf0 (matches fixed full) cf
+              (obtain c-index some-test-label () (field-index)
+                (or-elim c-index (z-index o-index)
+                  (reduce-hypotheses full (z-index) (absurd indexed full z-index))
+                  (reduce-hypotheses full (o-index)
+                    (obtain empty-plain absent-test () ((Reader.lookupAbbrev field-name nums))
+                      (matches plain head)
+                      (reduce-hypotheses full (empty-plain)
+                        (reduce full cf empty-plain o-index reading)))))))))
+        evaluate-variable))
+    (normal full trees opaque))
+  ; The atom of a constructor's variable field bound in the scope denotes the value the environment
+  ; holds at its index, where it names no abbreviation.
+  (theorem rest-atom-denotes
+    (internal ()
+      (forall (common-context (w T))
+        (assuming (plain (unabbreviated Datatype.aRest))
+          (indexed (truth-of (Prelude.isSome rest-index)))
+          (entry
+            (equal (Prelude.nth env (node Bits (pair (lib lab (Prelude.get rest-index)) (nil T))))
+              (Prelude.some w)))
+          (denotes Datatype.aRest w))))
+    (by
+      (use writer-denotation ()
+        (ctx-args Datatype.aRest w
+          (node Bits (pair (lib lab (kernel 8)) (cons T (Prelude.get rest-index) (nil T))))
+          (succ zero))
+        (with-rules (trees (folded reader-ops))
+          (obtain c-index some-test-label () (rest-index)
+            (or-elim c-index (z-index o-index)
+              (reduce-hypotheses full (z-index) (absurd indexed full z-index))
+              (reduce-hypotheses full (o-index)
+                (obtain empty-plain absent-test () ((Reader.lookupAbbrev rest-name nums))
+                  (matches plain head)
+                  (reduce-hypotheses full (empty-plain)
+                    (reduce full empty-plain o-index reading)))))))
+        evaluate-variable))
+    (normal full trees opaque))
+  ; The atom of a constructor's field with a type in a named context denotes a value related at the
+  ; type, in the scope of the context's names: its index in the scope (scope-has-name of
+  ; datatype-atom.proofs.geb), the context's entry there, whose name is the atom's (scope-entry),
+  ; and the environment's value at the index, related at the entry's type (field-atom-denotes).
+  (theorem field-variable-related
+    (internal ()
+      (forall (common-context (E Env) (cx Ts) (k T))
+        (assuming (numerals (numerals-coherent E nums)) (environment (typed-env-related R cx env))
+          (plain (unabbreviated field-atom))
+          (fixed (truth-of (charsFixed expand-fn (Typing.decimalChars k))))
+          (unbound (refuted (Prelude.isSome (Reader.indexOf field-name Typing.boundNames))))
+          (named (truth-of (Prelude.isSome (Typing.lookupName field-name cx))))
+          (exists T
+            (lam ((w T))
+              (and (writer-denotes R nums names tys the-scope env field-atom w)
+                ((typed-related R (Prelude.get (Typing.lookupName field-name cx))) w)))))))
+    (by
+      (with-rules (trees opaque)
+        (obtain has scope-has-name () (cx)
+          (all-elim has nums has-1
+            (all-elim has-1 field-name has-2
+              (imp-elim has-2 (matches plain full) has-3
+                (imp-elim has-3 (matches named full) indexed
+                  (obtain ag scope-entry () (cx)
+                    (all-elim ag E ag-1
+                      (all-elim ag-1 nums ag-2
+                        (all-elim ag-2 field-name ag-3
+                          (imp-elim ag-3 (hypothesis numerals) ag-4
+                            (imp-elim ag-4
+                              (obtain fnn-0 field-not-numeral () (k)
+                                (reduce-hypothesis fnn-0 fnn full ()
+                                  (assume hq (absurd hq full fnn))))
+                              ag-5
+                              (imp-elim ag-5 (matches plain full) ag-6
+                                (imp-elim ag-6 (matches indexed full) ag-7
+                                  (and-elim ag-7 (lookup-is ag-8)
+                                    (and-elim ag-8 (entry-present entry-name)
+                                      (unfold-hypothesis environment env-all
+                                        (all-elim env-all
+                                          (node Bits
+                                            (pair
+                                              (lib lab
+                                                (Prelude.get (Reader.indexOf field-name the-scope)))
+                                              (nil T)))
+                                          ev-1
+                                          (imp-elim ev-1 (matches entry-present full) ev-2
+                                            (imp-elim ev-2
+                                              (assume hq
+                                                (reduce-hypothesis unbound no-bound full ()
+                                                  (imp-elim no-bound (matches hq full entry-name)
+                                                    contradiction
+                                                    (hypothesis contradiction))))
+                                              ev-3
+                                              (exists-elim ev-3 (w ev-4)
+                                                (and-elim ev-4 (value-is w-related)
+                                                  (reduce-hypothesis lookup-is lookup-n full ()
+                                                    (reduce-hypothesis w-related related-n full ()
+                                                      (exists-intro w
+                                                        (and-intro
+                                                          (use field-atom-denotes ()
+                                                            (R nums names tys the-scope env k w)
+                                                            (matches plain full)
+                                                            (matches fixed full)
+                                                            (matches indexed full)
+                                                            (matches value-is full))
+                                                          (matches related-n full
+                                                            lookup-n))))))))))))))))))))))))))))
+    (normal full trees opaque))
+  ; The atom of a constructor's variable field with a type in a named context denotes a value
+  ; related at the type, in the scope of the context's names, as at a field
+  ; (field-variable-related).
+  (theorem rest-variable-related
+    (internal ()
+      (forall (common-context (E Env) (cx Ts))
+        (assuming (numerals (numerals-coherent E nums)) (environment (typed-env-related R cx env))
+          (plain (unabbreviated Datatype.aRest))
+          (unbound (refuted (Prelude.isSome (Reader.indexOf rest-name Typing.boundNames))))
+          (named (truth-of (Prelude.isSome (Typing.lookupName rest-name cx))))
+          (exists T
+            (lam ((w T))
+              (and (writer-denotes R nums names tys the-scope env Datatype.aRest w)
+                ((typed-related R (Prelude.get (Typing.lookupName rest-name cx))) w)))))))
+    (by
+      (with-rules (trees opaque)
+        (obtain has scope-has-name () (cx)
+          (all-elim has nums has-1
+            (all-elim has-1 rest-name has-2
+              (imp-elim has-2 (matches plain full) has-3
+                (imp-elim has-3 (matches named full) indexed
+                  (obtain ag scope-entry () (cx)
+                    (all-elim ag E ag-1
+                      (all-elim ag-1 nums ag-2
+                        (all-elim ag-2 rest-name ag-3
+                          (imp-elim ag-3 (hypothesis numerals) ag-4
+                            (imp-elim ag-4 (assume hq (with-rules (trees) (absurd hq full))) ag-5
+                              (imp-elim ag-5 (matches plain full) ag-6
+                                (imp-elim ag-6 (matches indexed full) ag-7
+                                  (and-elim ag-7 (lookup-is ag-8)
+                                    (and-elim ag-8 (entry-present entry-name)
+                                      (unfold-hypothesis environment env-all
+                                        (all-elim env-all
+                                          (node Bits
+                                            (pair
+                                              (lib lab
+                                                (Prelude.get (Reader.indexOf rest-name the-scope)))
+                                              (nil T)))
+                                          ev-1
+                                          (imp-elim ev-1 (matches entry-present full) ev-2
+                                            (imp-elim ev-2
+                                              (assume hq
+                                                (reduce-hypothesis unbound no-bound full ()
+                                                  (imp-elim no-bound (matches hq full entry-name)
+                                                    contradiction
+                                                    (hypothesis contradiction))))
+                                              ev-3
+                                              (exists-elim ev-3 (w ev-4)
+                                                (and-elim ev-4 (value-is w-related)
+                                                  (reduce-hypothesis lookup-is lookup-n full ()
+                                                    (reduce-hypothesis w-related related-n full ()
+                                                      (exists-intro w
+                                                        (and-intro
+                                                          (use rest-atom-denotes ()
+                                                            (R nums names tys the-scope env w)
+                                                            (matches plain full)
+                                                            (matches indexed full)
+                                                            (matches value-is full))
+                                                          (matches related-n full
+                                                            lookup-n))))))))))))))))))))))))))))
+    (normal full trees opaque))
+  ; The type synthesized at a coercion of a value to its type: the typing's fold at the coercion's
+  ; node, the annotation's type read and the value's synthesized.
+  (theorem type-of
+    (internal ()
+      (forall ((E Env) (cx Ts) (f T) (x T))
+        (equal (synthesized (Typing.tOf f x))
+          (Typing.both2 annotation-type (synthesized x)
+            (lam ((A T) (B T)) (Typing.when (Typing.sameTy A B) (Typing.eraseTy A)))))))
+    (by (reduce full synthesis-from-result list-fold-rules))
+    (normal full coercion-rules))
+  ; The type synthesized at a coercion of a value to a datatype: the typing's fold at the coercion's
+  ; node, the annotation's type read and the value's synthesized.
+  (theorem type-as
+    (internal ()
+      (forall ((E Env) (cx Ts) (f T) (x T))
+        (equal (synthesized (Typing.tAs f x))
+          (Typing.both2 annotation-type (synthesized x)
+            (lam ((A T) (B T)) (Typing.when (Typing.sameTy (Typing.eraseTy A) B) A))))))
+    (by (reduce full synthesis-from-result list-fold-rules))
+    (normal full coercion-rules))
+  ; The erasure of a coercion: the erasure's fold at the coercion's node.
+  (theorem erase-of
+    (internal ()
+      (forall ((f T) (x T)) (equal (Datatype.eraseExpr (Typing.tOf f x)) (Datatype.eraseExpr x))))
+    (by (reduce full erase-rules))
+    (normal full tree-rules))
+  ; The erasure of a coercion: the erasure's fold at the coercion's node.
+  (theorem erase-as
+    (internal ()
+      (forall ((f T) (x T)) (equal (Datatype.eraseExpr (Typing.tAs f x)) (Datatype.eraseExpr x))))
+    (by (reduce full erase-rules))
+    (normal full tree-rules))
+  ; Two optional types combined have a type only where each is present, and then the function's type
+  ; at the two.
+  (theorem both-present
+    (internal ()
+      (forall ((a T) (b T) (k (Arrow T (Arrow T T))))
+        (implies (truth-of (Prelude.isSome (Typing.both2 a b k)))
+          (and (truth-of (Prelude.isSome a))
+            (and (truth-of (Prelude.isSome b))
+              (equal (Typing.both2 a b k) (k (Prelude.get a) (Prelude.get b))))))))
+    (by
+      (with-rules (trees)
+        (tree-cases a (la ca) lambek
+          (bits-cases la 2 (reduced head (assume typed (absurd typed full))) (1)
+            (tree-cases b (lb cb) lambek
+              (bits-cases lb 2 (reduced head (assume typed (absurd typed full))) (1)
+                (reduced head
+                  (assume typed
+                    (and-intro (reduce full)
+                      (and-intro (reduce full)
+                        (obtain c-cal list-cases (T) (ca)
+                          (or-elim c-cal (z-cal u-cal)
+                            (reduce-hypothesis z-cal cal full ()
+                              (obtain c-cbl list-cases (T) (cb)
+                                (or-elim c-cbl (z-cbl u-cbl)
+                                  (reduce-hypothesis z-cbl cbl full () (reduce full cal cbl))
+                                  (exists-elim u-cbl (h-cbl v-cbl)
+                                    (exists-elim v-cbl (s-cbl t-cbl)
+                                      (reduce-hypothesis t-cbl cbl full ()
+                                        (reduce full cal cbl)))))))
+                            (exists-elim u-cal (h-cal v-cal)
+                              (exists-elim v-cal (s-cal t-cal)
+                                (reduce-hypothesis t-cal cal full ()
+                                  (obtain c-cbl list-cases (T) (cb)
+                                    (or-elim c-cbl (z-cbl u-cbl)
+                                      (reduce-hypothesis z-cbl cbl full () (reduce full cal cbl))
+                                      (exists-elim u-cbl (h-cbl v-cbl)
+                                        (exists-elim v-cbl (s-cbl t-cbl)
+                                          (reduce-hypothesis t-cbl cbl full ()
+                                            (reduce full cal cbl)))))))))))))))))))))
+    (normal full trees (folded Prelude.get Prelude.isSome Typing.both2)))
+  ; A type given under a test is present only where the test holds, and is then the type.
+  (theorem when-present
+    (internal ()
+      (forall ((c T) (A T))
+        (implies (truth-of (Prelude.isSome (Typing.when c A)))
+          (and (truth-of c) (equal (Prelude.get (Typing.when c A)) A)))))
+    (by
+      (with-rules (trees)
+        (tree-cases c (lc cc) lambek
+          (bits-cases lc 1 (reduced head (assume typed (and-intro (reduce full) (reduce full)))) (0)
+            (reduced head (assume typed (absurd typed full)))))))
+    (normal full trees (folded Prelude.get Prelude.isSome Typing.when)))
+  ; A coercion of a value to its type has a type: the value has a type, equal to that the annotation
+  ; reads, whose erasure is the coercion's (type-of), each test decided.
+  (theorem of-typed
+    (internal ()
+      (forall ((E Env) (cx Ts) (f T) (x T))
+        (assuming (typed (truth-of (Prelude.isSome (synthesized (Typing.tOf f x)))))
+          (and (truth-of (Prelude.isSome annotation-type))
+            (and (truth-of (Prelude.isSome (synthesized x)))
+              (and
+                (truth-of
+                  (Typing.sameTy (Prelude.get annotation-type) (Prelude.get (synthesized x))))
+                (equal (Prelude.get (synthesized (Typing.tOf f x)))
+                  (Typing.eraseTy (Prelude.get annotation-type)))))))))
+    (by
+      (with-rules (coercion-rules)
+        (obtain bp both-present ()
+          ((Typing.readTy E (fst (typing-result E f))) (Typing.synIn E cx x)
+           (lam ((A T) (B T)) (Typing.when (Typing.sameTy A B) (Typing.eraseTy A))))
+          (imp-elim bp (matches typed full type-of) parts
+            (and-elim parts (pa parts-b)
+              (and-elim parts-b (pb is-k)
+                (obtain wp when-present ()
+                  ((Typing.sameTy (Prelude.get (Typing.readTy E (fst (typing-result E f))))
+                     (Prelude.get (Typing.synIn E cx x)))
+                   (Typing.eraseTy (Prelude.get (Typing.readTy E (fst (typing-result E f))))))
+                  (imp-elim wp (matches typed full type-of is-k) w-parts
+                    (and-elim w-parts (ws wg)
+                      (and-intro (matches pa full)
+                        (and-intro (matches pb full)
+                          (and-intro (matches ws full) (reduce full type-of is-k wg)))))))))))))
+    (normal full tree-rules))
+  ; The type synthesized at a construction of a list (type-cons of datatype-list), with the
+  ; combination of optional types kept folded.
+  (theorem type-cons-kept
+    (internal ()
+      (forall ((E Env) (cx Ts) (a T) (b T))
+        (equal
+          (Typing.synIn E cx
+            (node Bits (pair n2 (cons T cons-keyword (cons T a (cons T b (nil T)))))))
+          (Typing.both2 (Typing.synIn E cx a) (Typing.synIn E cx b)
+            (lam ((A T) (B T)) (Typing.when (Typing.sameTy (Typing.tyList A) B) B))))))
+    (by (with-rules (tree-rules) (reduce full type-cons)))
+    (normal full coercion-rules))
+  ; A construction of a list of trees: the head's type the trees, the rest's that of the list.
+  (theorem cons-typed
+    (internal ()
+      (forall ((E Env) (cx Ts) (f T) (x T) (r T))
+        (assuming (typed (truth-of (Prelude.isSome (Typing.synIn E cx cons-of-form))))
+          (listed (equal (Prelude.get (Typing.synIn E cx cons-of-form)) trees-type))
+          (and (truth-of (Prelude.isSome (Typing.synIn E cx r)))
+            (and (equal (Prelude.get (Typing.synIn E cx r)) trees-type)
+              (and (truth-of (Prelude.isSome (Typing.synIn E cx (Typing.tOf f x))))
+                (equal (Prelude.get (Typing.synIn E cx (Typing.tOf f x))) Typing.tyT)))))))
+    (by
+      (with-rules (coercion-rules)
+        (obtain bp both-present ()
+          ((Typing.synIn E cx (Typing.tOf f x)) (Typing.synIn E cx r)
+           (lam ((A T) (B T)) (Typing.when (Typing.sameTy (Typing.tyList A) B) B)))
+          (imp-elim bp (matches typed full type-cons-kept) parts
+            (and-elim parts (pa parts-b)
+              (and-elim parts-b (pb is-k-0)
+                (reduce-hypothesis is-k-0 is-k full ()
+                  (obtain wp when-present ()
+                    ((Typing.sameTy
+                       (Typing.tyList (Prelude.get (Typing.synIn E cx (Typing.tOf f x))))
+                       (Prelude.get (Typing.synIn E cx r))) (Prelude.get (Typing.synIn E cx r)))
+                    (imp-elim wp (matches typed full type-cons-kept is-k) w-parts
+                      (and-elim w-parts (ws wg)
+                        (reduce-hypothesis wg wg-b full ()
+                          (reduce-hypothesis listed gb full (type-cons-kept is-k wg-b)
+                            (obtain es equal-sound ()
+                              ((Typing.tyList (Prelude.get (Typing.synIn E cx (Typing.tOf f x)))))
+                              (all-elim es (Prelude.get (Typing.synIn E cx r)) es-at
+                                (imp-elim es-at (with-rules (tree-rules) (matches ws full)) eq-lists
+                                  (congruence eq-lists (heads (z T) (Prelude.get z))
+                                    (reduce-hypothesis heads heads-b full (gb)
+                                      (and-intro (matches pb full)
+                                        (and-intro (matches gb full)
+                                          (and-intro (matches pa full)
+                                            (with-rules (tree-rules)
+                                              (matches heads-b full))))))))))))))))))))))
+    (normal full coercion-rules))
+  ; A value related at a type whose erasure is the trees is a quotation: the relation at the trees,
+  ; at a sort, and at a datatype, whose members are quotations.
+  (theorem rel-quoted
+    (internal ()
+      (forall ((R Ctx) (ty T) (w T))
+        (implies (lib cond Omega (lib eqB (lib lab (Typing.eraseTy ty)) n0) true false)
+          (implies ((typed-related R ty) w) (exists T (lam ((t T)) (equal w (Eval.valQuote t))))))))
+    (by
+      (with-rules ((unfold typed-related) related-first tree-rules)
+        (tree-cases ty (l cs) lambek
+          (bits-cases l 3
+            (reduced head
+              (assume erased (first (absurd erased full) (assume rel (absurd rel full)))))
+            (0)
+            (reduced head (assume erased (assume rel (matches rel full))))
+            (5)
+            (reduced head
+              (assume erased
+                (assume rel
+                  (reduce-hypothesis rel members full ()
+                    (exists-elim members (s quoted)
+                      (and-elim quoted (is-quote member)
+                        (exists-intro s (matches is-quote full))))))))
+            (6)
+            (reduced head (assume erased (assume rel (matches rel full))))))))
+    (normal full tree-rules))
+  ; An optional type present is the type it holds, as the case analysis of the option binds it.
+  (theorem then-present
+    (internal ()
+      (forall ((m T) (k (Arrow T T)))
+        (implies (truth-of (Prelude.isSome m)) (equal (Typing.then1 m k) (k (Prelude.get m))))))
+    (by
+      (with-rules (trees)
+        (tree-cases m (l cs) lambek
+          (bits-cases l 2 (reduced head (assume p (absurd p full))) (1)
+            (reduced head
+              (assume p
+                (obtain c-cl list-cases (T) (cs)
+                  (or-elim c-cl (z-cl u-cl) (reduce-hypothesis z-cl cl full () (reduce full cl))
+                    (exists-elim u-cl (h-cl v-cl)
+                      (exists-elim v-cl (s-cl t-cl)
+                        (reduce-hypothesis t-cl cl full () (reduce full cl))))))))))))
+    (normal full trees))
+  ; An atom no numeral, naming no abbreviation and nothing but a binder, with a type, names a binder
+  ; of the context, whose type it has: each of the typing's tests at an atom (syn-atom) decided in
+  ; its order, refuting the type or by the hypotheses.
+  (theorem atom-typed
+    (internal ()
+      (forall ((E Env) (nums Ts) (cx Ts) (cs Ts))
+        (assuming (hN (numerals-coherent E nums))
+          (hA (implies (truth-of (Prelude.isSome (Reader.lookupAbbrev atom-name nums))) false))
+          (hD
+            (implies (truth-of (Prelude.isSome (Typing.lookupName atom-name (Typing.envDefs E))))
+              false))
+          (hP
+            (implies (truth-of (Prelude.isSome (Reader.indexOf atom-name Reader.primNames))) false))
+          (hU (implies (truth-of (Reader.named atom-form Reader.kwUnitValue)) false))
+          (hC (equal (Reader.numeral cs) Prelude.none))
+          (hT (truth-of (Prelude.isSome (Typing.synIn E cx atom-form))))
+          (and
+            (implies (truth-of (Prelude.isSome (Reader.indexOf atom-name Typing.boundNames))) false)
+            (and (truth-of (Prelude.isSome (Typing.lookupName atom-name cx)))
+              (equal (Prelude.get (Typing.synIn E cx atom-form))
+                (Prelude.get (Typing.lookupName atom-name cx))))))))
+    (by
+      (with-rules (lambek unfold-rebuild map-id unfolding-atoms)
+        (reduce-hypothesis hC plain full ()
+          (obtain c-kw list-cases (Bit) ((lib lab (Typing.keywordTx atom-form)))
+            (or-elim c-kw (z-kw u-kw)
+              (reduce-hypothesis z-kw kw full ()
+                (obtain c-bound some-test-label () ((Reader.indexOf atom-name Typing.boundNames))
+                  (or-elim c-bound (z-bound o-bound)
+                    (reduce-hypothesis z-bound bound full ()
+                      (obtain c-num list-cases (Bit)
+                        ((lib lab (Typing.hasName atom-name (Typing.envNums E))))
+                        (or-elim c-num (z-num u-num)
+                          (reduce-hypothesis z-num num full ()
+                            (obtain c-bind some-test-label () ((Typing.lookupName atom-name cx))
+                              (or-elim c-bind (z-bind o-bind)
+                                (reduce-hypothesis z-bind bind full ()
+                                  (obtain c-defs some-test-label ()
+                                    ((Typing.lookupName atom-name (Typing.envDefs E)))
+                                    (or-elim c-defs (z-defs o-defs)
+                                      (reduce-hypothesis z-defs defs full ()
+                                        (obtain c-prim some-test-label ()
+                                          ((Reader.indexOf atom-name Reader.primNames))
+                                          (or-elim c-prim (z-prim o-prim)
+                                            (reduce-hypothesis z-prim prim full ()
+                                              (obtain c-uv list-cases (Bit)
+                                                ((lib lab
+                                                   (Reader.named atom-form Reader.kwUnitValue)))
+                                                (or-elim c-uv (z-uv u-uv)
+                                                  (reduce-hypothesis z-uv uv full ()
+                                                    (absurd hT full syn-atom uv prim defs bind num
+                                                      bound
+                                                      kw
+                                                      plain))
+                                                  (exists-elim u-uv (b-uv v-uv)
+                                                    (exists-elim v-uv (s-uv t-uv)
+                                                      (reduce-hypothesis t-uv uv full ()
+                                                        (imp-elim hU (reduce full uv) contra
+                                                          (absurd contra full))))))))
+                                            (reduce-hypothesis o-prim prim full ()
+                                              (imp-elim hP (reduce full prim) contra
+                                                (absurd contra full))))))
+                                      (reduce-hypothesis o-defs defs full ()
+                                        (imp-elim hD (reduce full defs) contra
+                                          (absurd contra full))))))
+                                (reduce-hypothesis o-bind bind full ()
+                                  (obtain tp then-present ()
+                                    ((Typing.lookupName atom-name cx) (lam ((A T)) A))
+                                    (imp-elim tp (reduce full bind) tp-b
+                                      (reduce-hypothesis tp-b tp-c full (bind)
+                                        (and-intro
+                                          (assume hq (absurd hq full bind num bound kw plain))
+                                          (and-intro (reduce full bind)
+                                            (reduce full syn-atom tp-c bind num bound kw
+                                              plain))))))))))
+                          (exists-elim u-num (b-num v-num)
+                            (exists-elim v-num (s-num t-num)
+                              (reduce-hypothesis t-num num full ()
+                                (unfold-hypothesis hN hN2
+                                  (all-elim hN2 atom-name hN3
+                                    (and-elim hN3 (n-a n-b)
+                                      (imp-elim n-a (reduce full num) ex
+                                        (exists-elim ex (ds hds)
+                                          (and-elim hds (look look-n)
+                                            (imp-elim hA (reduce full look) contra
+                                              (absurd contra full))))))))))))))
+                    (reduce-hypothesis o-bound bound full ()
+                      (absurd hT full syn-atom bound kw plain)))))
+              (exists-elim u-kw (b-kw v-kw)
+                (exists-elim v-kw (s-kw t-kw)
+                  (reduce-hypothesis t-kw kw full () (absurd hT full syn-atom kw plain)))))))))
+    (normal full tree-rules))
+  ; The writer's construction of a list from expressions denoting a value and a list value denotes
+  ; the list value of the head and the rest: as den-cons of datatype-den, at any rest.
+  (theorem cons-denotes
+    (internal ()
+      (forall (common-context (e T) (b T) (x T) (w T))
+        (assuming (plain (unabbreviated Recognize.rCons)) (head (denotes e x)) (tail (denotes b w))
+          (denotes (Recognize.s3 Recognize.rCons e b) cons-value))))
+    (by
+      (obtain witness-head open-writer-denotation () (ctx-args e x) (hypothesis head)
+        (exists-elim witness-head (t-head facts-head)
+          (and-elim facts-head (read-head levels-head)
+            (exists-elim levels-head (n-head stable-head)
+              (obtain witness-tail open-writer-denotation () (ctx-args b w) (hypothesis tail)
+                (exists-elim witness-tail (t-tail facts-tail)
+                  (and-elim facts-tail (read-tail levels-tail)
+                    (exists-elim levels-tail (n-tail stable-tail)
+                      (use writer-denotation ()
+                        (ctx-args (Recognize.s3 Recognize.rCons e b) cons-value
+                          (Reader.node2 (kernel 20) t-head t-tail)
+                          (succ (plus n-head n-tail)))
+                        resolve-list-construction
+                        evaluate-cons-value))))))))))
+    (normal full trees opaque))
+  ; The writer's application of the node primitive to an expression denoting a quotation and to one
+  ; denoting a list value of quotations denotes the quotation of the node: as den-node of
+  ; datatype-den, at any list value whose elements are the quotations.
+  (theorem node-denotes
+    (internal ()
+      (forall (common-context (e T) (b T) (t T) (w T) (xs Ts))
+        (assuming (local (outside Recognize.rNode sc)) (global (outside Recognize.rNode names))
+          (plain (unabbreviated Recognize.rNode))
+          (listed (truth-of (Prelude.isSome (Eval.listOf w))))
+          (elements (equal (lib children (Prelude.get (Eval.listOf w))) quotations))
+          (first-operand (denotes e (Eval.valQuote t)))
+          (second-operand (denotes b w))
+          (denotes (Recognize.s3 Recognize.rNode e b)
+            (Eval.valQuote (node Bits (pair (lib lab t) xs)))))))
+    (by
+      (use binary-primitive-denotes ()
+        (ctx-args e (Eval.valQuote t) b w (Recognize.s3 Recognize.rNode e b)
+          (Eval.valQuote (node Bits (pair (lib lab t) xs)))
+          (kernel 3))
+        binary-operands
+        (all-intro t-first-operand
+          (all-intro t-second-operand
+            (assume read-first-operand
+              (assume read-second-operand
+                (with-rules (trees (folded reader-ops))
+                  (reduce-hypotheses full (read-operands)
+                    (obtain empty-local absent-test ()
+                      ((Reader.indexOf (Reader.nameOf Recognize.rNode) sc))
+                      (matches local full)
+                      (reduce-hypotheses full (empty-local)
+                        (obtain empty-global absent-test ()
+                          ((Reader.indexOf (Reader.nameOf Recognize.rNode) names))
+                          (matches global full)
+                          (reduce-hypotheses full (empty-global)
+                            (obtain empty-plain absent-test ()
+                              ((Reader.lookupAbbrev (Reader.nameOf Recognize.rNode) nums))
+                              (matches plain head)
+                              (reduce-hypotheses full (empty-plain)
+                                (reduce full empty-local empty-global empty-plain read-operands
+                                  resolve-application-node
+                                  index-primitive-node
+                                  reading)))))))))))))
+        (all-intro t-first-operand
+          (all-intro t-second-operand
+            (all-intro n
+              (assume at-first-operand
+                (assume at-second-operand
+                  (with-rules
+                    (eval-step-app eval-step-prim apply-prim-node-0 apply-prim-node-1
+                      unquote-quotations
+                      evaluation)
+                    (obtain c-lw some-test-label () ((Eval.listOf w))
+                      (or-elim c-lw (z-lw o-lw)
+                        (reduce-hypothesis z-lw lw full () (absurd listed full z-lw))
+                        (reduce-hypothesis o-lw lw full ()
+                          (obtain tp then-present () ((Eval.listOf w) (lam ((A T)) A))
+                            (imp-elim tp (matches listed full) tp-b
+                              (reduce-hypothesis tp-b pg full (lw)
+                                (reduce-hypothesis elements el full (lw pg)
+                                  (reduce-hypotheses full (at-operands)
+                                    (reduce full at-operands lw pg el)))))))))))))))))
+    (normal full trees opaque))
+  ; The list value of the quotation of a tree before a list value of quotations is a list value of
+  ; the quotations of the tree before the list's trees.
+  (theorem list-of-cons
+    (internal ()
+      (forall ((t T) (w T) (ts Ts))
+        (assuming (lw (truth-of (Prelude.isSome (Eval.listOf w))))
+          (ew
+            (equal (lib children (Prelude.get (Eval.listOf w)))
+              (Eval.mapT (lam ((u T)) (Eval.valQuote u)) ts)))
+          (and
+            (truth-of
+              (Prelude.isSome
+                (Eval.listOf
+                  (node Bits
+                    (pair (lib lab (kernel 20)) (cons T (Eval.valQuote t) (cons T w (nil T))))))))
+            (equal
+              (lib children
+                (Prelude.get
+                  (Eval.listOf
+                    (node Bits
+                      (pair (lib lab (kernel 20)) (cons T (Eval.valQuote t) (cons T w (nil T))))))))
+              (Eval.mapT (lam ((u T)) (Eval.valQuote u)) (cons T t ts)))))))
+    (by
+      (with-rules (tree-rules)
+        (obtain c-lq some-test-label () ((Eval.listOf w))
+          (or-elim c-lq (z-lq o-lq) (reduce-hypothesis z-lq lq full () (absurd lw full lq))
+            (reduce-hypothesis o-lq lq full ()
+              (obtain hv list-value-cons () ((Eval.valQuote t) w)
+                (reduce-hypothesis hv hv2 full (lq ew)
+                  (and-intro (reduce full hv2) (reduce full hv2)))))))))
+    (normal full tree-rules))
+  ; The walk of a constructor's field types holds of a tree before trees where the marker's test of
+  ; the first type holds of the tree and the walk of the rest types holds of the rest trees.
+  (theorem walk-cons
+    (internal ()
+      (forall ((R Ctx) (dv Ts) (flag T) (rty T) (f T) (t T) (fts Ts) (ts Ts))
+        (assuming
+          (ok
+            (truth-of
+              (Typing.fieldOk (snd R) (Datatype.expandAliases dv f)
+                (Typing.memberships (snd R) t))))
+          (walk
+            (truth-of
+              (Typing.ctorOk (snd R)
+                (node Bits
+                  (pair (lib bnil)
+                    (cons T (node Bits (pair (lib bnil) (nil T)))
+                      (cons T (node Bits (pair (lib bnil) fts))
+                        (cons T flag (cons T rty (nil T)))))))
+                (node Bits (pair (lib bnil) (nil T)))
+                (memberships-of ts))))
+          (truth-of
+            (Typing.ctorOk (snd R)
+              (node Bits
+                (pair (lib bnil)
+                  (cons T (node Bits (pair (lib bnil) (nil T)))
+                    (cons T (node Bits (pair (lib bnil) (cons T (Datatype.expandAliases dv f) fts)))
+                      (cons T flag (cons T rty (nil T)))))))
+              (node Bits (pair (lib bnil) (nil T)))
+              (memberships-of (cons T t ts)))))))
+    (by
+      (with-rules (walk-rules)
+        (obtain c-okb list-cases (Bit)
+          ((lib lab
+             (Typing.fieldOk (snd R) (Datatype.expandAliases dv f) (Typing.memberships (snd R) t))))
+          (or-elim c-okb (z-okb u-okb) (reduce-hypothesis z-okb okb full () (absurd ok full okb))
+            (exists-elim u-okb (b-okb v-okb)
+              (exists-elim v-okb (s-okb t-okb)
+                (reduce-hypothesis t-okb okb full () (matches walk full okb))))))))
+    (normal full walk-rules))
+  ; The writer's list of a constructor's fields, typed at the list of trees, denotes the list value
+  ; of the quotations of trees of which the walk of the marker's fields holds: by induction on the
+  ; fields, the end given. A construction: the typing's parts (cons-typed, of-typed, atom-typed),
+  ; the field's value (field-variable-related) related at the annotation, whose erasure is the
+  ; trees, so a quotation (rel-quoted), holding of the marker's type.
+  (theorem ctor-list
+    (internal ()
+      (forall (common-context (E Env) (cx Ts) (dv Ts) (nf T) (z T) (flag T) (rty T) (fs Ts))
+        (assuming (numerals (numerals-coherent E nums)) (environment (typed-env-related R cx env))
+          (fields field-all)
+          (plain (unabbreviated Recognize.rCons))
+          (base
+            (implies (truth-of (Prelude.isSome (Typing.synIn E cx z)))
+              (implies (equal (Prelude.get (Typing.synIn E cx z)) trees-type)
+                (list-end (nil T) (Datatype.eraseExpr z)))))
+          (implies (all-of coh fs)
+            (implies (truth-of (Prelude.isSome (Typing.synIn E cx (snd (list-fold fs)))))
+              (implies (equal (Prelude.get (Typing.synIn E cx (snd (list-fold fs)))) trees-type)
+                (list-end (reps fs) (Datatype.eraseExpr (snd (list-fold fs))))))))))
+    (by
+      (with-rules (list-rules)
+        (induction fs (f tl ih) (reduced head (assume hc (matches base full)))
+          (holds ih (ihf)
+            (reduced head
+              (assume hC
+                (assume hS
+                  (assume hE
+                    (reduce-hypothesis hC hC2 full ((unfold all-of))
+                      (and-elim hC2 (hCh hCt)
+                        (obtain ct cons-typed ()
+                          (E cx f
+                            (field-at (tree-sub (tree-sub nf (kernel 1)) (fst (list-fold tl))))
+                            (snd (list-fold tl)))
+                          (matches hS full)
+                          (matches hE full)
+                          (and-elim ct (pb ct1)
+                            (and-elim ct1 (gb ct2)
+                              (and-elim ct2 (pa ga)
+                                (imp-elim ihf (matches hCt full (unfold all-of)) ih1
+                                  (imp-elim ih1 (matches pb full) ih2
+                                    (imp-elim ih2 (matches gb full) ih3
+                                      (reduce-hypothesis ih3 ih4 full ()
+                                        (exists-elim ih4 (ts e1)
+                                          (exists-elim e1 (w e2)
+                                            (and-elim e2 (dtail e3)
+                                              (and-elim e3 (lw e4)
+                                                (and-elim e4 (ew walk)
+                                                  (obtain ot of-typed ()
+                                                    (E cx f
+                                                      (field-at
+                                                        (tree-sub (tree-sub nf (kernel 1))
+                                                          (fst (list-fold tl)))))
+                                                    (matches pa full)
+                                                    (and-elim ot (a1 ot1)
+                                                      (and-elim ot1 (a2 ot2)
+                                                        (and-elim ot2 (a3 a4)
+                                                          (all-elim fields
+                                                            (tree-sub (tree-sub nf (kernel 1))
+                                                              (fst (list-fold tl)))
+                                                            fa
+                                                            (and-elim fa (fplain fa1)
+                                                              (and-elim fa1 (ffixed fa2)
+                                                                (and-elim fa2 (fD fa3)
+                                                                  (and-elim fa3 (fP fU)
+                                                                    (obtain fnn field-not-numeral ()
+                                                                      ((tree-sub
+                                                                         (tree-sub nf (kernel 1))
+                                                                         (fst (list-fold tl))))
+                                                                      (obtain at atom-typed ()
+                                                                        (E nums cx
+                                                                          (cons T (kernel 37)
+                                                                            (cons T (kernel 102)
+                                                                              (Typing.decimalChars
+                                                                                (tree-sub
+                                                                                  (tree-sub nf
+                                                                                    (kernel 1))
+                                                                                  (fst
+                                                                                    (list-fold
+                                                                                      tl)))))))
+                                                                        (hypothesis numerals)
+                                                                        (matches fplain full)
+                                                                        (matches fD full)
+                                                                        (matches fP full)
+                                                                        (matches fU full)
+                                                                        (matches fnn full)
+                                                                        (matches a2 full)
+                                                                        (and-elim at (nb at1)
+                                                                          (and-elim at1 (lk ty)
+                                                                            (obtain fv
+                                                                              field-variable-related
+                                                                              ()
+                                                                              (R nums names tys sc
+                                                                                env
+                                                                                E
+                                                                                cx
+                                                                                (tree-sub
+                                                                                  (tree-sub nf
+                                                                                    (kernel 1))
+                                                                                  (fst
+                                                                                    (list-fold
+                                                                                      tl))))
+                                                                              (hypothesis numerals)
+                                                                              (hypothesis
+                                                                                environment)
+                                                                              (matches fplain full)
+                                                                              (matches ffixed full)
+                                                                              (matches nb full)
+                                                                              (matches lk full)
+                                                                              (exists-elim fv
+                                                                                (w0 fv1)
+                                                                                (and-elim fv1
+                                                                                  (dfield relw)
+                                                                                  (obtain es
+                                                                                    equal-sound
+                                                                                    ()
+                                                                                    ((Prelude.get
+                                                                                       (Typing.readTy
+                                                                                         E
+                                                                                         (fst
+                                                                                           (typing-result
+                                                                                             E
+                                                                                             f)))))
+                                                                                    (all-elim es
+                                                                                      (Prelude.get
+                                                                                        (Typing.synIn
+                                                                                          E
+                                                                                          cx
+                                                                                          (field-at
+                                                                                            (tree-sub
+                                                                                              (tree-sub
+                                                                                                nf
+                                                                                                (kernel
+                                                                                                  1))
+                                                                                              (fst
+                                                                                                (list-fold
+                                                                                                  tl))))))
+                                                                                      es1
+                                                                                      (imp-elim es1
+                                                                                        (with-rules
+                                                                                          (tree-rules)
+                                                                                          (matches
+                                                                                            a3
+                                                                                            full))
+                                                                                        eq1
+                                                                                        (reduce-hypothesis
+                                                                                          a4
+                                                                                          a4b
+                                                                                          full
+                                                                                          ()
+                                                                                          (reduce-hypothesis
+                                                                                            ga
+                                                                                            ga2
+                                                                                            full
+                                                                                            (a4b)
+                                                                                            (obtain
+                                                                                              rq
+                                                                                              rel-quoted
+                                                                                              ()
+                                                                                              (R
+                                                                                                (Prelude.get
+                                                                                                  (Typing.readTy
+                                                                                                    E
+                                                                                                    (fst
+                                                                                                      (typing-result
+                                                                                                        E
+                                                                                                        f))))
+                                                                                                w0)
+                                                                                              (imp-elim
+                                                                                                rq
+                                                                                                (reduce
+                                                                                                  full
+                                                                                                  ga2)
+                                                                                                rq1
+                                                                                                (imp-elim
+                                                                                                  rq1
+                                                                                                  (matches
+                                                                                                    relw
+                                                                                                    full
+                                                                                                    eq1
+                                                                                                    ty)
+                                                                                                  rq2
+                                                                                                  (exists-elim
+                                                                                                    rq2
+                                                                                                    (t
+                                                                                                      wq)
+                                                                                                    (reduce-hypothesis
+                                                                                                      hCh
+                                                                                                      hCh2
+                                                                                                      full
+                                                                                                      ()
+                                                                                                      (all-elim
+                                                                                                        hCh2
+                                                                                                        t
+                                                                                                        ch1
+                                                                                                        (imp-elim
+                                                                                                          ch1
+                                                                                                          (matches
+                                                                                                            relw
+                                                                                                            full
+                                                                                                            eq1
+                                                                                                            ty
+                                                                                                            wq)
+                                                                                                          ok
+                                                                                                          (obtain
+                                                                                                            cd
+                                                                                                            cons-denotes
+                                                                                                            ()
+                                                                                                            (R
+                                                                                                              nums
+                                                                                                              names
+                                                                                                              tys
+                                                                                                              the-scope
+                                                                                                              env
+                                                                                                              (field-at
+                                                                                                                (tree-sub
+                                                                                                                  (tree-sub
+                                                                                                                    nf
+                                                                                                                    (kernel
+                                                                                                                      1))
+                                                                                                                  (fst
+                                                                                                                    (list-fold
+                                                                                                                      tl))))
+                                                                                                              (Datatype.eraseExpr
+                                                                                                                (snd
+                                                                                                                  (list-fold
+                                                                                                                    tl)))
+                                                                                                              (Eval.valQuote
+                                                                                                                t)
+                                                                                                              w)
+                                                                                                            (hypothesis
+                                                                                                              plain)
+                                                                                                            (matches
+                                                                                                              dfield
+                                                                                                              full
+                                                                                                              wq)
+                                                                                                            (matches
+                                                                                                              dtail
+                                                                                                              full)
+                                                                                                            (obtain
+                                                                                                              lc
+                                                                                                              list-of-cons
+                                                                                                              ()
+                                                                                                              (t
+                                                                                                                w
+                                                                                                                ts)
+                                                                                                              (matches
+                                                                                                                lw
+                                                                                                                full)
+                                                                                                              (matches
+                                                                                                                ew
+                                                                                                                full)
+                                                                                                              (and-elim
+                                                                                                                lc
+                                                                                                                (lc1
+                                                                                                                  lc2)
+                                                                                                                (obtain
+                                                                                                                  wc
+                                                                                                                  walk-cons
+                                                                                                                  ()
+                                                                                                                  (R
+                                                                                                                    dv
+                                                                                                                    flag
+                                                                                                                    rty
+                                                                                                                    f
+                                                                                                                    t
+                                                                                                                    (reps
+                                                                                                                      tl)
+                                                                                                                    ts)
+                                                                                                                  (matches
+                                                                                                                    ok
+                                                                                                                    full)
+                                                                                                                  (matches
+                                                                                                                    walk
+                                                                                                                    full)
+                                                                                                                  (with-rules
+                                                                                                                    (tree-rules)
+                                                                                                                    (reduced
+                                                                                                                      head
+                                                                                                                      (exists-intro
+                                                                                                                        (cons
+                                                                                                                          T
+                                                                                                                          t
+                                                                                                                          ts)
+                                                                                                                        (exists-intro
+                                                                                                                          (node
+                                                                                                                            Bits
+                                                                                                                            (pair
+                                                                                                                              (lib
+                                                                                                                                lab
+                                                                                                                                (kernel
+                                                                                                                                  20))
+                                                                                                                              (cons
+                                                                                                                                T
+                                                                                                                                (Eval.valQuote
+                                                                                                                                  t)
+                                                                                                                                (cons
+                                                                                                                                  T
+                                                                                                                                  w
+                                                                                                                                  (nil
+                                                                                                                                    T)))))
+                                                                                                                          (and-intro
+                                                                                                                            (matches
+                                                                                                                              cd
+                                                                                                                              full
+                                                                                                                              erase-cons
+                                                                                                                              erase-of
+                                                                                                                              erase-atom)
+                                                                                                                            (and-intro
+                                                                                                                              (matches
+                                                                                                                                lc1
+                                                                                                                                full)
+                                                                                                                              (and-intro
+                                                                                                                                (matches
+                                                                                                                                  lc2
+                                                                                                                                  full)
+                                                                                                                                (matches
+                                                                                                                                  wc
+                                                                                                                                  full)))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
+    (normal full list-rules)))
