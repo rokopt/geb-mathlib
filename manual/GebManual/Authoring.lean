@@ -2051,6 +2051,21 @@ to its children (`cata-clauses-converge`). With the imported theorems cached,
 proving the document took 178 minutes and wrote a 90.0-megabyte certificate,
 whose replay took 108 minutes; both ran beside proofs of other documents on
 the same host.
+`bootstrap/proofs/datatype-cata-src.proofs.geb` proves the development
+`datatype-cata-src` of `GebTests/Prototypes/FreeTopos/DatatypeCataSrc.lean`.
+The expansion reads a list of the keyword, a scrutinee and at least one clause
+as the typing's node of a structural recursion (`expand-cata`), where the
+parts of the clauses are present; `cata-parts-present` states what their
+presence gives, the metadata shaped as the expansion writes them, each entry's
+flag a numeral's atom (`cata-entry-flags`, `cata-entry-shapes`).
+`cata-analysis-sound` is the soundness at the source form, from
+`expanded-cata-sound`; `cata-source-sound` is the soundness at every list the
+keyword heads, given that at the list's elements and at their children, and
+`cata-headed-sound` states it in the form in which `every-tree-sound` of
+`datatype-sound.proofs.geb` takes it as a hypothesis. With the imported
+theorems cached, proving the document took 138 minutes and wrote a
+92.3-megabyte certificate, whose replay took 92 minutes; both ran beside
+proofs of other documents on the same host.
 
 # The cache of a development
 %%%

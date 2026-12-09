@@ -4178,6 +4178,12 @@ import-direction rules above are enforced by
   converges to a value related at the result type, given the soundness at
   the scrutinee and at each body and the shape the expansion writes of the
   clauses' metadata.
+  `datatype-cata-src.proofs.geb` imports the core document and proves the
+  development of `DatatypeCataSrc.lean`: where the expansion's parts of a
+  structural recursion's clauses are present, the metadata have the shape
+  the expansion writes, each entry's flag a numeral's atom; and the
+  soundness holds at every list the keyword of structural recursions
+  heads, given that at the list's elements and at their children.
   `scripts/proofs.sh` proves and replays them all, and
   `slow-checks.yml` runs it. Statements over the datatype language's
   datatypes remain to be exposed.
