@@ -1992,6 +1992,20 @@ case document is the case analysis's. With the imported theorems cached,
 proving the document took 131 minutes and wrote a 74.9-megabyte certificate,
 whose replay took 85 minutes; both ran beside proofs of other documents on the
 same host.
+`bootstrap/proofs/datatype-cata-clauses.proofs.geb` proves the development
+`datatype-cata-clauses` of
+`GebTests/Prototypes/FreeTopos/DatatypeCataClauses.lean`. A clause's erasure
+binds the split's name to the pair of the default suspended and the suspended
+results, and the children remaining to the node's children, around the walk of
+the clause's fields; `cata-clause-sound` proves the clause's soundness from
+`cata-walk-sound` at the environment and the named context the two bindings
+extend, the latter's convergence at the fourth entry of the environment
+(`fourth-entry`). `cata-fields-nothing` and `cata-walk-binders` give the
+walk's absence where the body's typing is absent and its admission of every
+entry's variable as a binder, by induction on the entries. With the imported
+theorems cached, proving the document took 140 minutes and wrote a
+77.5-megabyte certificate, whose replay took 89 minutes; both ran beside
+proofs of other documents on the same host.
 
 # The cache of a development
 %%%

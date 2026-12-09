@@ -226,6 +226,9 @@ elements and at their children.
 `bootstrap/proofs/datatype-cata.proofs.geb` imports the case-sound
 document and proves the soundness of the walk of a structural recursion's
 clause's fields, of `DatatypeCata.lean`, given that of the clause's body.
+`bootstrap/proofs/datatype-cata-clauses.proofs.geb` imports the walk
+document and proves the soundness of a structural recursion's clause, of
+`DatatypeCataClauses.lean`, given that of the clause's body.
 The Bootstrap chapter's authoring table states what of the proof syntax,
 holes and editor acceptance remains.
 

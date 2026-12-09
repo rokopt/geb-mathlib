@@ -519,6 +519,8 @@ the soundness at every list the keyword of case analyses heads, of
 `datatype-cata.proofs.geb` imports the case-sound document and proves
 the soundness of the walk of a structural recursion's clause's fields,
 of `DatatypeCata.lean`.
+`datatype-cata-clauses.proofs.geb` imports it and proves the soundness of
+a structural recursion's clause, of `DatatypeCataClauses.lean`.
 Each further port goes in a document that imports
 the developments it uses. The section on the atom gives what the first port
 found of the proof runner's costs, a companion's default normal form and
@@ -6924,6 +6926,8 @@ children.
 `datatype-cata.proofs.geb` imports the case-sound document and proves
 the soundness of the walk of a structural recursion's clause's fields,
 of `DatatypeCata.lean`, given that of the clause's body.
+`datatype-cata-clauses.proofs.geb` imports it and proves the soundness of
+a structural recursion's clause, of `DatatypeCataClauses.lean`.
 The syntax of statements and proof scripts is a step of the sequence
 ({ref "authoring-sequence"}[The sequence and its
 acceptance]). It adds no rule to the metalogic: a script is a program for
@@ -9794,7 +9798,12 @@ integrated in sequence.
   forcing of its suspended result and an unflagged one's to the head of
   the children remaining, converge to a value related at the type the
   typing's walk of the entries gives, given the soundness of the clause's
-  body at every context. Proof documents state
+  body at every context.
+  `bootstrap/proofs/datatype-cata-clauses.proofs.geb` proves the
+  `datatype-cata-clauses` development of `DatatypeCataClauses.lean`: the
+  soundness of a structural recursion's clause, from the walk's at the
+  environment and named context the split's and the children's bindings
+  extend. Proof documents state
   theorems over the datatype language
   ({ref "typed-statements"}[Statements over the datatype language]), and
   the case analysis of a member of a datatype, which a proof about the
