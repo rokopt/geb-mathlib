@@ -527,6 +527,8 @@ the soundness of the chain of a structural recursion's clauses, of
 `datatype-cata-sound.proofs.geb` imports the chain document and proves
 that the kernel's fold of trees converges at every tree, of
 `DatatypeCataSound.lean`.
+`datatype-cata-core.proofs.geb` imports it and proves the soundness at
+the typing's node of a structural recursion, of `DatatypeCataCore.lean`.
 Each further port goes in a document that imports
 the developments it uses. The section on the atom gives what the first port
 found of the proof runner's costs, a companion's default normal form and
@@ -6940,6 +6942,9 @@ the soundness of the chain of a structural recursion's clauses, of
 `datatype-cata-sound.proofs.geb` imports the chain document and proves
 that the kernel's fold of trees converges at every tree, of
 `DatatypeCataSound.lean`.
+`datatype-cata-core.proofs.geb` imports it and proves the soundness at
+the typing's node of a structural recursion, of `DatatypeCataCore.lean`,
+given that at the scrutinee and at each body.
 The syntax of statements and proof scripts is a step of the sequence
 ({ref "authoring-sequence"}[The sequence and its
 acceptance]). It adds no rule to the metalogic: a script is a program for
@@ -9825,7 +9830,11 @@ integrated in sequence.
   `datatype-cata-sound` development of `DatatypeCataSound.lean`: the
   kernel's fold of trees whose step sees the node converges at every tree
   to a suspended result related at it, and a structural recursion's
-  erasure resolves to the kernel's term of its parts' resolutions. Proof documents state
+  erasure resolves to the kernel's term of its parts' resolutions.
+  `bootstrap/proofs/datatype-cata-core.proofs.geb` proves the
+  `datatype-cata-core` development of `DatatypeCataCore.lean`: the
+  soundness at expanded forms at the typing's node of a structural
+  recursion, given that at the scrutinee and at each body. Proof documents state
   theorems over the datatype language
   ({ref "typed-statements"}[Statements over the datatype language]), and
   the case analysis of a member of a datatype, which a proof about the

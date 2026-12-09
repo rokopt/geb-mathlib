@@ -237,6 +237,9 @@ clauses' bodies.
 document and proves the convergence of the kernel's fold of trees at
 every tree and the resolution of a structural recursion's erasure, of
 `DatatypeCataSound.lean`.
+`bootstrap/proofs/datatype-cata-core.proofs.geb` imports that document
+and proves the soundness at the typing's node of a structural recursion,
+of `DatatypeCataCore.lean`, given that at the scrutinee and at each body.
 The Bootstrap chapter's authoring table states what of the proof syntax,
 holes and editor acceptance remains.
 

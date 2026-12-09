@@ -2036,6 +2036,21 @@ part's absence refuting the resolution (`para-untyped` and the theorems after
 it). With the imported theorems cached, proving the document took 173 minutes
 and wrote an 86.3-megabyte certificate, whose replay took 106 minutes; both
 ran beside proofs of other documents on the same host.
+`bootstrap/proofs/datatype-cata-core.proofs.geb` proves the development
+`datatype-cata-core` of `GebTests/Prototypes/FreeTopos/DatatypeCataCore.lean`.
+The typing's node of a structural recursion is typed at its result type where
+its clauses are (`type-cata`, `cata-typed`); its erasure is the kernel's fold
+of trees whose step sees the node, applied to the unit (`erase-cata`,
+`cata-node-erasure`); and the kernel types that fold's chain and scrutinee
+(`cata-kernel-typed`). `expanded-cata-sound` is the soundness at expanded
+forms at the node: where the soundness holds at the scrutinee and at each body
+and the clauses' metadata are shaped as the expansion writes them
+(`cata-metadata-fixed`), the fold converges to a value related at the result
+type, the chain converging at each member of the datatype and results related
+to its children (`cata-clauses-converge`). With the imported theorems cached,
+proving the document took 178 minutes and wrote a 90.0-megabyte certificate,
+whose replay took 108 minutes; both ran beside proofs of other documents on
+the same host.
 
 # The cache of a development
 %%%
