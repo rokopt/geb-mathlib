@@ -233,6 +233,10 @@ document and proves the soundness of a structural recursion's clause, of
 document and proves the soundness of the chain of a structural
 recursion's clauses, of `DatatypeCataChain.lean`, given that of the
 clauses' bodies.
+`bootstrap/proofs/datatype-cata-sound.proofs.geb` imports the chain
+document and proves the convergence of the kernel's fold of trees at
+every tree and the resolution of a structural recursion's erasure, of
+`DatatypeCataSound.lean`.
 The Bootstrap chapter's authoring table states what of the proof syntax,
 holes and editor acceptance remains.
 
