@@ -4158,6 +4158,12 @@ import-direction rules above are enforced by
   converges to a value related at the clause's type; the walk is absent
   where the body's typing is, and admits every entry's variable as a
   binder.
+  `datatype-cata-chain.proofs.geb` imports the clauses document and
+  proves the development of `DatatypeCataChain.lean`: the erasure fixes
+  the entries of a clause's metadata, so that it keeps the parts the
+  typing and the erasure read, and the chain of a structural recursion's
+  clauses converges to a value related at the clauses' type, the test of
+  the node converging at the third entry of the clauses' environment.
   `scripts/proofs.sh` proves and replays them all, and
   `slow-checks.yml` runs it. Statements over the datatype language's
   datatypes remain to be exposed.

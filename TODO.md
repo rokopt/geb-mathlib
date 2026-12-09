@@ -229,6 +229,10 @@ clause's fields, of `DatatypeCata.lean`, given that of the clause's body.
 `bootstrap/proofs/datatype-cata-clauses.proofs.geb` imports the walk
 document and proves the soundness of a structural recursion's clause, of
 `DatatypeCataClauses.lean`, given that of the clause's body.
+`bootstrap/proofs/datatype-cata-chain.proofs.geb` imports the clauses
+document and proves the soundness of the chain of a structural
+recursion's clauses, of `DatatypeCataChain.lean`, given that of the
+clauses' bodies.
 The Bootstrap chapter's authoring table states what of the proof syntax,
 holes and editor acceptance remains.
 
