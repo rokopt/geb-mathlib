@@ -227,6 +227,9 @@ a constructor's fields.
 Its successor `bootstrap/proofs/datatype-constructor-body.proofs.geb`
 proves `constructorBodyDev`: the node of a constructor's position over the
 fields' values, coerced to the datatype, related at the datatype.
+Its successor `bootstrap/proofs/datatype-constructor-lam.proofs.geb` proves
+`constructorLamDev`: the erasure, reading and denotation of an abstraction
+over one binder.
 `bootstrap/proofs/datatype-program.proofs.geb` imports the tree lemmas
 and proves the checker's runs over program forms from `DatatypeProgram.lean`.
 Its successor `bootstrap/proofs/datatype-program-read.proofs.geb` uses the
