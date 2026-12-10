@@ -230,6 +230,9 @@ fields' values, coerced to the datatype, related at the datatype.
 Its successor `bootstrap/proofs/datatype-constructor-lam.proofs.geb` proves
 `constructorLamDev`: the erasure, reading and denotation of an abstraction
 over one binder.
+Its successor `bootstrap/proofs/datatype-constructor-nest.proofs.geb`
+proves `constructorNestDev`: the soundness of a constructor's definition,
+with and without a variable field.
 `bootstrap/proofs/datatype-program.proofs.geb` imports the tree lemmas
 and proves the checker's runs over program forms from `DatatypeProgram.lean`.
 Its successor `bootstrap/proofs/datatype-program-read.proofs.geb` uses the
