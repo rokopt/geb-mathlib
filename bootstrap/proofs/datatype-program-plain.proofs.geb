@@ -1,0 +1,721 @@
+; The test of the definitions' bodies over a program's forms, from programPlainDev in
+; GebTests/Prototypes/FreeTopos/DatatypeProgramRuns.lean.
+(proofs 8 (program datatype-soundness) (import normalization-base.proofs.geb)
+  (abbreviation Ts (List T))
+  (abbreviation Pl (Prod T (Prod Ts Ts)))
+  (abbreviation n0 (lib bnil))
+  (abbreviation yes (lam ((v T)) (lib cond Omega (lib lab v) true false)))
+  (abbreviation plain-rules lambek unfold-rebuild map-id def-named
+    (folded (lib equal) Datatype.namedTx Datatype.isListTx Datatype.xpStep Datatype.genericStep
+      srcForm
+      Reader.expandNums
+      Reader.numOf
+      Reader.nameOf
+      plain-run
+      plain-step))
+  ; The test of the definitions' bodies: at a definition's form the body is a source form at the
+  ; numeral abbreviations, else the state fails; a failed state is left as it is.
+  (definition plain-step ((s Pl) (e T)) Pl
+    (kernel
+      (if (fst s)
+        (if
+          (Prelude.and (Datatype.isListTx e)
+            (Datatype.namedTx (Datatype.nthTx (Datatype.elems e) 0) Datatype.kwGeneric))
+          (pair 1
+            (pair
+              (fst
+                (snd
+                  (if
+                    (Prelude.and (Datatype.isListTx e)
+                      (Datatype.namedTx (Datatype.nthTx (Datatype.elems e) 0) Datatype.kwGeneric))
+                    (Datatype.genericStep (pair 1 (pair (fst (snd s)) (nil T))) e)
+                    (Datatype.xpStep (pair 1 (pair (fst (snd s)) (nil T))) e))))
+              (snd (snd s))))
+          (if (Datatype.namedTx (Datatype.nthTx (Datatype.elems e) 0) Datatype.kwData)
+            (pair 1
+              (pair
+                (fst
+                  (snd
+                    (if
+                      (Prelude.and (Datatype.isListTx e)
+                        (Datatype.namedTx (Datatype.nthTx (Datatype.elems e) 0) Datatype.kwGeneric))
+                      (Datatype.genericStep (pair 1 (pair (fst (snd s)) (nil T))) e)
+                      (Datatype.xpStep (pair 1 (pair (fst (snd s)) (nil T))) e))))
+                (snd (snd s))))
+            (if
+              (Datatype.namedTx
+                (Datatype.nthTx
+                  (Datatype.elems
+                    (Datatype.nthTx
+                      (snd
+                        (snd
+                          (if
+                            (Prelude.and (Datatype.isListTx e)
+                              (Datatype.namedTx (Datatype.nthTx (Datatype.elems e) 0)
+                                Datatype.kwGeneric))
+                            (Datatype.genericStep (pair 1 (pair (fst (snd s)) (nil T))) e)
+                            (Datatype.xpStep (pair 1 (pair (fst (snd s)) (nil T))) e))))
+                      0))
+                  0)
+                Reader.kwDef)
+              (if
+                (srcForm (lam ((y T)) (Reader.expandNums (snd (snd s)) y))
+                  (Datatype.nthTx
+                    (Datatype.elems
+                      (Datatype.nthTx
+                        (snd
+                          (snd
+                            (if
+                              (Prelude.and (Datatype.isListTx e)
+                                (Datatype.namedTx (Datatype.nthTx (Datatype.elems e) 0)
+                                  Datatype.kwGeneric))
+                              (Datatype.genericStep (pair 1 (pair (fst (snd s)) (nil T))) e)
+                              (Datatype.xpStep (pair 1 (pair (fst (snd s)) (nil T))) e))))
+                        0))
+                    2))
+                (pair 1
+                  (pair
+                    (fst
+                      (snd
+                        (if
+                          (Prelude.and (Datatype.isListTx e)
+                            (Datatype.namedTx (Datatype.nthTx (Datatype.elems e) 0)
+                              Datatype.kwGeneric))
+                          (Datatype.genericStep (pair 1 (pair (fst (snd s)) (nil T))) e)
+                          (Datatype.xpStep (pair 1 (pair (fst (snd s)) (nil T))) e))))
+                    (snd (snd s))))
+                (pair 0
+                  (pair
+                    (fst
+                      (snd
+                        (if
+                          (Prelude.and (Datatype.isListTx e)
+                            (Datatype.namedTx (Datatype.nthTx (Datatype.elems e) 0)
+                              Datatype.kwGeneric))
+                          (Datatype.genericStep (pair 1 (pair (fst (snd s)) (nil T))) e)
+                          (Datatype.xpStep (pair 1 (pair (fst (snd s)) (nil T))) e))))
+                    (snd (snd s)))))
+              (if
+                (Datatype.namedTx
+                  (Datatype.nthTx
+                    (Datatype.elems
+                      (Datatype.nthTx
+                        (snd
+                          (snd
+                            (if
+                              (Prelude.and (Datatype.isListTx e)
+                                (Datatype.namedTx (Datatype.nthTx (Datatype.elems e) 0)
+                                  Datatype.kwGeneric))
+                              (Datatype.genericStep (pair 1 (pair (fst (snd s)) (nil T))) e)
+                              (Datatype.xpStep (pair 1 (pair (fst (snd s)) (nil T))) e))))
+                        0))
+                    0)
+                  Reader.kwDeftype)
+                (pair 1
+                  (pair
+                    (fst
+                      (snd
+                        (if
+                          (Prelude.and (Datatype.isListTx e)
+                            (Datatype.namedTx (Datatype.nthTx (Datatype.elems e) 0)
+                              Datatype.kwGeneric))
+                          (Datatype.genericStep (pair 1 (pair (fst (snd s)) (nil T))) e)
+                          (Datatype.xpStep (pair 1 (pair (fst (snd s)) (nil T))) e))))
+                    (snd (snd s))))
+                (if
+                  (Datatype.namedTx
+                    (Datatype.nthTx
+                      (Datatype.elems
+                        (Datatype.nthTx
+                          (snd
+                            (snd
+                              (if
+                                (Prelude.and (Datatype.isListTx e)
+                                  (Datatype.namedTx (Datatype.nthTx (Datatype.elems e) 0)
+                                    Datatype.kwGeneric))
+                                (Datatype.genericStep (pair 1 (pair (fst (snd s)) (nil T))) e)
+                                (Datatype.xpStep (pair 1 (pair (fst (snd s)) (nil T))) e))))
+                          0))
+                      0)
+                    Reader.kwDefnum)
+                  (pair 1
+                    (pair
+                      (fst
+                        (snd
+                          (if
+                            (Prelude.and (Datatype.isListTx e)
+                              (Datatype.namedTx (Datatype.nthTx (Datatype.elems e) 0)
+                                Datatype.kwGeneric))
+                            (Datatype.genericStep (pair 1 (pair (fst (snd s)) (nil T))) e)
+                            (Datatype.xpStep (pair 1 (pair (fst (snd s)) (nil T))) e))))
+                      (cons
+                        (Reader.node2 0
+                          (Reader.nameOf
+                            (Datatype.nthTx
+                              (Datatype.elems
+                                (Datatype.nthTx
+                                  (snd
+                                    (snd
+                                      (if
+                                        (Prelude.and (Datatype.isListTx e)
+                                          (Datatype.namedTx (Datatype.nthTx (Datatype.elems e) 0)
+                                            Datatype.kwGeneric))
+                                        (Datatype.genericStep (pair 1 (pair (fst (snd s)) (nil T)))
+                                          e)
+                                        (Datatype.xpStep (pair 1 (pair (fst (snd s)) (nil T))) e))))
+                                  0))
+                              1))
+                          (Prelude.get
+                            (Reader.numOf (snd (snd s))
+                              (Datatype.nthTx
+                                (Datatype.elems
+                                  (Datatype.nthTx
+                                    (snd
+                                      (snd
+                                        (if
+                                          (Prelude.and (Datatype.isListTx e)
+                                            (Datatype.namedTx (Datatype.nthTx (Datatype.elems e) 0)
+                                              Datatype.kwGeneric))
+                                          (Datatype.genericStep
+                                            (pair 1 (pair (fst (snd s)) (nil T)))
+                                            e)
+                                          (Datatype.xpStep (pair 1 (pair (fst (snd s)) (nil T)))
+                                            e))))
+                                    0))
+                                2))))
+                        (snd (snd s)))))
+                  (pair 1
+                    (pair
+                      (fst
+                        (snd
+                          (if
+                            (Prelude.and (Datatype.isListTx e)
+                              (Datatype.namedTx (Datatype.nthTx (Datatype.elems e) 0)
+                                Datatype.kwGeneric))
+                            (Datatype.genericStep (pair 1 (pair (fst (snd s)) (nil T))) e)
+                            (Datatype.xpStep (pair 1 (pair (fst (snd s)) (nil T))) e))))
+                      (snd (snd s)))))))))
+        s)))
+  (definition plain-run ((es Ts) (s Pl)) Pl
+    (kernel
+      ((foldr T (Arrow Pl Pl)
+         (lam ((f T) (k (Arrow Pl Pl)) (q Pl))
+           (k
+             (if (fst q)
+               (if
+                 (Prelude.and (Datatype.isListTx f)
+                   (Datatype.namedTx (Datatype.nthTx (Datatype.elems f) 0) Datatype.kwGeneric))
+                 (pair 1
+                   (pair
+                     (fst
+                       (snd
+                         (if
+                           (Prelude.and (Datatype.isListTx f)
+                             (Datatype.namedTx (Datatype.nthTx (Datatype.elems f) 0)
+                               Datatype.kwGeneric))
+                           (Datatype.genericStep (pair 1 (pair (fst (snd q)) (nil T))) f)
+                           (Datatype.xpStep (pair 1 (pair (fst (snd q)) (nil T))) f))))
+                     (snd (snd q))))
+                 (if (Datatype.namedTx (Datatype.nthTx (Datatype.elems f) 0) Datatype.kwData)
+                   (pair 1
+                     (pair
+                       (fst
+                         (snd
+                           (if
+                             (Prelude.and (Datatype.isListTx f)
+                               (Datatype.namedTx (Datatype.nthTx (Datatype.elems f) 0)
+                                 Datatype.kwGeneric))
+                             (Datatype.genericStep (pair 1 (pair (fst (snd q)) (nil T))) f)
+                             (Datatype.xpStep (pair 1 (pair (fst (snd q)) (nil T))) f))))
+                       (snd (snd q))))
+                   (if
+                     (Datatype.namedTx
+                       (Datatype.nthTx
+                         (Datatype.elems
+                           (Datatype.nthTx
+                             (snd
+                               (snd
+                                 (if
+                                   (Prelude.and (Datatype.isListTx f)
+                                     (Datatype.namedTx (Datatype.nthTx (Datatype.elems f) 0)
+                                       Datatype.kwGeneric))
+                                   (Datatype.genericStep (pair 1 (pair (fst (snd q)) (nil T))) f)
+                                   (Datatype.xpStep (pair 1 (pair (fst (snd q)) (nil T))) f))))
+                             0))
+                         0)
+                       Reader.kwDef)
+                     (if
+                       (srcForm (lam ((y T)) (Reader.expandNums (snd (snd q)) y))
+                         (Datatype.nthTx
+                           (Datatype.elems
+                             (Datatype.nthTx
+                               (snd
+                                 (snd
+                                   (if
+                                     (Prelude.and (Datatype.isListTx f)
+                                       (Datatype.namedTx (Datatype.nthTx (Datatype.elems f) 0)
+                                         Datatype.kwGeneric))
+                                     (Datatype.genericStep (pair 1 (pair (fst (snd q)) (nil T))) f)
+                                     (Datatype.xpStep (pair 1 (pair (fst (snd q)) (nil T))) f))))
+                               0))
+                           2))
+                       (pair 1
+                         (pair
+                           (fst
+                             (snd
+                               (if
+                                 (Prelude.and (Datatype.isListTx f)
+                                   (Datatype.namedTx (Datatype.nthTx (Datatype.elems f) 0)
+                                     Datatype.kwGeneric))
+                                 (Datatype.genericStep (pair 1 (pair (fst (snd q)) (nil T))) f)
+                                 (Datatype.xpStep (pair 1 (pair (fst (snd q)) (nil T))) f))))
+                           (snd (snd q))))
+                       (pair 0
+                         (pair
+                           (fst
+                             (snd
+                               (if
+                                 (Prelude.and (Datatype.isListTx f)
+                                   (Datatype.namedTx (Datatype.nthTx (Datatype.elems f) 0)
+                                     Datatype.kwGeneric))
+                                 (Datatype.genericStep (pair 1 (pair (fst (snd q)) (nil T))) f)
+                                 (Datatype.xpStep (pair 1 (pair (fst (snd q)) (nil T))) f))))
+                           (snd (snd q)))))
+                     (if
+                       (Datatype.namedTx
+                         (Datatype.nthTx
+                           (Datatype.elems
+                             (Datatype.nthTx
+                               (snd
+                                 (snd
+                                   (if
+                                     (Prelude.and (Datatype.isListTx f)
+                                       (Datatype.namedTx (Datatype.nthTx (Datatype.elems f) 0)
+                                         Datatype.kwGeneric))
+                                     (Datatype.genericStep (pair 1 (pair (fst (snd q)) (nil T))) f)
+                                     (Datatype.xpStep (pair 1 (pair (fst (snd q)) (nil T))) f))))
+                               0))
+                           0)
+                         Reader.kwDeftype)
+                       (pair 1
+                         (pair
+                           (fst
+                             (snd
+                               (if
+                                 (Prelude.and (Datatype.isListTx f)
+                                   (Datatype.namedTx (Datatype.nthTx (Datatype.elems f) 0)
+                                     Datatype.kwGeneric))
+                                 (Datatype.genericStep (pair 1 (pair (fst (snd q)) (nil T))) f)
+                                 (Datatype.xpStep (pair 1 (pair (fst (snd q)) (nil T))) f))))
+                           (snd (snd q))))
+                       (if
+                         (Datatype.namedTx
+                           (Datatype.nthTx
+                             (Datatype.elems
+                               (Datatype.nthTx
+                                 (snd
+                                   (snd
+                                     (if
+                                       (Prelude.and (Datatype.isListTx f)
+                                         (Datatype.namedTx (Datatype.nthTx (Datatype.elems f) 0)
+                                           Datatype.kwGeneric))
+                                       (Datatype.genericStep (pair 1 (pair (fst (snd q)) (nil T)))
+                                         f)
+                                       (Datatype.xpStep (pair 1 (pair (fst (snd q)) (nil T))) f))))
+                                 0))
+                             0)
+                           Reader.kwDefnum)
+                         (pair 1
+                           (pair
+                             (fst
+                               (snd
+                                 (if
+                                   (Prelude.and (Datatype.isListTx f)
+                                     (Datatype.namedTx (Datatype.nthTx (Datatype.elems f) 0)
+                                       Datatype.kwGeneric))
+                                   (Datatype.genericStep (pair 1 (pair (fst (snd q)) (nil T))) f)
+                                   (Datatype.xpStep (pair 1 (pair (fst (snd q)) (nil T))) f))))
+                             (cons
+                               (Reader.node2 0
+                                 (Reader.nameOf
+                                   (Datatype.nthTx
+                                     (Datatype.elems
+                                       (Datatype.nthTx
+                                         (snd
+                                           (snd
+                                             (if
+                                               (Prelude.and (Datatype.isListTx f)
+                                                 (Datatype.namedTx
+                                                   (Datatype.nthTx (Datatype.elems f) 0)
+                                                   Datatype.kwGeneric))
+                                               (Datatype.genericStep
+                                                 (pair 1 (pair (fst (snd q)) (nil T)))
+                                                 f)
+                                               (Datatype.xpStep
+                                                 (pair 1 (pair (fst (snd q)) (nil T)))
+                                                 f))))
+                                         0))
+                                     1))
+                                 (Prelude.get
+                                   (Reader.numOf (snd (snd q))
+                                     (Datatype.nthTx
+                                       (Datatype.elems
+                                         (Datatype.nthTx
+                                           (snd
+                                             (snd
+                                               (if
+                                                 (Prelude.and (Datatype.isListTx f)
+                                                   (Datatype.namedTx
+                                                     (Datatype.nthTx (Datatype.elems f) 0)
+                                                     Datatype.kwGeneric))
+                                                 (Datatype.genericStep
+                                                   (pair 1 (pair (fst (snd q)) (nil T)))
+                                                   f)
+                                                 (Datatype.xpStep
+                                                   (pair 1 (pair (fst (snd q)) (nil T)))
+                                                   f))))
+                                           0))
+                                       2))))
+                               (snd (snd q)))))
+                         (pair 1
+                           (pair
+                             (fst
+                               (snd
+                                 (if
+                                   (Prelude.and (Datatype.isListTx f)
+                                     (Datatype.namedTx (Datatype.nthTx (Datatype.elems f) 0)
+                                       Datatype.kwGeneric))
+                                   (Datatype.genericStep (pair 1 (pair (fst (snd q)) (nil T))) f)
+                                   (Datatype.xpStep (pair 1 (pair (fst (snd q)) (nil T))) f))))
+                             (snd (snd q)))))))))
+               q)))
+         (lam ((q Pl)) q)
+         es) s)))
+  (theorem def-named
+    (internal () (equal (lib lab (Datatype.namedTx Datatype.aDef Reader.kwDef)) (lib b0 n0)))
+    (by (with-rules (lambek unfold-rebuild map-id) (reduce full)))
+    (normal full lambek unfold-rebuild map-id
+      (folded (lib equal) Datatype.namedTx Datatype.isListTx Datatype.xpStep Datatype.genericStep
+        srcForm
+        Reader.expandNums
+        Reader.numOf
+        Reader.nameOf
+        plain-run
+        plain-step)))
+  (theorem plain-run-cons
+    (internal ()
+      (forall ((e T) (es Ts) (s Pl))
+        (equal (plain-run (cons T e es) s) (plain-run es (plain-step s e)))))
+    (by
+      (with-rules
+        (lambek unfold-rebuild map-id def-named (unfold plain-run) (unfold plain-step)
+          (folded (lib equal) Datatype.namedTx Datatype.isListTx Datatype.xpStep
+            Datatype.genericStep
+            srcForm
+            Reader.expandNums
+            Reader.numOf
+            Reader.nameOf))
+        (reduce full)))
+    (normal full plain-rules))
+  (theorem plain-step-failed
+    (internal ()
+      (forall ((e T) (s Pl))
+        (assuming (failed (equal (lib lab (fst s)) n0))
+          (equal (lib lab (fst (plain-step s e))) n0))))
+    (by
+      (reduce-hypotheses full (failed)
+        (with-rules
+          (failed lambek unfold-rebuild map-id def-named (unfold plain-step)
+            (folded (lib equal) Datatype.namedTx Datatype.isListTx Datatype.xpStep
+              Datatype.genericStep
+              srcForm
+              Reader.expandNums
+              Reader.numOf
+              Reader.nameOf))
+          (reduce full))))
+    (normal full plain-rules))
+  (theorem plain-failed
+    (internal ()
+      (forall ((es Ts))
+        (all Pl
+          (lam ((s Pl))
+            (implies (equal (lib lab (fst s)) n0) (equal (lib lab (fst (plain-run es s))) n0))))))
+    (by
+      (with-rules (plain-rules)
+        (induction es (e rest ih)
+          (all-intro s
+            (assume failed (with-rules (plain-rules (unfold plain-run)) (matches failed full))))
+          (holds ih (ihf)
+            (all-intro s
+              (assume failed
+                (obtain st plain-step-failed () (e s) (hypothesis failed)
+                  (all-elim ihf (plain-step s e) i1
+                    (imp-elim i1 (matches st full) i2
+                      (reduce-hypotheses full (i2)
+                        (with-rules (plain-run-cons i2 plain-rules) (reduce full))))))))))))
+    (normal full plain-rules))
+  (theorem plain-prefix
+    (internal ()
+      (forall ((es Ts) (s Pl)) (assuming (ok (yes (fst (plain-run es s)))) (yes (fst s)))))
+    (by
+      (with-rules (plain-rules)
+        (obtain c list-cases (Bit) ((lib lab (fst s)))
+          (or-elim c (z nz0)
+            (obtain rf plain-failed () (es)
+              (all-elim rf s r1 (imp-elim r1 (matches z full) r2 (absurd ok full r2))))
+            (exists-elim nz0 (b s2) (exists-elim s2 (bs nz) (reduce full nz)))))))
+    (normal full plain-rules))
+  ; A definition's body the expansion writes, where the test's run over the forms ends without a
+  ; failure, is a source form, and the test's step leaves the state.
+  (theorem plain-defined
+    (internal ()
+      (forall ((dv Ts) (nums Ts) (es Ts) (e T) (n T) (b T))
+        (assuming
+          (ng
+            (implies
+              (yes
+                (kernel
+                  (Datatype.namedTx (Datatype.nthTx (Datatype.elems e) 0) Datatype.kwGeneric)))
+              false))
+          (nd
+            (implies
+              (yes
+                (kernel (Datatype.namedTx (Datatype.nthTx (Datatype.elems e) 0) Datatype.kwData)))
+              false))
+          (hx
+            (equal
+              (kernel
+                (if
+                  (Prelude.and (Datatype.isListTx e)
+                    (Datatype.namedTx (Datatype.nthTx (Datatype.elems e) 0) Datatype.kwGeneric))
+                  (Datatype.genericStep (pair 1 (pair dv (nil T))) e)
+                  (Datatype.xpStep (pair 1 (pair dv (nil T))) e)))
+              (pair (kernel 1)
+                (pair dv
+                  (cons T
+                    (node Bits
+                      (pair (lib b1 n0) (cons T Datatype.aDef (cons T n (cons T b (nil T))))))
+                    (nil T))))))
+          (ok (yes (fst (plain-run (cons T e es) (pair (kernel 1) (pair dv nums))))))
+          (and (yes (kernel (srcForm (lam ((y T)) (Reader.expandNums nums y)) b)))
+            (equal (plain-step (pair (kernel 1) (pair dv nums)) e)
+              (pair (kernel 1) (pair dv nums)))))))
+    (by
+      (with-rules (plain-rules)
+        (obtain rc plain-run-cons () (e es (pair (kernel 1) (pair dv nums)))
+          (reduce-hypotheses full (rc)
+            (obtain ok1 plain-prefix () (es (plain-step (pair (kernel 1) (pair dv nums)) e))
+              (with-rules
+                (rc lambek unfold-rebuild map-id def-named
+                  (folded (lib equal) Datatype.namedTx Datatype.isListTx Datatype.xpStep
+                    Datatype.genericStep
+                    srcForm
+                    Reader.expandNums
+                    Reader.numOf
+                    Reader.nameOf
+                    plain-run
+                    plain-step))
+                (matches ok full))
+              (obtain d30 list-cases (Bit) ((lib lab (Datatype.isListTx e)))
+                (or-elim d30 (z30 s30)
+                  (reduce-hypotheses full (z30)
+                    (obtain d31 list-cases (Bit)
+                      ((lib lab
+                         (kernel
+                           (Datatype.namedTx (Datatype.nthTx (Datatype.elems e) 0)
+                             Datatype.kwData))))
+                      (or-elim d31 (z31 s31)
+                        (reduce-hypotheses full (z31)
+                          (with-rules
+                            (z30 z31 lambek unfold-rebuild map-id def-named
+                              (folded (lib equal) Datatype.namedTx Datatype.isListTx Datatype.xpStep
+                                Datatype.genericStep
+                                srcForm
+                                Reader.expandNums
+                                Reader.numOf
+                                Reader.nameOf
+                                plain-run
+                                plain-step))
+                            (reduce-hypotheses full (hx)
+                              (obtain d32 list-cases (Bit)
+                                ((lib lab
+                                   (kernel (srcForm (lam ((y T)) (Reader.expandNums nums y)) b))))
+                                (or-elim d32 (z32 s32)
+                                  (reduce-hypotheses full (z32)
+                                    (with-rules
+                                      (z30 z31 hx z32 lambek unfold-rebuild map-id def-named
+                                        (unfold plain-step)
+                                        (folded (lib equal) Datatype.namedTx Datatype.isListTx
+                                          Datatype.xpStep
+                                          Datatype.genericStep
+                                          srcForm
+                                          Reader.expandNums
+                                          Reader.numOf
+                                          Reader.nameOf
+                                          plain-run))
+                                      (absurd ok1 full)))
+                                  (exists-elim s32 (b32 t32)
+                                    (exists-elim t32 (bs32 c32)
+                                      (reduce-hypotheses full (c32)
+                                        (and-intro
+                                          (with-rules
+                                            (c32 lambek unfold-rebuild map-id def-named
+                                              (folded (lib equal) Datatype.namedTx Datatype.isListTx
+                                                Datatype.xpStep
+                                                Datatype.genericStep
+                                                srcForm
+                                                Reader.expandNums
+                                                Reader.numOf
+                                                Reader.nameOf
+                                                plain-run
+                                                plain-step))
+                                            (reduce full))
+                                          (with-rules
+                                            (z30 z31 hx c32 lambek unfold-rebuild map-id def-named
+                                              (unfold plain-step)
+                                              (folded (lib equal) Datatype.namedTx Datatype.isListTx
+                                                Datatype.xpStep
+                                                Datatype.genericStep
+                                                srcForm
+                                                Reader.expandNums
+                                                Reader.numOf
+                                                Reader.nameOf
+                                                plain-run))
+                                            (reduce full)))))))))))
+                        (exists-elim s31 (b31 t31)
+                          (exists-elim t31 (bs31 c31)
+                            (reduce-hypotheses full (c31)
+                              (imp-elim nd
+                                (with-rules
+                                  (c31 lambek unfold-rebuild map-id def-named
+                                    (folded (lib equal) Datatype.namedTx Datatype.isListTx
+                                      Datatype.xpStep
+                                      Datatype.genericStep
+                                      srcForm
+                                      Reader.expandNums
+                                      Reader.numOf
+                                      Reader.nameOf
+                                      plain-run
+                                      plain-step))
+                                  (reduce full))
+                                f
+                                (absurd f full))))))))
+                  (exists-elim s30 (b30 t30)
+                    (exists-elim t30 (bs30 c30)
+                      (reduce-hypotheses full (c30)
+                        (obtain d33 list-cases (Bit)
+                          ((lib lab
+                             (kernel
+                               (Datatype.namedTx (Datatype.nthTx (Datatype.elems e) 0)
+                                 Datatype.kwGeneric))))
+                          (or-elim d33 (z33 s33)
+                            (reduce-hypotheses full (z33)
+                              (obtain d34 list-cases (Bit)
+                                ((lib lab
+                                   (kernel
+                                     (Datatype.namedTx (Datatype.nthTx (Datatype.elems e) 0)
+                                       Datatype.kwData))))
+                                (or-elim d34 (z34 s34)
+                                  (reduce-hypotheses full (z34)
+                                    (with-rules
+                                      (c30 z33 z34 lambek unfold-rebuild map-id def-named
+                                        (folded (lib equal) Datatype.namedTx Datatype.isListTx
+                                          Datatype.xpStep
+                                          Datatype.genericStep
+                                          srcForm
+                                          Reader.expandNums
+                                          Reader.numOf
+                                          Reader.nameOf
+                                          plain-run
+                                          plain-step))
+                                      (reduce-hypotheses full (hx)
+                                        (obtain d35 list-cases (Bit)
+                                          ((lib lab
+                                             (kernel
+                                               (srcForm (lam ((y T)) (Reader.expandNums nums y))
+                                                 b))))
+                                          (or-elim d35 (z35 s35)
+                                            (reduce-hypotheses full (z35)
+                                              (with-rules
+                                                (c30 z33 z34 hx z35 lambek unfold-rebuild map-id
+                                                  def-named
+                                                  (unfold plain-step)
+                                                  (folded (lib equal) Datatype.namedTx
+                                                    Datatype.isListTx
+                                                    Datatype.xpStep
+                                                    Datatype.genericStep
+                                                    srcForm
+                                                    Reader.expandNums
+                                                    Reader.numOf
+                                                    Reader.nameOf
+                                                    plain-run))
+                                                (absurd ok1 full)))
+                                            (exists-elim s35 (b35 t35)
+                                              (exists-elim t35 (bs35 c35)
+                                                (reduce-hypotheses full (c35)
+                                                  (and-intro
+                                                    (with-rules
+                                                      (c35 lambek unfold-rebuild map-id def-named
+                                                        (folded (lib equal) Datatype.namedTx
+                                                          Datatype.isListTx
+                                                          Datatype.xpStep
+                                                          Datatype.genericStep
+                                                          srcForm
+                                                          Reader.expandNums
+                                                          Reader.numOf
+                                                          Reader.nameOf
+                                                          plain-run
+                                                          plain-step))
+                                                      (reduce full))
+                                                    (with-rules
+                                                      (c30 z33 z34 hx c35 lambek unfold-rebuild
+                                                        map-id
+                                                        def-named
+                                                        (unfold plain-step)
+                                                        (folded (lib equal) Datatype.namedTx
+                                                          Datatype.isListTx
+                                                          Datatype.xpStep
+                                                          Datatype.genericStep
+                                                          srcForm
+                                                          Reader.expandNums
+                                                          Reader.numOf
+                                                          Reader.nameOf
+                                                          plain-run))
+                                                      (reduce full)))))))))))
+                                  (exists-elim s34 (b34 t34)
+                                    (exists-elim t34 (bs34 c34)
+                                      (reduce-hypotheses full (c34)
+                                        (imp-elim nd
+                                          (with-rules
+                                            (c34 lambek unfold-rebuild map-id def-named
+                                              (folded (lib equal) Datatype.namedTx Datatype.isListTx
+                                                Datatype.xpStep
+                                                Datatype.genericStep
+                                                srcForm
+                                                Reader.expandNums
+                                                Reader.numOf
+                                                Reader.nameOf
+                                                plain-run
+                                                plain-step))
+                                            (reduce full))
+                                          f
+                                          (absurd f full))))))))
+                            (exists-elim s33 (b33 t33)
+                              (exists-elim t33 (bs33 c33)
+                                (reduce-hypotheses full (c33)
+                                  (imp-elim ng
+                                    (with-rules
+                                      (c33 lambek unfold-rebuild map-id def-named
+                                        (folded (lib equal) Datatype.namedTx Datatype.isListTx
+                                          Datatype.xpStep
+                                          Datatype.genericStep
+                                          srcForm
+                                          Reader.expandNums
+                                          Reader.numOf
+                                          Reader.nameOf
+                                          plain-run
+                                          plain-step))
+                                      (reduce full))
+                                    f
+                                    (absurd f full)))))))))))))))))
+    (normal full plain-rules)))
