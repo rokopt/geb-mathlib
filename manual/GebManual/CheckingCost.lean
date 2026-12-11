@@ -736,6 +736,135 @@ include that difference. The certificates' sizes at the three are in
 conversion], and the stored certificates are those of derivations,
 which the modules check by the base checker.
 
+The provers' bound was then measured at each step a certificate holds
+at a lower bound (`GebBench/Prototypes/FreeTopos/StepCost.lean`). Every
+search was run with the bound at zero, so that every reduction that
+rewrites is a step, and each passed. The bench pairs each certificate so
+written with the committed one; where the first holds a step, the
+second holds the derivation the step replaces, a site. The conversion
+checker records each site's context, hypotheses and term as its check
+reaches it, and the rewriting at the site is then timed by the step, by
+the derivation, and by the step with its rules cut to those the
+derivation applies, a rewriting of less than a millisecond as the least
+of three runs. On one AArch64 host of sixteen processors, four processes
+at a time, the 102 certificates have 29666 sites, whose derivations have
+130000623 nodes, of the 130042012 that `Rules.lean` counts in the
+rewritings of the committed certificates. Every step, and every step
+with its rules cut, computes its derivation's result. The checks' time
+at the sites, summed, in seconds:
+
+:::table +header
+*
+  * Certificate form
+  * Check time
+*
+  * Derivations, the provers' bound above every derivation
+  * 2128
+*
+  * Every reduction a step, the bound at zero
+  * 14494, 6.81 times
+*
+  * Every step with its rules cut
+  * 6632, 3.12 times
+*
+  * At each site the faster of the step and the derivation
+  * 2126
+:::
+
+A step is checked sooner than its derivation at 172 sites, which
+together save 2.1 seconds. A bound decides at each site between the
+step and the derivation, so the checks' time at any bound is a sum over
+the sites. At a bound of B nodes, a step where the derivation has more:
+
+:::table +header
+*
+  * B
+  * Check time against derivations
+  * Fraction of the derivations' nodes kept
+*
+  * 0
+  * 6.81
+  * 0
+*
+  * 1024
+  * 6.53
+  * 0.033
+*
+  * 4096
+  * 6.09
+  * 0.115
+*
+  * 16384
+  * 3.38
+  * 0.290
+*
+  * 65536
+  * 2.28
+  * 0.519
+*
+  * 262144
+  * 1.71
+  * 0.692
+*
+  * 1048576
+  * 1.21
+  * 0.913
+:::
+
+A bound relative to the size of the term reduced, a step where the
+derivation's nodes exceed c times the term's, takes no less time than
+the absolute bound that keeps the same nodes: at c = 10 it keeps 11.5
+in 100 of the nodes and makes the checks 3.89 times as long. By the
+derivation's nodes, a step takes, against its derivation:
+
+:::table +header
+*
+  * Derivation nodes
+  * Step
+  * Step with its rules cut
+*
+  * 1 to 9
+  * 113
+  * 57
+*
+  * 10 to 99
+  * 71
+  * 51
+*
+  * 100 to 999
+  * 6.5
+  * 2.3
+*
+  * 1000 to 9999
+  * 9.6
+  * 2.7
+*
+  * 10^4 to 10^5
+  * 7.3
+  * 3.8
+*
+  * 10^5 to 10^6
+  * 4.6
+  * 2.4
+*
+  * 10^6 and over
+  * 3.3
+  * 2.5
+:::
+
+A step names a median of 139 of the prover's rules, and its derivation
+applies a median of 11. No bound below one above every stored
+derivation shortens the checks: each exchanges derivations' nodes for
+check time at the rates above. A step is checked by performing its
+reduction, which traverses the whole term, so that cutting its rules to
+those the derivation applies leaves it 2.3 to 3.8 times the
+derivation's time for derivations of 100 nodes or more. The provers'
+bound ({name}`Geb.FreeTopos.Internal.stepBound`) is therefore fixed
+above every stored derivation, and the stored certificates are those of
+derivations
+({ref "conversion-continuation"}[Completing the checker with a step of
+conversion]).
+
 With the searches of the datatype language's soundness at structural
 recursion and of a whole program among them, `scripts/certificates.sh
 check` runs every search, each in a process of its own, four at a time,

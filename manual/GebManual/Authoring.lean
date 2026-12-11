@@ -2370,8 +2370,12 @@ Edition `0` is still a pre-release edition. Keep the whole record with
 work written against it. No migration to a future edition is implemented
 here; its durable document, elaborated definitions and exact compiler
 give that migration explicit inputs. The checker of holes in proofs, which
-certifies a theorem under the obligations of its holes, statements over
-datatypes and completion of datatype soundness remain separate work.
+certifies a theorem under the obligations of its holes
+({ref "typed-holes"}[Typed holes]), statements over datatypes
+({ref "typed-statements"}[Statements over the datatype language]) and the
+proof documents of the datatype language's soundness
+({ref "datatype-atom"}[The soundness of the datatype language at an atom])
+are developed apart from this record.
 
 # Preserving a development
 
