@@ -1,0 +1,128 @@
+; Lists of names and their indices, from programListsDev in
+; GebTests/Prototypes/FreeTopos/DatatypeProgramRuns.lean.
+(proofs 8 (program datatype-soundness) (import datatype-atom.proofs.geb) (abbreviation Ts (List T))
+  (abbreviation lr lambek unfold-rebuild map-id add-one-folded cmp-succ-folded lt-zero-succ-folded
+    (rebuild-tail-folded T)
+    (iter-succ-folded Ts)
+    rebuild-succ-normal
+    rebuild-add-normal
+    rebuild-succ
+    rebuild-pred
+    nth-cons-succ
+    (folded (lib equal)))
+  (abbreviation yes (lam ((v T)) (lib cond Omega (lib lab v) true false)))
+  (theorem index-new
+    (internal ()
+      (forall ((xs Ts))
+        (all T
+          (lam ((x T))
+            (implies (implies (yes (Prelude.isSome (Reader.indexOf x xs))) false)
+              (equal (Reader.indexOf x (Prelude.append xs (Prelude.single x)))
+                (Prelude.some (Prelude.length xs))))))))
+    (by
+      (with-rules (lr)
+        (induction xs (y rest ih)
+          (all-intro x
+            (assume g
+              (obtain d0 list-cases (Bit) ((lib equal x x))
+                (or-elim d0 (z0 s0)
+                  (reduce-hypotheses full (z0)
+                    (with-rules (z0 lr) (obtain rf equal-reflexive () (x) (absurd rf full))))
+                  (exists-elim s0 (b0 t0)
+                    (exists-elim t0 (bs0 c0)
+                      (reduce-hypotheses full (c0) (with-rules (c0 lr) (reduce full)))))))))
+          (holds ih (ihf)
+            (all-intro x
+              (assume g
+                (obtain d1 list-cases (Bit) ((lib equal x y))
+                  (or-elim d1 (z1 s1)
+                    (reduce-hypotheses full (z1)
+                      (obtain e2 list-cases (Bit)
+                        ((lib lab (Prelude.isSome (Reader.indexOf x rest))))
+                        (or-elim e2 (y2 u2)
+                          (reduce-hypotheses full (y2)
+                            (all-elim ihf x i1
+                              (imp-elim i1 (assume h (absurd h full z1 y2)) i2
+                                (reduce-hypotheses full (i2)
+                                  (with-rules (z1 y2 i2 lr) (reduce full))))))
+                          (exists-elim u2 (a2 v2)
+                            (exists-elim v2 (as2 w2)
+                              (reduce-hypotheses full (w2)
+                                (imp-elim g (with-rules (z1 w2 lr) (reduce full)) f2
+                                  (absurd f2 full))))))))
+                    (exists-elim s1 (b1 t1)
+                      (exists-elim t1 (bs1 c1)
+                        (reduce-hypotheses full (c1)
+                          (imp-elim g (with-rules (c1 lr) (reduce full)) f1
+                            (absurd f1 full)))))))))))))
+    (normal full lr))
+  (theorem nth-length
+    (internal ()
+      (forall ((xs Ts))
+        (all T
+          (lam ((x T))
+            (all Ts
+              (lam ((ys Ts))
+                (equal (Prelude.nth (Prelude.append xs (cons T x ys)) (Prelude.length xs))
+                  (Prelude.some x))))))))
+    (by
+      (with-rules (lr)
+        (induction xs (y rest ih) (all-intro x (all-intro ys (reduce full)))
+          (holds ih (ihf)
+            (all-intro x
+              (all-intro ys
+                (all-elim ihf x i1
+                  (all-elim i1 ys i2
+                    (reduce-hypotheses full (i2) (with-rules (i2 lr) (reduce full)))))))))))
+    (normal full lr))
+  (theorem length-snoc
+    (internal ()
+      (forall ((xs Ts))
+        (all T
+          (lam ((x T))
+            (equal (Prelude.length (Prelude.append xs (Prelude.single x)))
+              (Prelude.length (cons T x xs)))))))
+    (by
+      (with-rules (lr)
+        (induction xs (y rest ih) (all-intro x (reduce full))
+          (holds ih (ihf)
+            (all-intro x
+              (all-elim ihf x i1
+                (reduce-hypotheses full (i1) (with-rules (i1 lr) (reduce full)))))))))
+    (normal full lr))
+  (theorem index-append-old
+    (internal ()
+      (forall ((xs Ts))
+        (all T
+          (lam ((x T))
+            (all Ts
+              (lam ((ys Ts))
+                (implies (yes (Prelude.isSome (Reader.indexOf x xs)))
+                  (equal (Reader.indexOf x (Prelude.append xs ys)) (Reader.indexOf x xs)))))))))
+    (by
+      (with-rules (lr)
+        (induction xs (y rest ih) (all-intro x (all-intro ys (assume g (absurd g full))))
+          (holds ih (ihf)
+            (all-intro x
+              (all-intro ys
+                (assume g
+                  (obtain d1 list-cases (Bit) ((lib equal x y))
+                    (or-elim d1 (z1 s1)
+                      (reduce-hypotheses full (z1)
+                        (obtain e2 list-cases (Bit)
+                          ((lib lab (Prelude.isSome (Reader.indexOf x rest))))
+                          (or-elim e2 (y2 u2)
+                            (reduce-hypotheses full (y2) (with-rules (z1 y2 lr) (absurd g full)))
+                            (exists-elim u2 (a2 v2)
+                              (exists-elim v2 (as2 w2)
+                                (reduce-hypotheses full (w2)
+                                  (all-elim ihf x i1
+                                    (all-elim i1 ys i2
+                                      (imp-elim i2 (with-rules (w2 lr) (reduce full)) i3
+                                        (reduce-hypotheses full (i3)
+                                          (with-rules (z1 w2 i3 lr) (reduce full))))))))))))
+                      (exists-elim s1 (b1 t1)
+                        (exists-elim t1 (bs1 c1)
+                          (reduce-hypotheses full (c1)
+                            (with-rules (c1 lr) (reduce full))))))))))))))
+    (normal full lr)))

@@ -532,6 +532,8 @@ at definitions and at type and numeral abbreviations (`programReadDev` and
 from a state with forms written (`xpStepOut`).
 `datatype-program-out.proofs.geb` continues it with the expansion's run from a
 state with forms written (`xpRunOut`, `typedFormsCons`).
+`datatype-program-lists.proofs.geb` imports the atom document and proves the
+indices of names in lists extended by further names (`programListsDev`).
 `datatype-clauses.proofs.geb` imports the case document and proves the
 soundness of the chain of a case analysis's clauses, of
 `DatatypeClauses.lean`.
@@ -6985,6 +6987,9 @@ the forms written before.
 The expansion's runs in `datatype-program-out.proofs.geb` from a state with
 forms written and from the state with none both fail or neither, and the former
 writes the latter's forms before the forms written.
+A name's index in `datatype-program-lists.proofs.geb` is kept in a list
+before further names, and a name with none is indexed at the list's length
+in the list with it after.
 `datatype-clauses.proofs.geb` imports the case document and proves the
 soundness of the chain of a case analysis's clauses, of
 `DatatypeClauses.lean`, given that of the clauses' bodies.
@@ -9878,6 +9883,8 @@ integrated in sequence.
   expansion's step from a state with forms written.
   `bootstrap/proofs/datatype-program-out.proofs.geb` proves the expansion's
   run from a state with forms written.
+  `bootstrap/proofs/datatype-program-lists.proofs.geb` proves the indices
+  of names in lists extended by further names.
   `bootstrap/proofs/datatype-clauses.proofs.geb` imports the case
   document and proves the `datatype-clauses` development of
   `DatatypeClauses.lean`: the erasure of a clause converges to a value
