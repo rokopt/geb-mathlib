@@ -1,0 +1,350 @@
+; The expansion's run from a state with forms written against that from the state with none,
+; from xpRunOut and typedFormsCons in GebTests/Prototypes/FreeTopos/DatatypeProgramRuns.lean.
+(proofs 8 (program datatype-soundness) (import datatype-program-out-step.proofs.geb)
+  (abbreviation Ts (List T))
+  (abbreviation XP (Prod T (Prod Ts Ts)))
+  (abbreviation trees lambek unfold-rebuild map-id)
+  (abbreviation n0 (lib bnil))
+  (abbreviation yes (lam ((v T)) (lib cond Omega (lib lab v) true false)))
+  (abbreviation append "(Seq.append Typing.Tx)")
+  (abbreviation reverse "(Seq.reverse Typing.Tx)")
+  (theorem run-cons
+    (internal ()
+      (forall ((x T) (es Ts) (s XP)) (equal (xp-run (cons T x es) s) (xp-run es (xp-step-at s x)))))
+    (by
+      (with-rules
+        (trees
+          (folded Datatype.dataDecl Datatype.marker Datatype.expandExpr Datatype.expandAliases
+            Datatype.namedTx
+            Datatype.curry
+            Datatype.bindersTx
+            Datatype.sLet
+            append
+            Datatype.elems
+            Datatype.nthTx
+            Datatype.isListTx
+            "(Seq.length Typing.Tx)"
+            reverse
+            "(Seq.tail Typing.Tx)"
+            adj-out)
+          (unfold xp-run)
+          (unfold xp-step-at))
+        (reduce full)))
+    (normal full trees
+      (folded Datatype.dataDecl Datatype.marker Datatype.expandExpr Datatype.expandAliases
+        Datatype.namedTx
+        Datatype.curry
+        Datatype.bindersTx
+        Datatype.sLet
+        append
+        Datatype.elems
+        Datatype.nthTx
+        Datatype.isListTx
+        "(Seq.length Typing.Tx)"
+        reverse
+        "(Seq.tail Typing.Tx)"
+        adj-out
+        xp-run
+        xp-step-at)))
+  (theorem xp-run-adj
+    (internal ()
+      (forall ((out Ts) (es Ts))
+        (all XP
+          (lam ((s XP))
+            (all Bit
+              (lam ((b Bit))
+                (all Bits
+                  (lam ((bs Bits))
+                    (implies (equal (lib lab (fst s)) (cons Bit b bs))
+                      (equal (xp-run es (adj-out out s)) (adj-out out (xp-run es s))))))))))))
+    (by
+      (with-rules
+        (trees
+          (folded Datatype.dataDecl Datatype.marker Datatype.expandExpr Datatype.expandAliases
+            Datatype.namedTx
+            Datatype.curry
+            Datatype.bindersTx
+            Datatype.sLet
+            append
+            Datatype.elems
+            Datatype.nthTx
+            Datatype.isListTx
+            "(Seq.length Typing.Tx)"
+            reverse
+            "(Seq.tail Typing.Tx)"
+            adj-out
+            xp-run
+            xp-step-at))
+        (induction es (x rest ih)
+          (all-intro s
+            (all-intro b
+              (all-intro bs
+                (assume ok
+                  (obtain a adj-ok () (b bs out s) (hypothesis ok)
+                    (reduce-hypotheses full (ok a)
+                      (with-rules
+                        (a trees
+                          (folded Datatype.dataDecl Datatype.marker Datatype.expandExpr
+                            Datatype.expandAliases
+                            Datatype.namedTx
+                            Datatype.curry
+                            Datatype.bindersTx
+                            Datatype.sLet
+                            append
+                            Datatype.elems
+                            Datatype.nthTx
+                            Datatype.isListTx
+                            "(Seq.length Typing.Tx)"
+                            reverse
+                            "(Seq.tail Typing.Tx)"
+                            adj-out
+                            xp-run
+                            xp-step-at)
+                          (unfold xp-run))
+                        (reduce full))))))))
+          (holds ih (ihf)
+            (all-intro s
+              (all-intro b
+                (all-intro bs
+                  (assume ok
+                    (obtain st xp-step-out () (b bs s out x) (hypothesis ok)
+                      (obtain d list-cases (Bit) ((lib lab (fst (xp-step-at s x))))
+                        (or-elim d (z sc)
+                          (obtain af adj-failed () (out (xp-step-at s x)) (matches z full)
+                            (obtain rf0 xp-failed () (rest)
+                              (all-elim rf0 (xp-step-at s x) rf1
+                                (imp-elim rf1 (matches z full) rf2
+                                  (obtain af2 adj-failed () (out (xp-run rest (xp-step-at s x)))
+                                    (matches rf2 full)
+                                    (reduce-hypotheses full (st af af2)
+                                      (with-rules
+                                        (run-cons st af af2 trees
+                                          (folded Datatype.dataDecl Datatype.marker
+                                            Datatype.expandExpr
+                                            Datatype.expandAliases
+                                            Datatype.namedTx
+                                            Datatype.curry
+                                            Datatype.bindersTx
+                                            Datatype.sLet
+                                            append
+                                            Datatype.elems
+                                            Datatype.nthTx
+                                            Datatype.isListTx
+                                            "(Seq.length Typing.Tx)"
+                                            reverse
+                                            "(Seq.tail Typing.Tx)"
+                                            adj-out
+                                            xp-run
+                                            xp-step-at))
+                                        (reduce full))))))))
+                          (exists-elim sc (b2 t2)
+                            (exists-elim t2 (bs2 c2)
+                              (all-elim ihf (xp-step-at s x) i1
+                                (all-elim i1 b2 i2
+                                  (all-elim i2 bs2 i3
+                                    (imp-elim i3 (matches c2 full) i4
+                                      (reduce-hypotheses full (st i4)
+                                        (with-rules
+                                          (run-cons st i4 trees
+                                            (folded Datatype.dataDecl Datatype.marker
+                                              Datatype.expandExpr
+                                              Datatype.expandAliases
+                                              Datatype.namedTx
+                                              Datatype.curry
+                                              Datatype.bindersTx
+                                              Datatype.sLet
+                                              append
+                                              Datatype.elems
+                                              Datatype.nthTx
+                                              Datatype.isListTx
+                                              "(Seq.length Typing.Tx)"
+                                              reverse
+                                              "(Seq.tail Typing.Tx)"
+                                              adj-out
+                                              xp-run
+                                              xp-step-at))
+                                          (reduce full))))))))))))))))))))
+    (normal full trees
+      (folded Datatype.dataDecl Datatype.marker Datatype.expandExpr Datatype.expandAliases
+        Datatype.namedTx
+        Datatype.curry
+        Datatype.bindersTx
+        Datatype.sLet
+        append
+        Datatype.elems
+        Datatype.nthTx
+        Datatype.isListTx
+        "(Seq.length Typing.Tx)"
+        reverse
+        "(Seq.tail Typing.Tx)"
+        adj-out
+        xp-run
+        xp-step-at)))
+  (theorem xp-run-out
+    (internal ()
+      (forall ((es Ts) (dv Ts) (out Ts))
+        (and
+          (equal (lib lab (fst (xp-run es (pair (kernel 1) (pair dv out)))))
+            (lib lab (fst (xp-run es (pair (kernel 1) (pair dv (nil T)))))))
+          (implies (yes (fst (xp-run es (pair (kernel 1) (pair dv (nil T))))))
+            (equal (snd (snd (xp-run es (pair (kernel 1) (pair dv out)))))
+              (append (snd (snd (xp-run es (pair (kernel 1) (pair dv (nil T)))))) out))))))
+    (by
+      (with-rules
+        (trees adj-pair append-nil-left
+          (folded Datatype.dataDecl Datatype.marker Datatype.expandExpr Datatype.expandAliases
+            Datatype.namedTx
+            Datatype.curry
+            Datatype.bindersTx
+            Datatype.sLet
+            append
+            Datatype.elems
+            Datatype.nthTx
+            Datatype.isListTx
+            "(Seq.length Typing.Tx)"
+            reverse
+            "(Seq.tail Typing.Tx)"
+            adj-out
+            xp-run
+            xp-step-at))
+        (obtain ra xp-run-adj () (out es)
+          (all-elim ra (pair (kernel 1) (pair dv (nil T))) r1
+            (all-elim r1 (inl Unit Unit unit) r2
+              (all-elim r2 (nil Bit) r3
+                (imp-elim r3 (reduce full) r4
+                  (obtain d list-cases (Bit)
+                    ((lib lab (fst (xp-run es (pair (kernel 1) (pair dv (nil T)))))))
+                    (or-elim d (z sc)
+                      (obtain af adj-failed () (out (xp-run es (pair (kernel 1) (pair dv (nil T)))))
+                        (matches z full)
+                        (reduce-hypotheses full (r4 af z)
+                          (with-rules
+                            (r4 af z trees adj-pair append-nil-left
+                              (folded Datatype.dataDecl Datatype.marker Datatype.expandExpr
+                                Datatype.expandAliases
+                                Datatype.namedTx
+                                Datatype.curry
+                                Datatype.bindersTx
+                                Datatype.sLet
+                                append
+                                Datatype.elems
+                                Datatype.nthTx
+                                Datatype.isListTx
+                                "(Seq.length Typing.Tx)"
+                                reverse
+                                "(Seq.tail Typing.Tx)"
+                                adj-out
+                                xp-run
+                                xp-step-at))
+                            (and-intro (reduce full) (assume y (absurd y full))))))
+                      (exists-elim sc (b t)
+                        (exists-elim t (bs c)
+                          (obtain ao adj-ok ()
+                            (b bs out (xp-run es (pair (kernel 1) (pair dv (nil T)))))
+                            (matches c full)
+                            (reduce-hypotheses full (r4 ao c)
+                              (with-rules
+                                (r4 ao c trees adj-pair append-nil-left
+                                  (folded Datatype.dataDecl Datatype.marker Datatype.expandExpr
+                                    Datatype.expandAliases
+                                    Datatype.namedTx
+                                    Datatype.curry
+                                    Datatype.bindersTx
+                                    Datatype.sLet
+                                    append
+                                    Datatype.elems
+                                    Datatype.nthTx
+                                    Datatype.isListTx
+                                    "(Seq.length Typing.Tx)"
+                                    reverse
+                                    "(Seq.tail Typing.Tx)"
+                                    adj-out
+                                    xp-run
+                                    xp-step-at))
+                                (and-intro (reduce full) (assume y (reduce full)))))))))))))))))
+    (normal full trees adj-pair append-nil-left
+      (folded Datatype.dataDecl Datatype.marker Datatype.expandExpr Datatype.expandAliases
+        Datatype.namedTx
+        Datatype.curry
+        Datatype.bindersTx
+        Datatype.sLet
+        append
+        Datatype.elems
+        Datatype.nthTx
+        Datatype.isListTx
+        "(Seq.length Typing.Tx)"
+        reverse
+        "(Seq.tail Typing.Tx)"
+        adj-out
+        xp-run
+        xp-step-at)))
+  (theorem typed-forms-cons
+    (internal ()
+      (forall ((f T) (dv Ts) (es Ts))
+        (and
+          (equal (lib lab (fst (xp-run es (pair (kernel 1) (pair dv (cons T f (nil T)))))))
+            (lib lab (fst (xp-run es (pair (kernel 1) (pair dv (nil T)))))))
+          (implies (yes (fst (xp-run es (pair (kernel 1) (pair dv (nil T))))))
+            (equal (reverse (snd (snd (xp-run es (pair (kernel 1) (pair dv (cons T f (nil T))))))))
+              (cons T f (reverse (snd (snd (xp-run es (pair (kernel 1) (pair dv (nil T)))))))))))))
+    (by
+      (with-rules
+        (trees adj-pair append-nil-left
+          (folded Datatype.dataDecl Datatype.marker Datatype.expandExpr Datatype.expandAliases
+            Datatype.namedTx
+            Datatype.curry
+            Datatype.bindersTx
+            Datatype.sLet
+            append
+            Datatype.elems
+            Datatype.nthTx
+            Datatype.isListTx
+            "(Seq.length Typing.Tx)"
+            reverse
+            "(Seq.tail Typing.Tx)"
+            adj-out
+            xp-run
+            xp-step-at))
+        (obtain o xp-run-out () (es dv (cons T f (nil T)))
+          (and-elim o (o1 o2)
+            (and-intro (hypothesis o1)
+              (assume y
+                (imp-elim o2 (hypothesis y) o3
+                  (obtain rs reverse-snoc ()
+                    ((snd (snd (xp-run es (pair (kernel 1) (pair dv (nil T)))))) f)
+                    (reduce-hypotheses full (o3 rs)
+                      (with-rules
+                        (o3 rs trees adj-pair append-nil-left
+                          (folded Datatype.dataDecl Datatype.marker Datatype.expandExpr
+                            Datatype.expandAliases
+                            Datatype.namedTx
+                            Datatype.curry
+                            Datatype.bindersTx
+                            Datatype.sLet
+                            append
+                            Datatype.elems
+                            Datatype.nthTx
+                            Datatype.isListTx
+                            "(Seq.length Typing.Tx)"
+                            reverse
+                            "(Seq.tail Typing.Tx)"
+                            adj-out
+                            xp-run
+                            xp-step-at))
+                        (reduce full)))))))))))
+    (normal full trees adj-pair append-nil-left
+      (folded Datatype.dataDecl Datatype.marker Datatype.expandExpr Datatype.expandAliases
+        Datatype.namedTx
+        Datatype.curry
+        Datatype.bindersTx
+        Datatype.sLet
+        append
+        Datatype.elems
+        Datatype.nthTx
+        Datatype.isListTx
+        "(Seq.length Typing.Tx)"
+        reverse
+        "(Seq.tail Typing.Tx)"
+        adj-out
+        xp-run
+        xp-step-at))))

@@ -1880,6 +1880,9 @@ with the beginning's flag decided; `rev-run` names the fold that `Seq.reverse` u
 Its `adj-out` appends forms to the forms a state that has not failed has written; the
 step commutes with it through the step's conditionals (`adj-cond`), its tests decided in
 the order the step makes them.
+`bootstrap/proofs/datatype-program-out.proofs.geb` imports the out-step document.
+`xp-run-out` is by induction on the forms, from the step's two cases, the concatenations
+reassociated where the step has not failed.
 `bootstrap/proofs/datatype-clauses.proofs.geb` imports the case document and
 proves the soundness of the chain of a case analysis's clauses, the
 development `datatype-clauses` of
