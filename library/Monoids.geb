@@ -1,0 +1,31 @@
+; Copyright (c) 2026 Terence Rokop. All rights reserved.
+; Released under Apache 2.0 license as described in the file LICENSE.
+; Authors: Terence Rokop
+;
+; Monoids, as a named telescope of module parameters, and the product of a list's elements in a
+; monoid as a module over one. The module takes, besides the monoid, a certificate that its unit
+; is a left unit of its multiplication, which an import supplies by the name of a theorem: the
+; product of a list is the right fold of the multiplication from the unit, and the certificate
+; states the equation by which the product of a one-element list is its element. The lists of
+; trees under concatenation are such a monoid, whose product is the concatenation of a list of
+; lists ({geb}`Monoids.flatten`); the theorem {lit}`append-nil-left` of
+; {lit}`Monoids.proofs.geb` is the certificate.
+
+(module Monoids (export flatten) (import Lists)
+  ; The parameters of a monoid: its carrier, its unit and its multiplication. An interface is named
+  ; by its path from the root, as a module is.
+  (interface Monoid (parameter A) (parameter (e () A)) (parameter (op (A A) A)))
+  ; The product of a list's elements in a monoid whose unit is a left unit.
+  (module Fold (parameter (m Monoids.Monoid))
+    (parameter (left-unit (forall ((x m.A)) (equal (m.op m.e x) x))))
+    (export product)
+    (defn product ((xs (List m.A))) m.A (foldr m.A m.A m.op m.e xs)))
+  (import (Monoids.Fold ((List T) (nil T) (Lists.append T)) append-nil-left) as Appending)
+  ; The concatenation of a list of lists.
+  (note
+    (example
+      (node 0
+        (Monoids.flatten
+          (cons (cons 7 (nil T)) (cons (nil T) (cons (cons 8 (nil T)) (nil (List T)))))))
+      (quote (0 (7) (8)))))
+  (defn flatten ((xss (List (List T)))) (List T) (Appending.product xss)))

@@ -864,9 +864,11 @@ Extension:
   duplicate and reserved names, with quoted atoms in the sources, are
   complete, as are the canonical, basic transport and advanced encodings
   of the strict encodings of RFC 9804 with their retraction. Modules with
-  parameters, imports and export lists are complete but for named
-  telescopes and {ref "proposition-parameters"}[propositions as module
-  parameters], in progress with their first consumer. The executable
+  parameters, imports, export lists and named telescopes are complete,
+  and {ref "proposition-parameters"}[propositions as module parameters]
+  are elaborated, each import recording its obligation, the library's
+  monoids their first consumer; the checking of the obligations and the
+  theorems about modules with parameters remain. The executable
   `geb-compile` reports what rejects a program at the line and column of
   the declaration, atom or parenthesis concerned, manifests with editions
   record each program's sources and entry points, and a durable document
@@ -2352,8 +2354,9 @@ section below opens with a table of the states of its parts.
 *
   * {ref "authoring-compatibility"}[Authoring across bootstrap revisions]
   * Complete
-  * Named telescopes and propositions as module parameters: in progress,
-    with their first consumer; the further requirements: in progress, each
+  * Propositions as module parameters, the checking of the obligations
+    their imports record and the theorems about modules with parameters:
+    ready; the further requirements: in progress, each
     with its contract stated and no remainder information a source
     supplies; fillings of holes searched against specifications: ready;
     richer navigation and expression-level prose in the literate pages:
@@ -4352,13 +4355,13 @@ tag := "authoring-compatibility"
     of documents, with the retraction
 *
   * Modules with parameters, imports and export lists
-  * In progress: the elaboration of modules, imports, export lists and
-    parameters of sorts and operations, in Lean and Geb, and the sources
-    organized into modules without the prefixes that avoided collisions
-    or the copies of one function at several element types, complete;
-    named telescopes and propositions as parameters
-    ({ref "proposition-parameters"}[Propositions as module parameters]),
-    in progress, with their first consumer
+  * In progress: the elaboration of modules, imports, export lists, named
+    telescopes and parameters of sorts, operations and certificates, in
+    Lean and Geb, and the sources organized into modules without the
+    prefixes that avoided collisions or the copies of one function at
+    several element types, complete; the checking of certificates'
+    obligations and theorems about modules with parameters
+    ({ref "proposition-parameters"}[Propositions as module parameters])
 *
   * Diagnostics naming the failing definition
   * Complete
@@ -5402,9 +5405,25 @@ parameter by a definition is substitution of the argument for it, the
 kernel's types being monomorphic. A program without modules or binding
 and conditional chains is unchanged, and the stage-0 compiler and the
 committed image reproduce themselves.
-Named telescopes follow their first consumers, as do propositions as
-parameters ({ref "proposition-parameters"}[Propositions as module
-parameters]).
+
+A named telescope is expanded by the same pass. An interface,
+`(interface I entries…)`, is recorded under its path from the root, as a
+module is, its own named telescopes expanded, and a parameter
+`(parameter (m I))` stands for its entries with each name `x` that a
+parameter among them binds written `m.x`, read in the scope of the
+module that takes them, as an abbreviation is. An import supplies a
+named telescope by a list of its entries' arguments, or by the name `n`
+of a named telescope among the importer's own parameters, which supplies
+`n.x` for each entry. A telescope denotes the iterated dependent pair of
+its entries, so the expansion is the identity on the semantics. A
+certificate `(parameter (h P))` emits nothing: at an import its argument
+is a name, which `h` is bound to, so that a hypothesis passed through
+names the theorem its own import supplied, and the import's obligation is
+recorded ({ref "proposition-parameters"}[Propositions as module
+parameters]). The library's `library/Monoids.geb` takes a monoid as a
+named telescope and a certificate of its left unit law, and imports the
+module at the lists of trees under concatenation, naming the theorem of
+`library/Monoids.proofs.geb` that proves the law there.
 
 The same pass expands sequential bindings and guarded conditionals:
 
@@ -5546,15 +5565,21 @@ later, where narrowing the grammar is not
 text is then not the whole of its theory, and an export list names no
 theorem.
 
-Proposition parameters follow their first consumer. A
-template's generic form, `(%generic …)` over the declarations
-`(%sort S)` and `(%postulate P A)`, is read by
-`bootstrap/stage1/typing.geb` and `bootstrap/stage1/datatype.geb`,
-sources of the program whose typing's soundness is proved, which a
-declaration added to that form for a certificate would change; and the
-change of `bootstrap/modules.geb` regenerates the committed images.
-Such changes merge one at a time
-({ref "downstream-authoring"}[A Geb library and its downstream application]).
+The second of the three is complete. Each import supplying a
+certificate records, beside the elaborated forms, a list of the
+instance's name, the hypothesis, the theorem's name, the statement as a
+datum, and the sort and operation parameters before it, each with its
+name in the flat program, in whose scope the statement is read
+({name}`Geb.Kernel.obligationsOf`, and the third component of
+`Modules.expandModulesTree` in `bootstrap/modules.geb`). A certificate
+adds no declaration to a template's generic form, `(%generic …)` over
+the declarations `(%sort S)` and `(%postulate P A)`, which
+`bootstrap/stage1/typing.geb` and `bootstrap/stage1/datatype.geb` read,
+so the sources of the program whose typing's soundness is proved are
+unchanged. The authoring runner does not yet read the obligations, so a
+certificate's theorem is named and not checked, and the translation of a
+module's body over its parameters and the instantiation of a theorem
+about a module remain.
 
 The first version covers operation parameters and certificates. A
 theorem about a module is instantiated at an import with each sort

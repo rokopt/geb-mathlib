@@ -1,0 +1,13 @@
+; Copyright (c) 2026 Terence Rokop. All rights reserved.
+; Released under Apache 2.0 license as described in the file LICENSE.
+; Authors: Terence Rokop
+;
+; The certificates the library's imports of {geb}`Monoids.Fold` name: the empty list is a left
+; unit of the concatenation of lists, the statement of the module's certificate at the import of
+; {lit}`Monoids.geb` that takes the lists of trees under concatenation.
+
+(proofs 7 (program library) (import Trees.proofs.geb)
+  ; Concatenating the empty list before a list gives the list.
+  (theorem append-nil-left
+    (typed (forall ((ys (List T))) (equal (Lists.append T (nil T) ys) ys)))
+    (by (reduce full))))

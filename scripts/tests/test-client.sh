@@ -18,6 +18,8 @@ trap 'rm -rf "$scratch"' EXIT
 "$author" replay library/Bytes.proofs.geb "$scratch/library.cert"
 "$author" prove library/Datatypes.proofs.geb "$scratch/datatypes.cert"
 "$author" replay library/Datatypes.proofs.geb "$scratch/datatypes.cert"
+"$author" prove library/Monoids.proofs.geb "$scratch/monoids.cert"
+"$author" replay library/Monoids.proofs.geb "$scratch/monoids.cert"
 
 client="$scratch/client λ"
 cp -R examples/client "$client"

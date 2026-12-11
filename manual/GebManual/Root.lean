@@ -66,8 +66,8 @@ library links to that declaration. As the chapter builds, the library
 compiles, the examples in its notes are evaluated and compared with their
 expected values, the references of its comments are resolved, and the
 theorems of its proof documents are proved by the prover written in Geb.
-The last of those documents states its theorems over the library's
-datatypes ({ref "typed-statements"}[Statements over the datatype language]).
+The documents after the first two state their theorems in the datatype
+language ({ref "typed-statements"}[Statements over the datatype language]).
 
 A declaration with type parameters writes them after its name, and a use
 supplies a type for each before its arguments
@@ -84,6 +84,10 @@ supplies a type for each before its arguments
 ## Lists
 
 {gebSource "library/library.manifest" "Lists.geb"}
+
+## Monoids
+
+{gebSource "library/library.manifest" "Monoids.geb"}
 
 ## Byte strings
 
@@ -112,6 +116,10 @@ supplies a type for each before its arguments
 ## Theorems about the members of the datatypes
 
 {gebProofs "library/library.manifest" "Members.proofs.geb"}
+
+## Certificates of the imports of monoids
+
+{gebProofs "library/library.manifest" "Monoids.proofs.geb"}
 
 # Writing a Geb program
 %%%
