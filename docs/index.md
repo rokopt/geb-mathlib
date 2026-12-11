@@ -4115,6 +4115,12 @@ import-direction rules above are enforced by
   The document `datatype-den.proofs.geb` imports it and proves the denotation rules
   of `DatatypeRecognizer.lean` for the generator's variables, numerals,
   lists, primitive applications, binding and conditional.
+  `datatype-walk.proofs.geb` imports that document and
+  `datatype-case-sound.proofs.geb` for the `datatype-walk` development of
+  `DatatypeRecognizer.lean`. The writer's test of each field denotes a bit
+  true exactly where the typing's walk accepts the field, and the right fold
+  of the test of the remaining children, after the removal of those the
+  fields account for, denotes a bit true exactly where the walk's end holds.
   `datatype-program.proofs.geb` imports the tree lemmas and proves the
   runs of `Typing.checkAll` from `DatatypeProgram.lean`. Runs compose over
   concatenation, a run over the program's markers appends them in order,

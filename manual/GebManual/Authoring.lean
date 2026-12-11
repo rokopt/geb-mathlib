@@ -1783,6 +1783,15 @@ recover the elements of a list value and `unquote-quotations` to recover
 the trees from their quotations. Both lemmas follow by list induction.
 In the rule for a binding, the body denotes its value
 under the bound name in the scope and the bound value in the environment.
+`bootstrap/proofs/datatype-walk.proofs.geb` imports the denotation document and, for
+the arithmetic of the walk's number, `datatype-case-sound.proofs.geb`.
+Its `ternary-denotes` gives the denotation of a writer's form of three operands
+from theirs, the evaluation of the form's term a constant number of levels above
+the sum of their thresholds; the removal and the right fold are its instances.
+`rest-fold` proves the fold of the test of the rest of the children by induction
+on the children, from the denotation of the fold's step at every bit so far and
+child's bits (`rest-body-denotes`). The step's reading does not depend on the
+environment, so its term at every environment is the one read at the first.
 `bootstrap/proofs/datatype-program.proofs.geb` uses the tree lemmas to
 prove the checker's runs over program forms. Its `marker-partition`
 names the fold in `Datatype.markersFirst`. The induction in `markers-run`
