@@ -4164,6 +4164,13 @@ import-direction rules above are enforced by
   typing and the erasure read, and the chain of a structural recursion's
   clauses converges to a value related at the clauses' type, the test of
   the node converging at the third entry of the clauses' environment.
+  `datatype-cata-sound.proofs.geb` imports the chain document and proves
+  the development of `DatatypeCataSound.lean`: the kernel's fold of trees
+  whose step sees the node converges at every tree to a suspended result
+  related at the tree, where the step's value at a node is so related
+  given results related at its children; and the erasure of a structural
+  recursion, where the reader resolves it, resolves to the kernel's term
+  of its parts' resolutions.
   `scripts/proofs.sh` proves and replays them all, and
   `slow-checks.yml` runs it. Statements over the datatype language's
   datatypes remain to be exposed.

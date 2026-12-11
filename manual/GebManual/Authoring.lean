@@ -2023,6 +2023,19 @@ test converges at the third entry of the clauses' environment
 imported theorems cached, proving the document took 166 minutes and wrote an
 83.1-megabyte certificate, whose replay took 106 minutes; both ran beside
 proofs of other documents on the same host.
+`bootstrap/proofs/datatype-cata-sound.proofs.geb` proves the development
+`datatype-cata-sound` of
+`GebTests/Prototypes/FreeTopos/DatatypeCataSound.lean`. The kernel's fold of
+trees whose step sees the node, at a step whose value at a node is a suspended
+result related at the node where the results at its children are related to
+them, converges at every tree to such a result (`results-converge`, by the
+induction on rose trees of the paramorphism's results, `para-results`); and
+the erasure of a structural recursion, where the reader resolves it, resolves
+to the kernel's term of its parts' resolutions (`cata-erasure-resolved`), each
+part's absence refuting the resolution (`para-untyped` and the theorems after
+it). With the imported theorems cached, proving the document took 173 minutes
+and wrote an 86.3-megabyte certificate, whose replay took 106 minutes; both
+ran beside proofs of other documents on the same host.
 
 # The cache of a development
 %%%
