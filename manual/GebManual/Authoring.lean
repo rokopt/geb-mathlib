@@ -1869,6 +1869,10 @@ can then reduce the clauses for that keyword.
 The reader proofs use `accepted-reader-step` to recover the checks on the name and body
 and the entries written by each form. In the typing proofs, splitting the fields of a
 present type identifies the field bound by the match with the value of `Prelude.get`.
+`bootstrap/proofs/datatype-program-expand.proofs.geb` imports the read document. Each
+step of the expansion is proved by deciding the keyword tests in the order the step makes
+them, refuting with a hypothesis each test a hypothesis denies, and, where the body
+expands, splitting the expansion's fields as the typing proofs do.
 `bootstrap/proofs/datatype-clauses.proofs.geb` imports the case document and
 proves the soundness of the chain of a case analysis's clauses, the
 development `datatype-clauses` of
