@@ -868,7 +868,9 @@ Extension:
   and {ref "proposition-parameters"}[propositions as module parameters]
   are elaborated, each import recording its obligation, the library's
   monoids their first consumer; the checking of the obligations and the
-  theorems about modules with parameters remain. The executable
+  theorems about modules with parameters, proved at each instance, remain
+  and are required by the bootstrap, and a theorem proved once over a
+  module's parameters follows it. The executable
   `geb-compile` reports what rejects a program at the line and column of
   the declaration, atom or parenthesis concerned, manifests with editions
   record each program's sources and entry points, and a durable document
@@ -2355,8 +2357,12 @@ section below opens with a table of the states of its parts.
   * {ref "authoring-compatibility"}[Authoring across bootstrap revisions]
   * Complete
   * Propositions as module parameters, the checking of the obligations
-    their imports record and the theorems about modules with parameters:
-    ready; the further requirements: in progress, each
+    their imports record and the theorems about modules with parameters,
+    proved at each instance: ready, required by the bootstrap; a theorem
+    proved once over a module's parameters and instantiated by
+    application at each import: deferred until after the bootstrap,
+    where the metalogic's type variables translate sort parameters; the
+    further requirements: in progress, each
     with its contract stated and no remainder information a source
     supplies; fillings of holes searched against specifications: ready;
     richer navigation and expression-level prose in the literate pages:
@@ -5576,12 +5582,30 @@ adds no declaration to a template's generic form, `(%generic …)` over
 the declarations `(%sort S)` and `(%postulate P A)`, which
 `bootstrap/stage1/typing.geb` and `bootstrap/stage1/datatype.geb` read,
 so the sources of the program whose typing's soundness is proved are
-unchanged. The authoring runner does not yet read the obligations, so a
-certificate's theorem is named and not checked, and the translation of a
-module's body over its parameters and the instantiation of a theorem
-about a module remain.
+unchanged.
 
-The first version covers operation parameters and certificates. A
+During the bootstrap a theorem about a module is proved at each of its
+instances, which the bootstrap requires. The authoring runner reads,
+with the program, the instances of each module whose block a document
+states and the obligations their imports record. It states each theorem
+of the block at each instance, the module's parameters and exports read
+as the instance's names in the flat program, and runs the theorem's
+script there, a hypothesis cited under its name standing for the theorem
+the import names; and it proves each obligation, its statement read in
+the scope the obligation records, from the theorem the import names, the
+instance's parameters reducing to the import's arguments. Each
+instance's theorem is then a theorem about a compiled program's
+definitions, checked as every other is, so that no translation over the
+parameters is needed. The cost is a proof at each instance where the
+first and third items above prove once. Until the runner reads them, a
+certificate's theorem is named and not checked.
+
+The first and third items follow the bootstrap, where they replace the
+proof at each instance by one proof and a step of application at each
+import: the theorem is proved once in the slice over the parameters'
+context, and reindexing along an import's arguments is the logical
+functor that carries it to the instance. Their first version covers
+operation parameters and certificates. A
 theorem about a module is instantiated at an import with each sort
 argument read as its erasure, a type of the kernel in which a datatype
 is the trees, as the soundness of the typing relates an opaque sort
