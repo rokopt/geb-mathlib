@@ -252,6 +252,9 @@ written against that from the state with none.
 `bootstrap/proofs/datatype-program-lists.proofs.geb` imports the atom document
 and proves `programListsDev`: the indices of names in lists of names extended
 by further names, and the lengths and elements of lists of terms.
+Its successor `bootstrap/proofs/datatype-program-lookup.proofs.geb` imports
+the read document as well and proves `programLookupDev`: the typing's lookups
+among declared types and the reader's terms extended by its steps.
 `bootstrap/proofs/datatype-clauses.proofs.geb` imports the case document
 and proves the soundness of the chain of a case analysis's clauses, of
 `DatatypeClauses.lean`, given that of the clauses' bodies.

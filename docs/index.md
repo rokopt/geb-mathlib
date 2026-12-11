@@ -4195,6 +4195,11 @@ import-direction rules above are enforced by
   has the list's length as its index among them with the name after them, a
   name with an index keeps it in the list before further names, and a list's
   element at its length is that after it.
+  `datatype-program-lookup.proofs.geb` imports the lists document and the
+  read document for the `datatype-program-lookup` development: a name with no
+  type among definitions' types has its type among them with it after them,
+  a name with a type keeps it before further types, and the terms of the
+  state the reader's run ends in are the state's before further ones.
   `datatype-clauses.proofs.geb` imports the case document and proves the
   development of `DatatypeClauses.lean`: the erasure of a clause
   converges to a value related at the clause's type where the scrutinee
