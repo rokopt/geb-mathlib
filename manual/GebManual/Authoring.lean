@@ -1889,6 +1889,9 @@ the name in the rest.
 `bootstrap/proofs/datatype-program-lookup.proofs.geb` imports the lists and read
 documents. Its `rest-after` drops from a list as many elements as another has, and
 `read-ext` is by induction on the forms, the step's terms before the rest's, reassociated.
+`bootstrap/proofs/datatype-program-inv.proofs.geb` imports the lookup document. A
+name indexed among names with a name after them is indexed among the names or is that
+name, by induction on the names; `any-eq` names the test that a name is among names.
 `bootstrap/proofs/datatype-clauses.proofs.geb` imports the case document and
 proves the soundness of the chain of a case analysis's clauses, the
 development `datatype-clauses` of

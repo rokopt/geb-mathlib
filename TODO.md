@@ -255,6 +255,9 @@ by further names, and the lengths and elements of lists of terms.
 Its successor `bootstrap/proofs/datatype-program-lookup.proofs.geb` imports
 the read document as well and proves `programLookupDev`: the typing's lookups
 among declared types and the reader's terms extended by its steps.
+Its successor `bootstrap/proofs/datatype-program-inv.proofs.geb` proves
+`programInvDev`: the reader's names of definitions and the definitions'
+relation to the typing environment, extended by a definition.
 `bootstrap/proofs/datatype-clauses.proofs.geb` imports the case document
 and proves the soundness of the chain of a case analysis's clauses, of
 `DatatypeClauses.lean`, given that of the clauses' bodies.

@@ -536,6 +536,8 @@ state with forms written (`xpRunOut`, `typedFormsCons`).
 indices of names in lists extended by further names (`programListsDev`).
 `datatype-program-lookup.proofs.geb` imports it and the read document and proves
 the typing's lookups and the reader's terms (`programLookupDev`).
+`datatype-program-inv.proofs.geb` continues it with the invariants a
+definition's reading preserves (`programInvDev`).
 `datatype-clauses.proofs.geb` imports the case document and proves the
 soundness of the chain of a case analysis's clauses, of
 `DatatypeClauses.lean`.
@@ -6994,6 +6996,9 @@ before further names, and a name with none is indexed at the list's length
 in the list with it after.
 The typing's lookups in `datatype-program-lookup.proofs.geb` give a new name
 its type and keep the others', and the reader's run extends its state's terms.
+The reader's names in `datatype-program-inv.proofs.geb` remain names of
+definitions, and the definitions' relation to the typing environment extends,
+when a definition is read.
 `datatype-clauses.proofs.geb` imports the case document and proves the
 soundness of the chain of a case analysis's clauses, of
 `DatatypeClauses.lean`, given that of the clauses' bodies.
@@ -9891,6 +9896,8 @@ integrated in sequence.
   of names in lists extended by further names.
   `bootstrap/proofs/datatype-program-lookup.proofs.geb` proves the typing's
   lookups and the extension of the reader's terms.
+  `bootstrap/proofs/datatype-program-inv.proofs.geb` proves the invariants a
+  definition's reading preserves.
   `bootstrap/proofs/datatype-clauses.proofs.geb` imports the case
   document and proves the `datatype-clauses` development of
   `DatatypeClauses.lean`: the erasure of a clause converges to a value
