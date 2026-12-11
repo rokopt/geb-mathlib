@@ -1,0 +1,100 @@
+; The datatype-program-ctor-atoms development of the soundness of a whole program, from
+; programSoundGroups in GebTests/Prototypes/FreeTopos/DatatypeProgramSound.lean.
+(proofs 8 (program datatype-soundness) (import datatype-program-read-fields.proofs.geb)
+  (theorem ctor-excluded-0
+    (internal ()
+      (lib cond Omega
+        (lib lab
+          (Prelude.or
+            (Prelude.isSome
+              (Reader.indexOf (node Bits (pair (lib bnil) (lib children Recognize.rCons)))
+                Reader.reservedNames))
+            (Prelude.or (implName (node Bits (pair (lib bnil) (lib children Recognize.rCons))))
+              (Prelude.isSome
+                (Reader.numeral
+                  (lib children (node Bits (pair (lib bnil) (lib children Recognize.rCons)))))))))
+        true
+        false))
+    (by (reduce full))
+    (normal full lambek unfold-rebuild map-id))
+  (theorem ctor-excluded-1
+    (internal ()
+      (lib cond Omega
+        (lib lab
+          (Prelude.or
+            (Prelude.isSome
+              (Reader.indexOf (node Bits (pair (lib bnil) (lib children Recognize.rNode)))
+                Reader.reservedNames))
+            (Prelude.or (implName (node Bits (pair (lib bnil) (lib children Recognize.rNode))))
+              (Prelude.isSome
+                (Reader.numeral
+                  (lib children (node Bits (pair (lib bnil) (lib children Recognize.rNode)))))))))
+        true
+        false))
+    (by (reduce full))
+    (normal full lambek unfold-rebuild map-id))
+  (theorem ctor-excluded-2
+    (internal ()
+      (lib cond Omega
+        (lib lab
+          (Prelude.or
+            (Prelude.isSome
+              (Reader.indexOf (node Bits (pair (lib bnil) (lib children Recognize.rLam)))
+                Reader.reservedNames))
+            (Prelude.or (implName (node Bits (pair (lib bnil) (lib children Recognize.rLam))))
+              (Prelude.isSome
+                (Reader.numeral
+                  (lib children (node Bits (pair (lib bnil) (lib children Recognize.rLam)))))))))
+        true
+        false))
+    (by (reduce full))
+    (normal full lambek unfold-rebuild map-id))
+  (theorem ctor-excluded-3
+    (internal ()
+      (lib cond Omega
+        (lib lab
+          (Prelude.or
+            (Prelude.isSome
+              (Reader.indexOf (node Bits (pair (lib bnil) (lib children Recognize.rNil)))
+                Reader.reservedNames))
+            (Prelude.or (implName (node Bits (pair (lib bnil) (lib children Recognize.rNil))))
+              (Prelude.isSome
+                (Reader.numeral
+                  (lib children (node Bits (pair (lib bnil) (lib children Recognize.rNil)))))))))
+        true
+        false))
+    (by (reduce full))
+    (normal full lambek unfold-rebuild map-id))
+  (theorem ctor-excluded-4
+    (internal ()
+      (lib cond Omega
+        (lib lab
+          (Prelude.or
+            (Prelude.isSome
+              (Reader.indexOf (node Bits (pair (lib bnil) (lib children Recognize.rT)))
+                Reader.reservedNames))
+            (Prelude.or (implName (node Bits (pair (lib bnil) (lib children Recognize.rT))))
+              (Prelude.isSome
+                (Reader.numeral
+                  (lib children (node Bits (pair (lib bnil) (lib children Recognize.rT)))))))))
+        true
+        false))
+    (by (reduce full))
+    (normal full lambek unfold-rebuild map-id))
+  (theorem node-primitive
+    (internal ()
+      (lib cond Omega
+        (lib lab
+          (Prelude.or
+            (Prelude.isSome
+              (Reader.indexOf (node Bits (pair (lib bnil) (lib children Recognize.rNode)))
+                Reader.primNames))
+            (node Bits
+              (pair
+                (lib equal (node Bits (pair (lib bnil) (lib children Recognize.rNode)))
+                  Reader.kwUnitValue)
+                (nil T)))))
+        true
+        false))
+    (by (reduce full))
+    (normal full lambek unfold-rebuild map-id)))

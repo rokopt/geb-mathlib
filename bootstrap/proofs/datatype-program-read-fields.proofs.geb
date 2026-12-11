@@ -1,0 +1,890 @@
+; The datatype-program-read-fields development of the soundness of a whole program, from
+; programSoundGroups in GebTests/Prototypes/FreeTopos/DatatypeProgramSound.lean.
+(proofs 8 (program datatype-soundness) (import datatype-program-lam-resolved.proofs.geb)
+  (theorem read-binder-some
+    (internal ()
+      (forall ((tys (List T)) (nums (List T)) (cs (List T)) (F T))
+        (assuming
+          (plain
+            (implies
+              (lib cond Omega
+                (lib lab
+                  (Prelude.isSome
+                    (Reader.lookupAbbrev (Reader.nameOf (node Bits (pair (lib b0 (lib bnil)) cs)))
+                      nums)))
+                true
+                false)
+              false))
+          (fixed
+            (lib cond Omega (lib lab (charsFixed (lam ((t T)) (Reader.expandNums nums t)) cs)) true
+              false))
+          (rd
+            (lib cond Omega
+              (lib lab (Prelude.isSome (Reader.readType tys (Reader.expandNums nums F))))
+              true
+              false))
+          (equal
+            (Reader.readBinders tys
+              (Reader.binders
+                (Reader.expandNums nums
+                  (node Bits
+                    (pair (lib b1 (lib bnil))
+                      (cons T
+                        (node Bits
+                          (pair (lib b1 (lib bnil))
+                            (cons T (node Bits (pair (lib b0 (lib bnil)) cs)) (cons T F (nil T)))))
+                        (nil T)))))))
+            (Prelude.some
+              (node Bits
+                (pair (lib bnil)
+                  (cons T
+                    (node Bits
+                      (pair (lib bnil)
+                        (cons T (Reader.nameOf (node Bits (pair (lib b0 (lib bnil)) cs)))
+                          (cons T (Prelude.get (Reader.readType tys (Reader.expandNums nums F)))
+                            (nil T)))))
+                    (nil T)))))))))
+    (by
+      (with-rules
+        (lambek unfold-rebuild map-id
+          (folded Reader.resolve Reader.expandNums Reader.lookupAbbrev Reader.indexOf
+            Typing.decimalChars
+            Reader.readType))
+        (obtain ep absent-test ()
+          ((Reader.lookupAbbrev (Reader.nameOf (node Bits (pair (lib b0 (lib bnil)) cs))) nums))
+          (matches plain head)
+          (obtain cf chars-fixed () (nums cs)
+            (imp-elim cf (matches fixed full) cf2
+              (obtain ct some-test-label () ((Reader.readType tys (Reader.expandNums nums F)))
+                (or-elim ct (zt ot)
+                  (reduce-hypothesis zt tz full ()
+                    (reduce-hypothesis rd rz full (tz) (absurd rz full)))
+                  (reduce-hypothesis ot to full ()
+                    (reduce-hypotheses full (ep cf2)
+                      (reduce full ep cf2 to nums-list nums-atom walk-head walk-tail lambek
+                        unfold-rebuild
+                        map-id
+                        (folded Reader.resolve Reader.expandNums Reader.lookupAbbrev Reader.indexOf
+                          Typing.decimalChars
+                          Reader.readType)))))))))))
+    (normal full lambek unfold-rebuild map-id
+      (folded Reader.resolve Reader.expandNums Reader.lookupAbbrev Reader.indexOf
+        Typing.decimalChars
+        Reader.numeral
+        Eval.evStep
+        Eval.apStep
+        Eval.next)))
+  (theorem fields-resolved-read
+    (internal ()
+      (forall
+        ((x T) (nf T)
+         (E
+           (Prod (List T) (Prod (List T) (Prod (List T) (Prod (List T) (Prod (List T) (List T)))))))
+         (nums (List T))
+         (tys (List T))
+         (names (List T))
+         (fs (List T)))
+        (assuming
+          (hF
+            (all T
+              (lam ((k T))
+                (and
+                  ((lam ((a T))
+                     (implies
+                       (lib cond Omega
+                         (lib lab (Prelude.isSome (Reader.lookupAbbrev (Reader.nameOf a) nums)))
+                         true
+                         false)
+                       false))
+                   (node Bits
+                     (pair (lib b0 (lib bnil))
+                       (cons T (kernel 37) (cons T (kernel 102) (Typing.decimalChars k))))))
+                  (and
+                    ((lam ((a T)) (lib cond Omega (lib lab a) true false))
+                     (charsFixed (lam ((x T)) (Reader.expandNums nums x)) (Typing.decimalChars k)))
+                    (and
+                      ((lam ((a T))
+                         (implies ((lam ((a T)) (lib cond Omega (lib lab a) true false)) a) false))
+                       (Prelude.isSome
+                         (Typing.lookupName
+                           (Reader.nameOf
+                             (node Bits
+                               (pair (lib b0 (lib bnil))
+                                 (cons T (kernel 37)
+                                   (cons T (kernel 102) (Typing.decimalChars k))))))
+                           (Typing.envDefs E))))
+                      (and
+                        ((lam ((a T))
+                           (implies ((lam ((a T)) (lib cond Omega (lib lab a) true false)) a)
+                             false))
+                         (Prelude.isSome
+                           (Reader.indexOf
+                             (Reader.nameOf
+                               (node Bits
+                                 (pair (lib b0 (lib bnil))
+                                   (cons T (kernel 37)
+                                     (cons T (kernel 102) (Typing.decimalChars k))))))
+                             Reader.primNames)))
+                        ((lam ((a T))
+                           (implies ((lam ((a T)) (lib cond Omega (lib lab a) true false)) a)
+                             false))
+                         (Reader.named
+                           (node Bits
+                             (pair (lib b0 (lib bnil))
+                               (cons T (kernel 37) (cons T (kernel 102) (Typing.decimalChars k)))))
+                           Reader.kwUnitValue)))))))))
+          (hL
+            ((lam ((a T))
+               (implies
+                 (lib cond Omega
+                   (lib lab (Prelude.isSome (Reader.lookupAbbrev (Reader.nameOf a) nums)))
+                   true
+                   false)
+                 false)) Recognize.rLam))
+          (all (List T)
+            (lam ((sc (List T)))
+              (implies
+                ((lam ((a T)) (lib cond Omega (lib lab a) true false))
+                 (Prelude.isSome
+                   (Reader.resolve tys names
+                     (Reader.expandNums nums
+                       (Datatype.eraseExpr
+                         ((lam ((bs (List T)) (body T))
+                            (list-rec body (b r)
+                              (node Bits
+                                (pair (lib b1 (lib bnil))
+                                  (cons T
+                                    (node Bits
+                                      (pair (lib b0 (lib bnil)) (lib children Reader.kwLam)))
+                                    (cons T
+                                      (node Bits (pair (lib b1 (lib bnil)) (cons T b (nil T))))
+                                      (cons T r (nil T))))))
+                              bs))
+                          ((lam ((nf T) (ts (List T)))
+                             (snd
+                               (list-rec (pair (node Bits (pair (lib bnil) (nil T))) (nil T)) (y q)
+                                 (pair ((kernel (lam ((u T) (v T)) (add u v))) (fst q) (kernel 1))
+                                   (cons T
+                                     (node Bits
+                                       (pair (lib b1 (lib bnil))
+                                         (cons T
+                                           ((lam ((k T))
+                                              (node Bits
+                                                (pair (lib b0 (lib bnil))
+                                                  (cons T (kernel 37)
+                                                    (cons T (kernel 102)
+                                                      (Typing.decimalChars k))))))
+                                            ((kernel (lam ((u T) (v T)) (sub u v)))
+                                             ((kernel (lam ((u T) (v T)) (sub u v))) nf (kernel 1))
+                                             (fst q)))
+                                           (cons T y (nil T)))))
+                                     (snd q)))
+                                 ts))) nf fs)
+                          x)))
+                     sc)))
+                (and
+                  (all-of
+                    (lam ((F T))
+                      (exists T
+                        (lam ((A T))
+                          (equal
+                            (Reader.readType tys (Reader.expandNums nums (Datatype.eraseExpr F)))
+                            (Prelude.some A)))))
+                    fs)
+                  (exists (List T)
+                    (lam ((s2 (List T)))
+                      ((lam ((a T)) (lib cond Omega (lib lab a) true false))
+                       (Prelude.isSome
+                         (Reader.resolve tys names (Reader.expandNums nums (Datatype.eraseExpr x))
+                           s2))))))))))))
+    (by
+      (with-rules
+        (lambek unfold-rebuild map-id (unfold all-of)
+          (folded (lib equal) (lib add) (lib sub) (lib succ) (lib ltB) Reader.resolve
+            Reader.expandNums
+            Datatype.eraseExpr
+            Reader.readType
+            Reader.readBinders
+            Reader.binders
+            Reader.lookupAbbrev
+            Typing.decimalChars
+            charsFixed
+            Reader.nameOf
+            Recognize.s3
+            Prelude.get))
+        (induction fs (F rest ih)
+          (all-intro sc
+            (assume h (reduced full (and-intro (reduce full) (exists-intro sc (matches h full))))))
+          (holds ih (ihf)
+            (all-intro sc
+              (assume h
+                (all-elim hF
+                  ((kernel (lam ((u T) (v T)) (sub u v)))
+                   ((kernel (lam ((u T) (v T)) (sub u v))) nf (kernel 1))
+                   (fst
+                     ((lam ((nf T) (ts (List T)))
+                        (list-rec (pair (node Bits (pair (lib bnil) (nil T))) (nil T)) (y q)
+                          (pair ((kernel (lam ((u T) (v T)) (add u v))) (fst q) (kernel 1))
+                            (cons T
+                              (node Bits
+                                (pair (lib b1 (lib bnil))
+                                  (cons T
+                                    ((lam ((k T))
+                                       (node Bits
+                                         (pair (lib b0 (lib bnil))
+                                           (cons T (kernel 37)
+                                             (cons T (kernel 102) (Typing.decimalChars k))))))
+                                     ((kernel (lam ((u T) (v T)) (sub u v)))
+                                      ((kernel (lam ((u T) (v T)) (sub u v))) nf (kernel 1))
+                                      (fst q)))
+                                    (cons T y (nil T)))))
+                              (snd q)))
+                          ts)) nf rest)))
+                  fk
+                  (and-elim fk (hPl f1)
+                    (and-elim f1 (hFx f2)
+                      (obtain el erase-lam ()
+                        ((cons T (kernel 37)
+                           (cons T (kernel 102)
+                             (Typing.decimalChars
+                               ((kernel (lam ((u T) (v T)) (sub u v)))
+                                ((kernel (lam ((u T) (v T)) (sub u v))) nf (kernel 1))
+                                (fst
+                                  ((lam ((nf T) (ts (List T)))
+                                     (list-rec (pair (node Bits (pair (lib bnil) (nil T))) (nil T))
+                                       (y q)
+                                       (pair
+                                         ((kernel (lam ((u T) (v T)) (add u v))) (fst q) (kernel 1))
+                                         (cons T
+                                           (node Bits
+                                             (pair (lib b1 (lib bnil))
+                                               (cons T
+                                                 ((lam ((k T))
+                                                    (node Bits
+                                                      (pair (lib b0 (lib bnil))
+                                                        (cons T (kernel 37)
+                                                          (cons T (kernel 102)
+                                                            (Typing.decimalChars k))))))
+                                                  ((kernel (lam ((u T) (v T)) (sub u v)))
+                                                   ((kernel (lam ((u T) (v T)) (sub u v))) nf
+                                                    (kernel 1))
+                                                   (fst q)))
+                                                 (cons T y (nil T)))))
+                                           (snd q)))
+                                       ts)) nf rest)))))) F
+                         ((lam ((bs (List T)) (body T))
+                            (list-rec body (b r)
+                              (node Bits
+                                (pair (lib b1 (lib bnil))
+                                  (cons T
+                                    (node Bits
+                                      (pair (lib b0 (lib bnil)) (lib children Reader.kwLam)))
+                                    (cons T
+                                      (node Bits (pair (lib b1 (lib bnil)) (cons T b (nil T))))
+                                      (cons T r (nil T))))))
+                              bs))
+                          ((lam ((nf T) (ts (List T)))
+                             (snd
+                               (list-rec (pair (node Bits (pair (lib bnil) (nil T))) (nil T)) (y q)
+                                 (pair ((kernel (lam ((u T) (v T)) (add u v))) (fst q) (kernel 1))
+                                   (cons T
+                                     (node Bits
+                                       (pair (lib b1 (lib bnil))
+                                         (cons T
+                                           ((lam ((k T))
+                                              (node Bits
+                                                (pair (lib b0 (lib bnil))
+                                                  (cons T (kernel 37)
+                                                    (cons T (kernel 102)
+                                                      (Typing.decimalChars k))))))
+                                            ((kernel (lam ((u T) (v T)) (sub u v)))
+                                             ((kernel (lam ((u T) (v T)) (sub u v))) nf (kernel 1))
+                                             (fst q)))
+                                           (cons T y (nil T)))))
+                                     (snd q)))
+                                 ts))) nf rest)
+                          x))
+                        (reduced head
+                          (assume g
+                            (obtain fh field-name-head ()
+                              (Typing.kwRep
+                                ((kernel (lam ((u T) (v T)) (sub u v)))
+                                 ((kernel (lam ((u T) (v T)) (sub u v))) nf (kernel 1))
+                                 (fst
+                                   ((lam ((nf T) (ts (List T)))
+                                      (list-rec (pair (node Bits (pair (lib bnil) (nil T))) (nil T))
+                                        (y q)
+                                        (pair
+                                          ((kernel (lam ((u T) (v T)) (add u v))) (fst q)
+                                           (kernel 1))
+                                          (cons T
+                                            (node Bits
+                                              (pair (lib b1 (lib bnil))
+                                                (cons T
+                                                  ((lam ((k T))
+                                                     (node Bits
+                                                       (pair (lib b0 (lib bnil))
+                                                         (cons T (kernel 37)
+                                                           (cons T (kernel 102)
+                                                             (Typing.decimalChars k))))))
+                                                   ((kernel (lam ((u T) (v T)) (sub u v)))
+                                                    ((kernel (lam ((u T) (v T)) (sub u v))) nf
+                                                     (kernel 1))
+                                                    (fst q)))
+                                                  (cons T y (nil T)))))
+                                            (snd q)))
+                                        ts)) nf rest))))
+                              (matches g full)
+                              (absurd fh full))))
+                        (reduced head
+                          (assume g
+                            (obtain fh field-name-head ()
+                              (Typing.kwDecode
+                                ((kernel (lam ((u T) (v T)) (sub u v)))
+                                 ((kernel (lam ((u T) (v T)) (sub u v))) nf (kernel 1))
+                                 (fst
+                                   ((lam ((nf T) (ts (List T)))
+                                      (list-rec (pair (node Bits (pair (lib bnil) (nil T))) (nil T))
+                                        (y q)
+                                        (pair
+                                          ((kernel (lam ((u T) (v T)) (add u v))) (fst q)
+                                           (kernel 1))
+                                          (cons T
+                                            (node Bits
+                                              (pair (lib b1 (lib bnil))
+                                                (cons T
+                                                  ((lam ((k T))
+                                                     (node Bits
+                                                       (pair (lib b0 (lib bnil))
+                                                         (cons T (kernel 37)
+                                                           (cons T (kernel 102)
+                                                             (Typing.decimalChars k))))))
+                                                   ((kernel (lam ((u T) (v T)) (sub u v)))
+                                                    ((kernel (lam ((u T) (v T)) (sub u v))) nf
+                                                     (kernel 1))
+                                                    (fst q)))
+                                                  (cons T y (nil T)))))
+                                            (snd q)))
+                                        ts)) nf rest))))
+                              (matches g full)
+                              (absurd fh full))))
+                        (reduced head
+                          (assume g
+                            (obtain fh field-name-head ()
+                              (Typing.kwDatum
+                                ((kernel (lam ((u T) (v T)) (sub u v)))
+                                 ((kernel (lam ((u T) (v T)) (sub u v))) nf (kernel 1))
+                                 (fst
+                                   ((lam ((nf T) (ts (List T)))
+                                      (list-rec (pair (node Bits (pair (lib bnil) (nil T))) (nil T))
+                                        (y q)
+                                        (pair
+                                          ((kernel (lam ((u T) (v T)) (add u v))) (fst q)
+                                           (kernel 1))
+                                          (cons T
+                                            (node Bits
+                                              (pair (lib b1 (lib bnil))
+                                                (cons T
+                                                  ((lam ((k T))
+                                                     (node Bits
+                                                       (pair (lib b0 (lib bnil))
+                                                         (cons T (kernel 37)
+                                                           (cons T (kernel 102)
+                                                             (Typing.decimalChars k))))))
+                                                   ((kernel (lam ((u T) (v T)) (sub u v)))
+                                                    ((kernel (lam ((u T) (v T)) (sub u v))) nf
+                                                     (kernel 1))
+                                                    (fst q)))
+                                                  (cons T y (nil T)))))
+                                            (snd q)))
+                                        ts)) nf rest))))
+                              (matches g full)
+                              (absurd fh full))))
+                        (reduce-hypothesis el el2 full
+                          (lambek unfold-rebuild map-id (unfold all-of)
+                            (folded (lib equal) (lib add) (lib sub) (lib succ) (lib ltB)
+                              Reader.resolve
+                              Reader.expandNums
+                              Datatype.eraseExpr
+                              Reader.readType
+                              Reader.readBinders
+                              Reader.binders
+                              Reader.lookupAbbrev
+                              Typing.decimalChars
+                              charsFixed
+                              Reader.nameOf
+                              Recognize.s3
+                              Prelude.get))
+                          (obtain lb lam-binders-read ()
+                            ((node Bits
+                               (pair (lib b1 (lib bnil))
+                                 (cons T
+                                   (node Bits
+                                     (pair (lib b1 (lib bnil))
+                                       (cons T
+                                         (node Bits
+                                           (pair (lib b0 (lib bnil))
+                                             (cons T (kernel 37)
+                                               (cons T (kernel 102)
+                                                 (Typing.decimalChars
+                                                   ((kernel (lam ((u T) (v T)) (sub u v)))
+                                                    ((kernel (lam ((u T) (v T)) (sub u v))) nf
+                                                     (kernel 1))
+                                                    (fst
+                                                      ((lam ((nf T) (ts (List T)))
+                                                         (list-rec
+                                                           (pair
+                                                             (node Bits (pair (lib bnil) (nil T)))
+                                                             (nil T))
+                                                           (y q)
+                                                           (pair
+                                                             ((kernel (lam ((u T) (v T)) (add u v)))
+                                                              (fst q)
+                                                              (kernel 1))
+                                                             (cons T
+                                                               (node Bits
+                                                                 (pair (lib b1 (lib bnil))
+                                                                   (cons T
+                                                                     ((lam ((k T))
+                                                                        (node Bits
+                                                                          (pair (lib b0 (lib bnil))
+                                                                            (cons T (kernel 37)
+                                                                              (cons T (kernel 102)
+                                                                                (Typing.decimalChars
+                                                                                  k))))))
+                                                                      ((kernel
+                                                                         (lam ((u T) (v T))
+                                                                           (sub u v)))
+                                                                       ((kernel
+                                                                          (lam ((u T) (v T))
+                                                                            (sub u v))) nf
+                                                                        (kernel 1))
+                                                                       (fst q)))
+                                                                     (cons T y (nil T)))))
+                                                               (snd q)))
+                                                           ts)) nf rest))))))))
+                                         (cons T (Datatype.eraseExpr F) (nil T)))))
+                                   (nil T))))
+                             (Datatype.eraseExpr
+                               ((lam ((bs (List T)) (body T))
+                                  (list-rec body (b r)
+                                    (node Bits
+                                      (pair (lib b1 (lib bnil))
+                                        (cons T
+                                          (node Bits
+                                            (pair (lib b0 (lib bnil)) (lib children Reader.kwLam)))
+                                          (cons T
+                                            (node Bits
+                                              (pair (lib b1 (lib bnil)) (cons T b (nil T))))
+                                            (cons T r (nil T))))))
+                                    bs))
+                                ((lam ((nf T) (ts (List T)))
+                                   (snd
+                                     (list-rec (pair (node Bits (pair (lib bnil) (nil T))) (nil T))
+                                       (y q)
+                                       (pair
+                                         ((kernel (lam ((u T) (v T)) (add u v))) (fst q) (kernel 1))
+                                         (cons T
+                                           (node Bits
+                                             (pair (lib b1 (lib bnil))
+                                               (cons T
+                                                 ((lam ((k T))
+                                                    (node Bits
+                                                      (pair (lib b0 (lib bnil))
+                                                        (cons T (kernel 37)
+                                                          (cons T (kernel 102)
+                                                            (Typing.decimalChars k))))))
+                                                  ((kernel (lam ((u T) (v T)) (sub u v)))
+                                                   ((kernel (lam ((u T) (v T)) (sub u v))) nf
+                                                    (kernel 1))
+                                                   (fst q)))
+                                                 (cons T y (nil T)))))
+                                           (snd q)))
+                                       ts))) nf rest)
+                                x))
+                             sc
+                             tys
+                             names
+                             nums)
+                            (matches hL full)
+                            (with-rules
+                              (el2 lambek unfold-rebuild map-id (unfold all-of)
+                                (folded (lib equal) (lib add) (lib sub) (lib succ) (lib ltB)
+                                  Reader.resolve
+                                  Reader.expandNums
+                                  Datatype.eraseExpr
+                                  Reader.readType
+                                  Reader.readBinders
+                                  Reader.binders
+                                  Reader.lookupAbbrev
+                                  Typing.decimalChars
+                                  charsFixed
+                                  Reader.nameOf
+                                  Recognize.s3
+                                  Prelude.get))
+                              (matches h full))
+                            (obtain bt binder-type-read ()
+                              ((cons T (kernel 37)
+                                 (cons T (kernel 102)
+                                   (Typing.decimalChars
+                                     ((kernel (lam ((u T) (v T)) (sub u v)))
+                                      ((kernel (lam ((u T) (v T)) (sub u v))) nf (kernel 1))
+                                      (fst
+                                        ((lam ((nf T) (ts (List T)))
+                                           (list-rec
+                                             (pair (node Bits (pair (lib bnil) (nil T))) (nil T))
+                                             (y q)
+                                             (pair
+                                               ((kernel (lam ((u T) (v T)) (add u v))) (fst q)
+                                                (kernel 1))
+                                               (cons T
+                                                 (node Bits
+                                                   (pair (lib b1 (lib bnil))
+                                                     (cons T
+                                                       ((lam ((k T))
+                                                          (node Bits
+                                                            (pair (lib b0 (lib bnil))
+                                                              (cons T (kernel 37)
+                                                                (cons T (kernel 102)
+                                                                  (Typing.decimalChars k))))))
+                                                        ((kernel (lam ((u T) (v T)) (sub u v)))
+                                                         ((kernel (lam ((u T) (v T)) (sub u v))) nf
+                                                          (kernel 1))
+                                                         (fst q)))
+                                                       (cons T y (nil T)))))
+                                                 (snd q)))
+                                             ts)) nf rest)))))) (Datatype.eraseExpr F) nums tys)
+                              (matches hPl full)
+                              (obtain ff fixed-field ()
+                                (nums
+                                  (Typing.decimalChars
+                                    ((kernel (lam ((u T) (v T)) (sub u v)))
+                                     ((kernel (lam ((u T) (v T)) (sub u v))) nf (kernel 1))
+                                     (fst
+                                       ((lam ((nf T) (ts (List T)))
+                                          (list-rec
+                                            (pair (node Bits (pair (lib bnil) (nil T))) (nil T))
+                                            (y q)
+                                            (pair
+                                              ((kernel (lam ((u T) (v T)) (add u v))) (fst q)
+                                               (kernel 1))
+                                              (cons T
+                                                (node Bits
+                                                  (pair (lib b1 (lib bnil))
+                                                    (cons T
+                                                      ((lam ((k T))
+                                                         (node Bits
+                                                           (pair (lib b0 (lib bnil))
+                                                             (cons T (kernel 37)
+                                                               (cons T (kernel 102)
+                                                                 (Typing.decimalChars k))))))
+                                                       ((kernel (lam ((u T) (v T)) (sub u v)))
+                                                        ((kernel (lam ((u T) (v T)) (sub u v))) nf
+                                                         (kernel 1))
+                                                        (fst q)))
+                                                      (cons T y (nil T)))))
+                                                (snd q)))
+                                            ts)) nf rest)))))
+                                (matches hFx full)
+                                (matches ff full))
+                              (matches lb full)
+                              (obtain rb read-binder-some ()
+                                (tys nums
+                                  (cons T (kernel 37)
+                                    (cons T (kernel 102)
+                                      (Typing.decimalChars
+                                        ((kernel (lam ((u T) (v T)) (sub u v)))
+                                         ((kernel (lam ((u T) (v T)) (sub u v))) nf (kernel 1))
+                                         (fst
+                                           ((lam ((nf T) (ts (List T)))
+                                              (list-rec
+                                                (pair (node Bits (pair (lib bnil) (nil T))) (nil T))
+                                                (y q)
+                                                (pair
+                                                  ((kernel (lam ((u T) (v T)) (add u v))) (fst q)
+                                                   (kernel 1))
+                                                  (cons T
+                                                    (node Bits
+                                                      (pair (lib b1 (lib bnil))
+                                                        (cons T
+                                                          ((lam ((k T))
+                                                             (node Bits
+                                                               (pair (lib b0 (lib bnil))
+                                                                 (cons T (kernel 37)
+                                                                   (cons T (kernel 102)
+                                                                     (Typing.decimalChars k))))))
+                                                           ((kernel (lam ((u T) (v T)) (sub u v)))
+                                                            ((kernel (lam ((u T) (v T)) (sub u v)))
+                                                             nf
+                                                             (kernel 1))
+                                                            (fst q)))
+                                                          (cons T y (nil T)))))
+                                                    (snd q)))
+                                                ts)) nf rest))))))
+                                  (Datatype.eraseExpr F))
+                                (matches hPl full)
+                                (obtain ff fixed-field ()
+                                  (nums
+                                    (Typing.decimalChars
+                                      ((kernel (lam ((u T) (v T)) (sub u v)))
+                                       ((kernel (lam ((u T) (v T)) (sub u v))) nf (kernel 1))
+                                       (fst
+                                         ((lam ((nf T) (ts (List T)))
+                                            (list-rec
+                                              (pair (node Bits (pair (lib bnil) (nil T))) (nil T))
+                                              (y q)
+                                              (pair
+                                                ((kernel (lam ((u T) (v T)) (add u v))) (fst q)
+                                                 (kernel 1))
+                                                (cons T
+                                                  (node Bits
+                                                    (pair (lib b1 (lib bnil))
+                                                      (cons T
+                                                        ((lam ((k T))
+                                                           (node Bits
+                                                             (pair (lib b0 (lib bnil))
+                                                               (cons T (kernel 37)
+                                                                 (cons T (kernel 102)
+                                                                   (Typing.decimalChars k))))))
+                                                         ((kernel (lam ((u T) (v T)) (sub u v)))
+                                                          ((kernel (lam ((u T) (v T)) (sub u v))) nf
+                                                           (kernel 1))
+                                                          (fst q)))
+                                                        (cons T y (nil T)))))
+                                                  (snd q)))
+                                              ts)) nf rest)))))
+                                  (matches hFx full)
+                                  (matches ff full))
+                                (matches bt full)
+                                (obtain lr lam-read ()
+                                  ((pair (nil T) (nil T)) nums names tys sc (nil T)
+                                   (node Bits
+                                     (pair (lib b1 (lib bnil))
+                                       (cons T
+                                         (node Bits
+                                           (pair (lib b1 (lib bnil))
+                                             (cons T
+                                               (node Bits
+                                                 (pair (lib b0 (lib bnil))
+                                                   (cons T (kernel 37)
+                                                     (cons T (kernel 102)
+                                                       (Typing.decimalChars
+                                                         ((kernel (lam ((u T) (v T)) (sub u v)))
+                                                          ((kernel (lam ((u T) (v T)) (sub u v))) nf
+                                                           (kernel 1))
+                                                          (fst
+                                                            ((lam ((nf T) (ts (List T)))
+                                                               (list-rec
+                                                                 (pair
+                                                                   (node Bits
+                                                                     (pair (lib bnil) (nil T)))
+                                                                   (nil T))
+                                                                 (y q)
+                                                                 (pair
+                                                                   ((kernel
+                                                                      (lam ((u T) (v T)) (add u v)))
+                                                                    (fst q)
+                                                                    (kernel 1))
+                                                                   (cons T
+                                                                     (node Bits
+                                                                       (pair (lib b1 (lib bnil))
+                                                                         (cons T
+                                                                           ((lam ((k T))
+                                                                              (node Bits
+                                                                                (pair
+                                                                                  (lib b0
+                                                                                    (lib bnil))
+                                                                                  (cons T
+                                                                                    (kernel 37)
+                                                                                    (cons T
+                                                                                      (kernel 102)
+                                                                                      (Typing.decimalChars
+                                                                                        k))))))
+                                                                            ((kernel
+                                                                               (lam ((u T) (v T))
+                                                                                 (sub u v)))
+                                                                             ((kernel
+                                                                                (lam ((u T) (v T))
+                                                                                  (sub u v))) nf
+                                                                              (kernel 1))
+                                                                             (fst q)))
+                                                                           (cons T y (nil T)))))
+                                                                     (snd q)))
+                                                                 ts)) nf rest))))))))
+                                               (cons T (Datatype.eraseExpr F) (nil T)))))
+                                         (nil T))))
+                                   (Datatype.eraseExpr
+                                     ((lam ((bs (List T)) (body T))
+                                        (list-rec body (b r)
+                                          (node Bits
+                                            (pair (lib b1 (lib bnil))
+                                              (cons T
+                                                (node Bits
+                                                  (pair (lib b0 (lib bnil))
+                                                    (lib children Reader.kwLam)))
+                                                (cons T
+                                                  (node Bits
+                                                    (pair (lib b1 (lib bnil)) (cons T b (nil T))))
+                                                  (cons T r (nil T))))))
+                                          bs))
+                                      ((lam ((nf T) (ts (List T)))
+                                         (snd
+                                           (list-rec
+                                             (pair (node Bits (pair (lib bnil) (nil T))) (nil T))
+                                             (y q)
+                                             (pair
+                                               ((kernel (lam ((u T) (v T)) (add u v))) (fst q)
+                                                (kernel 1))
+                                               (cons T
+                                                 (node Bits
+                                                   (pair (lib b1 (lib bnil))
+                                                     (cons T
+                                                       ((lam ((k T))
+                                                          (node Bits
+                                                            (pair (lib b0 (lib bnil))
+                                                              (cons T (kernel 37)
+                                                                (cons T (kernel 102)
+                                                                  (Typing.decimalChars k))))))
+                                                        ((kernel (lam ((u T) (v T)) (sub u v)))
+                                                         ((kernel (lam ((u T) (v T)) (sub u v))) nf
+                                                          (kernel 1))
+                                                         (fst q)))
+                                                       (cons T y (nil T)))))
+                                                 (snd q)))
+                                             ts))) nf rest)
+                                      x))
+                                   (Prelude.get
+                                     (Reader.readType tys
+                                       (Reader.expandNums nums (Datatype.eraseExpr F))))
+                                   (Reader.nameOf
+                                     (node Bits
+                                       (pair (lib b0 (lib bnil))
+                                         (cons T (kernel 37)
+                                           (cons T (kernel 102)
+                                             (Typing.decimalChars
+                                               ((kernel (lam ((u T) (v T)) (sub u v)))
+                                                ((kernel (lam ((u T) (v T)) (sub u v))) nf
+                                                 (kernel 1))
+                                                (fst
+                                                  ((lam ((nf T) (ts (List T)))
+                                                     (list-rec
+                                                       (pair (node Bits (pair (lib bnil) (nil T)))
+                                                         (nil T))
+                                                       (y q)
+                                                       (pair
+                                                         ((kernel (lam ((u T) (v T)) (add u v)))
+                                                          (fst q)
+                                                          (kernel 1))
+                                                         (cons T
+                                                           (node Bits
+                                                             (pair (lib b1 (lib bnil))
+                                                               (cons T
+                                                                 ((lam ((k T))
+                                                                    (node Bits
+                                                                      (pair (lib b0 (lib bnil))
+                                                                        (cons T (kernel 37)
+                                                                          (cons T (kernel 102)
+                                                                            (Typing.decimalChars
+                                                                              k))))))
+                                                                  ((kernel
+                                                                     (lam ((u T) (v T)) (sub u v)))
+                                                                   ((kernel
+                                                                      (lam ((u T) (v T)) (sub u v)))
+                                                                    nf
+                                                                    (kernel 1))
+                                                                   (fst q)))
+                                                                 (cons T y (nil T)))))
+                                                           (snd q)))
+                                                       ts)) nf rest))))))))))
+                                  (matches hL full)
+                                  (matches rb full)
+                                  (with-rules
+                                    (el2 lambek unfold-rebuild map-id (unfold all-of)
+                                      (folded (lib equal) (lib add) (lib sub) (lib succ) (lib ltB)
+                                        Reader.resolve
+                                        Reader.expandNums
+                                        Datatype.eraseExpr
+                                        Reader.readType
+                                        Reader.readBinders
+                                        Reader.binders
+                                        Reader.lookupAbbrev
+                                        Typing.decimalChars
+                                        charsFixed
+                                        Reader.nameOf
+                                        Recognize.s3
+                                        Prelude.get))
+                                    (matches h full))
+                                  (all-elim ihf
+                                    (cons T
+                                      (Reader.nameOf
+                                        (node Bits
+                                          (pair (lib b0 (lib bnil))
+                                            (cons T (kernel 37)
+                                              (cons T (kernel 102)
+                                                (Typing.decimalChars
+                                                  ((kernel (lam ((u T) (v T)) (sub u v)))
+                                                   ((kernel (lam ((u T) (v T)) (sub u v))) nf
+                                                    (kernel 1))
+                                                   (fst
+                                                     ((lam ((nf T) (ts (List T)))
+                                                        (list-rec
+                                                          (pair
+                                                            (node Bits (pair (lib bnil) (nil T)))
+                                                            (nil T))
+                                                          (y q)
+                                                          (pair
+                                                            ((kernel (lam ((u T) (v T)) (add u v)))
+                                                             (fst q)
+                                                             (kernel 1))
+                                                            (cons T
+                                                              (node Bits
+                                                                (pair (lib b1 (lib bnil))
+                                                                  (cons T
+                                                                    ((lam ((k T))
+                                                                       (node Bits
+                                                                         (pair (lib b0 (lib bnil))
+                                                                           (cons T (kernel 37)
+                                                                             (cons T (kernel 102)
+                                                                               (Typing.decimalChars
+                                                                                 k))))))
+                                                                     ((kernel
+                                                                        (lam ((u T) (v T))
+                                                                          (sub u v)))
+                                                                      ((kernel
+                                                                         (lam ((u T) (v T))
+                                                                           (sub u v))) nf
+                                                                       (kernel 1))
+                                                                      (fst q)))
+                                                                    (cons T y (nil T)))))
+                                                              (snd q)))
+                                                          ts)) nf rest)))))))))
+                                      sc)
+                                    i1
+                                    (imp-elim i1 (matches lr full) i2
+                                      (and-elim i2 (iA iE)
+                                        (obtain rs read-type-some ()
+                                          ((Reader.expandNums nums (Datatype.eraseExpr F)) tys)
+                                          (matches bt full)
+                                          (reduced full
+                                            (and-intro
+                                              (and-intro
+                                                (exists-intro
+                                                  (Prelude.get
+                                                    (Reader.readType tys
+                                                      (Reader.expandNums nums
+                                                        (Datatype.eraseExpr F))))
+                                                  (matches rs full))
+                                                (matches iA full))
+                                              (matches iE full))))))))))))))))))))))
+    (normal full lambek unfold-rebuild map-id
+      (folded (lib equal) (lib add) (lib sub) (lib succ) (lib ltB) Reader.resolve Reader.expandNums
+        Datatype.eraseExpr
+        Reader.readType
+        Reader.readBinders
+        Reader.binders
+        Reader.lookupAbbrev
+        Typing.decimalChars
+        charsFixed
+        Reader.nameOf
+        Recognize.s3
+        Prelude.get))))

@@ -574,6 +574,13 @@ soundness at every list the keyword of structural recursions heads, of
 `datatype-closed.proofs.geb` imports the soundness document and the
 structural recursions' sources document and proves the soundness at every
 tree without hypotheses, of `DatatypeClosed.lean`.
+`datatype-program-empty.proofs.geb` imports the closed document, the
+constructors' nesting document and the program documents `out`, `inv`,
+`kernel` and `plain`, and begins the chain of the `datatype-program-*`
+documents, each importing its predecessor, that proves the developments of
+`programSoundGroups` in `DatatypeProgramSound.lean`, ending in the soundness
+of a whole program (`datatype-program-sound.proofs.geb`) and its statement as
+one formula without hypotheses (`datatype-program-closed.proofs.geb`).
 Each further port goes in a document that imports
 the developments it uses. The section on the atom gives what the first port
 found of the proof runner's costs, a companion's default normal form and
@@ -7120,6 +7127,13 @@ children.
 `datatype-closed.proofs.geb` imports the soundness document and the
 structural recursions' sources document and proves the soundness at every
 tree without hypotheses, of `DatatypeClosed.lean`.
+`datatype-program-empty.proofs.geb` imports the closed document, the
+constructors' nesting document and the program documents `out`, `inv`,
+`kernel` and `plain`, and begins the chain of the `datatype-program-*`
+documents, each importing its predecessor, that proves the developments of
+`programSoundGroups` in `DatatypeProgramSound.lean`, ending in the soundness
+of a whole program (`datatype-program-sound.proofs.geb`) and its statement as
+one formula without hypotheses (`datatype-program-closed.proofs.geb`).
 The syntax of statements and proof scripts is a step of the sequence
 ({ref "authoring-sequence"}[The sequence and its
 acceptance]). It adds no rule to the metalogic: a script is a program for
@@ -10075,7 +10089,15 @@ integrated in sequence.
   every tree without hypotheses, those of `every-tree-sound` discharged by
   the soundness at the lists headed by the keyword of a datum and of a
   decoding at every number of further elements, and by
-  `case-headed-sound` and `cata-headed-sound`. Proof documents state
+  `case-headed-sound` and `cata-headed-sound`.
+  The `datatype-program-*` documents, from
+  `bootstrap/proofs/datatype-program-empty.proofs.geb` to
+  `bootstrap/proofs/datatype-program-closed.proofs.geb`, prove the
+  developments of `programSoundGroups` in `DatatypeProgramSound.lean`: the
+  invariant's parts at the states the passes over a program's forms begin
+  in and under the passes' steps, the steps at each kind of form, the
+  induction on the forms, and the soundness of a whole program, with
+  hypotheses and as one formula without them. Proof documents state
   theorems over the datatype language
   ({ref "typed-statements"}[Statements over the datatype language]), and
   the case analysis of a member of a datatype, which a proof about the

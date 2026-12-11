@@ -1,0 +1,1897 @@
+; The datatype-program-markers development of the soundness of a whole program, from
+; programSoundGroups in GebTests/Prototypes/FreeTopos/DatatypeProgramSound.lean.
+(proofs 8 (program datatype-soundness) (import datatype-program-alias-ext.proofs.geb)
+  (theorem lab-sel
+    (internal ()
+      (forall ((c Bits) (a T) (b T))
+        (equal
+          (lib lab
+            ((list-rec (lam ((x T)) (lam ((y T)) y)) (h r) (lam ((x T)) (lam ((y T)) x)) c) a b))
+          ((list-rec (lam ((x Bits)) (lam ((y Bits)) y)) (h r) (lam ((x Bits)) (lam ((y Bits)) x))
+             c) (lib lab a) (lib lab b)))))
+    (by
+      (obtain d list-cases (Bit) (c)
+        (or-elim d (z s) (reduce-hypotheses full (z) (with-rules (z) (reduce full)))
+          (exists-elim s (bb t)
+            (exists-elim t (bs k) (reduce-hypotheses full (k) (with-rules (k) (reduce full)))))))))
+  (theorem sel-same
+    (internal ()
+      (forall ((c Bits) (a Bits))
+        (equal
+          ((list-rec (lam ((x Bits)) (lam ((y Bits)) y)) (h r) (lam ((x Bits)) (lam ((y Bits)) x))
+             c) a a)
+          a)))
+    (by
+      (obtain d list-cases (Bit) (c)
+        (or-elim d (z s) (reduce-hypotheses full (z) (with-rules (z) (reduce full)))
+          (exists-elim s (bb t)
+            (exists-elim t (bs k) (reduce-hypotheses full (k) (with-rules (k) (reduce full)))))))))
+  (theorem ef-nine
+    (internal ()
+      (forall ((f T))
+        (equal (lib lab ((kernel (lam ((x T)) (eq (label x) 9))) (Datatype.eraseForm f)))
+          (lib lab ((kernel (lam ((x T)) (eq (label x) 9))) f)))))
+    (by
+      (with-rules
+        (lambek unfold-rebuild map-id (unfold marker-partition)
+          (folded (lib equal) Datatype.eraseExpr Typing.namedTx))
+        (obtain tn tree-node () (f)
+          (exists-elim tn (l e1)
+            (exists-elim e1 (cs e2)
+              (reduce-hypotheses full (e2)
+                (obtain kL0 list-cases (Bit) (l)
+                  (or-elim kL0 (uL0 vL0)
+                    (reduce-hypotheses full (uL0)
+                      (with-rules
+                        (e2 lab-sel sel-same uL0 lambek unfold-rebuild map-id
+                          (unfold marker-partition)
+                          (folded (lib equal) Datatype.eraseExpr Typing.namedTx))
+                        (reduce full)))
+                    (exists-elim vL0 (hL0 wL0)
+                      (exists-elim wL0 (tL0 yL0)
+                        (reduce-hypotheses full (yL0)
+                          (obtain bc0 bit-cases () (hL0)
+                            (or-elim bc0 (q0a q0b)
+                              (reduce-hypotheses full (q0a)
+                                (obtain kL1 list-cases (Bit) (tL0)
+                                  (or-elim kL1 (uL1 vL1)
+                                    (reduce-hypotheses full (uL1)
+                                      (with-rules
+                                        (e2 lab-sel sel-same yL0 q0a uL1 lambek unfold-rebuild
+                                          map-id
+                                          (unfold marker-partition)
+                                          (folded (lib equal) Datatype.eraseExpr Typing.namedTx))
+                                        (reduce full)))
+                                    (exists-elim vL1 (hL1 wL1)
+                                      (exists-elim wL1 (tL1 yL1)
+                                        (reduce-hypotheses full (yL1)
+                                          (obtain bc1 bit-cases () (hL1)
+                                            (or-elim bc1 (q1a q1b)
+                                              (reduce-hypotheses full (q1a)
+                                                (obtain kL2 list-cases (Bit) (tL1)
+                                                  (or-elim kL2 (uL2 vL2)
+                                                    (reduce-hypotheses full (uL2)
+                                                      (with-rules
+                                                        (e2 lab-sel sel-same yL0 q0a yL1 q1a uL2
+                                                          lambek
+                                                          unfold-rebuild
+                                                          map-id
+                                                          (unfold marker-partition)
+                                                          (folded (lib equal) Datatype.eraseExpr
+                                                            Typing.namedTx))
+                                                        (reduce full)))
+                                                    (exists-elim vL2 (hL2 wL2)
+                                                      (exists-elim wL2 (tL2 yL2)
+                                                        (reduce-hypotheses full (yL2)
+                                                          (obtain bc2 bit-cases () (hL2)
+                                                            (or-elim bc2 (q2a q2b)
+                                                              (reduce-hypotheses full (q2a)
+                                                                (obtain kL3 list-cases (Bit) (tL2)
+                                                                  (or-elim kL3 (uL3 vL3)
+                                                                    (reduce-hypotheses full (uL3)
+                                                                      (with-rules
+                                                                        (e2 lab-sel sel-same yL0 q0a
+                                                                          yL1
+                                                                          q1a
+                                                                          yL2
+                                                                          q2a
+                                                                          uL3
+                                                                          lambek
+                                                                          unfold-rebuild
+                                                                          map-id
+                                                                          (unfold marker-partition)
+                                                                          (folded (lib equal)
+                                                                            Datatype.eraseExpr
+                                                                            Typing.namedTx))
+                                                                        (reduce full)))
+                                                                    (exists-elim vL3 (hL3 wL3)
+                                                                      (exists-elim wL3 (tL3 yL3)
+                                                                        (reduce-hypotheses full
+                                                                          (yL3)
+                                                                          (obtain bc3 bit-cases ()
+                                                                            (hL3)
+                                                                            (or-elim bc3 (q3a q3b)
+                                                                              (reduce-hypotheses
+                                                                                full
+                                                                                (q3a)
+                                                                                (with-rules
+                                                                                  (e2 lab-sel
+                                                                                    sel-same
+                                                                                    yL0
+                                                                                    q0a
+                                                                                    yL1
+                                                                                    q1a
+                                                                                    yL2
+                                                                                    q2a
+                                                                                    yL3
+                                                                                    q3a
+                                                                                    lambek
+                                                                                    unfold-rebuild
+                                                                                    map-id
+                                                                                    (unfold
+                                                                                      marker-partition)
+                                                                                    (folded
+                                                                                      (lib equal)
+                                                                                      Datatype.eraseExpr
+                                                                                      Typing.namedTx))
+                                                                                  (reduce full)))
+                                                                              (reduce-hypotheses
+                                                                                full
+                                                                                (q3b)
+                                                                                (with-rules
+                                                                                  (e2 lab-sel
+                                                                                    sel-same
+                                                                                    yL0
+                                                                                    q0a
+                                                                                    yL1
+                                                                                    q1a
+                                                                                    yL2
+                                                                                    q2a
+                                                                                    yL3
+                                                                                    q3b
+                                                                                    lambek
+                                                                                    unfold-rebuild
+                                                                                    map-id
+                                                                                    (unfold
+                                                                                      marker-partition)
+                                                                                    (folded
+                                                                                      (lib equal)
+                                                                                      Datatype.eraseExpr
+                                                                                      Typing.namedTx))
+                                                                                  (reduce
+                                                                                    full)))))))))))
+                                                              (reduce-hypotheses full (q2b)
+                                                                (obtain kL3 list-cases (Bit) (tL2)
+                                                                  (or-elim kL3 (uL3 vL3)
+                                                                    (reduce-hypotheses full (uL3)
+                                                                      (with-rules
+                                                                        (e2 lab-sel sel-same yL0 q0a
+                                                                          yL1
+                                                                          q1a
+                                                                          yL2
+                                                                          q2b
+                                                                          uL3
+                                                                          lambek
+                                                                          unfold-rebuild
+                                                                          map-id
+                                                                          (unfold marker-partition)
+                                                                          (folded (lib equal)
+                                                                            Datatype.eraseExpr
+                                                                            Typing.namedTx))
+                                                                        (reduce full)))
+                                                                    (exists-elim vL3 (hL3 wL3)
+                                                                      (exists-elim wL3 (tL3 yL3)
+                                                                        (reduce-hypotheses full
+                                                                          (yL3)
+                                                                          (obtain bc3 bit-cases ()
+                                                                            (hL3)
+                                                                            (or-elim bc3 (q3a q3b)
+                                                                              (reduce-hypotheses
+                                                                                full
+                                                                                (q3a)
+                                                                                (with-rules
+                                                                                  (e2 lab-sel
+                                                                                    sel-same
+                                                                                    yL0
+                                                                                    q0a
+                                                                                    yL1
+                                                                                    q1a
+                                                                                    yL2
+                                                                                    q2b
+                                                                                    yL3
+                                                                                    q3a
+                                                                                    lambek
+                                                                                    unfold-rebuild
+                                                                                    map-id
+                                                                                    (unfold
+                                                                                      marker-partition)
+                                                                                    (folded
+                                                                                      (lib equal)
+                                                                                      Datatype.eraseExpr
+                                                                                      Typing.namedTx))
+                                                                                  (reduce full)))
+                                                                              (reduce-hypotheses
+                                                                                full
+                                                                                (q3b)
+                                                                                (with-rules
+                                                                                  (e2 lab-sel
+                                                                                    sel-same
+                                                                                    yL0
+                                                                                    q0a
+                                                                                    yL1
+                                                                                    q1a
+                                                                                    yL2
+                                                                                    q2b
+                                                                                    yL3
+                                                                                    q3b
+                                                                                    lambek
+                                                                                    unfold-rebuild
+                                                                                    map-id
+                                                                                    (unfold
+                                                                                      marker-partition)
+                                                                                    (folded
+                                                                                      (lib equal)
+                                                                                      Datatype.eraseExpr
+                                                                                      Typing.namedTx))
+                                                                                  (reduce
+                                                                                    full)))))))))))))))))))
+                                              (reduce-hypotheses full (q1b)
+                                                (obtain kL2 list-cases (Bit) (tL1)
+                                                  (or-elim kL2 (uL2 vL2)
+                                                    (reduce-hypotheses full (uL2)
+                                                      (with-rules
+                                                        (e2 lab-sel sel-same yL0 q0a yL1 q1b uL2
+                                                          lambek
+                                                          unfold-rebuild
+                                                          map-id
+                                                          (unfold marker-partition)
+                                                          (folded (lib equal) Datatype.eraseExpr
+                                                            Typing.namedTx))
+                                                        (reduce full)))
+                                                    (exists-elim vL2 (hL2 wL2)
+                                                      (exists-elim wL2 (tL2 yL2)
+                                                        (reduce-hypotheses full (yL2)
+                                                          (obtain bc2 bit-cases () (hL2)
+                                                            (or-elim bc2 (q2a q2b)
+                                                              (reduce-hypotheses full (q2a)
+                                                                (obtain kL3 list-cases (Bit) (tL2)
+                                                                  (or-elim kL3 (uL3 vL3)
+                                                                    (reduce-hypotheses full (uL3)
+                                                                      (with-rules
+                                                                        (e2 lab-sel sel-same yL0 q0a
+                                                                          yL1
+                                                                          q1b
+                                                                          yL2
+                                                                          q2a
+                                                                          uL3
+                                                                          lambek
+                                                                          unfold-rebuild
+                                                                          map-id
+                                                                          (unfold marker-partition)
+                                                                          (folded (lib equal)
+                                                                            Datatype.eraseExpr
+                                                                            Typing.namedTx))
+                                                                        (reduce full)))
+                                                                    (exists-elim vL3 (hL3 wL3)
+                                                                      (exists-elim wL3 (tL3 yL3)
+                                                                        (reduce-hypotheses full
+                                                                          (yL3)
+                                                                          (obtain bc3 bit-cases ()
+                                                                            (hL3)
+                                                                            (or-elim bc3 (q3a q3b)
+                                                                              (reduce-hypotheses
+                                                                                full
+                                                                                (q3a)
+                                                                                (with-rules
+                                                                                  (e2 lab-sel
+                                                                                    sel-same
+                                                                                    yL0
+                                                                                    q0a
+                                                                                    yL1
+                                                                                    q1b
+                                                                                    yL2
+                                                                                    q2a
+                                                                                    yL3
+                                                                                    q3a
+                                                                                    lambek
+                                                                                    unfold-rebuild
+                                                                                    map-id
+                                                                                    (unfold
+                                                                                      marker-partition)
+                                                                                    (folded
+                                                                                      (lib equal)
+                                                                                      Datatype.eraseExpr
+                                                                                      Typing.namedTx))
+                                                                                  (reduce full)))
+                                                                              (reduce-hypotheses
+                                                                                full
+                                                                                (q3b)
+                                                                                (with-rules
+                                                                                  (e2 lab-sel
+                                                                                    sel-same
+                                                                                    yL0
+                                                                                    q0a
+                                                                                    yL1
+                                                                                    q1b
+                                                                                    yL2
+                                                                                    q2a
+                                                                                    yL3
+                                                                                    q3b
+                                                                                    lambek
+                                                                                    unfold-rebuild
+                                                                                    map-id
+                                                                                    (unfold
+                                                                                      marker-partition)
+                                                                                    (folded
+                                                                                      (lib equal)
+                                                                                      Datatype.eraseExpr
+                                                                                      Typing.namedTx))
+                                                                                  (reduce
+                                                                                    full)))))))))))
+                                                              (reduce-hypotheses full (q2b)
+                                                                (obtain kL3 list-cases (Bit) (tL2)
+                                                                  (or-elim kL3 (uL3 vL3)
+                                                                    (reduce-hypotheses full (uL3)
+                                                                      (with-rules
+                                                                        (e2 lab-sel sel-same yL0 q0a
+                                                                          yL1
+                                                                          q1b
+                                                                          yL2
+                                                                          q2b
+                                                                          uL3
+                                                                          lambek
+                                                                          unfold-rebuild
+                                                                          map-id
+                                                                          (unfold marker-partition)
+                                                                          (folded (lib equal)
+                                                                            Datatype.eraseExpr
+                                                                            Typing.namedTx))
+                                                                        (reduce full)))
+                                                                    (exists-elim vL3 (hL3 wL3)
+                                                                      (exists-elim wL3 (tL3 yL3)
+                                                                        (reduce-hypotheses full
+                                                                          (yL3)
+                                                                          (obtain bc3 bit-cases ()
+                                                                            (hL3)
+                                                                            (or-elim bc3 (q3a q3b)
+                                                                              (reduce-hypotheses
+                                                                                full
+                                                                                (q3a)
+                                                                                (with-rules
+                                                                                  (e2 lab-sel
+                                                                                    sel-same
+                                                                                    yL0
+                                                                                    q0a
+                                                                                    yL1
+                                                                                    q1b
+                                                                                    yL2
+                                                                                    q2b
+                                                                                    yL3
+                                                                                    q3a
+                                                                                    lambek
+                                                                                    unfold-rebuild
+                                                                                    map-id
+                                                                                    (unfold
+                                                                                      marker-partition)
+                                                                                    (folded
+                                                                                      (lib equal)
+                                                                                      Datatype.eraseExpr
+                                                                                      Typing.namedTx))
+                                                                                  (reduce full)))
+                                                                              (reduce-hypotheses
+                                                                                full
+                                                                                (q3b)
+                                                                                (with-rules
+                                                                                  (e2 lab-sel
+                                                                                    sel-same
+                                                                                    yL0
+                                                                                    q0a
+                                                                                    yL1
+                                                                                    q1b
+                                                                                    yL2
+                                                                                    q2b
+                                                                                    yL3
+                                                                                    q3b
+                                                                                    lambek
+                                                                                    unfold-rebuild
+                                                                                    map-id
+                                                                                    (unfold
+                                                                                      marker-partition)
+                                                                                    (folded
+                                                                                      (lib equal)
+                                                                                      Datatype.eraseExpr
+                                                                                      Typing.namedTx))
+                                                                                  (reduce
+                                                                                    full)))))))))))))))))))))))))))
+                              (reduce-hypotheses full (q0b)
+                                (obtain kL1 list-cases (Bit) (tL0)
+                                  (or-elim kL1 (uL1 vL1)
+                                    (reduce-hypotheses full (uL1)
+                                      (with-rules
+                                        (e2 lab-sel sel-same yL0 q0b uL1 lambek unfold-rebuild
+                                          map-id
+                                          (unfold marker-partition)
+                                          (folded (lib equal) Datatype.eraseExpr Typing.namedTx))
+                                        (reduce full)))
+                                    (exists-elim vL1 (hL1 wL1)
+                                      (exists-elim wL1 (tL1 yL1)
+                                        (reduce-hypotheses full (yL1)
+                                          (obtain bc1 bit-cases () (hL1)
+                                            (or-elim bc1 (q1a q1b)
+                                              (reduce-hypotheses full (q1a)
+                                                (obtain kL2 list-cases (Bit) (tL1)
+                                                  (or-elim kL2 (uL2 vL2)
+                                                    (reduce-hypotheses full (uL2)
+                                                      (with-rules
+                                                        (e2 lab-sel sel-same yL0 q0b yL1 q1a uL2
+                                                          lambek
+                                                          unfold-rebuild
+                                                          map-id
+                                                          (unfold marker-partition)
+                                                          (folded (lib equal) Datatype.eraseExpr
+                                                            Typing.namedTx))
+                                                        (reduce full)))
+                                                    (exists-elim vL2 (hL2 wL2)
+                                                      (exists-elim wL2 (tL2 yL2)
+                                                        (reduce-hypotheses full (yL2)
+                                                          (obtain bc2 bit-cases () (hL2)
+                                                            (or-elim bc2 (q2a q2b)
+                                                              (reduce-hypotheses full (q2a)
+                                                                (obtain kL3 list-cases (Bit) (tL2)
+                                                                  (or-elim kL3 (uL3 vL3)
+                                                                    (reduce-hypotheses full (uL3)
+                                                                      (with-rules
+                                                                        (e2 lab-sel sel-same yL0 q0b
+                                                                          yL1
+                                                                          q1a
+                                                                          yL2
+                                                                          q2a
+                                                                          uL3
+                                                                          lambek
+                                                                          unfold-rebuild
+                                                                          map-id
+                                                                          (unfold marker-partition)
+                                                                          (folded (lib equal)
+                                                                            Datatype.eraseExpr
+                                                                            Typing.namedTx))
+                                                                        (reduce full)))
+                                                                    (exists-elim vL3 (hL3 wL3)
+                                                                      (exists-elim wL3 (tL3 yL3)
+                                                                        (reduce-hypotheses full
+                                                                          (yL3)
+                                                                          (obtain bc3 bit-cases ()
+                                                                            (hL3)
+                                                                            (or-elim bc3 (q3a q3b)
+                                                                              (reduce-hypotheses
+                                                                                full
+                                                                                (q3a)
+                                                                                (with-rules
+                                                                                  (e2 lab-sel
+                                                                                    sel-same
+                                                                                    yL0
+                                                                                    q0b
+                                                                                    yL1
+                                                                                    q1a
+                                                                                    yL2
+                                                                                    q2a
+                                                                                    yL3
+                                                                                    q3a
+                                                                                    lambek
+                                                                                    unfold-rebuild
+                                                                                    map-id
+                                                                                    (unfold
+                                                                                      marker-partition)
+                                                                                    (folded
+                                                                                      (lib equal)
+                                                                                      Datatype.eraseExpr
+                                                                                      Typing.namedTx))
+                                                                                  (reduce full)))
+                                                                              (reduce-hypotheses
+                                                                                full
+                                                                                (q3b)
+                                                                                (with-rules
+                                                                                  (e2 lab-sel
+                                                                                    sel-same
+                                                                                    yL0
+                                                                                    q0b
+                                                                                    yL1
+                                                                                    q1a
+                                                                                    yL2
+                                                                                    q2a
+                                                                                    yL3
+                                                                                    q3b
+                                                                                    lambek
+                                                                                    unfold-rebuild
+                                                                                    map-id
+                                                                                    (unfold
+                                                                                      marker-partition)
+                                                                                    (folded
+                                                                                      (lib equal)
+                                                                                      Datatype.eraseExpr
+                                                                                      Typing.namedTx))
+                                                                                  (reduce
+                                                                                    full)))))))))))
+                                                              (reduce-hypotheses full (q2b)
+                                                                (obtain kL3 list-cases (Bit) (tL2)
+                                                                  (or-elim kL3 (uL3 vL3)
+                                                                    (reduce-hypotheses full (uL3)
+                                                                      (with-rules
+                                                                        (e2 lab-sel sel-same yL0 q0b
+                                                                          yL1
+                                                                          q1a
+                                                                          yL2
+                                                                          q2b
+                                                                          uL3
+                                                                          lambek
+                                                                          unfold-rebuild
+                                                                          map-id
+                                                                          (unfold marker-partition)
+                                                                          (folded (lib equal)
+                                                                            Datatype.eraseExpr
+                                                                            Typing.namedTx))
+                                                                        (reduce full)))
+                                                                    (exists-elim vL3 (hL3 wL3)
+                                                                      (exists-elim wL3 (tL3 yL3)
+                                                                        (reduce-hypotheses full
+                                                                          (yL3)
+                                                                          (obtain bc3 bit-cases ()
+                                                                            (hL3)
+                                                                            (or-elim bc3 (q3a q3b)
+                                                                              (reduce-hypotheses
+                                                                                full
+                                                                                (q3a)
+                                                                                (with-rules
+                                                                                  (e2 lab-sel
+                                                                                    sel-same
+                                                                                    yL0
+                                                                                    q0b
+                                                                                    yL1
+                                                                                    q1a
+                                                                                    yL2
+                                                                                    q2b
+                                                                                    yL3
+                                                                                    q3a
+                                                                                    lambek
+                                                                                    unfold-rebuild
+                                                                                    map-id
+                                                                                    (unfold
+                                                                                      marker-partition)
+                                                                                    (folded
+                                                                                      (lib equal)
+                                                                                      Datatype.eraseExpr
+                                                                                      Typing.namedTx))
+                                                                                  (reduce full)))
+                                                                              (reduce-hypotheses
+                                                                                full
+                                                                                (q3b)
+                                                                                (with-rules
+                                                                                  (e2 lab-sel
+                                                                                    sel-same
+                                                                                    yL0
+                                                                                    q0b
+                                                                                    yL1
+                                                                                    q1a
+                                                                                    yL2
+                                                                                    q2b
+                                                                                    yL3
+                                                                                    q3b
+                                                                                    lambek
+                                                                                    unfold-rebuild
+                                                                                    map-id
+                                                                                    (unfold
+                                                                                      marker-partition)
+                                                                                    (folded
+                                                                                      (lib equal)
+                                                                                      Datatype.eraseExpr
+                                                                                      Typing.namedTx))
+                                                                                  (reduce
+                                                                                    full)))))))))))))))))))
+                                              (reduce-hypotheses full (q1b)
+                                                (obtain kL2 list-cases (Bit) (tL1)
+                                                  (or-elim kL2 (uL2 vL2)
+                                                    (reduce-hypotheses full (uL2)
+                                                      (with-rules
+                                                        (e2 lab-sel sel-same yL0 q0b yL1 q1b uL2
+                                                          lambek
+                                                          unfold-rebuild
+                                                          map-id
+                                                          (unfold marker-partition)
+                                                          (folded (lib equal) Datatype.eraseExpr
+                                                            Typing.namedTx))
+                                                        (reduce full)))
+                                                    (exists-elim vL2 (hL2 wL2)
+                                                      (exists-elim wL2 (tL2 yL2)
+                                                        (reduce-hypotheses full (yL2)
+                                                          (obtain bc2 bit-cases () (hL2)
+                                                            (or-elim bc2 (q2a q2b)
+                                                              (reduce-hypotheses full (q2a)
+                                                                (obtain kL3 list-cases (Bit) (tL2)
+                                                                  (or-elim kL3 (uL3 vL3)
+                                                                    (reduce-hypotheses full (uL3)
+                                                                      (with-rules
+                                                                        (e2 lab-sel sel-same yL0 q0b
+                                                                          yL1
+                                                                          q1b
+                                                                          yL2
+                                                                          q2a
+                                                                          uL3
+                                                                          lambek
+                                                                          unfold-rebuild
+                                                                          map-id
+                                                                          (unfold marker-partition)
+                                                                          (folded (lib equal)
+                                                                            Datatype.eraseExpr
+                                                                            Typing.namedTx))
+                                                                        (reduce full)))
+                                                                    (exists-elim vL3 (hL3 wL3)
+                                                                      (exists-elim wL3 (tL3 yL3)
+                                                                        (reduce-hypotheses full
+                                                                          (yL3)
+                                                                          (obtain bc3 bit-cases ()
+                                                                            (hL3)
+                                                                            (or-elim bc3 (q3a q3b)
+                                                                              (reduce-hypotheses
+                                                                                full
+                                                                                (q3a)
+                                                                                (with-rules
+                                                                                  (e2 lab-sel
+                                                                                    sel-same
+                                                                                    yL0
+                                                                                    q0b
+                                                                                    yL1
+                                                                                    q1b
+                                                                                    yL2
+                                                                                    q2a
+                                                                                    yL3
+                                                                                    q3a
+                                                                                    lambek
+                                                                                    unfold-rebuild
+                                                                                    map-id
+                                                                                    (unfold
+                                                                                      marker-partition)
+                                                                                    (folded
+                                                                                      (lib equal)
+                                                                                      Datatype.eraseExpr
+                                                                                      Typing.namedTx))
+                                                                                  (reduce full)))
+                                                                              (reduce-hypotheses
+                                                                                full
+                                                                                (q3b)
+                                                                                (with-rules
+                                                                                  (e2 lab-sel
+                                                                                    sel-same
+                                                                                    yL0
+                                                                                    q0b
+                                                                                    yL1
+                                                                                    q1b
+                                                                                    yL2
+                                                                                    q2a
+                                                                                    yL3
+                                                                                    q3b
+                                                                                    lambek
+                                                                                    unfold-rebuild
+                                                                                    map-id
+                                                                                    (unfold
+                                                                                      marker-partition)
+                                                                                    (folded
+                                                                                      (lib equal)
+                                                                                      Datatype.eraseExpr
+                                                                                      Typing.namedTx))
+                                                                                  (reduce
+                                                                                    full)))))))))))
+                                                              (reduce-hypotheses full (q2b)
+                                                                (obtain kL3 list-cases (Bit) (tL2)
+                                                                  (or-elim kL3 (uL3 vL3)
+                                                                    (reduce-hypotheses full (uL3)
+                                                                      (with-rules
+                                                                        (e2 lab-sel sel-same yL0 q0b
+                                                                          yL1
+                                                                          q1b
+                                                                          yL2
+                                                                          q2b
+                                                                          uL3
+                                                                          lambek
+                                                                          unfold-rebuild
+                                                                          map-id
+                                                                          (unfold marker-partition)
+                                                                          (folded (lib equal)
+                                                                            Datatype.eraseExpr
+                                                                            Typing.namedTx))
+                                                                        (reduce full)))
+                                                                    (exists-elim vL3 (hL3 wL3)
+                                                                      (exists-elim wL3 (tL3 yL3)
+                                                                        (reduce-hypotheses full
+                                                                          (yL3)
+                                                                          (obtain bc3 bit-cases ()
+                                                                            (hL3)
+                                                                            (or-elim bc3 (q3a q3b)
+                                                                              (reduce-hypotheses
+                                                                                full
+                                                                                (q3a)
+                                                                                (with-rules
+                                                                                  (e2 lab-sel
+                                                                                    sel-same
+                                                                                    yL0
+                                                                                    q0b
+                                                                                    yL1
+                                                                                    q1b
+                                                                                    yL2
+                                                                                    q2b
+                                                                                    yL3
+                                                                                    q3a
+                                                                                    lambek
+                                                                                    unfold-rebuild
+                                                                                    map-id
+                                                                                    (unfold
+                                                                                      marker-partition)
+                                                                                    (folded
+                                                                                      (lib equal)
+                                                                                      Datatype.eraseExpr
+                                                                                      Typing.namedTx))
+                                                                                  (reduce full)))
+                                                                              (reduce-hypotheses
+                                                                                full
+                                                                                (q3b)
+                                                                                (with-rules
+                                                                                  (e2 lab-sel
+                                                                                    sel-same
+                                                                                    yL0
+                                                                                    q0b
+                                                                                    yL1
+                                                                                    q1b
+                                                                                    yL2
+                                                                                    q2b
+                                                                                    yL3
+                                                                                    q3b
+                                                                                    lambek
+                                                                                    unfold-rebuild
+                                                                                    map-id
+                                                                                    (unfold
+                                                                                      marker-partition)
+                                                                                    (folded
+                                                                                      (lib equal)
+                                                                                      Datatype.eraseExpr
+                                                                                      Typing.namedTx))
+                                                                                  (reduce
+                                                                                    full))))))))))))))))))))))))))))))))))))))))
+    (normal full lambek unfold-rebuild map-id (folded (lib equal) Datatype.eraseForm)))
+  (theorem ef-marker
+    (internal ()
+      (forall ((f T))
+        (assuming
+          (h (lib cond Omega (lib lab ((kernel (lam ((x T)) (eq (label x) 9))) f)) true false))
+          (equal (Datatype.eraseForm f) f))))
+    (by
+      (obtain tn tree-node () (f)
+        (exists-elim tn (l e1)
+          (exists-elim e1 (cs e2)
+            (reduce-hypotheses full (e2)
+              (obtain kL0 list-cases (Bit) (l)
+                (or-elim kL0 (uL0 vL0)
+                  (reduce-hypotheses full (uL0)
+                    (with-rules
+                      (e2 uL0 lambek unfold-rebuild map-id
+                        (folded (lib equal) Datatype.eraseExpr Typing.namedTx))
+                      (absurd h full)))
+                  (exists-elim vL0 (hL0 wL0)
+                    (exists-elim wL0 (tL0 yL0)
+                      (reduce-hypotheses full (yL0)
+                        (obtain bc0 bit-cases () (hL0)
+                          (or-elim bc0 (q0a q0b)
+                            (reduce-hypotheses full (q0a)
+                              (obtain kL1 list-cases (Bit) (tL0)
+                                (or-elim kL1 (uL1 vL1)
+                                  (reduce-hypotheses full (uL1)
+                                    (with-rules
+                                      (e2 yL0 q0a uL1 lambek unfold-rebuild map-id
+                                        (folded (lib equal) Datatype.eraseExpr Typing.namedTx))
+                                      (absurd h full)))
+                                  (exists-elim vL1 (hL1 wL1)
+                                    (exists-elim wL1 (tL1 yL1)
+                                      (reduce-hypotheses full (yL1)
+                                        (obtain bc1 bit-cases () (hL1)
+                                          (or-elim bc1 (q1a q1b)
+                                            (reduce-hypotheses full (q1a)
+                                              (obtain kL2 list-cases (Bit) (tL1)
+                                                (or-elim kL2 (uL2 vL2)
+                                                  (reduce-hypotheses full (uL2)
+                                                    (with-rules
+                                                      (e2 yL0 q0a yL1 q1a uL2 lambek unfold-rebuild
+                                                        map-id
+                                                        (folded (lib equal) Datatype.eraseExpr
+                                                          Typing.namedTx))
+                                                      (absurd h full)))
+                                                  (exists-elim vL2 (hL2 wL2)
+                                                    (exists-elim wL2 (tL2 yL2)
+                                                      (reduce-hypotheses full (yL2)
+                                                        (obtain bc2 bit-cases () (hL2)
+                                                          (or-elim bc2 (q2a q2b)
+                                                            (reduce-hypotheses full (q2a)
+                                                              (obtain kL3 list-cases (Bit) (tL2)
+                                                                (or-elim kL3 (uL3 vL3)
+                                                                  (reduce-hypotheses full (uL3)
+                                                                    (with-rules
+                                                                      (e2 yL0 q0a yL1 q1a yL2 q2a
+                                                                        uL3
+                                                                        lambek
+                                                                        unfold-rebuild
+                                                                        map-id
+                                                                        (folded (lib equal)
+                                                                          Datatype.eraseExpr
+                                                                          Typing.namedTx))
+                                                                      (absurd h full)))
+                                                                  (exists-elim vL3 (hL3 wL3)
+                                                                    (exists-elim wL3 (tL3 yL3)
+                                                                      (reduce-hypotheses full (yL3)
+                                                                        (obtain bc3 bit-cases ()
+                                                                          (hL3)
+                                                                          (or-elim bc3 (q3a q3b)
+                                                                            (reduce-hypotheses full
+                                                                              (q3a)
+                                                                              (with-rules
+                                                                                (e2 yL0 q0a yL1 q1a
+                                                                                  yL2
+                                                                                  q2a
+                                                                                  yL3
+                                                                                  q3a
+                                                                                  lambek
+                                                                                  unfold-rebuild
+                                                                                  map-id
+                                                                                  (folded
+                                                                                    (lib equal)
+                                                                                    Datatype.eraseExpr
+                                                                                    Typing.namedTx))
+                                                                                (absurd h full)))
+                                                                            (reduce-hypotheses full
+                                                                              (q3b)
+                                                                              (with-rules
+                                                                                (e2 yL0 q0a yL1 q1a
+                                                                                  yL2
+                                                                                  q2a
+                                                                                  yL3
+                                                                                  q3b
+                                                                                  lambek
+                                                                                  unfold-rebuild
+                                                                                  map-id
+                                                                                  (folded
+                                                                                    (lib equal)
+                                                                                    Datatype.eraseExpr
+                                                                                    Typing.namedTx))
+                                                                                (absurd h
+                                                                                  full)))))))))))
+                                                            (reduce-hypotheses full (q2b)
+                                                              (obtain kL3 list-cases (Bit) (tL2)
+                                                                (or-elim kL3 (uL3 vL3)
+                                                                  (reduce-hypotheses full (uL3)
+                                                                    (with-rules
+                                                                      (e2 yL0 q0a yL1 q1a yL2 q2b
+                                                                        uL3
+                                                                        lambek
+                                                                        unfold-rebuild
+                                                                        map-id
+                                                                        (folded (lib equal)
+                                                                          Datatype.eraseExpr
+                                                                          Typing.namedTx))
+                                                                      (absurd h full)))
+                                                                  (exists-elim vL3 (hL3 wL3)
+                                                                    (exists-elim wL3 (tL3 yL3)
+                                                                      (reduce-hypotheses full (yL3)
+                                                                        (obtain bc3 bit-cases ()
+                                                                          (hL3)
+                                                                          (or-elim bc3 (q3a q3b)
+                                                                            (reduce-hypotheses full
+                                                                              (q3a)
+                                                                              (with-rules
+                                                                                (e2 yL0 q0a yL1 q1a
+                                                                                  yL2
+                                                                                  q2b
+                                                                                  yL3
+                                                                                  q3a
+                                                                                  lambek
+                                                                                  unfold-rebuild
+                                                                                  map-id
+                                                                                  (folded
+                                                                                    (lib equal)
+                                                                                    Datatype.eraseExpr
+                                                                                    Typing.namedTx))
+                                                                                (absurd h full)))
+                                                                            (reduce-hypotheses full
+                                                                              (q3b)
+                                                                              (with-rules
+                                                                                (e2 yL0 q0a yL1 q1a
+                                                                                  yL2
+                                                                                  q2b
+                                                                                  yL3
+                                                                                  q3b
+                                                                                  lambek
+                                                                                  unfold-rebuild
+                                                                                  map-id
+                                                                                  (folded
+                                                                                    (lib equal)
+                                                                                    Datatype.eraseExpr
+                                                                                    Typing.namedTx))
+                                                                                (absurd h
+                                                                                  full)))))))))))))))))))
+                                            (reduce-hypotheses full (q1b)
+                                              (obtain kL2 list-cases (Bit) (tL1)
+                                                (or-elim kL2 (uL2 vL2)
+                                                  (reduce-hypotheses full (uL2)
+                                                    (with-rules
+                                                      (e2 yL0 q0a yL1 q1b uL2 lambek unfold-rebuild
+                                                        map-id
+                                                        (folded (lib equal) Datatype.eraseExpr
+                                                          Typing.namedTx))
+                                                      (absurd h full)))
+                                                  (exists-elim vL2 (hL2 wL2)
+                                                    (exists-elim wL2 (tL2 yL2)
+                                                      (reduce-hypotheses full (yL2)
+                                                        (obtain bc2 bit-cases () (hL2)
+                                                          (or-elim bc2 (q2a q2b)
+                                                            (reduce-hypotheses full (q2a)
+                                                              (obtain kL3 list-cases (Bit) (tL2)
+                                                                (or-elim kL3 (uL3 vL3)
+                                                                  (reduce-hypotheses full (uL3)
+                                                                    (with-rules
+                                                                      (e2 lab-sel sel-same yL0 q0a
+                                                                        yL1
+                                                                        q1b
+                                                                        yL2
+                                                                        q2a
+                                                                        uL3
+                                                                        lambek
+                                                                        unfold-rebuild
+                                                                        map-id
+                                                                        (folded (lib equal)
+                                                                          Datatype.eraseExpr
+                                                                          Typing.namedTx))
+                                                                      (reduce full)))
+                                                                  (exists-elim vL3 (hL3 wL3)
+                                                                    (exists-elim wL3 (tL3 yL3)
+                                                                      (reduce-hypotheses full (yL3)
+                                                                        (obtain bc3 bit-cases ()
+                                                                          (hL3)
+                                                                          (or-elim bc3 (q3a q3b)
+                                                                            (reduce-hypotheses full
+                                                                              (q3a)
+                                                                              (with-rules
+                                                                                (e2 yL0 q0a yL1 q1b
+                                                                                  yL2
+                                                                                  q2a
+                                                                                  yL3
+                                                                                  q3a
+                                                                                  lambek
+                                                                                  unfold-rebuild
+                                                                                  map-id
+                                                                                  (folded
+                                                                                    (lib equal)
+                                                                                    Datatype.eraseExpr
+                                                                                    Typing.namedTx))
+                                                                                (absurd h full)))
+                                                                            (reduce-hypotheses full
+                                                                              (q3b)
+                                                                              (with-rules
+                                                                                (e2 yL0 q0a yL1 q1b
+                                                                                  yL2
+                                                                                  q2a
+                                                                                  yL3
+                                                                                  q3b
+                                                                                  lambek
+                                                                                  unfold-rebuild
+                                                                                  map-id
+                                                                                  (folded
+                                                                                    (lib equal)
+                                                                                    Datatype.eraseExpr
+                                                                                    Typing.namedTx))
+                                                                                (absurd h
+                                                                                  full)))))))))))
+                                                            (reduce-hypotheses full (q2b)
+                                                              (obtain kL3 list-cases (Bit) (tL2)
+                                                                (or-elim kL3 (uL3 vL3)
+                                                                  (reduce-hypotheses full (uL3)
+                                                                    (with-rules
+                                                                      (e2 yL0 q0a yL1 q1b yL2 q2b
+                                                                        uL3
+                                                                        lambek
+                                                                        unfold-rebuild
+                                                                        map-id
+                                                                        (folded (lib equal)
+                                                                          Datatype.eraseExpr
+                                                                          Typing.namedTx))
+                                                                      (absurd h full)))
+                                                                  (exists-elim vL3 (hL3 wL3)
+                                                                    (exists-elim wL3 (tL3 yL3)
+                                                                      (reduce-hypotheses full (yL3)
+                                                                        (obtain bc3 bit-cases ()
+                                                                          (hL3)
+                                                                          (or-elim bc3 (q3a q3b)
+                                                                            (reduce-hypotheses full
+                                                                              (q3a)
+                                                                              (with-rules
+                                                                                (e2 yL0 q0a yL1 q1b
+                                                                                  yL2
+                                                                                  q2b
+                                                                                  yL3
+                                                                                  q3a
+                                                                                  lambek
+                                                                                  unfold-rebuild
+                                                                                  map-id
+                                                                                  (folded
+                                                                                    (lib equal)
+                                                                                    Datatype.eraseExpr
+                                                                                    Typing.namedTx))
+                                                                                (absurd h full)))
+                                                                            (reduce-hypotheses full
+                                                                              (q3b)
+                                                                              (with-rules
+                                                                                (e2 yL0 q0a yL1 q1b
+                                                                                  yL2
+                                                                                  q2b
+                                                                                  yL3
+                                                                                  q3b
+                                                                                  lambek
+                                                                                  unfold-rebuild
+                                                                                  map-id
+                                                                                  (folded
+                                                                                    (lib equal)
+                                                                                    Datatype.eraseExpr
+                                                                                    Typing.namedTx))
+                                                                                (absurd h
+                                                                                  full)))))))))))))))))))))))))))
+                            (reduce-hypotheses full (q0b)
+                              (obtain kL1 list-cases (Bit) (tL0)
+                                (or-elim kL1 (uL1 vL1)
+                                  (reduce-hypotheses full (uL1)
+                                    (with-rules
+                                      (e2 yL0 q0b uL1 lambek unfold-rebuild map-id
+                                        (folded (lib equal) Datatype.eraseExpr Typing.namedTx))
+                                      (absurd h full)))
+                                  (exists-elim vL1 (hL1 wL1)
+                                    (exists-elim wL1 (tL1 yL1)
+                                      (reduce-hypotheses full (yL1)
+                                        (obtain bc1 bit-cases () (hL1)
+                                          (or-elim bc1 (q1a q1b)
+                                            (reduce-hypotheses full (q1a)
+                                              (obtain kL2 list-cases (Bit) (tL1)
+                                                (or-elim kL2 (uL2 vL2)
+                                                  (reduce-hypotheses full (uL2)
+                                                    (with-rules
+                                                      (e2 yL0 q0b yL1 q1a uL2 lambek unfold-rebuild
+                                                        map-id
+                                                        (folded (lib equal) Datatype.eraseExpr
+                                                          Typing.namedTx))
+                                                      (absurd h full)))
+                                                  (exists-elim vL2 (hL2 wL2)
+                                                    (exists-elim wL2 (tL2 yL2)
+                                                      (reduce-hypotheses full (yL2)
+                                                        (obtain bc2 bit-cases () (hL2)
+                                                          (or-elim bc2 (q2a q2b)
+                                                            (reduce-hypotheses full (q2a)
+                                                              (obtain kL3 list-cases (Bit) (tL2)
+                                                                (or-elim kL3 (uL3 vL3)
+                                                                  (reduce-hypotheses full (uL3)
+                                                                    (with-rules
+                                                                      (e2 yL0 q0b yL1 q1a yL2 q2a
+                                                                        uL3
+                                                                        lambek
+                                                                        unfold-rebuild
+                                                                        map-id
+                                                                        (folded (lib equal)
+                                                                          Datatype.eraseExpr
+                                                                          Typing.namedTx))
+                                                                      (absurd h full)))
+                                                                  (exists-elim vL3 (hL3 wL3)
+                                                                    (exists-elim wL3 (tL3 yL3)
+                                                                      (reduce-hypotheses full (yL3)
+                                                                        (obtain bc3 bit-cases ()
+                                                                          (hL3)
+                                                                          (or-elim bc3 (q3a q3b)
+                                                                            (reduce-hypotheses full
+                                                                              (q3a)
+                                                                              (with-rules
+                                                                                (e2 yL0 q0b yL1 q1a
+                                                                                  yL2
+                                                                                  q2a
+                                                                                  yL3
+                                                                                  q3a
+                                                                                  lambek
+                                                                                  unfold-rebuild
+                                                                                  map-id
+                                                                                  (folded
+                                                                                    (lib equal)
+                                                                                    Datatype.eraseExpr
+                                                                                    Typing.namedTx))
+                                                                                (absurd h full)))
+                                                                            (reduce-hypotheses full
+                                                                              (q3b)
+                                                                              (with-rules
+                                                                                (e2 yL0 q0b yL1 q1a
+                                                                                  yL2
+                                                                                  q2a
+                                                                                  yL3
+                                                                                  q3b
+                                                                                  lambek
+                                                                                  unfold-rebuild
+                                                                                  map-id
+                                                                                  (folded
+                                                                                    (lib equal)
+                                                                                    Datatype.eraseExpr
+                                                                                    Typing.namedTx))
+                                                                                (absurd h
+                                                                                  full)))))))))))
+                                                            (reduce-hypotheses full (q2b)
+                                                              (obtain kL3 list-cases (Bit) (tL2)
+                                                                (or-elim kL3 (uL3 vL3)
+                                                                  (reduce-hypotheses full (uL3)
+                                                                    (with-rules
+                                                                      (e2 yL0 q0b yL1 q1a yL2 q2b
+                                                                        uL3
+                                                                        lambek
+                                                                        unfold-rebuild
+                                                                        map-id
+                                                                        (folded (lib equal)
+                                                                          Datatype.eraseExpr
+                                                                          Typing.namedTx))
+                                                                      (absurd h full)))
+                                                                  (exists-elim vL3 (hL3 wL3)
+                                                                    (exists-elim wL3 (tL3 yL3)
+                                                                      (reduce-hypotheses full (yL3)
+                                                                        (obtain bc3 bit-cases ()
+                                                                          (hL3)
+                                                                          (or-elim bc3 (q3a q3b)
+                                                                            (reduce-hypotheses full
+                                                                              (q3a)
+                                                                              (with-rules
+                                                                                (e2 yL0 q0b yL1 q1a
+                                                                                  yL2
+                                                                                  q2b
+                                                                                  yL3
+                                                                                  q3a
+                                                                                  lambek
+                                                                                  unfold-rebuild
+                                                                                  map-id
+                                                                                  (folded
+                                                                                    (lib equal)
+                                                                                    Datatype.eraseExpr
+                                                                                    Typing.namedTx))
+                                                                                (absurd h full)))
+                                                                            (reduce-hypotheses full
+                                                                              (q3b)
+                                                                              (with-rules
+                                                                                (e2 yL0 q0b yL1 q1a
+                                                                                  yL2
+                                                                                  q2b
+                                                                                  yL3
+                                                                                  q3b
+                                                                                  lambek
+                                                                                  unfold-rebuild
+                                                                                  map-id
+                                                                                  (folded
+                                                                                    (lib equal)
+                                                                                    Datatype.eraseExpr
+                                                                                    Typing.namedTx))
+                                                                                (absurd h
+                                                                                  full)))))))))))))))))))
+                                            (reduce-hypotheses full (q1b)
+                                              (obtain kL2 list-cases (Bit) (tL1)
+                                                (or-elim kL2 (uL2 vL2)
+                                                  (reduce-hypotheses full (uL2)
+                                                    (with-rules
+                                                      (e2 yL0 q0b yL1 q1b uL2 lambek unfold-rebuild
+                                                        map-id
+                                                        (folded (lib equal) Datatype.eraseExpr
+                                                          Typing.namedTx))
+                                                      (absurd h full)))
+                                                  (exists-elim vL2 (hL2 wL2)
+                                                    (exists-elim wL2 (tL2 yL2)
+                                                      (reduce-hypotheses full (yL2)
+                                                        (obtain bc2 bit-cases () (hL2)
+                                                          (or-elim bc2 (q2a q2b)
+                                                            (reduce-hypotheses full (q2a)
+                                                              (obtain kL3 list-cases (Bit) (tL2)
+                                                                (or-elim kL3 (uL3 vL3)
+                                                                  (reduce-hypotheses full (uL3)
+                                                                    (with-rules
+                                                                      (e2 yL0 q0b yL1 q1b yL2 q2a
+                                                                        uL3
+                                                                        lambek
+                                                                        unfold-rebuild
+                                                                        map-id
+                                                                        (folded (lib equal)
+                                                                          Datatype.eraseExpr
+                                                                          Typing.namedTx))
+                                                                      (absurd h full)))
+                                                                  (exists-elim vL3 (hL3 wL3)
+                                                                    (exists-elim wL3 (tL3 yL3)
+                                                                      (reduce-hypotheses full (yL3)
+                                                                        (obtain bc3 bit-cases ()
+                                                                          (hL3)
+                                                                          (or-elim bc3 (q3a q3b)
+                                                                            (reduce-hypotheses full
+                                                                              (q3a)
+                                                                              (with-rules
+                                                                                (e2 yL0 q0b yL1 q1b
+                                                                                  yL2
+                                                                                  q2a
+                                                                                  yL3
+                                                                                  q3a
+                                                                                  lambek
+                                                                                  unfold-rebuild
+                                                                                  map-id
+                                                                                  (folded
+                                                                                    (lib equal)
+                                                                                    Datatype.eraseExpr
+                                                                                    Typing.namedTx))
+                                                                                (absurd h full)))
+                                                                            (reduce-hypotheses full
+                                                                              (q3b)
+                                                                              (with-rules
+                                                                                (e2 yL0 q0b yL1 q1b
+                                                                                  yL2
+                                                                                  q2a
+                                                                                  yL3
+                                                                                  q3b
+                                                                                  lambek
+                                                                                  unfold-rebuild
+                                                                                  map-id
+                                                                                  (folded
+                                                                                    (lib equal)
+                                                                                    Datatype.eraseExpr
+                                                                                    Typing.namedTx))
+                                                                                (absurd h
+                                                                                  full)))))))))))
+                                                            (reduce-hypotheses full (q2b)
+                                                              (obtain kL3 list-cases (Bit) (tL2)
+                                                                (or-elim kL3 (uL3 vL3)
+                                                                  (reduce-hypotheses full (uL3)
+                                                                    (with-rules
+                                                                      (e2 yL0 q0b yL1 q1b yL2 q2b
+                                                                        uL3
+                                                                        lambek
+                                                                        unfold-rebuild
+                                                                        map-id
+                                                                        (folded (lib equal)
+                                                                          Datatype.eraseExpr
+                                                                          Typing.namedTx))
+                                                                      (absurd h full)))
+                                                                  (exists-elim vL3 (hL3 wL3)
+                                                                    (exists-elim wL3 (tL3 yL3)
+                                                                      (reduce-hypotheses full (yL3)
+                                                                        (obtain bc3 bit-cases ()
+                                                                          (hL3)
+                                                                          (or-elim bc3 (q3a q3b)
+                                                                            (reduce-hypotheses full
+                                                                              (q3a)
+                                                                              (with-rules
+                                                                                (e2 yL0 q0b yL1 q1b
+                                                                                  yL2
+                                                                                  q2b
+                                                                                  yL3
+                                                                                  q3a
+                                                                                  lambek
+                                                                                  unfold-rebuild
+                                                                                  map-id
+                                                                                  (folded
+                                                                                    (lib equal)
+                                                                                    Datatype.eraseExpr
+                                                                                    Typing.namedTx))
+                                                                                (absurd h full)))
+                                                                            (reduce-hypotheses full
+                                                                              (q3b)
+                                                                              (with-rules
+                                                                                (e2 yL0 q0b yL1 q1b
+                                                                                  yL2
+                                                                                  q2b
+                                                                                  yL3
+                                                                                  q3b
+                                                                                  lambek
+                                                                                  unfold-rebuild
+                                                                                  map-id
+                                                                                  (folded
+                                                                                    (lib equal)
+                                                                                    Datatype.eraseExpr
+                                                                                    Typing.namedTx))
+                                                                                (absurd h
+                                                                                  full)))))))))))))))))))))))))))))))))))))))
+    (normal full lambek unfold-rebuild map-id
+      (folded (lib equal) Datatype.eraseForm Datatype.eraseExpr Typing.namedTx Recognize.markers
+        Datatype.kernelForms
+        marker-partition)))
+  (theorem nine-not-fifteen
+    (internal ()
+      (forall ((f T))
+        (assuming
+          (h (lib cond Omega (lib lab ((kernel (lam ((x T)) (eq (label x) 9))) f)) true false))
+          (equal (lib lab ((kernel (lam ((x T)) (eq (label x) 15))) f)) (nil Bit)))))
+    (by
+      (obtain tn tree-node () (f)
+        (exists-elim tn (l e1)
+          (exists-elim e1 (cs e2)
+            (reduce-hypotheses full (e2)
+              (obtain kL0 list-cases (Bit) (l)
+                (or-elim kL0 (uL0 vL0)
+                  (reduce-hypotheses full (uL0)
+                    (with-rules (e2 uL0 lambek unfold-rebuild map-id (folded (lib equal)))
+                      (absurd h full)))
+                  (exists-elim vL0 (hL0 wL0)
+                    (exists-elim wL0 (tL0 yL0)
+                      (reduce-hypotheses full (yL0)
+                        (obtain bc0 bit-cases () (hL0)
+                          (or-elim bc0 (q0a q0b)
+                            (reduce-hypotheses full (q0a)
+                              (obtain kL1 list-cases (Bit) (tL0)
+                                (or-elim kL1 (uL1 vL1)
+                                  (reduce-hypotheses full (uL1)
+                                    (with-rules
+                                      (e2 yL0 q0a uL1 lambek unfold-rebuild map-id
+                                        (folded (lib equal)))
+                                      (absurd h full)))
+                                  (exists-elim vL1 (hL1 wL1)
+                                    (exists-elim wL1 (tL1 yL1)
+                                      (reduce-hypotheses full (yL1)
+                                        (obtain bc1 bit-cases () (hL1)
+                                          (or-elim bc1 (q1a q1b)
+                                            (reduce-hypotheses full (q1a)
+                                              (obtain kL2 list-cases (Bit) (tL1)
+                                                (or-elim kL2 (uL2 vL2)
+                                                  (reduce-hypotheses full (uL2)
+                                                    (with-rules
+                                                      (e2 yL0 q0a yL1 q1a uL2 lambek unfold-rebuild
+                                                        map-id
+                                                        (folded (lib equal)))
+                                                      (absurd h full)))
+                                                  (exists-elim vL2 (hL2 wL2)
+                                                    (exists-elim wL2 (tL2 yL2)
+                                                      (reduce-hypotheses full (yL2)
+                                                        (obtain bc2 bit-cases () (hL2)
+                                                          (or-elim bc2 (q2a q2b)
+                                                            (reduce-hypotheses full (q2a)
+                                                              (obtain kL3 list-cases (Bit) (tL2)
+                                                                (or-elim kL3 (uL3 vL3)
+                                                                  (reduce-hypotheses full (uL3)
+                                                                    (with-rules
+                                                                      (e2 yL0 q0a yL1 q1a yL2 q2a
+                                                                        uL3
+                                                                        lambek
+                                                                        unfold-rebuild
+                                                                        map-id
+                                                                        (folded (lib equal)))
+                                                                      (absurd h full)))
+                                                                  (exists-elim vL3 (hL3 wL3)
+                                                                    (exists-elim wL3 (tL3 yL3)
+                                                                      (reduce-hypotheses full (yL3)
+                                                                        (obtain bc3 bit-cases ()
+                                                                          (hL3)
+                                                                          (or-elim bc3 (q3a q3b)
+                                                                            (reduce-hypotheses full
+                                                                              (q3a)
+                                                                              (with-rules
+                                                                                (e2 yL0 q0a yL1 q1a
+                                                                                  yL2
+                                                                                  q2a
+                                                                                  yL3
+                                                                                  q3a
+                                                                                  lambek
+                                                                                  unfold-rebuild
+                                                                                  map-id
+                                                                                  (folded
+                                                                                    (lib equal)))
+                                                                                (absurd h full)))
+                                                                            (reduce-hypotheses full
+                                                                              (q3b)
+                                                                              (with-rules
+                                                                                (e2 yL0 q0a yL1 q1a
+                                                                                  yL2
+                                                                                  q2a
+                                                                                  yL3
+                                                                                  q3b
+                                                                                  lambek
+                                                                                  unfold-rebuild
+                                                                                  map-id
+                                                                                  (folded
+                                                                                    (lib equal)))
+                                                                                (absurd h
+                                                                                  full)))))))))))
+                                                            (reduce-hypotheses full (q2b)
+                                                              (obtain kL3 list-cases (Bit) (tL2)
+                                                                (or-elim kL3 (uL3 vL3)
+                                                                  (reduce-hypotheses full (uL3)
+                                                                    (with-rules
+                                                                      (e2 yL0 q0a yL1 q1a yL2 q2b
+                                                                        uL3
+                                                                        lambek
+                                                                        unfold-rebuild
+                                                                        map-id
+                                                                        (folded (lib equal)))
+                                                                      (absurd h full)))
+                                                                  (exists-elim vL3 (hL3 wL3)
+                                                                    (exists-elim wL3 (tL3 yL3)
+                                                                      (reduce-hypotheses full (yL3)
+                                                                        (obtain bc3 bit-cases ()
+                                                                          (hL3)
+                                                                          (or-elim bc3 (q3a q3b)
+                                                                            (reduce-hypotheses full
+                                                                              (q3a)
+                                                                              (with-rules
+                                                                                (e2 yL0 q0a yL1 q1a
+                                                                                  yL2
+                                                                                  q2b
+                                                                                  yL3
+                                                                                  q3a
+                                                                                  lambek
+                                                                                  unfold-rebuild
+                                                                                  map-id
+                                                                                  (folded
+                                                                                    (lib equal)))
+                                                                                (absurd h full)))
+                                                                            (reduce-hypotheses full
+                                                                              (q3b)
+                                                                              (with-rules
+                                                                                (e2 yL0 q0a yL1 q1a
+                                                                                  yL2
+                                                                                  q2b
+                                                                                  yL3
+                                                                                  q3b
+                                                                                  lambek
+                                                                                  unfold-rebuild
+                                                                                  map-id
+                                                                                  (folded
+                                                                                    (lib equal)))
+                                                                                (absurd h
+                                                                                  full)))))))))))))))))))
+                                            (reduce-hypotheses full (q1b)
+                                              (obtain kL2 list-cases (Bit) (tL1)
+                                                (or-elim kL2 (uL2 vL2)
+                                                  (reduce-hypotheses full (uL2)
+                                                    (with-rules
+                                                      (e2 yL0 q0a yL1 q1b uL2 lambek unfold-rebuild
+                                                        map-id
+                                                        (folded (lib equal)))
+                                                      (absurd h full)))
+                                                  (exists-elim vL2 (hL2 wL2)
+                                                    (exists-elim wL2 (tL2 yL2)
+                                                      (reduce-hypotheses full (yL2)
+                                                        (obtain bc2 bit-cases () (hL2)
+                                                          (or-elim bc2 (q2a q2b)
+                                                            (reduce-hypotheses full (q2a)
+                                                              (obtain kL3 list-cases (Bit) (tL2)
+                                                                (or-elim kL3 (uL3 vL3)
+                                                                  (reduce-hypotheses full (uL3)
+                                                                    (with-rules
+                                                                      (e2 yL0 q0a yL1 q1b yL2 q2a
+                                                                        uL3
+                                                                        lambek
+                                                                        unfold-rebuild
+                                                                        map-id
+                                                                        (folded (lib equal)))
+                                                                      (reduce full)))
+                                                                  (exists-elim vL3 (hL3 wL3)
+                                                                    (exists-elim wL3 (tL3 yL3)
+                                                                      (reduce-hypotheses full (yL3)
+                                                                        (obtain bc3 bit-cases ()
+                                                                          (hL3)
+                                                                          (or-elim bc3 (q3a q3b)
+                                                                            (reduce-hypotheses full
+                                                                              (q3a)
+                                                                              (with-rules
+                                                                                (e2 yL0 q0a yL1 q1b
+                                                                                  yL2
+                                                                                  q2a
+                                                                                  yL3
+                                                                                  q3a
+                                                                                  lambek
+                                                                                  unfold-rebuild
+                                                                                  map-id
+                                                                                  (folded
+                                                                                    (lib equal)))
+                                                                                (absurd h full)))
+                                                                            (reduce-hypotheses full
+                                                                              (q3b)
+                                                                              (with-rules
+                                                                                (e2 yL0 q0a yL1 q1b
+                                                                                  yL2
+                                                                                  q2a
+                                                                                  yL3
+                                                                                  q3b
+                                                                                  lambek
+                                                                                  unfold-rebuild
+                                                                                  map-id
+                                                                                  (folded
+                                                                                    (lib equal)))
+                                                                                (absurd h
+                                                                                  full)))))))))))
+                                                            (reduce-hypotheses full (q2b)
+                                                              (obtain kL3 list-cases (Bit) (tL2)
+                                                                (or-elim kL3 (uL3 vL3)
+                                                                  (reduce-hypotheses full (uL3)
+                                                                    (with-rules
+                                                                      (e2 yL0 q0a yL1 q1b yL2 q2b
+                                                                        uL3
+                                                                        lambek
+                                                                        unfold-rebuild
+                                                                        map-id
+                                                                        (folded (lib equal)))
+                                                                      (absurd h full)))
+                                                                  (exists-elim vL3 (hL3 wL3)
+                                                                    (exists-elim wL3 (tL3 yL3)
+                                                                      (reduce-hypotheses full (yL3)
+                                                                        (obtain bc3 bit-cases ()
+                                                                          (hL3)
+                                                                          (or-elim bc3 (q3a q3b)
+                                                                            (reduce-hypotheses full
+                                                                              (q3a)
+                                                                              (with-rules
+                                                                                (e2 yL0 q0a yL1 q1b
+                                                                                  yL2
+                                                                                  q2b
+                                                                                  yL3
+                                                                                  q3a
+                                                                                  lambek
+                                                                                  unfold-rebuild
+                                                                                  map-id
+                                                                                  (folded
+                                                                                    (lib equal)))
+                                                                                (absurd h full)))
+                                                                            (reduce-hypotheses full
+                                                                              (q3b)
+                                                                              (with-rules
+                                                                                (e2 yL0 q0a yL1 q1b
+                                                                                  yL2
+                                                                                  q2b
+                                                                                  yL3
+                                                                                  q3b
+                                                                                  lambek
+                                                                                  unfold-rebuild
+                                                                                  map-id
+                                                                                  (folded
+                                                                                    (lib equal)))
+                                                                                (absurd h
+                                                                                  full)))))))))))))))))))))))))))
+                            (reduce-hypotheses full (q0b)
+                              (obtain kL1 list-cases (Bit) (tL0)
+                                (or-elim kL1 (uL1 vL1)
+                                  (reduce-hypotheses full (uL1)
+                                    (with-rules
+                                      (e2 yL0 q0b uL1 lambek unfold-rebuild map-id
+                                        (folded (lib equal)))
+                                      (absurd h full)))
+                                  (exists-elim vL1 (hL1 wL1)
+                                    (exists-elim wL1 (tL1 yL1)
+                                      (reduce-hypotheses full (yL1)
+                                        (obtain bc1 bit-cases () (hL1)
+                                          (or-elim bc1 (q1a q1b)
+                                            (reduce-hypotheses full (q1a)
+                                              (obtain kL2 list-cases (Bit) (tL1)
+                                                (or-elim kL2 (uL2 vL2)
+                                                  (reduce-hypotheses full (uL2)
+                                                    (with-rules
+                                                      (e2 yL0 q0b yL1 q1a uL2 lambek unfold-rebuild
+                                                        map-id
+                                                        (folded (lib equal)))
+                                                      (absurd h full)))
+                                                  (exists-elim vL2 (hL2 wL2)
+                                                    (exists-elim wL2 (tL2 yL2)
+                                                      (reduce-hypotheses full (yL2)
+                                                        (obtain bc2 bit-cases () (hL2)
+                                                          (or-elim bc2 (q2a q2b)
+                                                            (reduce-hypotheses full (q2a)
+                                                              (obtain kL3 list-cases (Bit) (tL2)
+                                                                (or-elim kL3 (uL3 vL3)
+                                                                  (reduce-hypotheses full (uL3)
+                                                                    (with-rules
+                                                                      (e2 yL0 q0b yL1 q1a yL2 q2a
+                                                                        uL3
+                                                                        lambek
+                                                                        unfold-rebuild
+                                                                        map-id
+                                                                        (folded (lib equal)))
+                                                                      (absurd h full)))
+                                                                  (exists-elim vL3 (hL3 wL3)
+                                                                    (exists-elim wL3 (tL3 yL3)
+                                                                      (reduce-hypotheses full (yL3)
+                                                                        (obtain bc3 bit-cases ()
+                                                                          (hL3)
+                                                                          (or-elim bc3 (q3a q3b)
+                                                                            (reduce-hypotheses full
+                                                                              (q3a)
+                                                                              (with-rules
+                                                                                (e2 yL0 q0b yL1 q1a
+                                                                                  yL2
+                                                                                  q2a
+                                                                                  yL3
+                                                                                  q3a
+                                                                                  lambek
+                                                                                  unfold-rebuild
+                                                                                  map-id
+                                                                                  (folded
+                                                                                    (lib equal)))
+                                                                                (absurd h full)))
+                                                                            (reduce-hypotheses full
+                                                                              (q3b)
+                                                                              (with-rules
+                                                                                (e2 yL0 q0b yL1 q1a
+                                                                                  yL2
+                                                                                  q2a
+                                                                                  yL3
+                                                                                  q3b
+                                                                                  lambek
+                                                                                  unfold-rebuild
+                                                                                  map-id
+                                                                                  (folded
+                                                                                    (lib equal)))
+                                                                                (absurd h
+                                                                                  full)))))))))))
+                                                            (reduce-hypotheses full (q2b)
+                                                              (obtain kL3 list-cases (Bit) (tL2)
+                                                                (or-elim kL3 (uL3 vL3)
+                                                                  (reduce-hypotheses full (uL3)
+                                                                    (with-rules
+                                                                      (e2 yL0 q0b yL1 q1a yL2 q2b
+                                                                        uL3
+                                                                        lambek
+                                                                        unfold-rebuild
+                                                                        map-id
+                                                                        (folded (lib equal)))
+                                                                      (absurd h full)))
+                                                                  (exists-elim vL3 (hL3 wL3)
+                                                                    (exists-elim wL3 (tL3 yL3)
+                                                                      (reduce-hypotheses full (yL3)
+                                                                        (obtain bc3 bit-cases ()
+                                                                          (hL3)
+                                                                          (or-elim bc3 (q3a q3b)
+                                                                            (reduce-hypotheses full
+                                                                              (q3a)
+                                                                              (with-rules
+                                                                                (e2 yL0 q0b yL1 q1a
+                                                                                  yL2
+                                                                                  q2b
+                                                                                  yL3
+                                                                                  q3a
+                                                                                  lambek
+                                                                                  unfold-rebuild
+                                                                                  map-id
+                                                                                  (folded
+                                                                                    (lib equal)))
+                                                                                (absurd h full)))
+                                                                            (reduce-hypotheses full
+                                                                              (q3b)
+                                                                              (with-rules
+                                                                                (e2 yL0 q0b yL1 q1a
+                                                                                  yL2
+                                                                                  q2b
+                                                                                  yL3
+                                                                                  q3b
+                                                                                  lambek
+                                                                                  unfold-rebuild
+                                                                                  map-id
+                                                                                  (folded
+                                                                                    (lib equal)))
+                                                                                (absurd h
+                                                                                  full)))))))))))))))))))
+                                            (reduce-hypotheses full (q1b)
+                                              (obtain kL2 list-cases (Bit) (tL1)
+                                                (or-elim kL2 (uL2 vL2)
+                                                  (reduce-hypotheses full (uL2)
+                                                    (with-rules
+                                                      (e2 yL0 q0b yL1 q1b uL2 lambek unfold-rebuild
+                                                        map-id
+                                                        (folded (lib equal)))
+                                                      (absurd h full)))
+                                                  (exists-elim vL2 (hL2 wL2)
+                                                    (exists-elim wL2 (tL2 yL2)
+                                                      (reduce-hypotheses full (yL2)
+                                                        (obtain bc2 bit-cases () (hL2)
+                                                          (or-elim bc2 (q2a q2b)
+                                                            (reduce-hypotheses full (q2a)
+                                                              (obtain kL3 list-cases (Bit) (tL2)
+                                                                (or-elim kL3 (uL3 vL3)
+                                                                  (reduce-hypotheses full (uL3)
+                                                                    (with-rules
+                                                                      (e2 yL0 q0b yL1 q1b yL2 q2a
+                                                                        uL3
+                                                                        lambek
+                                                                        unfold-rebuild
+                                                                        map-id
+                                                                        (folded (lib equal)))
+                                                                      (absurd h full)))
+                                                                  (exists-elim vL3 (hL3 wL3)
+                                                                    (exists-elim wL3 (tL3 yL3)
+                                                                      (reduce-hypotheses full (yL3)
+                                                                        (obtain bc3 bit-cases ()
+                                                                          (hL3)
+                                                                          (or-elim bc3 (q3a q3b)
+                                                                            (reduce-hypotheses full
+                                                                              (q3a)
+                                                                              (with-rules
+                                                                                (e2 yL0 q0b yL1 q1b
+                                                                                  yL2
+                                                                                  q2a
+                                                                                  yL3
+                                                                                  q3a
+                                                                                  lambek
+                                                                                  unfold-rebuild
+                                                                                  map-id
+                                                                                  (folded
+                                                                                    (lib equal)))
+                                                                                (absurd h full)))
+                                                                            (reduce-hypotheses full
+                                                                              (q3b)
+                                                                              (with-rules
+                                                                                (e2 yL0 q0b yL1 q1b
+                                                                                  yL2
+                                                                                  q2a
+                                                                                  yL3
+                                                                                  q3b
+                                                                                  lambek
+                                                                                  unfold-rebuild
+                                                                                  map-id
+                                                                                  (folded
+                                                                                    (lib equal)))
+                                                                                (absurd h
+                                                                                  full)))))))))))
+                                                            (reduce-hypotheses full (q2b)
+                                                              (obtain kL3 list-cases (Bit) (tL2)
+                                                                (or-elim kL3 (uL3 vL3)
+                                                                  (reduce-hypotheses full (uL3)
+                                                                    (with-rules
+                                                                      (e2 yL0 q0b yL1 q1b yL2 q2b
+                                                                        uL3
+                                                                        lambek
+                                                                        unfold-rebuild
+                                                                        map-id
+                                                                        (folded (lib equal)))
+                                                                      (absurd h full)))
+                                                                  (exists-elim vL3 (hL3 wL3)
+                                                                    (exists-elim wL3 (tL3 yL3)
+                                                                      (reduce-hypotheses full (yL3)
+                                                                        (obtain bc3 bit-cases ()
+                                                                          (hL3)
+                                                                          (or-elim bc3 (q3a q3b)
+                                                                            (reduce-hypotheses full
+                                                                              (q3a)
+                                                                              (with-rules
+                                                                                (e2 yL0 q0b yL1 q1b
+                                                                                  yL2
+                                                                                  q2b
+                                                                                  yL3
+                                                                                  q3a
+                                                                                  lambek
+                                                                                  unfold-rebuild
+                                                                                  map-id
+                                                                                  (folded
+                                                                                    (lib equal)))
+                                                                                (absurd h full)))
+                                                                            (reduce-hypotheses full
+                                                                              (q3b)
+                                                                              (with-rules
+                                                                                (e2 yL0 q0b yL1 q1b
+                                                                                  yL2
+                                                                                  q2b
+                                                                                  yL3
+                                                                                  q3b
+                                                                                  lambek
+                                                                                  unfold-rebuild
+                                                                                  map-id
+                                                                                  (folded
+                                                                                    (lib equal)))
+                                                                                (absurd h
+                                                                                  full)))))))))))))))))))))))))))))))))))))))
+    (normal full lambek unfold-rebuild map-id
+      (folded (lib equal) Datatype.eraseForm Datatype.eraseExpr Typing.namedTx Recognize.markers
+        Datatype.kernelForms
+        marker-partition)))
+  (theorem kf-cons
+    (internal ()
+      (forall ((f T) (r (List T)))
+        (equal (Datatype.kernelForms (cons T f r))
+          (lib cond (List T) (lib lab ((kernel (lam ((x T)) (eq (label x) 15))) f))
+            (Datatype.kernelForms r)
+            (cons T (Datatype.eraseForm f) (Datatype.kernelForms r))))))
+    (by
+      (with-rules (lambek unfold-rebuild map-id (folded (lib equal) Datatype.eraseForm))
+        (reduce full)))
+    (normal full lambek unfold-rebuild map-id
+      (folded (lib equal) Datatype.eraseForm Datatype.eraseExpr Typing.namedTx Recognize.markers
+        Datatype.kernelForms
+        marker-partition)))
+  (theorem markers-cons
+    (internal ()
+      (forall ((f T) (r (List T)))
+        (equal (Recognize.markers (cons T f r))
+          (lib cond (List T) (lib lab ((kernel (lam ((x T)) (eq (label x) 9))) f))
+            (cons T f (Recognize.markers r))
+            (Recognize.markers r)))))
+    (by (with-rules (lambek unfold-rebuild map-id (folded (lib equal))) (reduce full)))
+    (normal full lambek unfold-rebuild map-id
+      (folded (lib equal) Datatype.eraseForm Datatype.eraseExpr Typing.namedTx Recognize.markers
+        Datatype.kernelForms
+        marker-partition)))
+  (theorem mp-cons
+    (internal ()
+      (forall ((f T) (r (List T)))
+        (equal (marker-partition (cons T f r))
+          (lib cond (Prod (List T) (List T)) (lib lab ((kernel (lam ((x T)) (eq (label x) 9))) f))
+            (pair (cons T f (fst (marker-partition r))) (snd (marker-partition r)))
+            (pair (fst (marker-partition r)) (cons T f (snd (marker-partition r))))))))
+    (by
+      (with-rules (lambek unfold-rebuild map-id (unfold marker-partition) (folded (lib equal)))
+        (reduce full)))
+    (normal full lambek unfold-rebuild map-id
+      (folded (lib equal) Datatype.eraseForm Datatype.eraseExpr Typing.namedTx Recognize.markers
+        Datatype.kernelForms
+        marker-partition)))
+  (theorem markers-kernel
+    (internal ()
+      (forall ((ts (List T)))
+        (equal (Recognize.markers (Datatype.kernelForms ts)) (fst (marker-partition ts)))))
+    (by
+      (with-rules
+        (lambek unfold-rebuild map-id
+          (folded (lib equal) Datatype.eraseForm Datatype.eraseExpr Typing.namedTx Recognize.markers
+            Datatype.kernelForms
+            marker-partition))
+        (induction ts (f r ih)
+          (with-rules ((unfold marker-partition) lambek unfold-rebuild map-id (folded (lib equal)))
+            (reduce full))
+          (reduce-hypotheses full (ih)
+            (obtain d9 list-cases (Bit) ((lib lab ((kernel (lam ((x T)) (eq (label x) 9))) f)))
+              (or-elim d9 (z9 s9)
+                (reduce-hypotheses full (z9)
+                  (obtain dG list-cases (Bit)
+                    ((lib lab ((kernel (lam ((x T)) (eq (label x) 15))) f)))
+                    (or-elim dG (zG sG)
+                      (reduce-hypotheses full (zG)
+                        (with-rules
+                          (ih z9 zG kf-cons markers-cons mp-cons ef-nine lambek unfold-rebuild
+                            map-id
+                            (folded (lib equal) Datatype.eraseForm Datatype.eraseExpr Typing.namedTx
+                              Recognize.markers
+                              Datatype.kernelForms
+                              marker-partition))
+                          (reduce full)))
+                      (exists-elim sG (bG tG)
+                        (exists-elim tG (bsG cG)
+                          (reduce-hypotheses full (cG)
+                            (with-rules
+                              (ih z9 cG kf-cons markers-cons mp-cons ef-nine lambek unfold-rebuild
+                                map-id
+                                (folded (lib equal) Datatype.eraseForm Datatype.eraseExpr
+                                  Typing.namedTx
+                                  Recognize.markers
+                                  Datatype.kernelForms
+                                  marker-partition))
+                              (reduce full))))))))
+                (exists-elim s9 (b9 t9)
+                  (exists-elim t9 (bs9 c9)
+                    (reduce-hypotheses full (c9)
+                      (obtain em ef-marker () (f)
+                        (with-rules
+                          (c9 lambek unfold-rebuild map-id
+                            (folded (lib equal) Datatype.eraseForm Datatype.eraseExpr Typing.namedTx
+                              Recognize.markers
+                              Datatype.kernelForms
+                              marker-partition))
+                          (reduce full))
+                        (obtain nf nine-not-fifteen () (f)
+                          (with-rules
+                            (c9 lambek unfold-rebuild map-id
+                              (folded (lib equal) Datatype.eraseForm Datatype.eraseExpr
+                                Typing.namedTx
+                                Recognize.markers
+                                Datatype.kernelForms
+                                marker-partition))
+                            (reduce full))
+                          (reduce-hypotheses full (em nf)
+                            (with-rules
+                              (ih c9 em nf kf-cons markers-cons mp-cons ef-nine lambek
+                                unfold-rebuild
+                                map-id
+                                (folded (lib equal) Datatype.eraseForm Datatype.eraseExpr
+                                  Typing.namedTx
+                                  Recognize.markers
+                                  Datatype.kernelForms
+                                  marker-partition))
+                              (reduce full))))))))))))))
+    (normal full lambek unfold-rebuild map-id
+      (folded (lib equal) Datatype.eraseForm Datatype.eraseExpr Typing.namedTx Recognize.markers
+        Datatype.kernelForms
+        marker-partition))))

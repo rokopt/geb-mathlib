@@ -1,0 +1,241 @@
+; The datatype-program-field development of the soundness of a whole program, from
+; programSoundGroups in GebTests/Prototypes/FreeTopos/DatatypeProgramSound.lean.
+(proofs 8 (program datatype-soundness) (import datatype-program-num.proofs.geb)
+  (theorem user-prims (internal () (all-of user-pred Reader.primNames))
+    (by
+      (with-rules ((unfold all-of) (unfold user-pred) lambek unfold-rebuild map-id)
+        (reduced full
+          (and-intro (assume g (absurd g full))
+            (and-intro (assume g (absurd g full))
+              (and-intro (assume g (absurd g full))
+                (and-intro (assume g (absurd g full))
+                  (and-intro (assume g (absurd g full))
+                    (and-intro (assume g (absurd g full))
+                      (and-intro (assume g (absurd g full))
+                        (and-intro (assume g (absurd g full))
+                          (and-intro (assume g (absurd g full))
+                            (and-intro (assume g (absurd g full))
+                              (and-intro (assume g (absurd g full))
+                                (and-intro (assume g (absurd g full))
+                                  (and-intro (assume g (absurd g full))
+                                    (and-intro (assume g (absurd g full))
+                                      (reduce full))))))))))))))))))
+    (normal full lambek unfold-rebuild map-id (folded all-of user-pred)))
+  (theorem field-all-of
+    (internal ()
+      (forall
+        ((names (List T)) (nums (List T))
+         (E
+           (Prod (List T) (Prod (List T) (Prod (List T) (Prod (List T) (Prod (List T) (List T)))))))
+         (R (Prod (List T) (List T))))
+        (assuming (hk (keywords-coherent nums))
+          (hn
+            (all T
+              (lam ((n T))
+                (and
+                  (implies
+                    (lib cond Omega
+                      (lib lab
+                        (Prelude.isSome
+                          (Reader.lookupAbbrev
+                            (node Bits (pair (lib bnil) (lib children (Recognize.num n))))
+                            nums)))
+                      true
+                      false)
+                    false)
+                  (and
+                    (equal (Reader.numeral (Typing.decimalChars n))
+                      (Prelude.some (node Bits (pair (lib lab n) (nil T)))))
+                    (lib cond Omega
+                      (lib lab
+                        (charsFixed (lam ((c T)) (Reader.expandNums nums c))
+                          (Typing.decimalChars n)))
+                      true
+                      false))))))
+          (hG (typed-globals-related R E names))
+          (hU (all-of user-pred names))
+          (all T
+            (lam ((k T))
+              (and
+                ((lam ((a T))
+                   (implies
+                     (lib cond Omega
+                       (lib lab (Prelude.isSome (Reader.lookupAbbrev (Reader.nameOf a) nums)))
+                       true
+                       false)
+                     false))
+                 (node Bits
+                   (pair (lib b0 (lib bnil))
+                     (cons T (kernel 37) (cons T (kernel 102) (Typing.decimalChars k))))))
+                (and
+                  ((lam ((a T)) (lib cond Omega (lib lab a) true false))
+                   (charsFixed (lam ((x T)) (Reader.expandNums nums x)) (Typing.decimalChars k)))
+                  (and
+                    ((lam ((a T))
+                       (implies ((lam ((a T)) (lib cond Omega (lib lab a) true false)) a) false))
+                     (Prelude.isSome
+                       (Typing.lookupName
+                         (Reader.nameOf
+                           (node Bits
+                             (pair (lib b0 (lib bnil))
+                               (cons T (kernel 37) (cons T (kernel 102) (Typing.decimalChars k))))))
+                         (Typing.envDefs E))))
+                    (and
+                      ((lam ((a T))
+                         (implies ((lam ((a T)) (lib cond Omega (lib lab a) true false)) a) false))
+                       (Prelude.isSome
+                         (Reader.indexOf
+                           (Reader.nameOf
+                             (node Bits
+                               (pair (lib b0 (lib bnil))
+                                 (cons T (kernel 37)
+                                   (cons T (kernel 102) (Typing.decimalChars k))))))
+                           Reader.primNames)))
+                      ((lam ((a T))
+                         (implies ((lam ((a T)) (lib cond Omega (lib lab a) true false)) a) false))
+                       (Reader.named
+                         (node Bits
+                           (pair (lib b0 (lib bnil))
+                             (cons T (kernel 37) (cons T (kernel 102) (Typing.decimalChars k)))))
+                         Reader.kwUnitValue)))))))))))
+    (by
+      (with-rules
+        (lambek unfold-rebuild map-id
+          (folded (lib equal) Reader.indexOf Reader.lookupAbbrev Reader.reservedNames
+            Reader.primNames
+            implName
+            Reader.numeral
+            Typing.decimalChars
+            Reader.expandNums
+            charsFixed
+            Typing.lookupName
+            Typing.envDefs
+            typed-globals-related
+            all-of
+            user-pred
+            Reader.nameOf))
+        (obtain up user-prims () ()
+          (all-intro k
+            (and-intro
+              (reduced head
+                (assume iAb
+                  (unfold-hypothesis hk k1
+                    (all-elim k1
+                      (Reader.nameOf
+                        (node Bits
+                          (pair (lib b0 (lib bnil))
+                            (cons T (kernel 37) (cons T (kernel 102) (Typing.decimalChars k))))))
+                      k2
+                      (imp-elim k2 (matches iAb full) k3
+                        (imp-elim k3
+                          (obtain dR list-cases (Bit)
+                            ((lib lab
+                               (Prelude.isSome
+                                 (Reader.indexOf
+                                   (Reader.nameOf
+                                     (node Bits
+                                       (pair (lib b0 (lib bnil))
+                                         (cons T (kernel 37)
+                                           (cons T (kernel 102) (Typing.decimalChars k))))))
+                                   Reader.reservedNames))))
+                            (or-elim dR (zR sR)
+                              (reduce-hypothesis zR zR2 full
+                                (lambek unfold-rebuild map-id
+                                  (folded (lib equal) Reader.indexOf Reader.lookupAbbrev
+                                    Reader.reservedNames
+                                    Reader.primNames
+                                    Reader.numeral
+                                    Typing.decimalChars
+                                    Reader.expandNums
+                                    charsFixed))
+                                (with-rules
+                                  (zR2 lambek unfold-rebuild map-id
+                                    (folded (lib equal) Reader.indexOf Reader.lookupAbbrev
+                                      Reader.reservedNames
+                                      Reader.primNames
+                                      Reader.numeral
+                                      Typing.decimalChars
+                                      Reader.expandNums
+                                      charsFixed))
+                                  (reduce full)))
+                              (exists-elim sR (bR tR)
+                                (exists-elim tR (bsR cR)
+                                  (reduce-hypothesis cR cR2 full
+                                    (lambek unfold-rebuild map-id
+                                      (folded (lib equal) Reader.indexOf Reader.lookupAbbrev
+                                        Reader.reservedNames
+                                        Reader.primNames
+                                        Reader.numeral
+                                        Typing.decimalChars
+                                        Reader.expandNums
+                                        charsFixed))
+                                    (with-rules
+                                      (cR2 lambek unfold-rebuild map-id
+                                        (folded (lib equal) Reader.indexOf Reader.lookupAbbrev
+                                          Reader.reservedNames
+                                          Reader.primNames
+                                          Reader.numeral
+                                          Typing.decimalChars
+                                          Reader.expandNums
+                                          charsFixed))
+                                      (reduce full)))))))
+                          ff
+                          (absurd ff full)))))))
+              (and-intro
+                (all-elim hn k q1 (and-elim q1 (na nb) (and-elim nb (nc nd) (matches nd full))))
+                (and-intro
+                  (reduced head
+                    (assume g
+                      (obtain ia impl-absent () (names)
+                        (all-elim ia
+                          (Reader.nameOf
+                            (node Bits
+                              (pair (lib b0 (lib bnil))
+                                (cons T (kernel 37)
+                                  (cons T (kernel 102) (Typing.decimalChars k))))))
+                          ib
+                          (imp-elim ib (matches hU full) ic
+                            (imp-elim ic (with-rules (lambek unfold-rebuild map-id) (reduce full))
+                              iq
+                              (obtain ga glob-absent ()
+                                ((Reader.nameOf
+                                   (node Bits
+                                     (pair (lib b0 (lib bnil))
+                                       (cons T (kernel 37)
+                                         (cons T (kernel 102) (Typing.decimalChars k)))))) names E
+                                 R)
+                                (matches hG full)
+                                (matches iq full)
+                                (imp-elim ga (matches g full) gf (absurd gf full)))))))))
+                  (and-intro
+                    (reduced head
+                      (assume g
+                        (obtain ia impl-absent () (Reader.primNames)
+                          (all-elim ia
+                            (Reader.nameOf
+                              (node Bits
+                                (pair (lib b0 (lib bnil))
+                                  (cons T (kernel 37)
+                                    (cons T (kernel 102) (Typing.decimalChars k))))))
+                            ib
+                            (imp-elim ib (matches up full) ic
+                              (imp-elim ic (with-rules (lambek unfold-rebuild map-id) (reduce full))
+                                iq
+                                (imp-elim iq (matches g full) gf (absurd gf full))))))))
+                    (reduced head
+                      (assume g
+                        (obtain fh field-name-head () (Reader.kwUnitValue k) (matches g full)
+                          (with-rules (lambek unfold-rebuild map-id) (absurd fh full)))))))))))))
+    (normal full lambek unfold-rebuild map-id
+      (folded (lib equal) Reader.indexOf Reader.lookupAbbrev Reader.reservedNames Reader.primNames
+        implName
+        Reader.numeral
+        Typing.decimalChars
+        Reader.expandNums
+        charsFixed
+        Typing.lookupName
+        Typing.envDefs
+        typed-globals-related
+        all-of
+        user-pred
+        Reader.nameOf))))

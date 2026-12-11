@@ -1,0 +1,119 @@
+; The datatype-program-coh-fields development of the soundness of a whole program, from
+; programSoundGroups in GebTests/Prototypes/FreeTopos/DatatypeProgramSound.lean.
+(proofs 8 (program datatype-soundness) (import datatype-program-coh.proofs.geb)
+  (theorem coh-fields
+    (internal ()
+      (forall ((fs (List T)))
+        (all (Prod (List T) (List T))
+          (lam ((R (Prod (List T) (List T))))
+            (all (List T)
+              (lam ((dv (List T)))
+                (all
+                  (Prod (List T)
+                    (Prod (List T) (Prod (List T) (Prod (List T) (Prod (List T) (List T))))))
+                  (lam
+                    ((E
+                       (Prod (List T)
+                         (Prod (List T) (Prod (List T) (Prod (List T) (Prod (List T) (List T))))))))
+                    (implies (alias-coh dv E (snd R))
+                      (implies (alias-kw dv)
+                        (implies (marker-names (snd R))
+                          (implies (no-sorts E)
+                            (implies
+                              (all-of
+                                (lam ((F T))
+                                  (lib cond Omega
+                                    (lib lab
+                                      (Prelude.isSome (Typing.readTy E (fst (typing-result E F)))))
+                                    true
+                                    false))
+                                fs)
+                              (all-of
+                                (lam ((F T))
+                                  ((lam ((F T))
+                                     (all T
+                                       (lam ((t T))
+                                         (implies
+                                           ((typed-related R
+                                              (Prelude.get
+                                                (Typing.readTy E (fst (typing-result E F)))))
+                                            (Eval.valQuote t))
+                                           ((lam ((a T)) (lib cond Omega (lib lab a) true false))
+                                            (Typing.fieldOk (snd R) (Datatype.expandAliases dv F)
+                                              (Typing.memberships (snd R) t))))))) F))
+                                fs))))))))))))))
+    (by
+      (with-rules
+        ((unfold all-of) lambek unfold-rebuild map-id
+         (folded (lib equal) Eval.valQuote Typing.memberships Reader.indexOf Typing.markerNames
+           Datatype.expandAliases
+           Typing.readTy
+           typing-result
+           typed-related
+           alias-coh
+           alias-kw
+           marker-names
+           no-sorts
+           Reader.isAtom
+           Reader.named
+           Prelude.get))
+        (induction fs (F0 rest ih)
+          (all-intro R
+            (all-intro dv
+              (all-intro E
+                (assume a1 (assume a2 (assume a3 (assume a4 (assume a5 (reduce full)))))))))
+          (holds ih (ihf)
+            (all-intro R
+              (all-intro dv
+                (all-intro E
+                  (assume a1
+                    (assume a2
+                      (assume a3
+                        (assume a4
+                          (assume a5
+                            (reduce-hypothesis a5 a6 full
+                              ((unfold all-of) lambek unfold-rebuild map-id
+                               (folded (lib equal) Eval.valQuote Typing.memberships Reader.indexOf
+                                 Typing.markerNames
+                                 Datatype.expandAliases
+                                 Typing.readTy
+                                 typing-result
+                                 typed-related
+                                 alias-coh
+                                 alias-kw
+                                 marker-names
+                                 no-sorts
+                                 Reader.isAtom
+                                 Reader.named
+                                 Prelude.get))
+                              (and-elim a6 (hd tl)
+                                (reduced full
+                                  (and-intro
+                                    (obtain c coh-of-read () (F0 E dv R) (matches a1 full)
+                                      (matches a2 full)
+                                      (matches a3 full)
+                                      (matches a4 full)
+                                      (matches hd full)
+                                      (matches c full))
+                                    (all-elim ihf R i1
+                                      (all-elim i1 dv i2
+                                        (all-elim i2 E i3
+                                          (imp-elim i3 (matches a1 full) i4
+                                            (imp-elim i4 (matches a2 full) i5
+                                              (imp-elim i5 (matches a3 full) i6
+                                                (imp-elim i6 (matches a4 full) i7
+                                                  (imp-elim i7 (matches tl full) i8
+                                                    (matches i8 full)))))))))))))))))))))))))
+    (normal full lambek unfold-rebuild map-id
+      (folded (lib equal) Eval.valQuote Typing.memberships Reader.indexOf Typing.markerNames
+        Datatype.expandAliases
+        Typing.readTy
+        typing-result
+        typed-related
+        alias-coh
+        alias-kw
+        marker-names
+        no-sorts
+        Reader.isAtom
+        Reader.named
+        Prelude.get))))

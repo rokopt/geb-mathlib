@@ -1,0 +1,225 @@
+; The datatype-program-closed development of the soundness of a whole program, from
+; programSoundGroups in GebTests/Prototypes/FreeTopos/DatatypeProgramSound.lean.
+(proofs 8 (program datatype-soundness) (import datatype-program-sound.proofs.geb)
+  (theorem program-closed
+    (internal ()
+      (forall ((es (List T)))
+        (implies (lib cond Omega (lib lab (fst (Datatype.expandTyped es))) true false)
+          (implies
+            (equal
+              (snd
+                (Typing.checkAll (pair Typing.env0 "(Option.nothing Typing.Name)")
+                  (Datatype.markersFirst (snd (Datatype.expandTyped es)))))
+              "(Option.nothing Typing.Name)")
+            (implies
+              (lib cond Omega
+                (lib lab
+                  (Prelude.isSome
+                    (Recognize.insertRecognizers
+                      (Datatype.kernelForms (snd (Datatype.expandTyped es))))))
+                true
+                false)
+              (implies
+                (lib cond Omega
+                  (lib lab
+                    (Prelude.isSome
+                      (Reader.readProgram
+                        (lib children
+                          (Prelude.get
+                            (Recognize.insertRecognizers
+                              (Datatype.kernelForms (snd (Datatype.expandTyped es)))))))))
+                  true
+                  false)
+                (implies
+                  (lib cond Omega
+                    (lib lab
+                      (Prelude.isSome
+                        (Check.checkProgram
+                          (lib children
+                            ((kernel (lam ((t T)) (child t 0)))
+                             (Prelude.get
+                               (Reader.readProgram
+                                 (lib children
+                                   (Prelude.get
+                                     (Recognize.insertRecognizers
+                                       (Datatype.kernelForms
+                                         (snd (Datatype.expandTyped es)))))))))))))
+                    true
+                    false)
+                  (implies
+                    (lib cond Omega
+                      (lib lab
+                        (fst
+                          (plain-run es
+                            (pair (node Bits (pair (lib b0 (lib bnil)) (nil T)))
+                              (pair (nil T) (nil T))))))
+                      true
+                      false)
+                    (implies
+                      (all-of
+                        (marker-pred
+                          (Recognize.markers (Datatype.kernelForms (typed-forms es (nil T)))))
+                        (Datatype.kernelForms (typed-forms es (nil T))))
+                      (implies
+                        (static-ok
+                          (Recognize.markers (Datatype.kernelForms (typed-forms es (nil T)))))
+                        (implies (all-of (lam ((e T)) (pre-ok e)) es)
+                          (and
+                            (typed-globals-related
+                              (pair
+                                (lib children
+                                  ((kernel (lam ((t T)) (child t 0)))
+                                   (Prelude.get
+                                     (Reader.readProgram
+                                       (lib children
+                                         (Prelude.get
+                                           (Recognize.insertRecognizers
+                                             (Datatype.kernelForms
+                                               (snd (Datatype.expandTyped es))))))))))
+                                (Typing.envMs
+                                  (fst
+                                    (Typing.checkAll
+                                      (pair Typing.env0 "(Option.nothing Typing.Name)")
+                                      (Datatype.markersFirst (snd (Datatype.expandTyped es)))))))
+                              (fst
+                                (Typing.checkAll (pair Typing.env0 "(Option.nothing Typing.Name)")
+                                  (Datatype.markersFirst (snd (Datatype.expandTyped es)))))
+                              (lib children
+                                ((kernel (lam ((t T)) (child t 1)))
+                                 (Prelude.get
+                                   (Reader.readProgram
+                                     (lib children
+                                       (Prelude.get
+                                         (Recognize.insertRecognizers
+                                           (Datatype.kernelForms
+                                             (snd (Datatype.expandTyped es)))))))))))
+                            (recognizers-related
+                              (pair
+                                (lib children
+                                  ((kernel (lam ((t T)) (child t 0)))
+                                   (Prelude.get
+                                     (Reader.readProgram
+                                       (lib children
+                                         (Prelude.get
+                                           (Recognize.insertRecognizers
+                                             (Datatype.kernelForms
+                                               (snd (Datatype.expandTyped es))))))))))
+                                (Typing.envMs
+                                  (fst
+                                    (Typing.checkAll
+                                      (pair Typing.env0 "(Option.nothing Typing.Name)")
+                                      (Datatype.markersFirst (snd (Datatype.expandTyped es)))))))
+                              (fst
+                                (Typing.checkAll (pair Typing.env0 "(Option.nothing Typing.Name)")
+                                  (Datatype.markersFirst (snd (Datatype.expandTyped es)))))
+                              (lib children
+                                ((kernel (lam ((t T)) (child t 1)))
+                                 (Prelude.get
+                                   (Reader.readProgram
+                                     (lib children
+                                       (Prelude.get
+                                         (Recognize.insertRecognizers
+                                           (Datatype.kernelForms
+                                             (snd (Datatype.expandTyped es)))))))))))))))))))))))
+    (by
+      (with-rules
+        (lambek unfold-rebuild map-id
+          (folded (lib equal) Datatype.expandTyped xp-run typed-forms marker-partition
+            Datatype.kernelForms
+            Recognize.markers
+            opt-fold
+            rec-map
+            refs
+            flat
+            reader-run
+            plain-run
+            Typing.checkAll
+            Datatype.markersFirst
+            Check.checkProgram
+            Recognize.insertRecognizers
+            Reader.allSome
+            Reader.readProgram
+            Typing.lookupName
+            Typing.hasName
+            Reader.indexOf
+            Reader.lookupAbbrev
+            Datatype.findAlias
+            Recognize.occurs
+            occ-in
+            all-of
+            "(Seq.append Typing.Tx)"
+            typed-globals-related
+            numerals-coherent
+            names-coherent
+            keywords-coherent
+            recognizers-related
+            forms-recognized
+            no-sorts
+            alias-coh
+            alias-kw
+            alias-tys
+            marker-pred
+            occ-pred
+            used-pred
+            user-pred
+            static-ok
+            program-passes))
+        (assume hX
+          (assume hC
+            (assume hO
+              (assume hR
+                (assume hK
+                  (assume hPlain
+                    (assume hMk
+                      (assume hStatic
+                        (assume hOk
+                          (obtain pf program-forms () (es) (hypothesis hX) (hypothesis hC)
+                            (hypothesis hO)
+                            (hypothesis hR)
+                            (hypothesis hK)
+                            (hypothesis hPlain)
+                            (hypothesis hMk)
+                            (hypothesis hStatic)
+                            (hypothesis hOk)
+                            (hypothesis pf)))))))))))))
+    (normal full lambek unfold-rebuild map-id
+      (folded (lib equal) Datatype.expandTyped xp-run typed-forms marker-partition
+        Datatype.kernelForms
+        Recognize.markers
+        opt-fold
+        rec-map
+        refs
+        flat
+        reader-run
+        plain-run
+        Typing.checkAll
+        Datatype.markersFirst
+        Check.checkProgram
+        Recognize.insertRecognizers
+        Reader.allSome
+        Reader.readProgram
+        Typing.lookupName
+        Typing.hasName
+        Reader.indexOf
+        Reader.lookupAbbrev
+        Datatype.findAlias
+        Recognize.occurs
+        occ-in
+        all-of
+        "(Seq.append Typing.Tx)"
+        typed-globals-related
+        numerals-coherent
+        names-coherent
+        keywords-coherent
+        recognizers-related
+        forms-recognized
+        no-sorts
+        alias-coh
+        alias-kw
+        alias-tys
+        marker-pred
+        occ-pred
+        used-pred
+        user-pred
+        static-ok
+        program-passes))))

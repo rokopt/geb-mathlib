@@ -1,0 +1,236 @@
+; The datatype-program-var-read development of the soundness of a whole program, from
+; programSoundGroups in GebTests/Prototypes/FreeTopos/DatatypeProgramSound.lean.
+(proofs 8 (program datatype-soundness) (import datatype-program-var-eqs.proofs.geb)
+  (theorem raw-pair-eq
+    (internal ()
+      (forall
+        ((E
+           (Prod (List T) (Prod (List T) (Prod (List T) (Prod (List T) (Prod (List T) (List T)))))))
+         (a T)
+         (b T))
+        (equal
+          (fst
+            (typing-result E (node Bits (pair (lib b1 (lib bnil)) (cons T a (cons T b (nil T)))))))
+          (node Bits
+            (pair (lib b1 (lib bnil))
+              (cons T (fst (typing-result E a)) (cons T (fst (typing-result E b)) (nil T))))))))
+    (by
+      (reduce full (unfold typing-result) (para-first (Arrow Unit (Prod T (Arrow (List T) T))))
+        (para-children-first (Arrow Unit (Prod T (Arrow (List T) T))))
+        (para-children-forced (Prod T (Arrow (List T) T)))
+        walk-head
+        lambek
+        unfold-rebuild
+        map-id
+        (folded Check.typeIn Check.checkNode Eval.evStep Eval.apStep Eval.next Reader.resolveAtom
+          Reader.resolveList
+          Typing.synAtom
+          Typing.synList
+          Datatype.expandCase
+          Datatype.expandCata
+          Datatype.expandExpr
+          Typing.synCase
+          Typing.synCata
+          Datatype.eraseCase
+          Datatype.eraseCata
+          Datatype.eraseExpr
+          Reader.expandNums
+          Reader.resolve
+          Reader.lookupAbbrev
+          Reader.indexOf
+          Reader.numeral
+          Typing.lookupName
+          Typing.hasName
+          srcForm
+          charsFixed
+          Typing.keywordTx
+          Typing.boundNames
+          Reader.primNames
+          Reader.reservedNames
+          Typing.memberOf
+          Typing.nameOk
+          Typing.then1
+          Typing.both2
+          Typing.when
+          Typing.sameTy
+          Typing.readTy)))
+    (normal full lambek unfold-rebuild map-id (folded typing-result)))
+  (theorem headd-get
+    (internal ()
+      (forall ((ts (List T)))
+        (all T
+          (lam ((d T))
+            (equal
+              (snd
+                ((list-rec
+                   (lam ((p (Prod (Arrow Unit T) (Arrow T (Arrow (List T) T)))))
+                     (pair (nil T) ((fst p) unit)))
+                   (h r)
+                   (lam ((q (Prod (Arrow Unit T) (Arrow T (Arrow (List T) T)))))
+                     (pair (cons T h (fst (r q))) ((snd q) h (fst (r q)))))
+                   ts) (pair (lam ((u Unit)) d) (lam ((a T)) (lam ((b (List T))) a)))))
+              ((list-rec (lam ((t T)) t) (h r) (lam ((t T)) h) ts) d))))))
+    (by (induction ts (y rest ih) (all-intro d (reduce full)) (all-intro d (reduce full))))
+    (normal full lambek unfold-rebuild map-id))
+  (theorem headd-rule
+    (internal ()
+      (forall ((ts (List T)) (d T))
+        (equal
+          (snd
+            ((list-rec
+               (lam ((p (Prod (Arrow Unit T) (Arrow T (Arrow (List T) T)))))
+                 (pair (nil T) ((fst p) unit)))
+               (h r)
+               (lam ((q (Prod (Arrow Unit T) (Arrow T (Arrow (List T) T)))))
+                 (pair (cons T h (fst (r q))) ((snd q) h (fst (r q)))))
+               ts) (pair (lam ((u Unit)) d) (lam ((a T)) (lam ((b (List T))) a)))))
+          ((list-rec (lam ((t T)) t) (h r) (lam ((t T)) h) ts) d))))
+    (by (obtain h headd-get () (ts) (all-elim h d g (matches g full))))
+    (normal full lambek unfold-rebuild map-id))
+  (theorem nt-prod
+    (internal ()
+      (equal (Typing.namedTx Datatype.aList Reader.kwProd) (node Bits (pair (lib bnil) (nil T)))))
+    (by (reduce full))
+    (normal full lambek unfold-rebuild map-id (folded Typing.namedTx)))
+  (theorem nt-arrow
+    (internal ()
+      (equal (Typing.namedTx Datatype.aList Reader.kwArrow) (node Bits (pair (lib bnil) (nil T)))))
+    (by (reduce full))
+    (normal full lambek unfold-rebuild map-id (folded Typing.namedTx)))
+  (theorem nt-list
+    (internal ()
+      (equal (Typing.namedTx Datatype.aList Reader.kwList)
+        (node Bits (pair (lib b0 (lib bnil)) (nil T)))))
+    (by (reduce full))
+    (normal full lambek unfold-rebuild map-id (folded Typing.namedTx)))
+  (theorem read-ty-list
+    (internal ()
+      (forall
+        ((F T)
+         (E
+           (Prod (List T)
+             (Prod (List T) (Prod (List T) (Prod (List T) (Prod (List T) (List T))))))))
+        (assuming
+          (h
+            ((lam ((a T)) (lib cond Omega (lib lab a) true false))
+             (Prelude.isSome (Typing.readTy E (fst (typing-result E (Datatype.sList F)))))))
+          (and
+            ((lam ((a T)) (lib cond Omega (lib lab a) true false))
+             (Prelude.isSome (Typing.readTy E (fst (typing-result E F)))))
+            (equal
+              ((kernel (lam ((e T)) (child e 0)))
+               (Prelude.get (Typing.readTy E (fst (typing-result E (Datatype.sList F))))))
+              (Prelude.get (Typing.readTy E (fst (typing-result E F)))))))))
+    (by
+      (obtain ex proposition-itself ()
+        ((exists T (lam ((y T)) (equal (Typing.readTy E (fst (typing-result E F))) y))))
+        (exists-intro (Typing.readTy E (fst (typing-result E F))) (reduce full))
+        (exists-elim ex (y hy)
+          (reduce-hypothesis hy hyn full
+            (lambek unfold-rebuild map-id (para-first (Arrow Unit (Prod T T))) rt-kids raw-pair-eq
+              raw-atom
+              nt-prod
+              nt-arrow
+              nt-list
+              (folded (lib equal) Typing.lookupName Typing.hasName Reader.indexOf typing-result
+                Typing.namedTx))
+            (obtain c1 list-cases (Bit) ((lib lab y))
+              (or-elim c1 (z1 s1)
+                (reduce-hypotheses full (z1)
+                  (reduce-hypothesis h h2 full
+                    (hyn z1 lambek unfold-rebuild map-id (para-first (Arrow Unit (Prod T T)))
+                      rt-kids
+                      raw-pair-eq
+                      raw-atom
+                      nt-prod
+                      nt-arrow
+                      nt-list
+                      (folded (lib equal) Typing.lookupName Typing.hasName Reader.indexOf
+                        typing-result
+                        Typing.namedTx))
+                    (absurd h2 full)))
+                (exists-elim s1 (b1 t1)
+                  (exists-elim t1 (bs1 k1)
+                    (obtain c2 bit-cases () (b1)
+                      (or-elim c2 (e0 e1)
+                        (obtain c3 list-cases (Bit) (bs1)
+                          (or-elim c3 (z3 s3)
+                            (reduce-hypotheses full (k1 e0 z3)
+                              (with-rules
+                                (hyn k1 e0 z3 lambek unfold-rebuild map-id
+                                  (para-first (Arrow Unit (Prod T T)))
+                                  rt-kids
+                                  raw-pair-eq
+                                  raw-atom
+                                  nt-prod
+                                  nt-arrow
+                                  nt-list
+                                  (folded (lib equal) Typing.lookupName Typing.hasName
+                                    Reader.indexOf
+                                    typing-result
+                                    Typing.namedTx))
+                                (reduced full
+                                  (with-rules
+                                    (headd-rule lambek unfold-rebuild map-id
+                                      (para-first (Arrow Unit (Prod T T)))
+                                      rt-kids
+                                      raw-pair-eq
+                                      raw-atom
+                                      nt-prod
+                                      nt-arrow
+                                      nt-list
+                                      (folded (lib equal) Typing.lookupName Typing.hasName
+                                        Reader.indexOf
+                                        typing-result
+                                        Typing.namedTx))
+                                    (first (reduce full)
+                                      (first (and-intro (reduce full) (reduce full))
+                                        (first
+                                          (reduced full
+                                            (with-rules
+                                              (lambek unfold-rebuild map-id
+                                                (para-first (Arrow Unit (Prod T T)))
+                                                rt-kids
+                                                raw-pair-eq
+                                                raw-atom
+                                                nt-prod
+                                                nt-arrow
+                                                nt-list
+                                                (folded (lib equal) Typing.lookupName Typing.hasName
+                                                  Reader.indexOf
+                                                  typing-result
+                                                  Typing.namedTx))
+                                              (reduce full)))
+                                          (reduced full (reduce weak)))))))))
+                            (exists-elim s3 (b3 t3)
+                              (exists-elim t3 (bs3 k3)
+                                (reduce-hypotheses full (k1 e0 k3)
+                                  (reduce-hypothesis h h2 full
+                                    (hyn k1 e0 k3 lambek unfold-rebuild map-id
+                                      (para-first (Arrow Unit (Prod T T)))
+                                      rt-kids
+                                      raw-pair-eq
+                                      raw-atom
+                                      nt-prod
+                                      nt-arrow
+                                      nt-list
+                                      (folded (lib equal) Typing.lookupName Typing.hasName
+                                        Reader.indexOf
+                                        typing-result
+                                        Typing.namedTx))
+                                    (absurd h2 full)))))))
+                        (reduce-hypotheses full (k1 e1)
+                          (reduce-hypothesis h h2 full
+                            (hyn k1 e1 lambek unfold-rebuild map-id
+                              (para-first (Arrow Unit (Prod T T)))
+                              rt-kids
+                              raw-pair-eq
+                              raw-atom
+                              nt-prod
+                              nt-arrow
+                              nt-list
+                              (folded (lib equal) Typing.lookupName Typing.hasName Reader.indexOf
+                                typing-result
+                                Typing.namedTx))
+                            (absurd h2 full)))))))))))))
+    (normal full lambek unfold-rebuild map-id (folded typing-result Typing.readTy))))

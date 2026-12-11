@@ -1,0 +1,357 @@
+; The datatype-program-decls development of the soundness of a whole program, from
+; programSoundGroups in GebTests/Prototypes/FreeTopos/DatatypeProgramSound.lean.
+(proofs 8 (program datatype-soundness) (import datatype-program-marker-read.proofs.geb)
+  (theorem data-decl-at
+    (internal ()
+      (forall ((cs (List T)) (dA T) (hd T))
+        (equal (Datatype.dataDecl (node Bits (pair (lib b1 (lib bnil)) (cons T hd (cons T dA cs)))))
+          (pair
+            (Prelude.and
+              (fst
+                (snd
+                  ((lam ((d T) (nc T) (cs (List T)))
+                     ((list-rec
+                        (lam
+                          ((p
+                             (Prod
+                               (Arrow T
+                                 (Arrow (Prod T (Prod T (Prod (List T) (List T))))
+                                   (Prod T (Prod T (Prod (List T) (List T))))))
+                               (Prod T (Prod T (Prod (List T) (List T)))))))
+                          (snd p))
+                        (y r)
+                        (lam
+                          ((p
+                             (Prod
+                               (Arrow T
+                                 (Arrow (Prod T (Prod T (Prod (List T) (List T))))
+                                   (Prod T (Prod T (Prod (List T) (List T))))))
+                               (Prod T (Prod T (Prod (List T) (List T)))))))
+                          ((fst p) y (r p)))
+                        cs)
+                      (pair
+                        (lam ((c T))
+                          (lam ((acc (Prod T (Prod T (Prod (List T) (List T))))))
+                            (pair
+                              ((kernel (lam ((u T) (v T)) (add u v))) (fst acc)
+                               (node Bits (pair (lib b0 (lib bnil)) (nil T))))
+                              (pair
+                                (Prelude.and
+                                  (fst
+                                    (Datatype.ctorDecl d
+                                      ((kernel (lam ((u T) (v T)) (sub u v)))
+                                       ((kernel (lam ((u T) (v T)) (sub u v))) nc
+                                        (node Bits (pair (lib b0 (lib bnil)) (nil T))))
+                                       (fst acc))
+                                      c))
+                                  (fst (snd acc)))
+                                (pair
+                                  (cons T
+                                    (fst
+                                      (snd
+                                        (Datatype.ctorDecl d
+                                          ((kernel (lam ((u T) (v T)) (sub u v)))
+                                           ((kernel (lam ((u T) (v T)) (sub u v))) nc
+                                            (node Bits (pair (lib b0 (lib bnil)) (nil T))))
+                                           (fst acc))
+                                          c)))
+                                    (fst (snd (snd acc))))
+                                  (cons T
+                                    (snd
+                                      (snd
+                                        (Datatype.ctorDecl d
+                                          ((kernel (lam ((u T) (v T)) (sub u v)))
+                                           ((kernel (lam ((u T) (v T)) (sub u v))) nc
+                                            (node Bits (pair (lib b0 (lib bnil)) (nil T))))
+                                           (fst acc))
+                                          c)))
+                                    (snd (snd (snd acc)))))))))
+                        (pair (node Bits (pair (lib bnil) (nil T)))
+                          (pair (node Bits (pair (lib b0 (lib bnil)) (nil T)))
+                            (pair (nil T) (nil T))))))) (Datatype.atomName dA)
+                   ("(Seq.length Typing.Tx)" cs)
+                   cs)))
+              (Datatype.isAtomTx dA))
+            (pair
+              (cons T (Datatype.dataD (Datatype.atomName dA))
+                ((lam ((d T) (nc T) (cs (List T)))
+                   (fst
+                     (snd
+                       (snd
+                         ((lam ((d T) (nc T) (cs (List T)))
+                            ((list-rec
+                               (lam
+                                 ((p
+                                    (Prod
+                                      (Arrow T
+                                        (Arrow (Prod T (Prod T (Prod (List T) (List T))))
+                                          (Prod T (Prod T (Prod (List T) (List T))))))
+                                      (Prod T (Prod T (Prod (List T) (List T)))))))
+                                 (snd p))
+                               (y r)
+                               (lam
+                                 ((p
+                                    (Prod
+                                      (Arrow T
+                                        (Arrow (Prod T (Prod T (Prod (List T) (List T))))
+                                          (Prod T (Prod T (Prod (List T) (List T))))))
+                                      (Prod T (Prod T (Prod (List T) (List T)))))))
+                                 ((fst p) y (r p)))
+                               cs)
+                             (pair
+                               (lam ((c T))
+                                 (lam ((acc (Prod T (Prod T (Prod (List T) (List T))))))
+                                   (pair
+                                     ((kernel (lam ((u T) (v T)) (add u v))) (fst acc)
+                                      (node Bits (pair (lib b0 (lib bnil)) (nil T))))
+                                     (pair
+                                       (Prelude.and
+                                         (fst
+                                           (Datatype.ctorDecl d
+                                             ((kernel (lam ((u T) (v T)) (sub u v)))
+                                              ((kernel (lam ((u T) (v T)) (sub u v))) nc
+                                               (node Bits (pair (lib b0 (lib bnil)) (nil T))))
+                                              (fst acc))
+                                             c))
+                                         (fst (snd acc)))
+                                       (pair
+                                         (cons T
+                                           (fst
+                                             (snd
+                                               (Datatype.ctorDecl d
+                                                 ((kernel (lam ((u T) (v T)) (sub u v)))
+                                                  ((kernel (lam ((u T) (v T)) (sub u v))) nc
+                                                   (node Bits (pair (lib b0 (lib bnil)) (nil T))))
+                                                  (fst acc))
+                                                 c)))
+                                           (fst (snd (snd acc))))
+                                         (cons T
+                                           (snd
+                                             (snd
+                                               (Datatype.ctorDecl d
+                                                 ((kernel (lam ((u T) (v T)) (sub u v)))
+                                                  ((kernel (lam ((u T) (v T)) (sub u v))) nc
+                                                   (node Bits (pair (lib b0 (lib bnil)) (nil T))))
+                                                  (fst acc))
+                                                 c)))
+                                           (snd (snd (snd acc)))))))))
+                               (pair (node Bits (pair (lib bnil) (nil T)))
+                                 (pair (node Bits (pair (lib b0 (lib bnil)) (nil T)))
+                                   (pair (nil T) (nil T))))))) d nc cs))))) (Datatype.atomName dA)
+                 ("(Seq.length Typing.Tx)" cs)
+                 cs))
+              (cons T (Datatype.sx3 Datatype.aDeftype dA Datatype.aT)
+                ((lam ((d T) (nc T) (cs (List T)))
+                   (snd
+                     (snd
+                       (snd
+                         ((lam ((d T) (nc T) (cs (List T)))
+                            ((list-rec
+                               (lam
+                                 ((p
+                                    (Prod
+                                      (Arrow T
+                                        (Arrow (Prod T (Prod T (Prod (List T) (List T))))
+                                          (Prod T (Prod T (Prod (List T) (List T))))))
+                                      (Prod T (Prod T (Prod (List T) (List T)))))))
+                                 (snd p))
+                               (y r)
+                               (lam
+                                 ((p
+                                    (Prod
+                                      (Arrow T
+                                        (Arrow (Prod T (Prod T (Prod (List T) (List T))))
+                                          (Prod T (Prod T (Prod (List T) (List T))))))
+                                      (Prod T (Prod T (Prod (List T) (List T)))))))
+                                 ((fst p) y (r p)))
+                               cs)
+                             (pair
+                               (lam ((c T))
+                                 (lam ((acc (Prod T (Prod T (Prod (List T) (List T))))))
+                                   (pair
+                                     ((kernel (lam ((u T) (v T)) (add u v))) (fst acc)
+                                      (node Bits (pair (lib b0 (lib bnil)) (nil T))))
+                                     (pair
+                                       (Prelude.and
+                                         (fst
+                                           (Datatype.ctorDecl d
+                                             ((kernel (lam ((u T) (v T)) (sub u v)))
+                                              ((kernel (lam ((u T) (v T)) (sub u v))) nc
+                                               (node Bits (pair (lib b0 (lib bnil)) (nil T))))
+                                              (fst acc))
+                                             c))
+                                         (fst (snd acc)))
+                                       (pair
+                                         (cons T
+                                           (fst
+                                             (snd
+                                               (Datatype.ctorDecl d
+                                                 ((kernel (lam ((u T) (v T)) (sub u v)))
+                                                  ((kernel (lam ((u T) (v T)) (sub u v))) nc
+                                                   (node Bits (pair (lib b0 (lib bnil)) (nil T))))
+                                                  (fst acc))
+                                                 c)))
+                                           (fst (snd (snd acc))))
+                                         (cons T
+                                           (snd
+                                             (snd
+                                               (Datatype.ctorDecl d
+                                                 ((kernel (lam ((u T) (v T)) (sub u v)))
+                                                  ((kernel (lam ((u T) (v T)) (sub u v))) nc
+                                                   (node Bits (pair (lib b0 (lib bnil)) (nil T))))
+                                                  (fst acc))
+                                                 c)))
+                                           (snd (snd (snd acc)))))))))
+                               (pair (node Bits (pair (lib bnil) (nil T)))
+                                 (pair (node Bits (pair (lib b0 (lib bnil)) (nil T)))
+                                   (pair (nil T) (nil T))))))) d nc cs))))) (Datatype.atomName dA)
+                 ("(Seq.length Typing.Tx)" cs)
+                 cs)))))))
+    (by
+      (with-rules
+        (lambek unfold-rebuild map-id (rebuild-lcase T (List T))
+          (folded Datatype.ctorDecl "(Seq.length Typing.Tx)" Datatype.dataD Datatype.sx3
+            Datatype.isAtomTx
+            Datatype.atomName
+            Prelude.and))
+        (reduce full)))
+    (normal full lambek unfold-rebuild map-id (rebuild-lcase T (List T))
+      (folded Datatype.ctorDecl "(Seq.length Typing.Tx)" Datatype.dataD Datatype.sx3
+        Datatype.isAtomTx
+        Datatype.atomName
+        Prelude.and)))
+  (theorem ctor-decl-no-alias
+    (internal ()
+      (forall ((d T) (j T) (c T) (r (List T)) (n T))
+        (equal (Datatype.findAlias n (cons T (fst (snd (Datatype.ctorDecl d j c))) r))
+          (Datatype.findAlias n r))))
+    (by (with-rules (lambek unfold-rebuild map-id rebuild-lcase) (reduce full)))
+    (normal full lambek unfold-rebuild map-id rebuild-lcase
+      (folded Datatype.ctorDecl Datatype.findAlias)))
+  (theorem decls-no-alias
+    (internal ()
+      (forall ((cs (List T)))
+        (all T
+          (lam ((d T))
+            (all T
+              (lam ((nc T))
+                (all T
+                  (lam ((n T))
+                    (equal
+                      (Datatype.findAlias n
+                        ((lam ((d T) (nc T) (cs (List T)))
+                           (fst
+                             (snd
+                               (snd
+                                 ((lam ((d T) (nc T) (cs (List T)))
+                                    ((list-rec
+                                       (lam
+                                         ((p
+                                            (Prod
+                                              (Arrow T
+                                                (Arrow (Prod T (Prod T (Prod (List T) (List T))))
+                                                  (Prod T (Prod T (Prod (List T) (List T))))))
+                                              (Prod T (Prod T (Prod (List T) (List T)))))))
+                                         (snd p))
+                                       (y r)
+                                       (lam
+                                         ((p
+                                            (Prod
+                                              (Arrow T
+                                                (Arrow (Prod T (Prod T (Prod (List T) (List T))))
+                                                  (Prod T (Prod T (Prod (List T) (List T))))))
+                                              (Prod T (Prod T (Prod (List T) (List T)))))))
+                                         ((fst p) y (r p)))
+                                       cs)
+                                     (pair
+                                       (lam ((c T))
+                                         (lam ((acc (Prod T (Prod T (Prod (List T) (List T))))))
+                                           (pair
+                                             ((kernel (lam ((u T) (v T)) (add u v))) (fst acc)
+                                              (node Bits (pair (lib b0 (lib bnil)) (nil T))))
+                                             (pair
+                                               (Prelude.and
+                                                 (fst
+                                                   (Datatype.ctorDecl d
+                                                     ((kernel (lam ((u T) (v T)) (sub u v)))
+                                                      ((kernel (lam ((u T) (v T)) (sub u v))) nc
+                                                       (node Bits
+                                                         (pair (lib b0 (lib bnil)) (nil T))))
+                                                      (fst acc))
+                                                     c))
+                                                 (fst (snd acc)))
+                                               (pair
+                                                 (cons T
+                                                   (fst
+                                                     (snd
+                                                       (Datatype.ctorDecl d
+                                                         ((kernel (lam ((u T) (v T)) (sub u v)))
+                                                          ((kernel (lam ((u T) (v T)) (sub u v))) nc
+                                                           (node Bits
+                                                             (pair (lib b0 (lib bnil)) (nil T))))
+                                                          (fst acc))
+                                                         c)))
+                                                   (fst (snd (snd acc))))
+                                                 (cons T
+                                                   (snd
+                                                     (snd
+                                                       (Datatype.ctorDecl d
+                                                         ((kernel (lam ((u T) (v T)) (sub u v)))
+                                                          ((kernel (lam ((u T) (v T)) (sub u v))) nc
+                                                           (node Bits
+                                                             (pair (lib b0 (lib bnil)) (nil T))))
+                                                          (fst acc))
+                                                         c)))
+                                                   (snd (snd (snd acc)))))))))
+                                       (pair (node Bits (pair (lib bnil) (nil T)))
+                                         (pair (node Bits (pair (lib b0 (lib bnil)) (nil T)))
+                                           (pair (nil T) (nil T))))))) d nc cs))))) d nc cs))
+                      (Datatype.findAlias n (nil T)))))))))))
+    (by
+      (with-rules
+        (lambek unfold-rebuild map-id rebuild-lcase ctor-decl-no-alias
+          (folded Datatype.ctorDecl Datatype.findAlias))
+        (induction cs (c0 rest ih) (all-intro d (all-intro nc (all-intro n (reduce full))))
+          (holds ih (ihf)
+            (all-intro d
+              (all-intro nc
+                (all-intro n
+                  (all-elim ihf d i1
+                    (all-elim i1 nc i2
+                      (all-elim i2 n i3
+                        (reduce-hypotheses full (i3)
+                          (with-rules
+                            (i3 ctor-decl-no-alias lambek unfold-rebuild map-id rebuild-lcase
+                              (folded Datatype.ctorDecl Datatype.findAlias))
+                            (reduce full)))))))))))))
+    (normal full lambek unfold-rebuild map-id rebuild-lcase
+      (folded Datatype.ctorDecl Datatype.findAlias)))
+  (theorem find-alias-append
+    (internal ()
+      (forall ((ds (List T)))
+        (all (List T)
+          (lam ((os (List T)))
+            (all T
+              (lam ((n T))
+                (implies (equal (Datatype.findAlias n os) (Datatype.findAlias n (nil T)))
+                  (equal (Datatype.findAlias n ("(Seq.append Datatype.Decl)" ds os))
+                    (Datatype.findAlias n ds)))))))))
+    (by
+      (with-rules (lambek unfold-rebuild map-id rebuild-lcase)
+        (induction ds (y0 rest ih)
+          (all-intro os
+            (all-intro n
+              (assume hno
+                (reduce-hypotheses full (hno)
+                  (with-rules (hno lambek unfold-rebuild map-id rebuild-lcase) (reduce full))))))
+          (holds ih (ihf)
+            (all-intro os
+              (all-intro n
+                (assume hno
+                  (all-elim ihf os i1
+                    (all-elim i1 n i2
+                      (imp-elim i2 (matches hno full) i3
+                        (reduce-hypotheses full (i3)
+                          (with-rules (i3 lambek unfold-rebuild map-id rebuild-lcase)
+                            (reduce full)))))))))))))
+    (normal full lambek unfold-rebuild map-id rebuild-lcase)))

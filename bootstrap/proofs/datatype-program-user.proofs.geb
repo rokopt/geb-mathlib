@@ -1,0 +1,127 @@
+; The datatype-program-user development of the soundness of a whole program, from
+; programSoundGroups in GebTests/Prototypes/FreeTopos/DatatypeProgramSound.lean.
+(proofs 8 (program datatype-soundness) (import datatype-program-ctor.proofs.geb)
+  (abbreviation Ts (List T))
+  (abbreviation Ctx (Prod Ts Ts))
+  (abbreviation Env (Prod Ts (Prod Ts (Prod Ts (Prod Ts (Prod Ts Ts))))))
+  (theorem impl-absent
+    (internal ()
+      (forall ((xs (List T)))
+        (all T
+          (lam ((x T))
+            (implies (all-of user-pred xs)
+              (implies (lib cond Omega (lib lab (implName x)) true false)
+                (implies
+                  (lib cond Omega (lib lab (Prelude.isSome (Reader.indexOf x xs))) true false)
+                  false)))))))
+    (by
+      (with-rules
+        (lambek unfold-rebuild map-id index-of-nil index-of-cons index-after-nil index-after-cons
+          all-cons
+          (folded (lib equal) Reader.indexOf implName all-of))
+        (induction xs (y rest ih) (all-intro x (assume a (assume b (assume c (absurd c full)))))
+          (holds ih (ihf)
+            (all-intro x
+              (assume a
+                (assume b
+                  (assume c
+                    (reduce-hypothesis a a2 full
+                      (lambek unfold-rebuild map-id index-of-nil index-of-cons index-after-nil
+                        index-after-cons
+                        all-cons
+                        (folded (lib equal) Reader.indexOf implName all-of))
+                      (and-elim a2 (uy ur)
+                        (obtain de list-cases (Bit) ((lib equal x y))
+                          (or-elim de (ze se)
+                            (reduce-hypotheses full (ze)
+                              (obtain di list-cases (Bit)
+                                ((lib lab (Prelude.isSome (Reader.indexOf x rest))))
+                                (or-elim di (zi si)
+                                  (reduce-hypotheses full (zi)
+                                    (with-rules
+                                      (ze zi lambek unfold-rebuild map-id index-of-nil index-of-cons
+                                        index-after-nil
+                                        index-after-cons
+                                        all-cons
+                                        (folded (lib equal) Reader.indexOf implName all-of))
+                                      (absurd c full)))
+                                  (exists-elim si (bi ti)
+                                    (exists-elim ti (bsi ci)
+                                      (reduce-hypotheses full (ci)
+                                        (with-rules
+                                          (ze ci lambek unfold-rebuild map-id index-of-nil
+                                            index-of-cons
+                                            index-after-nil
+                                            index-after-cons
+                                            all-cons
+                                            (folded (lib equal) Reader.indexOf implName all-of))
+                                          (all-elim ihf x i1
+                                            (imp-elim i1 (matches ur full) i2
+                                              (imp-elim i2 (matches b full) i3
+                                                (imp-elim i3 (reduce full) f
+                                                  (absurd f full))))))))))))
+                            (exists-elim se (be te)
+                              (exists-elim te (bse ce)
+                                (reduce-hypotheses full (ce)
+                                  (obtain es equal-sound () (x)
+                                    (all-elim es y e1
+                                      (imp-elim e1
+                                        (with-rules
+                                          (ce lambek unfold-rebuild map-id index-of-nil
+                                            index-of-cons
+                                            index-after-nil
+                                            index-after-cons
+                                            all-cons
+                                            (folded (lib equal) Reader.indexOf implName all-of))
+                                          (reduce full))
+                                        xy
+                                        (reduce-hypotheses full (xy)
+                                          (with-rules
+                                            (xy lambek unfold-rebuild map-id index-of-nil
+                                              index-of-cons
+                                              index-after-nil
+                                              index-after-cons
+                                              all-cons
+                                              (folded (lib equal) Reader.indexOf implName all-of))
+                                            (reduce-hypothesis uy uy2 full
+                                              (xy (unfold user-pred) lambek unfold-rebuild map-id
+                                                index-of-nil
+                                                index-of-cons
+                                                index-after-nil
+                                                index-after-cons
+                                                all-cons
+                                                (folded (lib equal) Reader.indexOf implName all-of))
+                                              (imp-elim uy2 (matches b full) f
+                                                (absurd f full)))))))))))))))))))))))
+    (normal full lambek unfold-rebuild map-id
+      (folded (lib equal) Reader.indexOf implName all-of user-pred)))
+  (theorem glob-absent
+    (internal ()
+      (forall ((x T) (names Ts) (E Env) (R Ctx))
+        (assuming (hG (typed-globals-related R E names))
+          (hI
+            (implies (lib cond Omega (lib lab (Prelude.isSome (Reader.indexOf x names))) true false)
+              false))
+          (implies
+            (lib cond Omega (lib lab (Prelude.isSome (Typing.lookupName x (Typing.envDefs E)))) true
+              false)
+            false))))
+    (by
+      (with-rules
+        (lambek unfold-rebuild map-id
+          (folded (lib equal) Reader.indexOf Typing.lookupName Typing.envDefs typed-related)
+          (folded typed-globals-related))
+        (assume hl
+          (unfold-hypothesis hG g0
+            (all-elim g0 x g1
+              (imp-elim g1 (matches hl full) g2
+                (exists-elim g2 (i g3)
+                  (and-elim g3 (gi g4)
+                    (reduce-hypotheses full (gi)
+                      (with-rules
+                        (gi lambek unfold-rebuild map-id
+                          (folded (lib equal) Reader.indexOf Typing.lookupName Typing.envDefs
+                            typed-related))
+                        (imp-elim hI (reduce full) f (absurd f full))))))))))))
+    (normal full lambek unfold-rebuild map-id
+      (folded (lib equal) Reader.indexOf Typing.lookupName Typing.envDefs typed-globals-related))))

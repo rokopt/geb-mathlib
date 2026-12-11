@@ -1,0 +1,647 @@
+; The datatype-program-recognizer-at development of the soundness of a whole program, from
+; programSoundGroups in GebTests/Prototypes/FreeTopos/DatatypeProgramSound.lean.
+(proofs 8 (program datatype-soundness) (import datatype-program-writer-atoms.proofs.geb)
+  (theorem ctors-indexed
+    (internal ()
+      (forall ((xs (List T)) (d T) (ms (List T)))
+        (assuming
+          (h
+            (equal (Typing.markerCtors ms d)
+              (pair (node Bits (pair (lib b0 (lib bnil)) (nil T))) xs)))
+          (lib cond Omega (lib lab (Prelude.isSome (Reader.indexOf d (Typing.markerNames ms)))) true
+            false))))
+    (by
+      (with-rules
+        (lambek unfold-rebuild map-id (folded (lib equal) Reader.indexOf Typing.markerNames))
+        (obtain rd proposition-itself ()
+          ((lib cond Omega (lib lab (fst (Typing.markerCtors ms d))) true false))
+          (reduce-hypotheses full (h)
+            (with-rules
+              (h lambek unfold-rebuild map-id
+                (folded (lib equal) Reader.indexOf Typing.markerNames))
+              (reduce full)))
+          (obtain dx list-cases (Bit)
+            ((lib lab (Prelude.isSome (Reader.indexOf d (Typing.markerNames ms)))))
+            (or-elim dx (zx sx)
+              (reduce-hypotheses full (zx)
+                (with-rules
+                  (zx lambek unfold-rebuild map-id
+                    (folded (lib equal) Reader.indexOf Typing.markerNames))
+                  (absurd rd full)))
+              (exists-elim sx (bx tx)
+                (exists-elim tx (bsx cx)
+                  (reduce-hypotheses full (cx)
+                    (with-rules
+                      (cx lambek unfold-rebuild map-id
+                        (folded (lib equal) Reader.indexOf Typing.markerNames))
+                      (reduce full))))))))))
+    (normal full lambek unfold-rebuild map-id
+      (folded (lib equal) Reader.indexOf Typing.markerNames)))
+  (theorem recognizer-at
+    (internal ()
+      (forall
+        ((m T) (ms (List T)) (tys (List T)) (names (List T)) (nums (List T))
+         (R (Prod (List T) (List T))))
+        (assuming
+          (hRec (lib cond Omega (lib lab (Prelude.isSome (Recognize.recognizer ms m))) true false))
+          (hKws (keywords-coherent nums))
+          (hNames (names-coherent names))
+          (hStatic (static-ok ms))
+          (hDigits
+            (all (List T)
+              (lam ((ns (List T)))
+                (all T
+                  (lam ((t T))
+                    (lib cond Omega
+                      (lib lab
+                        (charsFixed (lam ((x T)) (Reader.expandNums ns x)) (Typing.decimalChars t)))
+                      true
+                      false))))))
+          (hIdx
+            (lib cond Omega
+              (lib lab
+                (Prelude.isSome
+                  (Reader.indexOf ((kernel (lam ((t T)) (child t 0))) m) (Typing.markerNames ms))))
+              true
+              false))
+          (and
+            (equal (Prelude.get (Recognize.recognizer ms m))
+              (Recognize.s3 Recognize.rDef
+                (Datatype.memberName ((kernel (lam ((t T)) (child t 0))) m))
+                (Recognize.s3 Recognize.rLam (Recognize.bind1 Recognize.vT Recognize.rT)
+                  (Recognize.s3 Recognize.rChild
+                    (Recognize.s4 Recognize.rFold Recognize.rT
+                      (Recognize.s3 Recognize.rLam
+                        (Recognize.bind2 Recognize.vL Recognize.rT Recognize.vR Recognize.tList)
+                        (Recognize.sx
+                          (cons T Recognize.rLet
+                            (cons T Recognize.vN
+                              (cons T Recognize.rT
+                                (cons T (Recognize.s3 Recognize.rNode Recognize.zero Recognize.vR)
+                                  (cons T
+                                    (Recognize.s3 Recognize.rNode Recognize.zero
+                                      ((list-rec (lam ((p (Prod (Arrow T (Arrow T T)) T))) (snd p))
+                                         (y r)
+                                         (lam ((p (Prod (Arrow T (Arrow T T)) T)))
+                                           ((fst p) y (r p)))
+                                         (lib children
+                                           (Prelude.get
+                                             (Reader.allSome
+                                               ((list-rec
+                                                  (lam
+                                                    ((p
+                                                       (Prod (Arrow T (Arrow (List T) (List T)))
+                                                         (List T))))
+                                                    (snd p))
+                                                  (y r)
+                                                  (lam
+                                                    ((p
+                                                       (Prod (Arrow T (Arrow (List T) (List T)))
+                                                         (List T))))
+                                                    ((fst p) y (r p)))
+                                                  (Recognize.closure ms
+                                                    ((kernel (lam ((t T)) (child t 0))) m)))
+                                                (pair
+                                                  (lam ((n T))
+                                                    (lam ((a (List T)))
+                                                      (cons T
+                                                        (lib cond T
+                                                          (lib lab
+                                                            (Prelude.isSome
+                                                              (Recognize.markerOf ms n)))
+                                                          (lib cond T
+                                                            (lib lab
+                                                              (Prelude.isSome
+                                                                (Recognize.dataTest
+                                                                  (Recognize.closure ms
+                                                                    ((kernel
+                                                                       (lam ((t T)) (child t 0)))
+                                                                     m))
+                                                                  (Prelude.get
+                                                                    (Recognize.markerOf ms n)))))
+                                                            (Prelude.some
+                                                              (Recognize.s4 Recognize.rIf
+                                                                (Prelude.get
+                                                                  (Recognize.dataTest
+                                                                    (Recognize.closure ms
+                                                                      ((kernel
+                                                                         (lam ((t T)) (child t 0)))
+                                                                       m))
+                                                                    (Prelude.get
+                                                                      (Recognize.markerOf ms n))))
+                                                                Recognize.one
+                                                                Recognize.zero))
+                                                            Prelude.none)
+                                                          Prelude.none)
+                                                        a)))
+                                                  (nil T)))))))
+                                       (pair
+                                         (lam ((u T))
+                                           (lam ((a T)) (Recognize.s3 Recognize.rCons u a)))
+                                         (Recognize.s2 Recognize.rNil Recognize.rT))))
+                                    (nil T))))))))
+                      Recognize.vT)
+                    (Recognize.num (node Bits (pair (lib bnil) (nil T))))))))
+            (exists T
+              (lam ((g T))
+                (and
+                  (writer-denotes R nums names tys (nil T) (nil T)
+                    (Recognize.s3 Recognize.rLam (Recognize.bind1 Recognize.vT Recognize.rT)
+                      (Recognize.s3 Recognize.rChild
+                        (Recognize.s4 Recognize.rFold Recognize.rT
+                          (Recognize.s3 Recognize.rLam
+                            (Recognize.bind2 Recognize.vL Recognize.rT Recognize.vR Recognize.tList)
+                            (Recognize.sx
+                              (cons T Recognize.rLet
+                                (cons T Recognize.vN
+                                  (cons T Recognize.rT
+                                    (cons T
+                                      (Recognize.s3 Recognize.rNode Recognize.zero Recognize.vR)
+                                      (cons T
+                                        (Recognize.s3 Recognize.rNode Recognize.zero
+                                          ((list-rec
+                                             (lam ((p (Prod (Arrow T (Arrow T T)) T))) (snd p))
+                                             (y r)
+                                             (lam ((p (Prod (Arrow T (Arrow T T)) T)))
+                                               ((fst p) y (r p)))
+                                             (lib children
+                                               (Prelude.get
+                                                 (Reader.allSome
+                                                   ((list-rec
+                                                      (lam
+                                                        ((p
+                                                           (Prod (Arrow T (Arrow (List T) (List T)))
+                                                             (List T))))
+                                                        (snd p))
+                                                      (y r)
+                                                      (lam
+                                                        ((p
+                                                           (Prod (Arrow T (Arrow (List T) (List T)))
+                                                             (List T))))
+                                                        ((fst p) y (r p)))
+                                                      (Recognize.closure ms
+                                                        ((kernel (lam ((t T)) (child t 0))) m)))
+                                                    (pair
+                                                      (lam ((n T))
+                                                        (lam ((a (List T)))
+                                                          (cons T
+                                                            (lib cond T
+                                                              (lib lab
+                                                                (Prelude.isSome
+                                                                  (Recognize.markerOf ms n)))
+                                                              (lib cond T
+                                                                (lib lab
+                                                                  (Prelude.isSome
+                                                                    (Recognize.dataTest
+                                                                      (Recognize.closure ms
+                                                                        ((kernel
+                                                                           (lam ((t T))
+                                                                             (child t 0))) m))
+                                                                      (Prelude.get
+                                                                        (Recognize.markerOf ms
+                                                                          n)))))
+                                                                (Prelude.some
+                                                                  (Recognize.s4 Recognize.rIf
+                                                                    (Prelude.get
+                                                                      (Recognize.dataTest
+                                                                        (Recognize.closure ms
+                                                                          ((kernel
+                                                                             (lam ((t T))
+                                                                               (child t 0))) m))
+                                                                        (Prelude.get
+                                                                          (Recognize.markerOf ms
+                                                                            n))))
+                                                                    Recognize.one
+                                                                    Recognize.zero))
+                                                                Prelude.none)
+                                                              Prelude.none)
+                                                            a)))
+                                                      (nil T)))))))
+                                           (pair
+                                             (lam ((u T))
+                                               (lam ((a T)) (Recognize.s3 Recognize.rCons u a)))
+                                             (Recognize.s2 Recognize.rNil Recognize.rT))))
+                                        (nil T))))))))
+                          Recognize.vT)
+                        (Recognize.num (node Bits (pair (lib bnil) (nil T))))))
+                    g)
+                  (all T
+                    (lam ((t T))
+                      (converges (lam ((k Nat)) ((snd (level-at (fst R) k)) g (Eval.valQuote t)))
+                        (lam ((v T))
+                          (exists T
+                            (lam ((b T))
+                              (and (equal v (Eval.valQuote b))
+                                (and
+                                  (implies (lib cond Omega (lib lab b) true false)
+                                    (lib cond Omega
+                                      (lib lab
+                                        (Typing.memberOf ms ((kernel (lam ((t T)) (child t 0))) m)
+                                          t))
+                                      true
+                                      false))
+                                  (implies
+                                    (lib cond Omega
+                                      (lib lab
+                                        (Typing.memberOf ms ((kernel (lam ((t T)) (child t 0))) m)
+                                          t))
+                                      true
+                                      false)
+                                    (lib cond Omega (lib lab b) true false)))))))))))))))))
+    (by
+      (with-rules
+        (lambek unfold-rebuild map-id index-of-nil
+          (folded (lib equal) Reader.indexOf Reader.lookupAbbrev Reader.reservedNames
+            Reader.primNames
+            implName
+            Reader.numeral
+            Typing.decimalChars
+            Reader.expandNums
+            charsFixed
+            Recognize.closure
+            Reader.resolve
+            Eval.evStep
+            Eval.apStep
+            Eval.next
+            Recognize.fieldTest
+            Recognize.conj
+            Reader.allSome
+            Recognize.s2
+            Recognize.s3
+            Recognize.s4
+            Recognize.num
+            Recognize.sx
+            Recognize.dropE
+            (lib add)
+            (lib sub)
+            (lib succ)
+            (lib ltB)
+            Typing.fieldOk
+            Typing.memberships
+            Recognize.ctorTest
+            Recognize.markerOf
+            Typing.markerNames
+            Typing.memberOf
+            Recognize.dataTest
+            keywords-coherent
+            names-coherent
+            static-ok
+            writer-denotes
+            converges
+            level-at
+            Recognize.recognizer))
+        (unfold-hypothesis hStatic st
+          (and-elim st (iMarkers s2)
+            (and-elim s2 (iUniqs s3)
+              (and-elim s3 (iDec iFix)
+                (obtain nk num-of-kws () (nums) (matches hKws full) (matches iDec full)
+                  (matches hDigits full)
+                  (obtain rd recognizer-denotes () (R nums names tys (nil T) (nil T) m ms)
+                    (matches hRec full)
+                    (all-intro u
+                      (assume hu
+                        (unfold-hypothesis iMarkers mk
+                          (all-elim mk u m1
+                            (imp-elim m1 (matches hu full) m2
+                              (and-elim m2 (ma m3) (and-elim m3 (mt mu) (matches mt full))))))))
+                    (matches nk full)
+                    (with-rules
+                      (lambek unfold-rebuild map-id index-of-nil
+                        (folded (lib equal) Reader.indexOf Reader.lookupAbbrev Reader.reservedNames
+                          Reader.primNames
+                          implName
+                          Reader.numeral
+                          Typing.decimalChars
+                          Reader.expandNums
+                          charsFixed))
+                      (reduced full (assume g (absurd g full))))
+                    (reduced full
+                      (assume g
+                        (unfold-hypothesis hNames k1
+                          (all-elim k1 (Reader.nameOf Recognize.rChild) k2
+                            (imp-elim k2 (matches g full) k3
+                              (imp-elim k3 (obtain wp writer-prim-0 () () (matches wp full)) ff
+                                (absurd ff full)))))))
+                    (with-rules
+                      (lambek unfold-rebuild map-id index-of-nil
+                        (folded (lib equal) Reader.indexOf Reader.lookupAbbrev Reader.reservedNames
+                          Reader.primNames
+                          implName
+                          Reader.numeral
+                          Typing.decimalChars
+                          Reader.expandNums
+                          charsFixed))
+                      (reduced full (assume g (absurd g full))))
+                    (reduced full
+                      (assume g
+                        (unfold-hypothesis hNames k1
+                          (all-elim k1 (Reader.nameOf Recognize.rArity) k2
+                            (imp-elim k2 (matches g full) k3
+                              (imp-elim k3 (obtain wp writer-prim-1 () () (matches wp full)) ff
+                                (absurd ff full)))))))
+                    (with-rules
+                      (lambek unfold-rebuild map-id index-of-nil
+                        (folded (lib equal) Reader.indexOf Reader.lookupAbbrev Reader.reservedNames
+                          Reader.primNames
+                          implName
+                          Reader.numeral
+                          Typing.decimalChars
+                          Reader.expandNums
+                          charsFixed))
+                      (reduced full (assume g (absurd g full))))
+                    (reduced full
+                      (assume g
+                        (unfold-hypothesis hNames k1
+                          (all-elim k1 (Reader.nameOf Recognize.rEq) k2
+                            (imp-elim k2 (matches g full) k3
+                              (imp-elim k3 (obtain wp writer-prim-2 () () (matches wp full)) ff
+                                (absurd ff full)))))))
+                    (with-rules
+                      (lambek unfold-rebuild map-id index-of-nil
+                        (folded (lib equal) Reader.indexOf Reader.lookupAbbrev Reader.reservedNames
+                          Reader.primNames
+                          implName
+                          Reader.numeral
+                          Typing.decimalChars
+                          Reader.expandNums
+                          charsFixed))
+                      (reduced full (assume g (absurd g full))))
+                    (reduced full
+                      (assume g
+                        (unfold-hypothesis hNames k1
+                          (all-elim k1 (Reader.nameOf Recognize.rLt) k2
+                            (imp-elim k2 (matches g full) k3
+                              (imp-elim k3 (obtain wp writer-prim-3 () () (matches wp full)) ff
+                                (absurd ff full)))))))
+                    (with-rules
+                      (lambek unfold-rebuild map-id index-of-nil
+                        (folded (lib equal) Reader.indexOf Reader.lookupAbbrev Reader.reservedNames
+                          Reader.primNames
+                          implName
+                          Reader.numeral
+                          Typing.decimalChars
+                          Reader.expandNums
+                          charsFixed))
+                      (reduced full (assume g (absurd g full))))
+                    (reduced full
+                      (assume g
+                        (unfold-hypothesis hNames k1
+                          (all-elim k1 (Reader.nameOf Recognize.rAdd) k2
+                            (imp-elim k2 (matches g full) k3
+                              (imp-elim k3 (obtain wp writer-prim-4 () () (matches wp full)) ff
+                                (absurd ff full)))))))
+                    (with-rules
+                      (lambek unfold-rebuild map-id index-of-nil
+                        (folded (lib equal) Reader.indexOf Reader.lookupAbbrev Reader.reservedNames
+                          Reader.primNames
+                          implName
+                          Reader.numeral
+                          Typing.decimalChars
+                          Reader.expandNums
+                          charsFixed))
+                      (reduced full (assume g (absurd g full))))
+                    (reduced full
+                      (assume g
+                        (unfold-hypothesis hNames k1
+                          (all-elim k1 (Reader.nameOf Recognize.rNode) k2
+                            (imp-elim k2 (matches g full) k3
+                              (imp-elim k3 (obtain wp writer-prim-5 () () (matches wp full)) ff
+                                (absurd ff full)))))))
+                    (reduced full
+                      (assume g
+                        (unfold-hypothesis hKws k1
+                          (all-elim k1 (Reader.nameOf Recognize.rChild) k2
+                            (imp-elim k2 (matches g full) k3
+                              (imp-elim k3 (obtain wx writer-excluded-0 () () (matches wx full)) ff
+                                (absurd ff full)))))))
+                    (reduced full
+                      (assume g
+                        (unfold-hypothesis hKws k1
+                          (all-elim k1 (Reader.nameOf Recognize.one) k2
+                            (imp-elim k2 (matches g full) k3
+                              (imp-elim k3 (obtain wx writer-excluded-1 () () (matches wx full)) ff
+                                (absurd ff full)))))))
+                    (reduced full
+                      (assume g
+                        (unfold-hypothesis hKws k1
+                          (all-elim k1 (Reader.nameOf Recognize.zero) k2
+                            (imp-elim k2 (matches g full) k3
+                              (imp-elim k3 (obtain wx writer-excluded-2 () () (matches wx full)) ff
+                                (absurd ff full)))))))
+                    (reduced full
+                      (assume g
+                        (unfold-hypothesis hKws k1
+                          (all-elim k1 (Reader.nameOf Recognize.rIf) k2
+                            (imp-elim k2 (matches g full) k3
+                              (imp-elim k3 (obtain wx writer-excluded-3 () () (matches wx full)) ff
+                                (absurd ff full)))))))
+                    (reduced full
+                      (assume g
+                        (unfold-hypothesis hKws k1
+                          (all-elim k1 (Reader.nameOf Recognize.vA) k2
+                            (imp-elim k2 (matches g full) k3
+                              (imp-elim k3 (obtain wx writer-excluded-4 () () (matches wx full)) ff
+                                (absurd ff full)))))))
+                    (reduced full
+                      (assume g
+                        (unfold-hypothesis hKws k1
+                          (all-elim k1 (Reader.nameOf Recognize.vC) k2
+                            (imp-elim k2 (matches g full) k3
+                              (imp-elim k3 (obtain wx writer-excluded-5 () () (matches wx full)) ff
+                                (absurd ff full)))))))
+                    (reduced full
+                      (assume g
+                        (unfold-hypothesis hKws k1
+                          (all-elim k1 (Reader.nameOf Recognize.rLam) k2
+                            (imp-elim k2 (matches g full) k3
+                              (imp-elim k3 (obtain wx writer-excluded-6 () () (matches wx full)) ff
+                                (absurd ff full)))))))
+                    (reduced full
+                      (assume g
+                        (unfold-hypothesis hKws k1
+                          (all-elim k1 (Reader.nameOf Recognize.vX) k2
+                            (imp-elim k2 (matches g full) k3
+                              (imp-elim k3 (obtain wx writer-excluded-7 () () (matches wx full)) ff
+                                (absurd ff full)))))))
+                    (reduced full
+                      (assume g
+                        (unfold-hypothesis hKws k1
+                          (all-elim k1 (Reader.nameOf Recognize.rList) k2
+                            (imp-elim k2 (matches g full) k3
+                              (imp-elim k3 (obtain wx writer-excluded-8 () () (matches wx full)) ff
+                                (absurd ff full)))))))
+                    (reduced full
+                      (assume g
+                        (unfold-hypothesis hKws k1
+                          (all-elim k1 (Reader.nameOf Recognize.rT) k2
+                            (imp-elim k2 (matches g full) k3
+                              (imp-elim k3 (obtain wx writer-excluded-9 () () (matches wx full)) ff
+                                (absurd ff full)))))))
+                    (reduced full
+                      (assume g
+                        (unfold-hypothesis hKws k1
+                          (all-elim k1 (Reader.nameOf Recognize.rLcase) k2
+                            (imp-elim k2 (matches g full) k3
+                              (imp-elim k3 (obtain wx writer-excluded-10 () () (matches wx full)) ff
+                                (absurd ff full)))))))
+                    (reduced full
+                      (assume g
+                        (unfold-hypothesis hKws k1
+                          (all-elim k1 (Reader.nameOf Recognize.rNil) k2
+                            (imp-elim k2 (matches g full) k3
+                              (imp-elim k3 (obtain wx writer-excluded-11 () () (matches wx full)) ff
+                                (absurd ff full)))))))
+                    (reduced full
+                      (assume g
+                        (unfold-hypothesis hKws k1
+                          (all-elim k1 (Reader.nameOf Recognize.vH) k2
+                            (imp-elim k2 (matches g full) k3
+                              (imp-elim k3 (obtain wx writer-excluded-12 () () (matches wx full)) ff
+                                (absurd ff full)))))))
+                    (reduced full
+                      (assume g
+                        (unfold-hypothesis hKws k1
+                          (all-elim k1 (Reader.nameOf Recognize.vU) k2
+                            (imp-elim k2 (matches g full) k3
+                              (imp-elim k3 (obtain wx writer-excluded-13 () () (matches wx full)) ff
+                                (absurd ff full)))))))
+                    (reduced full
+                      (assume g
+                        (unfold-hypothesis hKws k1
+                          (all-elim k1 (Reader.nameOf Recognize.rIter) k2
+                            (imp-elim k2 (matches g full) k3
+                              (imp-elim k3 (obtain wx writer-excluded-14 () () (matches wx full)) ff
+                                (absurd ff full)))))))
+                    (reduced full
+                      (assume g
+                        (unfold-hypothesis hKws k1
+                          (all-elim k1 (Reader.nameOf Recognize.rFoldr) k2
+                            (imp-elim k2 (matches g full) k3
+                              (imp-elim k3 (obtain wx writer-excluded-15 () () (matches wx full)) ff
+                                (absurd ff full)))))))
+                    (reduced full
+                      (assume g
+                        (unfold-hypothesis hKws k1
+                          (all-elim k1 (Reader.nameOf Recognize.rEq) k2
+                            (imp-elim k2 (matches g full) k3
+                              (imp-elim k3 (obtain wx writer-excluded-16 () () (matches wx full)) ff
+                                (absurd ff full)))))))
+                    (reduced full
+                      (assume g
+                        (unfold-hypothesis hKws k1
+                          (all-elim k1 (Reader.nameOf Recognize.rLt) k2
+                            (imp-elim k2 (matches g full) k3
+                              (imp-elim k3 (obtain wx writer-excluded-17 () () (matches wx full)) ff
+                                (absurd ff full)))))))
+                    (reduced full
+                      (assume g
+                        (unfold-hypothesis hKws k1
+                          (all-elim k1 (Reader.nameOf Recognize.rAdd) k2
+                            (imp-elim k2 (matches g full) k3
+                              (imp-elim k3 (obtain wx writer-excluded-18 () () (matches wx full)) ff
+                                (absurd ff full)))))))
+                    (reduced full
+                      (assume g
+                        (unfold-hypothesis hKws k1
+                          (all-elim k1 (Reader.nameOf Recognize.rArity) k2
+                            (imp-elim k2 (matches g full) k3
+                              (imp-elim k3 (obtain wx writer-excluded-19 () () (matches wx full)) ff
+                                (absurd ff full)))))))
+                    (reduced full
+                      (assume g
+                        (unfold-hypothesis hKws k1
+                          (all-elim k1 (Reader.nameOf Recognize.vN) k2
+                            (imp-elim k2 (matches g full) k3
+                              (imp-elim k3 (obtain wx writer-excluded-20 () () (matches wx full)) ff
+                                (absurd ff full)))))))
+                    (reduced full
+                      (assume g
+                        (unfold-hypothesis hKws k1
+                          (all-elim k1 (Reader.nameOf Recognize.vR) k2
+                            (imp-elim k2 (matches g full) k3
+                              (imp-elim k3 (obtain wx writer-excluded-21 () () (matches wx full)) ff
+                                (absurd ff full)))))))
+                    (reduced full
+                      (assume g
+                        (unfold-hypothesis hKws k1
+                          (all-elim k1 (Reader.nameOf Recognize.vL) k2
+                            (imp-elim k2 (matches g full) k3
+                              (imp-elim k3 (obtain wx writer-excluded-22 () () (matches wx full)) ff
+                                (absurd ff full)))))))
+                    (reduced full
+                      (assume g
+                        (unfold-hypothesis hKws k1
+                          (all-elim k1 (Reader.nameOf Recognize.vT) k2
+                            (imp-elim k2 (matches g full) k3
+                              (imp-elim k3 (obtain wx writer-excluded-23 () () (matches wx full)) ff
+                                (absurd ff full)))))))
+                    (reduced full
+                      (assume g
+                        (unfold-hypothesis hKws k1
+                          (all-elim k1 (Reader.nameOf Recognize.rLet) k2
+                            (imp-elim k2 (matches g full) k3
+                              (imp-elim k3 (obtain wx writer-excluded-24 () () (matches wx full)) ff
+                                (absurd ff full)))))))
+                    (reduced full
+                      (assume g
+                        (unfold-hypothesis hKws k1
+                          (all-elim k1 (Reader.nameOf Recognize.rCons) k2
+                            (imp-elim k2 (matches g full) k3
+                              (imp-elim k3 (obtain wx writer-excluded-25 () () (matches wx full)) ff
+                                (absurd ff full)))))))
+                    (reduced full
+                      (assume g
+                        (unfold-hypothesis hKws k1
+                          (all-elim k1 (Reader.nameOf Recognize.rNode) k2
+                            (imp-elim k2 (matches g full) k3
+                              (imp-elim k3 (obtain wx writer-excluded-26 () () (matches wx full)) ff
+                                (absurd ff full)))))))
+                    (reduced full
+                      (assume g
+                        (unfold-hypothesis hKws k1
+                          (all-elim k1 (Reader.nameOf Recognize.rFold) k2
+                            (imp-elim k2 (matches g full) k3
+                              (imp-elim k3 (obtain wx writer-excluded-27 () () (matches wx full)) ff
+                                (absurd ff full)))))))
+                    (matches iUniqs full)
+                    (matches hIdx full)
+                    (matches rd full)))))))))
+    (normal full lambek unfold-rebuild map-id index-of-nil
+      (folded (lib equal) Reader.indexOf Reader.lookupAbbrev Reader.reservedNames Reader.primNames
+        implName
+        Reader.numeral
+        Typing.decimalChars
+        Reader.expandNums
+        charsFixed
+        Recognize.closure
+        Reader.resolve
+        Eval.evStep
+        Eval.apStep
+        Eval.next
+        Recognize.fieldTest
+        Recognize.conj
+        Reader.allSome
+        Recognize.s2
+        Recognize.s3
+        Recognize.s4
+        Recognize.num
+        Recognize.sx
+        Recognize.dropE
+        (lib add)
+        (lib sub)
+        (lib succ)
+        (lib ltB)
+        Typing.fieldOk
+        Typing.memberships
+        Recognize.ctorTest
+        Recognize.markerOf
+        Typing.markerNames
+        Typing.memberOf
+        Recognize.dataTest
+        keywords-coherent
+        names-coherent
+        static-ok
+        writer-denotes
+        converges
+        level-at
+        Recognize.recognizer))))
