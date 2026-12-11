@@ -11,6 +11,7 @@ public import GebBench.Prototypes.FreeTopos.Literals
 public import GebBench.Prototypes.FreeTopos.MachineMirror
 public import GebBench.Prototypes.FreeTopos.Profile
 public import GebBench.Prototypes.FreeTopos.Rules
+public import GebBench.Prototypes.FreeTopos.StepCost
 public import GebBench.Prototypes.FreeTopos.TranslationProofs
 public import GebBench.Prototypes.InteractionNet.GraphRuntime
 public import GebBench.Prototypes.Kernel.Blake3Mirror
