@@ -1873,6 +1873,9 @@ present type identifies the field bound by the match with the value of `Prelude.
 step of the expansion is proved by deciding the keyword tests in the order the step makes
 them, refuting with a hypothesis each test a hypothesis denies, and, where the body
 expands, splitting the expansion's fields as the typing proofs do.
+`bootstrap/proofs/datatype-program-prefix.proofs.geb` imports the expansion document.
+A run that ends without failure began without it, by the runs' preservation of failure
+with the beginning's flag decided; `rev-run` names the fold that `Seq.reverse` unfolds to.
 `bootstrap/proofs/datatype-clauses.proofs.geb` imports the case document and
 proves the soundness of the chain of a case analysis's clauses, the
 development `datatype-clauses` of
