@@ -4142,6 +4142,11 @@ import-direction rules above are enforced by
   and the writer's list of a constructor's fields, typed at the list of
   trees, denotes the list of the quotations of trees of which the walk of the
   marker's fields holds.
+  `datatype-constructor-body.proofs.geb` imports that document for the
+  `constructorBodyDev` development: the node of a constructor's position
+  over the fields' values, coerced to the datatype and typed, denotes the
+  quotation of a member of the datatype, which the relation relates to the
+  coercion's type.
   `datatype-program.proofs.geb` imports the tree lemmas and proves the
   runs of `Typing.checkAll` from `DatatypeProgram.lean`. Runs compose over
   concatenation, a run over the program's markers appends them in order,

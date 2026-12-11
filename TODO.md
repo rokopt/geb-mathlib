@@ -224,6 +224,9 @@ Its successor `bootstrap/proofs/datatype-constructor.proofs.geb` proves
 `constructorDev`: the denotations of a constructor's fields' atoms, the
 typing of the parts of a constructor's definition, and the writer's list of
 a constructor's fields.
+Its successor `bootstrap/proofs/datatype-constructor-body.proofs.geb`
+proves `constructorBodyDev`: the node of a constructor's position over the
+fields' values, coerced to the datatype, related at the datatype.
 `bootstrap/proofs/datatype-program.proofs.geb` imports the tree lemmas
 and proves the checker's runs over program forms from `DatatypeProgram.lean`.
 Its successor `bootstrap/proofs/datatype-program-read.proofs.geb` uses the

@@ -1830,6 +1830,18 @@ option is decided by an equation for the label of its presence test
 induction on the fields (`list-of-cons`, `walk-cons`). With the imported
 theorems cached, proving the document took 123 minutes and wrote a
 67.3-megabyte certificate, whose replay took 87 minutes.
+`bootstrap/proofs/datatype-constructor-body.proofs.geb` imports the
+constructor document. The facts about the node primitive's name, its index
+among the primitives, its being unbound and its being neither a numeral nor a
+keyword (`node-prim-index`, `node-unbound`, `node-not-numeral`,
+`node-not-keyword`), are closed and serve as rewrite rules in place of the
+typing's tests of the name. `apply-two` decides the type of an application of
+a type of two arrows by cases on both arguments' types, `node-typed` types the
+application of the node primitive, and `body-rel` proves that the node,
+coerced to the datatype and typed, denotes the quotation of a member of the
+datatype related to the coercion's type. With the imported theorems cached,
+proving the document took 128 minutes and wrote a 69.0-megabyte certificate,
+whose replay took 81 minutes.
 `bootstrap/proofs/datatype-program.proofs.geb` uses the tree lemmas to
 prove the checker's runs over program forms. Its `marker-partition`
 names the fold in `Datatype.markersFirst`. The induction in `markers-run`
