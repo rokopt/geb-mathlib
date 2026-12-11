@@ -4147,6 +4147,12 @@ import-direction rules above are enforced by
   over the fields' values, coerced to the datatype and typed, denotes the
   quotation of a member of the datatype, which the relation relates to the
   coercion's type.
+  `datatype-constructor-lam.proofs.geb` imports the body document for the
+  `constructorLamDev` development: the writer's abstraction over one binder,
+  an atom that no keyword of the erasure names, erases to the abstraction of
+  the annotation's erasure over the body's, its body resolves where it does,
+  and it denotes the closure of its environment over the body's resolved
+  term.
   `datatype-program.proofs.geb` imports the tree lemmas and proves the
   runs of `Typing.checkAll` from `DatatypeProgram.lean`. Runs compose over
   concatenation, a run over the program's markers appends them in order,

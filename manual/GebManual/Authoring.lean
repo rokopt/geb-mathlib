@@ -1842,6 +1842,12 @@ coerced to the datatype and typed, denotes the quotation of a member of the
 datatype related to the coercion's type. With the imported theorems cached,
 proving the document took 128 minutes and wrote a 69.0-megabyte certificate,
 whose replay took 81 minutes.
+`bootstrap/proofs/datatype-constructor-lam.proofs.geb` imports the body
+document. `erase-lam` is the erasure of an abstraction over one binder,
+`read-binder-one` and `lam-read` its reading, and `den-lam-is` its denotation,
+the closure of its environment over the body's resolved term. With the
+imported theorems cached, proving the document took 121 minutes and wrote a
+69.2-megabyte certificate, whose replay took 84 minutes.
 `bootstrap/proofs/datatype-program.proofs.geb` uses the tree lemmas to
 prove the checker's runs over program forms. Its `marker-partition`
 names the fold in `Datatype.markersFirst`. The induction in `markers-run`

@@ -1,0 +1,260 @@
+; The abstractions of the constructors' fields: the development datatype-constructor-lam of
+; GebTests/Prototypes/FreeTopos/DatatypeConstructor.lean.
+
+(proofs 8 (program datatype-soundness) (import datatype-constructor-body.proofs.geb)
+  ; As in datatype-constructor.proofs.geb: the type of lists of trees, the lemmas of trees, the
+  ; truth of a test, the numerals 1 and 2, the context of a relation, the variables and the
+  ; arguments of the context of a denotation, the denotation in it, that an atom names no numeral
+  ; abbreviation, the refutation of a test, the reader's functions and those kept folded, the rules
+  ; of the evaluation, and the rules of trees with the stage functions kept folded.
+  (abbreviation Ts (List T))
+  (abbreviation trees lambek unfold-rebuild map-id)
+  (abbreviation truth-of (lam ((a T)) (lib cond Omega (lib lab a) true false)))
+  (abbreviation n1 (lib b0 (lib bnil)))
+  (abbreviation n2 (lib b1 (lib bnil)))
+  (abbreviation Ctx (Prod Ts Ts))
+  (abbreviation common-context (R Ctx) (nums Ts) (names Ts) (tys Ts) (sc Ts) (env Ts))
+  (abbreviation ctx-args R nums names tys sc env)
+  (abbreviation denotes writer-denotes ctx-args)
+  (abbreviation unabbreviated
+    (lam ((a T))
+      (implies
+        (lib cond Omega (lib lab (Prelude.isSome (Reader.lookupAbbrev (Reader.nameOf a) nums))) true
+          false)
+        false)))
+  (abbreviation refuted (lam ((a T)) (implies (truth-of a) false)))
+  (abbreviation reader-ops Reader.resolve Reader.expandNums Reader.lookupAbbrev Reader.indexOf
+    Typing.decimalChars)
+  (abbreviation opaque
+    (folded Reader.resolve Reader.expandNums Reader.lookupAbbrev Reader.indexOf Typing.decimalChars
+      Reader.numeral
+      Eval.evStep
+      Eval.apStep
+      Eval.next))
+  (abbreviation evaluation succ-plus zero-plus plus-succ eval-first eval-fold-node next-fst
+    level-succ
+    next-snd
+    trees
+    opaque)
+  (abbreviation kept
+    (folded (lib equal) Check.typeIn Check.checkNode Eval.evStep Eval.apStep Eval.next
+      Reader.resolveAtom
+      Reader.resolveList
+      Typing.synAtom
+      Typing.synList
+      Datatype.expandCase
+      Datatype.expandCata
+      Datatype.expandExpr
+      Typing.synCase
+      Typing.synCata
+      Typing.synIn
+      Datatype.eraseCase
+      Datatype.eraseCata
+      Datatype.eraseExpr
+      Reader.expandNums
+      Reader.resolve
+      Reader.lookupAbbrev
+      Reader.indexOf
+      Reader.numeral
+      Typing.lookupName
+      Typing.hasName
+      srcForm
+      charsFixed
+      Typing.keywordTx
+      Typing.boundNames
+      Reader.primNames
+      Reader.reservedNames
+      Typing.memberOf
+      Typing.nameOk
+      "(Option.allJust Typing.Tx)"
+      Datatype.curried
+      Reader.readDatum
+      Reader.readType
+      Typing.readTy
+      Eval.listOf))
+  (abbreviation tree-rules lambek unfold-rebuild map-id kept)
+  ; As in datatype-lam.proofs.geb: the keyword of an abstraction.
+  (abbreviation lam-keyword (node Bits (pair n1 (lib children Reader.kwLam))))
+  ; The rules of the reading of an abstraction as in datatype-walk.proofs.geb, with the
+  ; concatenation, the reversal and the test of the emptiness of lists unfolded, so that the scope
+  ; of a body under one binder is the binder's name before the scope.
+  (abbreviation lam-scope-reading number-leaf nums-list nums-atom resolve-atom walk-head walk-tail
+    trees
+    (folded reader-ops Reader.readBinders Reader.binders Reader.node2))
+  ; The erasure of an abstraction over one binder, an atom that no keyword of the erasure names: the
+  ; abstraction of the erasure of the annotation over that of the body.
+  (theorem erase-lam
+    (internal ()
+      (forall ((cs Ts) (F T) (b T))
+        (assuming (ne-rep (refuted (Typing.namedTx (node Bits (pair n1 cs)) Typing.kwRep)))
+          (ne-decode (refuted (Typing.namedTx (node Bits (pair n1 cs)) Typing.kwDecode)))
+          (ne-datum (refuted (Typing.namedTx (node Bits (pair n1 cs)) Typing.kwDatum)))
+          (equal
+            (Datatype.eraseExpr
+              (node Bits
+                (pair n2
+                  (cons T lam-keyword
+                    (cons T
+                      (node Bits
+                        (pair n2
+                          (cons T
+                            (node Bits
+                              (pair n2 (cons T (node Bits (pair n1 cs)) (cons T F (nil T)))))
+                            (nil T))))
+                      (cons T b (nil T)))))))
+            (Recognize.s3 Recognize.rLam
+              (node Bits
+                (pair n2
+                  (cons T
+                    (node Bits
+                      (pair n2
+                        (cons T (node Bits (pair n1 cs)) (cons T (Datatype.eraseExpr F) (nil T)))))
+                    (nil T))))
+              (Datatype.eraseExpr b))))))
+    (by
+      (with-rules (tree-rules)
+        (obtain el erase-lam-one () (cs F b)
+          (obtain c-r list-cases (Bit)
+            ((lib lab (Reader.named (node Bits (pair n1 cs)) Datatype.kwRep)))
+            (or-elim c-r (z-r u-r) (reduce-hypothesis z-r r full () (reduce full r))
+              (exists-elim u-r (b-r v-r)
+                (exists-elim v-r (s-r t-r)
+                  (reduce-hypothesis t-r r full ()
+                    (reduce-hypothesis ne-rep ne-rep-h head ()
+                      (imp-elim ne-rep-h (reduce full r) c (absurd c full))))))))
+          (obtain c-r list-cases (Bit)
+            ((lib lab (Reader.named (node Bits (pair n1 cs)) Datatype.kwDecode)))
+            (or-elim c-r (z-r u-r) (reduce-hypothesis z-r r full () (reduce full r))
+              (exists-elim u-r (b-r v-r)
+                (exists-elim v-r (s-r t-r)
+                  (reduce-hypothesis t-r r full ()
+                    (reduce-hypothesis ne-decode ne-decode-h head ()
+                      (imp-elim ne-decode-h (reduce full r) c (absurd c full))))))))
+          (obtain c-r list-cases (Bit)
+            ((lib lab (Reader.named (node Bits (pair n1 cs)) Datatype.kwDatum)))
+            (or-elim c-r (z-r u-r) (reduce-hypothesis z-r r full () (reduce full r))
+              (exists-elim u-r (b-r v-r)
+                (exists-elim v-r (s-r t-r)
+                  (reduce-hypothesis t-r r full ()
+                    (reduce-hypothesis ne-datum ne-datum-h head ()
+                      (imp-elim ne-datum-h (reduce full r) c (absurd c full))))))))
+          (matches el full))))
+    (normal full tree-rules))
+  ; The writer's abstraction over one binder denotes the closure of its environment over the body's
+  ; resolved term, where the binder reads as a name at a type and the body resolves in the scope of
+  ; the name.
+  (theorem den-lam-is
+    (internal ()
+      (forall (common-context (b T) (e T) (A T) (x T))
+        (assuming (plain-lam (unabbreviated Recognize.rLam))
+          (read-binders
+            (equal (Reader.readBinders tys (Reader.binders (Reader.expandNums nums b)))
+              (Prelude.some
+                (node Bits
+                  (pair (lib bnil)
+                    (cons T (node Bits (pair (lib bnil) (cons T x (cons T A (nil T)))))
+                      (nil T)))))))
+          (present
+            (truth-of
+              (Prelude.isSome (Reader.resolve tys names (Reader.expandNums nums e) (cons T x sc)))))
+          (denotes (Recognize.s3 Recognize.rLam b e)
+            (Eval.valClo env A
+              (Prelude.get (Reader.resolve tys names (Reader.expandNums nums e) (cons T x sc))))))))
+    (by
+      (use writer-denotation ()
+        (ctx-args (Recognize.s3 Recognize.rLam b e)
+          (Eval.valClo env A
+            (Prelude.get (Reader.resolve tys names (Reader.expandNums nums e) (cons T x sc))))
+          ((list-rec (lam ((p (Prod (Arrow T (Arrow T T)) T))) (snd p)) (y r)
+             (lam ((p (Prod (Arrow T (Arrow T T)) T))) ((fst p) y (r p)))
+             (cons T (node Bits (pair (lib bnil) (cons T x (cons T A (nil T))))) (nil T)))
+           (pair
+             (lam ((p T))
+               (lam ((u T))
+                 (Reader.node2 (kernel 9) ((kernel (lam ((u T) (v T)) (child u v))) p (kernel 1))
+                   u)))
+             (Prelude.get (Reader.resolve tys names (Reader.expandNums nums e) (cons T x sc)))))
+          (succ zero))
+        (with-rules (lam-scope-reading)
+          (obtain empty-plain absent-test ()
+            ((Reader.lookupAbbrev (Reader.nameOf Recognize.rLam) nums))
+            (matches plain-lam head)
+            (reduce-hypotheses full (empty-plain read-binders)
+              (obtain c-body some-test-label ()
+                ((Reader.resolve tys names (Reader.expandNums nums e) (cons T x sc)))
+                (or-elim c-body (z-body o-body)
+                  (reduce-hypothesis z-body body full () (absurd present full body))
+                  (reduce-hypothesis o-body body full ()
+                    (reduce full empty-plain read-binders body resolve-lam-form)))))))
+        (with-rules (eval-step-lam evaluation) (all-intro j (reduce full)))))
+    (normal full trees opaque))
+  ; The reader's binders of an abstraction over one binder, an atom naming no abbreviation, its
+  ; characters fixed by the expansion of the numeral abbreviations, at an annotation reading as a
+  ; type: the node of the name at the type.
+  (theorem read-binder-one
+    (internal ()
+      (forall ((tys Ts) (nums Ts) (cs Ts) (F T) (A T))
+        (assuming (plain (unabbreviated (node Bits (pair n1 cs))))
+          (fixed (truth-of (charsFixed (lam ((t T)) (Reader.expandNums nums t)) cs)))
+          (read-type (equal (Reader.readType tys (Reader.expandNums nums F)) (Prelude.some A)))
+          (equal
+            (Reader.readBinders tys
+              (Reader.binders
+                (Reader.expandNums nums
+                  (node Bits
+                    (pair n2
+                      (cons T
+                        (node Bits (pair n2 (cons T (node Bits (pair n1 cs)) (cons T F (nil T)))))
+                        (nil T)))))))
+            (Prelude.some
+              (node Bits
+                (pair (lib bnil)
+                  (cons T
+                    (node Bits
+                      (pair (lib bnil)
+                        (cons T (Reader.nameOf (node Bits (pair n1 cs))) (cons T A (nil T)))))
+                    (nil T)))))))))
+    (by
+      (with-rules (trees (folded reader-ops Reader.readType))
+        (obtain empty-plain absent-test ()
+          ((Reader.lookupAbbrev (Reader.nameOf (node Bits (pair n1 cs))) nums))
+          (matches plain head)
+          (obtain cf chars-fixed () (nums cs)
+            (imp-elim cf (matches fixed full) cf2
+              (reduce-hypotheses full (empty-plain cf2 read-type)
+                (reduce full empty-plain cf2 read-type nums-list nums-atom walk-head walk-tail trees
+                  (folded reader-ops Reader.readType))))))))
+    (normal full trees opaque))
+  ; The body of an abstraction resolves where the abstraction does, its binder reading as a name at
+  ; a type.
+  (theorem lam-read
+    (internal ()
+      (forall (common-context (b T) (e T) (A T) (x T))
+        (assuming (plain-lam (unabbreviated Recognize.rLam))
+          (read-binders
+            (equal (Reader.readBinders tys (Reader.binders (Reader.expandNums nums b)))
+              (Prelude.some
+                (node Bits
+                  (pair (lib bnil)
+                    (cons T (node Bits (pair (lib bnil) (cons T x (cons T A (nil T)))))
+                      (nil T)))))))
+          (resolved
+            (truth-of
+              (Prelude.isSome
+                (Reader.resolve tys names (Reader.expandNums nums (Recognize.s3 Recognize.rLam b e))
+                  sc))))
+          (truth-of
+            (Prelude.isSome (Reader.resolve tys names (Reader.expandNums nums e) (cons T x sc)))))))
+    (by
+      (with-rules (lam-scope-reading)
+        (obtain empty-plain absent-test ()
+          ((Reader.lookupAbbrev (Reader.nameOf Recognize.rLam) nums))
+          (matches plain-lam head)
+          (reduce-hypotheses full (empty-plain read-binders)
+            (obtain c-body some-test-label ()
+              ((Reader.resolve tys names (Reader.expandNums nums e) (cons T x sc)))
+              (or-elim c-body (z-body o-body)
+                (reduce-hypothesis z-body body full ()
+                  (absurd resolved full empty-plain read-binders body resolve-lam-form))
+                (reduce-hypothesis o-body body full () (reduce full body))))))))
+    (normal full trees opaque)))
