@@ -1848,6 +1848,15 @@ document. `erase-lam` is the erasure of an abstraction over one binder,
 the closure of its environment over the body's resolved term. With the
 imported theorems cached, proving the document took 121 minutes and wrote a
 69.2-megabyte certificate, whose replay took 84 minutes.
+`bootstrap/proofs/datatype-constructor-nest.proofs.geb` imports the lam
+document. `ctor-nest` proves the soundness at the abstractions over a list of
+binders by induction on the binders, each step (`nest-one`) relating the
+closure at the arrow type by the soundness at the form in the context and the
+environment extended (`closure-related`, `lookup-extended`, `index-extended`).
+`body-all` is the soundness at a constructor's body, and `ctor-plain` and
+`ctor-var` that of a constructor without and with a variable field. With the
+imported theorems cached, proving the document took 124 minutes and wrote a
+78.9-megabyte certificate, whose replay took 85 minutes.
 `bootstrap/proofs/datatype-program.proofs.geb` uses the tree lemmas to
 prove the checker's runs over program forms. Its `marker-partition`
 names the fold in `Datatype.markersFirst`. The induction in `markers-run`

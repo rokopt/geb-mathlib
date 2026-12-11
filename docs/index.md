@@ -4153,6 +4153,11 @@ import-direction rules above are enforced by
   the annotation's erasure over the body's, its body resolves where it does,
   and it denotes the closure of its environment over the body's resolved
   term.
+  `datatype-constructor-nest.proofs.geb` imports the lam document for the
+  `constructorNestDev` development: the soundness at the abstractions over a
+  list of binders follows from that at the form they bind, and the definition
+  the expansion writes for a constructor, with or without a variable field,
+  is sound.
   `datatype-program.proofs.geb` imports the tree lemmas and proves the
   runs of `Typing.checkAll` from `DatatypeProgram.lean`. Runs compose over
   concatenation, a run over the program's markers appends them in order,

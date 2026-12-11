@@ -517,6 +517,8 @@ datatype's constructors (`constructorDev`).
 bodies (`constructorBodyDev`).
 `datatype-constructor-lam.proofs.geb` continues it with the abstractions over
 their fields (`constructorLamDev`).
+`datatype-constructor-nest.proofs.geb` continues it with the constructors'
+definitions (`constructorNestDev`).
 The checker's runs over program forms (`programDev` in `DatatypeProgram.lean`)
 are in `datatype-program.proofs.geb`, which imports the tree lemmas.
 `datatype-program-read.proofs.geb` continues it with the reader and typing steps
@@ -6953,6 +6955,9 @@ denotes the quotation of a member of the datatype.
 `datatype-constructor-lam.proofs.geb` proves that the writer's abstraction
 over one binder denotes the closure of its environment over the body's
 resolved term.
+`datatype-constructor-nest.proofs.geb` proves that the definition the
+expansion writes for a constructor, with or without a variable field, is
+sound.
 `datatype-program.proofs.geb` proves that checking a concatenation composes
 the two runs, checking the markers selected by `Datatype.markersFirst`
 appends them to the environment's markers in source order, and a run
@@ -9833,6 +9838,9 @@ integrated in sequence.
   `constructorBodyDev` development, the constructors' bodies.
   `bootstrap/proofs/datatype-constructor-lam.proofs.geb` proves the
   `constructorLamDev` development, the abstractions over the fields.
+  `bootstrap/proofs/datatype-constructor-nest.proofs.geb` proves the
+  `constructorNestDev` development, the soundness of the constructors'
+  definitions.
   `bootstrap/proofs/datatype-program.proofs.geb` proves the
   `datatype-program` development of `DatatypeProgram.lean` for the runs
   of `Typing.checkAll` over concatenated forms, markers and forms following
