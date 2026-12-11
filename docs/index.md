@@ -4151,6 +4151,13 @@ import-direction rules above are enforced by
   related at the type the typing's walk of the entries gives, by induction
   on the entries, given the soundness of the clause's body at every
   context.
+  `datatype-cata-clauses.proofs.geb` imports that document and proves the
+  development of `DatatypeCataClauses.lean`: the erasure of a structural
+  recursion's clause, which binds the split of the suspended results and
+  the children remaining around the walk of the clause's fields,
+  converges to a value related at the clause's type; the walk is absent
+  where the body's typing is, and admits every entry's variable as a
+  binder.
   `scripts/proofs.sh` proves and replays them all, and
   `slow-checks.yml` runs it. Statements over the datatype language's
   datatypes remain to be exposed.
