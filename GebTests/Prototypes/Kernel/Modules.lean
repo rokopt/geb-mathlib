@@ -32,8 +32,8 @@ its use and written once for each list of arguments, whose type abbreviations ar
 the declaration is elaborated at opaque arguments where it is declared; a use at another number
 of types, and a datatype applied in its own declaration to types other than its parameters, are
 rejected. A named telescope stands for its interface's entries, supplied by a list of their
-arguments or passed through by name, and an import supplying a certificate records its
-obligation. The elaboration
+arguments or passed through by name, and an import of a module with parameters records its
+instance with the certificates it supplies. The elaboration
 written in Geb, {lit}`bootstrap/modules.geb`, agrees with Lean's, and the stage-0 compiler
 compiles a module of the datatype language. A module's identifier is unchanged by renaming the
 module and its members, and changed, with the root's, by a change of one of its definitions;
@@ -259,16 +259,13 @@ def monoidal : String :=
 -- a named telescope supplies its entries, by a list of arguments or by the name of the importer's
 -- own; a certificate is supplied by a name and adds nothing to the program
 #guard runMain monoidal.toList (leaf 0) = some (mk 0 [leaf 3, leaf 3])
--- each import supplying a certificate records its obligation: the instance, the hypothesis, the
--- theorem, the statement and the parameters before it with their names in the flat program; a
--- hypothesis passed through is the theorem it is bound to
-#guard (obligationsOf ((readSExps monoidal.toList).getD [])).map (String.ofList ∘ canonOf) =
-  ["(4:/Sum9:left-unit13:add-zero-left(6:forall((1:x3:m.A))(5:equal(4:m.op3:m.e1:x)1:x))" ++
-      "((3:m.A8:/Sum.m.A)(3:m.e8:/Sum.m.e)(4:m.op9:/Sum.m.op)))",
-    "(2:/P1:h9:zero-plus(6:forall((1:x3:m.A))(5:equal(4:m.op3:m.e1:x)1:x))" ++
-      "((3:m.A6:/P.m.A)(3:m.e6:/P.m.e)(4:m.op7:/P.m.op)))",
-    "(7:/P/Fold9:left-unit9:zero-plus(6:forall((1:x3:m.A))(5:equal(4:m.op3:m.e1:x)1:x))" ++
-      "((3:m.A11:/P/Fold.m.A)(3:m.e11:/P/Fold.m.e)(4:m.op12:/P/Fold.m.op)))"]
+-- each import of a module with parameters records its instance: its name, the module's path and
+-- its certificates, each the hypothesis, the theorem and the statement; a hypothesis passed
+-- through is the theorem it is bound to
+#guard (instancesOf ((readSExps monoidal.toList).getD [])).map (String.ofList ∘ canonOf) =
+  ["(4:/Sum4:Fold(9:left-unit13:add-zero-left(6:forall((1:x3:m.A))(5:equal(4:m.op3:m.e1:x)1:x))))",
+    "(7:/P/Fold4:Fold(9:left-unit9:zero-plus(6:forall((1:x3:m.A))(5:equal(4:m.op3:m.e1:x)1:x))))",
+    "(2:/P4:Pass(1:h9:zero-plus(6:forall((1:x3:m.A))(5:equal(4:m.op3:m.e1:x)1:x))))"]
 
 /-- Programs with named telescopes and certificates that the elaboration rejects, with the
 message of each. -/
@@ -304,21 +301,21 @@ def telescopeTexts : List String :=
   [some (leaf 5), some (leaf 5)]
 
 /-- The elaboration of modules written in Geb, applied to a text's S-expressions: the node of
-label 1 over the node of the obligations it records, or the leaf 0. -/
-def obligator : String :=
+label 1 over the node of the instances it records, or the leaf 0. -/
+def instanceRecorder : String :=
   compiler ++ "(import Prelude) (import Reader) (import Modules) " ++
     "(def modulesMain (lam ((file T)) (let sx T (readSExps (children file)) " ++
     "(if (isSome sx) (let r T (expandModulesTree (children (get sx))) " ++
     "(if (isSome r) (some (child (get r) 2)) none)) none))))"
 
 -- the elaboration written in Geb agrees with Lean's on named telescopes and certificates, in its
--- forms and in the obligations it records
+-- forms and in the instances it records
 #guard telescopeTexts.all fun text ↦
   runMain elaborator.toList (mk 0 (text.toList.map fun c ↦ leaf c.toNat)) ==
     some (expectedModules text.toList) &&
-  runMain obligator.toList (mk 0 (text.toList.map fun c ↦ leaf c.toNat)) ==
+  runMain instanceRecorder.toList (mk 0 (text.toList.map fun c ↦ leaf c.toNat)) ==
     some (match (readSExps text.toList).bind expandModules with
-      | some _ => mk 1 [mk 0 ((obligationsOf ((readSExps text.toList).getD [])).map sexpTree)]
+      | some _ => mk 1 [mk 0 ((instancesOf ((readSExps text.toList).getD [])).map sexpTree)]
       | none => leaf 0)
 
 /-- A module of definitions, a datatype and a function over it, each with a type parameter. -/

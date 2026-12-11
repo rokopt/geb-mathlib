@@ -31,8 +31,10 @@ parameters is declared, it is elaborated once more at opaque arguments, into a f
 
 A certificate parameter {lit}`(parameter (h P))` assumes a statement {lit}`P` of the
 {lit}`proofs` document, which the elaboration keeps as a datum: an import supplies it by the name
-of a theorem, or of a hypothesis among the importer's own parameters, and the elaboration records
-the obligation that the theorem proves {lit}`P` at the instance ({lit}`obligationsOf`). The
+of a theorem, or of a hypothesis among the importer's own parameters. Each import of a module
+with parameters is recorded as an instance, with the theorem each certificate names and the
+statement it is to prove at the instance ({lit}`instancesOf`), which a proof document's
+theorems about the module are proved at. The
 parameters then cut a subobject out of the context the others form, and an import's arguments
 are a morphism into it, the name the proof that the morphism factors through it. A named
 telescope abbreviates a list of parameters and imports: declared as {lit}`(interface I entries…)`
@@ -84,7 +86,7 @@ name a declaration. A program without modules or either chain still receives pri
 * {lit}`expandTelescopes`, {lit}`telescopeArgs` — named telescopes expanded in a header and
   in an import's arguments.
 * {lit}`expandModules` — the elaboration of a program's modules.
-* {lit}`obligationsOf` — the obligations of the imports that supply certificates.
+* {lit}`instancesOf` — the instances of the modules with parameters, with their certificates.
 * {lit}`readProgram`, {lit}`runMain`, {lit}`diagnose` — the reading of a program through the
   elaboration of its modules.
 
@@ -514,9 +516,9 @@ structure ElabState where
   that first uses it: what a failure of the instance is reported at. The elaboration reads none
   of it. -/
   users : List (Ident × Ident) := []
-  /-- The obligations recorded at the imports that supply certificates, in order
-  ({lit}`bindParam`). The elaboration reads none of them. -/
-  obligations : List SExp := []
+  /-- The instances of modules with parameters written outside a form {lit}`(%generic …)`, in
+  order ({lit}`certificates`). The elaboration reads none of them. -/
+  instances : List SExp := []
 
 /-- The result of an elaboration: a value, or the message of its first failure. -/
 abbrev Elab : Type → Type := Except String
@@ -603,11 +605,8 @@ of the argument applied to fresh variables of the argument types, its result bou
 {lit}`R` so that the argument's type is checked; the parameter's types are renamed in the
 template's scope and the argument in the importer's. A certificate {lit}`(parameter (h P))`
 emits nothing: its argument is a name, that of a theorem or of a hypothesis among the importer's
-parameters, which {lit}`h` is bound to, and outside a form {lit}`(%generic …)` the import's
-obligation is recorded, a list of the instance's name, {lit}`h`, the theorem's name, the
-statement {lit}`P` as a datum and the parameters before it, each by its name and its name in
-the flat program, in whose scope {lit}`P` is read. -/
-def bindParam (rec : ElabK) (inst : Ident) (importer : Visible) (prior : Visible) (st : ElabState)
+parameters, which {lit}`h` is bound to ({name}`certName`). -/
+def bindParam (rec : ElabK) (inst : Ident) (importer : Visible) (st : ElabState)
     (p arg : SExp) : Elab ElabState := do
   let bad := "a parameter is neither a sort, an operation nor a certificate"
   match p.children with
@@ -617,13 +616,7 @@ def bindParam (rec : ElabK) (inst : Ident) (importer : Visible) (prior : Visible
       let hs ← need h.label bad
       if P.label.isSome then throw bad
       let c ← need arg.label "a certificate is supplied by a name"
-      let thm := certName importer c
-      let st ← declare st hs thm
-      if st.generic then pure st
-      else
-        let scope := slist (prior.map fun (x, fl) ↦ slist [atom x, atom fl])
-        pure { st with obligations := st.obligations ++ [slist [atom inst, atom hs, atom thm, P,
-          scope]] }
+      declare st hs (certName importer c)
     | some s, _ => do
       let fl := qualify inst s
       emitForm rec (← declare st s fl) (slist [atom ['d', 'e', 'f', 't', 'y', 'p', 'e'], atom fl,
@@ -820,26 +813,24 @@ def telescopeArgs (shape : Shape) (args : List SExp) : Elab (List SExp) :=
         if a.children.length == names.length then pure a.children
         else throw "a named telescope is supplied by neither a name nor its entries' arguments"
 
-/-- The name a parameter binds, and its name in the flat program at an instance, where it is a
-sort or an operation. -/
-def paramBinding (inst : Ident) (p : SExp) : Option (Ident × Ident) := do
-  let sig ← p.children[1]?
-  let s ← match sig.label, sig.children with
-    | some s, _ => some s
-    | none, [x, _, _] => x.label
-    | _, _ => none
-  pure (s, qualify inst s)
-
 /-- A template's instance under a path at arguments, elaborated from its importer's state: its
 parameters bound to the arguments and its forms elaborated in the scope of its declaration. -/
 def instantiate (rec : ElabK) (st : ElabState)
     (params : List SExp) (exports : List Ident) (forms : List SExp) (scope : Visible)
     (inst : Ident) (args : List SExp) : Elab ElabState := do
-  let (st1, _) ← (params.zip args).foldlM (fun (acc, prior) (prm, arg) ↦ do
-      pure (← bindParam rec inst st.vis prior acc prm arg,
-        prior ++ (paramBinding inst prm).toList))
-    ({ st with vis := scope, exports := exports, members := [] }, [])
+  let st1 ← (params.zip args).foldlM (fun acc (prm, arg) ↦ bindParam rec inst st.vis acc prm arg)
+    { st with vis := scope, exports := exports, members := [] }
   forms.foldlM (rec inst) st1
+
+/-- The certificates an import supplies: for each certificate parameter {lit}`(parameter (h P))`
+the list of {lit}`h`, the name of the theorem its argument denotes in the importer's scope
+({name}`certName`) and the statement {lit}`P`, read in the template's scope. -/
+def certificates (importer : Visible) (params args : List SExp) : List SExp :=
+  (params.zip args).filterMap fun (p, a) ↦ do
+    let sig ← p.children[1]?
+    match sig.label, sig.children with
+    | none, [h, P] => pure (slist [h, atom (certName importer (← a.label)), P])
+    | _, _ => none
 
 /-- A template's instance at opaque arguments, which the stage-1 compiler checks and every
 compiler then drops: the form {lit}`(%generic …)` over the declarations of fresh arguments, a sort
@@ -901,11 +892,14 @@ def elabStep (rec : ElabK) (pre : Ident) (st : ElabState) (e : SExp) : Elab Elab
         let inst := pre ++ '/' :: (as?.getD p)
         let st2 ← instantiate rec st params exports forms scope inst args
         let ex ← exportsOf st2
+        let found := slist (atom inst :: atom p :: certificates st.vis params args)
         declareAll { st2 with
           vis := st.vis
           exports := st.exports
           members := st.members ++ [.sub inst]
-          mods := st2.mods ++ [⟨inst, st2.members, ex⟩] } (importAs as? ex)
+          mods := st2.mods ++ [⟨inst, st2.members, ex⟩]
+          instances := if st.generic then st2.instances else st2.instances ++ [found] }
+          (importAs as? ex)
     else if isKw kw "module" then
       match rest with
       | m :: forms => do
@@ -985,11 +979,12 @@ def instanceUsers (es : List SExp) : List (Ident × Ident) :=
   | .ok st => st.users
   | .error _ => []
 
-/-- The obligations a program's elaboration records at the imports that supply certificates, in
-order ({name}`bindParam`); none where the modules do not elaborate. -/
-def obligationsOf (es : List SExp) : List SExp :=
+/-- The instances of modules with parameters a program's elaboration writes outside a form
+{lit}`(%generic …)`, in order, each the list of its name in the flat program, the template's
+path and its certificates ({name}`certificates`); none where the modules do not elaborate. -/
+def instancesOf (es : List SExp) : List SExp :=
   match elabForms es with
-  | .ok st => st.obligations
+  | .ok st => st.instances
   | .error _ => []
 
 /-- A program's forms with its modules elaborated, or the message of the first failure. -/

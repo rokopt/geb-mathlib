@@ -7,6 +7,7 @@ module
 
 public import VersoManual
 public import GebManual.Geb
+public import GebManual.Bibliography
 
 /-! # The first Geb authoring milestone
 
@@ -90,7 +91,7 @@ program after it by `transport`
 
 # The proof-source profile
 
-A proof document is `(proofs V THEOREM…)`, its version `V` a numeral from `0` through `12`,
+A proof document is `(proofs V THEOREM…)`, its version `V` a numeral from `0` through `13`,
 with one or more theorems of distinct names, each
 `(theorem NAME STATEMENT (by SCRIPT))`.
 Version `9` adds `(machine FUEL RULE…)` for equations. The environment machine reduces both
@@ -114,6 +115,8 @@ conditional whose test a hypothesis decides is thus reduced without reducing the
 not select (`Geb.FreeTopos.Tactics.byLazy`).
 Version `12` lets `member-cases` specialize additional named hypotheses at each constructor
 ({ref "member-cases"}[The case analysis of a member of a datatype]).
+Version `13` adds theorems about a module with parameters
+({ref "module-theorems"}[Theorems about a module]).
 Version `1` reads:
 
 ```
@@ -178,7 +181,8 @@ writes `geb-proof/v2`, version `2` `geb-proof/v3`, version `3`
 `geb-proof/v4`, version `4` `geb-proof/v5`, version `5` `geb-proof/v6`,
 version `6` `geb-proof/v7`, version `7` `geb-proof/v8`, version `8`
 `geb-proof/v9`, version `9` `geb-proof/v10`, version `10` `geb-proof/v11`, version `11`
-`geb-proof/v12` and version `12` `geb-proof/v13`. An unknown or unbound
+`geb-proof/v12`, version `12` `geb-proof/v13` and version `13` `geb-proof/v14`. An unknown or
+unbound
 name, a name declared twice,
 a malformed form, an unsupported version, a false equation or an
 unsuccessful search is rejected. Failure of a bounded search does not establish that the
@@ -1148,6 +1152,53 @@ types the program uses them at nowhere, the statements the compiler and the
 reader reject, goals, the cache, the durable spellings, a record of the
 development (`scripts/preserve.py`), the transport of a certificate to a
 changed program and navigation.
+
+# Theorems about a module
+%%%
+tag := "module-theorems"
+%%%
+
+A document of version `13` states theorems about a module with parameters by a form
+`(module PATH THEOREM…)`, `PATH` the module's path from the root, as an import names it, and
+each theorem stated over the datatype language in the module's scope: its parameters, the
+names its named telescopes bind and its own definitions. Such a theorem is proved at each
+instance of the module the program writes, and a module's certificates are checked at each
+instance there.
+
+The host gives the runner the instances of the modules with parameters that the program
+writes, each with its name in the flat program, the module's path and its certificates
+(`Geb.Kernel.instancesOf`), and compiles the definitions of the statements of the form's
+theorems, and of the module's certificates, at the end of the module
+(`GebHost.Authoring.appendInModule`). The module's elaboration at opaque arguments then types
+each statement over the parameters, and each instance holds its own definition of it, under the
+instance's name. In its place the form stands for, at each instance in the order the program
+writes them, a theorem for each certificate `(parameter (h P))`, under the instance's name
+qualified by `h`, of `P` at the instance, proved by `(instance NAME (x…) () full)` with `NAME`
+the theorem the import names and `x…` the variables of `P`, so that the theorem at those
+variables and `P` at the instance have the same normal forms; then each theorem of the form,
+under the instance's qualified name, of its
+statement at the instance, its script with each name of a certificate or theorem of the form,
+or of a definition of the instance, qualified by the instance's name
+(`Authoring.moduleTheorems`). A statement at an instance is written `(typed Q NAME)`, read
+from the definition `NAME`; the expansion writes it, and a document that writes it is rejected.
+The library's `library/Monoids.proofs.geb` states of `Monoids.Fold` that the unit before a list
+leaves its product unchanged, citing the certificate `left-unit`:
+
+```
+(module Monoids.Fold
+  (theorem product-unit-cons
+    (typed (forall ((xs (List m.A))) (equal (product (cons m.e xs)) (product xs))))
+    (by (instance left-unit ((product xs)) () full))))
+```
+
+At the import `Monoids/Appending` the form stands for the theorem `Monoids/Appending.left-unit`,
+proved by `(instance append-nil-left (x) () full)`, and the theorem
+`Monoids/Appending.product-unit-cons`, its script citing that theorem and the instance's
+definition `Monoids/Appending.product`.
+
+A theorem about a module is thus proved once for each instance. A locale's theorems are
+instead proved once over its parameters and instantiated at each interpretation
+{citep Ballarin2014}[]; that form follows the bootstrap.
 
 # The case analysis of a member of a datatype
 %%%

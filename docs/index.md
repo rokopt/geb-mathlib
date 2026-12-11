@@ -4393,8 +4393,11 @@ import-direction rules above are enforced by
   (`Geb.Kernel.expandTelescopes`), supplied by an import as a list of the
   entries' arguments or by the name of the importer's own
   (`Geb.Kernel.telescopeArgs`); a certificate `(parameter (h P))` is
-  supplied by the name of a theorem, and each import supplying one
-  records its obligation (`Geb.Kernel.obligationsOf`). The same pass expands
+  supplied by the name of a theorem, and each import of a module with
+  parameters records its instance with its certificates
+  (`Geb.Kernel.instancesOf`), at which a proof document of version 13
+  proves the module's theorems and checks the certificates' obligations.
+  The same pass expands
   sequential typed bindings
   (`let*`) and guarded clauses ending in `else` (`cond`) to nested `let`
   and `if` forms, preserving each binding's scope and leaving quoted data

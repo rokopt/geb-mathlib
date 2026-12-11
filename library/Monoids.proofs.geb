@@ -2,12 +2,20 @@
 ; Released under Apache 2.0 license as described in the file LICENSE.
 ; Authors: Terence Rokop
 ;
-; The certificates the library's imports of {geb}`Monoids.Fold` name: the empty list is a left
-; unit of the concatenation of lists, the statement of the module's certificate at the import of
-; {lit}`Monoids.geb` that takes the lists of trees under concatenation.
+; The certificate the library's import of {geb}`Monoids.Fold` names, and a theorem about the
+; module proved at each of its instances. The empty list is a left unit of the concatenation of
+; lists, the statement of the module's certificate at the import of {lit}`Monoids.geb` that takes
+; the lists of trees under concatenation. The product of a list is unchanged by a unit put before
+; it, by the certificate that the unit is a left unit.
 
-(proofs 7 (program library) (import Trees.proofs.geb)
+(proofs 13 (program library) (import Trees.proofs.geb)
   ; Concatenating the empty list before a list gives the list.
   (theorem append-nil-left
     (typed (forall ((ys (List T))) (equal (Lists.append T (nil T) ys) ys)))
-    (by (reduce full))))
+    (by (reduce full)))
+  ; At each instance, after the obligation of its certificate.
+  (module Monoids.Fold
+    ; The unit before a list leaves its product unchanged.
+    (theorem product-unit-cons
+      (typed (forall ((xs (List m.A))) (equal (product (cons m.e xs)) (product xs))))
+      (by (instance left-unit ((product xs)) () full)))))

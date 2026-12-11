@@ -117,7 +117,7 @@ supplies a type for each before its arguments
 
 {gebProofs "library/library.manifest" "Members.proofs.geb"}
 
-## Certificates of the imports of monoids
+## Theorems about the product in a monoid
 
 {gebProofs "library/library.manifest" "Monoids.proofs.geb"}
 
