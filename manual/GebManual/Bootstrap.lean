@@ -529,6 +529,9 @@ that the kernel's fold of trees converges at every tree, of
 `DatatypeCataSound.lean`.
 `datatype-cata-core.proofs.geb` imports it and proves the soundness at
 the typing's node of a structural recursion, of `DatatypeCataCore.lean`.
+`datatype-cata-src.proofs.geb` imports the core document and proves the
+soundness at every list the keyword of structural recursions heads, of
+`DatatypeCataSrc.lean`.
 Each further port goes in a document that imports
 the developments it uses. The section on the atom gives what the first port
 found of the proof runner's costs, a companion's default normal form and
@@ -6945,6 +6948,10 @@ that the kernel's fold of trees converges at every tree, of
 `datatype-cata-core.proofs.geb` imports it and proves the soundness at
 the typing's node of a structural recursion, of `DatatypeCataCore.lean`,
 given that at the scrutinee and at each body.
+`datatype-cata-src.proofs.geb` imports the core document and proves the
+soundness at every list the keyword of structural recursions heads, of
+`DatatypeCataSrc.lean`, given that at the list's elements and at their
+children.
 The syntax of statements and proof scripts is a step of the sequence
 ({ref "authoring-sequence"}[The sequence and its
 acceptance]). It adds no rule to the metalogic: a script is a program for
@@ -9834,7 +9841,13 @@ integrated in sequence.
   `bootstrap/proofs/datatype-cata-core.proofs.geb` proves the
   `datatype-cata-core` development of `DatatypeCataCore.lean`: the
   soundness at expanded forms at the typing's node of a structural
-  recursion, given that at the scrutinee and at each body. Proof documents state
+  recursion, given that at the scrutinee and at each body.
+  `bootstrap/proofs/datatype-cata-src.proofs.geb` proves the
+  `datatype-cata-src` development of `DatatypeCataSrc.lean`: the soundness
+  at every list the keyword of structural recursions heads, given that at
+  the list's elements and at their children, in the form in which
+  `every-tree-sound` of `datatype-sound.proofs.geb` takes it as a
+  hypothesis. Proof documents state
   theorems over the datatype language
   ({ref "typed-statements"}[Statements over the datatype language]), and
   the case analysis of a member of a datatype, which a proof about the

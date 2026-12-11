@@ -1,0 +1,1509 @@
+; The soundness of the datatype language's stage-1 compiler at a structural recursion's source form:
+; the development datatype-cata-src of GebTests/Prototypes/FreeTopos/DatatypeCataSrc.lean.
+
+(proofs 8 (program datatype-soundness) (import datatype-cata-core.proofs.geb)
+  ; As in datatype-case-sound.proofs.geb: the type of lists of trees, the numerals of the labels of
+  ; a name, of an atom and of a list, the lemmas of trees, the functions reductions keep folded and
+  ; the rules of the expansion at a list.
+  (abbreviation Ts (List T))
+  (abbreviation n0 (lib bnil))
+  (abbreviation n1 (lib b0 (lib bnil)))
+  (abbreviation n2 (lib b1 (lib bnil)))
+  (abbreviation trees lambek unfold-rebuild map-id)
+  (abbreviation stage-names Check.typeIn Check.checkNode Eval.evStep Eval.apStep Eval.next
+    Reader.resolveAtom
+    Reader.resolveList
+    Typing.synAtom
+    Typing.synList
+    Datatype.expandCata
+    Datatype.expandExpr
+    Typing.synCata
+    Typing.synIn
+    Datatype.eraseCata
+    Datatype.eraseExpr
+    Reader.expandNums
+    Reader.resolve
+    Reader.lookupAbbrev
+    Reader.indexOf
+    Reader.numeral
+    Typing.lookupName
+    Typing.hasName
+    srcForm
+    charsFixed
+    Typing.keywordTx
+    Typing.boundNames
+    Reader.primNames
+    Reader.reservedNames
+    Typing.memberOf
+    Typing.nameOk
+    "(Option.allJust Typing.Tx)"
+    Reader.readDatum
+    Reader.readType
+    Typing.readTy
+    Eval.listOf)
+  (abbreviation stage-kept (lib equal) Datatype.curried stage-names)
+  (abbreviation parts-kept stage-kept Datatype.clauseCtor Datatype.splitVars Datatype.dropLast
+    "(Seq.length Typing.Tx)"
+    Datatype.nthTx
+    Datatype.elems
+    Datatype.isListTx
+    Datatype.namedTx
+    Datatype.numAtom
+    Datatype.sameName
+    "(Seq.tail Typing.Tx)"
+    "(Seq.append Typing.Tx)"
+    "(Seq.single Typing.Tx)"
+    Datatype.ctorData
+    Datatype.isAtomTx
+    Prelude.and
+    Prelude.isSome
+    Prelude.get
+    (lib ltB)
+    (lib eqB)
+    (lib sub)
+    (lib add)
+    (lib mul)
+    (lib cond)
+    (lib lab)
+    (lib children)
+    (lib headD)
+    (lib tail)
+    (lib lcase)
+    Typing.tList
+    Typing.tAtom
+    "(Option.just Typing.Tx)"
+    "(Option.nothing Typing.Tx)"
+    Typing.tx0)
+  (abbreviation XRes (Prod T (Arrow Ts T)))
+  (abbreviation expansion-rules expand-children expansion-forms expand-node expand-step-at
+    expand-fold-back
+    expand-form-back
+    (para-children-forced XRes)
+    (rebuild-tail-folded T)
+    (rebuild-lcase XRes (List XRes))
+    walk-head
+    walk-tail
+    trees)
+  ; The keyword of structural recursions as an atom; the forms and the expansions of the elements of
+  ; a list of clauses; the datatype's form, the result type's form and the datatype's name; the
+  ; entry of a clause's variable x of a field of the type t, the variable and the flag of whether
+  ; the type names the datatype; and the clauses' parts at them.
+  (abbreviation cata-keyword (node Bits (pair n1 (lib children Datatype.kwCata))))
+  (abbreviation clause-forms (list-rec (nil T) (q r) (cons T (expansion-form q) r) (cons T c cs)))
+  (abbreviation clause-expansions
+    ("(Option.allJust Typing.Tx)"
+      (list-rec (nil T) (q r) (cons T (Datatype.expandExpr ds q) r) (cons T c cs))))
+  ; The functions kept folded at the expansion of a structural recursion: those of
+  ; datatype-case-sound.proofs.geb (stage-names) with the expansion of case analyses in place of
+  ; that of structural recursions.
+  (abbreviation cata-names Check.typeIn Check.checkNode Eval.evStep Eval.apStep Eval.next
+    Reader.resolveAtom
+    Reader.resolveList
+    Typing.synAtom
+    Typing.synList
+    Datatype.expandCase
+    Datatype.expandExpr
+    Typing.synCata
+    Typing.synIn
+    Datatype.eraseCata
+    Datatype.eraseExpr
+    Reader.expandNums
+    Reader.resolve
+    Reader.lookupAbbrev
+    Reader.indexOf
+    Reader.numeral
+    Typing.lookupName
+    Typing.hasName
+    srcForm
+    charsFixed
+    Typing.keywordTx
+    Typing.boundNames
+    Reader.primNames
+    Reader.reservedNames
+    Typing.memberOf
+    Typing.nameOk
+    "(Option.allJust Typing.Tx)"
+    Reader.readDatum
+    Reader.readType
+    Typing.readTy
+    Eval.listOf)
+  ; The numeral four.
+  (abbreviation n4 (lib b1 (lib b0 (lib bnil))))
+  ; The forms of the datatype's and the result type's elements as the expansion's fold rebuilds
+  ; them, and the datatype's name; the entry of a clause's variable y of a field of the type t, the
+  ; list of the variable and the atom of the numeral of whether the type names the datatype; and the
+  ; clauses' parts at the datatype's name and that entry.
+  (abbreviation datatype-form (expansion-form d))
+  (abbreviation result-form (expansion-form r))
+  (abbreviation datatype-name (Datatype.atomName datatype-form))
+  (abbreviation cata-entry
+    (lam ((y T) (t T))
+      (Typing.tList
+        (cons T y ("(Seq.single Typing.Tx)" (Datatype.numAtom (Reader.named t datatype-name)))))))
+  (abbreviation cata-parts
+    (Datatype.clauseParts ds (node Bits (pair n1 (cons T datatype-name (nil T)))) clause-forms
+      clause-expansions
+      cata-entry))
+  ; As in datatype-cata-core.proofs.geb: the typing's node of a structural recursion.
+  (abbreviation n14 (lib b1 (lib b1 (lib b1 (lib bnil)))))
+  (abbreviation cata-node
+    (node Bits
+      (pair n14
+        (cons T D (cons T r (cons T s (cons T dr (cons T (node Bits (pair n2 mds)) bodies))))))))
+  ; As in datatype-atom.proofs.geb: the lemmas of its reductions, and the folds of the equality of
+  ; trees at the children cs of a node. The equality of trees of a tree t with itself the numeral
+  ; one.
+  (abbreviation equal-step
+    (lam ((y T)) (lib and (lib eqB (fst n) (lib lab y)) (lib allZip (snd n) (lib children y)))))
+  (abbreviation equal-kids
+    (list-rec (nil (Arrow T Bits)) (c r)
+      (cons (Arrow T Bits) (rose-rec (Arrow T Bits) (n) equal-step c) r)
+      cs))
+  (abbreviation EvE (Arrow Ts T))
+  (abbreviation Ord (Sum Unit Bit))
+  (abbreviation rebuild-rules rebuild-succ-normal rebuild-add-normal rebuild-succ rebuild-pred
+    (rebuild-lcase Bit Ord)
+    (rebuild-lcase Bit Bits))
+  (abbreviation base-vocabulary apply-closure nth-cons-succ add-one-folded cmp-succ-folded
+    lt-zero-succ-folded
+    (rebuild-tail-folded T)
+    (iter-succ-folded Ts)
+    eval-first
+    check-first
+    (para-first T)
+    (para-first EvE)
+    check-fold-node
+    eval-fold-node
+    equal-fold
+    equal-node
+    succ-not-0
+    succ-not-1
+    succ-not-2
+    succ-not-3
+    type-in-fold
+    next-fst
+    next-snd
+    level-succ
+    lambek
+    unfold-rebuild
+    map-id
+    check-node-var
+    check-node-lam
+    check-node-app
+    check-node-unit
+    check-node-pair
+    check-node-fst
+    check-node-snd
+    check-node-quote
+    check-node-cond
+    check-node-fold
+    check-node-iter
+    check-node-nil
+    check-node-cons
+    check-node-foldr
+    check-node-prim
+    check-node-ref
+    check-node-lcase
+    check-node-para
+    eval-step-var
+    eval-step-lam
+    eval-step-app
+    eval-step-unit
+    eval-step-pair
+    eval-step-fst
+    eval-step-snd
+    eval-step-quote
+    eval-step-cond
+    eval-step-fold
+    eval-step-iter
+    eval-step-nil
+    eval-step-cons
+    eval-step-foldr
+    eval-step-prim
+    eval-step-ref
+    eval-step-lcase
+    eval-step-para
+    related-tree
+    related-unit
+    related-prod
+    related-arrow
+    related-list
+    rebuild-rules)
+  (abbreviation kept
+    (folded (lib equal) Check.typeIn Check.checkNode Eval.evStep Eval.apStep Eval.next
+      Reader.resolveAtom
+      Reader.resolveList
+      Typing.synAtom
+      Typing.synList
+      Datatype.expandCase
+      Datatype.expandCata
+      Datatype.expandExpr
+      Typing.synCase
+      Typing.synCata
+      Typing.synIn
+      Datatype.eraseCase
+      Datatype.eraseCata
+      Datatype.eraseExpr
+      Reader.expandNums
+      Reader.resolve
+      Reader.lookupAbbrev
+      Reader.indexOf
+      Reader.numeral
+      Typing.lookupName
+      Typing.hasName
+      srcForm
+      charsFixed
+      Typing.keywordTx
+      Typing.boundNames
+      Reader.primNames
+      Reader.reservedNames
+      Typing.memberOf
+      Typing.nameOk))
+  (abbreviation atom-kit plus-zero plus-succ zero-plus succ-plus plus-assoc base-vocabulary kept
+    (unfold all-of)
+    (rebuild-tail-folded Omega))
+  (abbreviation equal-one-at (equal (lib equal t t) n1))
+  ; As in datatype-cata-chain.proofs.geb: an entry's flag the atom of the numeral zero or one.
+  (abbreviation flag-entry
+    (lam ((e T))
+      (lib cond Omega
+        (lib lab
+          (kernel
+            (Prelude.or (equal (Datatype.nthTx (Datatype.elems e) 1) (Datatype.numAtom 0))
+              (equal (Datatype.nthTx (Datatype.elems e) 1) (Datatype.numAtom 1)))))
+        true
+        false)))
+  ; As in datatype-case-sound.proofs.geb: the types of predicates of trees and of the function that
+  ; writes a variable with its field's type; the variables split at a constructor's fixed fields; an
+  ; optional tree of the form of a clause's metadata; the functions reductions keep folded at the
+  ; clauses' parts; and a clause's tests and its constructor's label. As in
+  ; datatype-cata-core.proofs.geb: an entry without a third element, and the shape of a structural
+  ; recursion's clause's metadata.
+  (abbreviation Pred (Arrow T Omega))
+  (abbreviation Entry (Arrow T (Arrow T T)))
+  (abbreviation head-cases (lam ((u Unit)) (kernel 0)) (lam ((h T)) (lam ((t Ts)) h)))
+  (abbreviation clause-declaration
+    (lib lcase T T (lib children (Datatype.clauseCtor ds c)) head-cases))
+  (abbreviation tail-cases (lam ((u Unit)) (nil T)) (lam ((h T)) (lam ((t Ts)) t)))
+  (abbreviation fields-from-label (lib lcase T Ts (lib children clause-declaration) tail-cases))
+  (abbreviation fields-from-datatype (lib lcase T Ts fields-from-label tail-cases))
+  (abbreviation fields-from-types (lib lcase T Ts fields-from-datatype tail-cases))
+  (abbreviation constructor-types (lib lcase T T fields-from-types head-cases))
+  (abbreviation fields-from-flag (lib lcase T Ts fields-from-types tail-cases))
+  (abbreviation fields-from-rest (lib lcase T Ts fields-from-flag tail-cases))
+  (abbreviation rest-type (lib lcase T T fields-from-rest head-cases))
+  (abbreviation takes-rest (lib lcase T T fields-from-flag head-cases))
+  (abbreviation written-variables
+    ("(Seq.tail Typing.Tx)" (Datatype.elems (Datatype.nthTx (Datatype.elems c) (kernel 0)))))
+  (abbreviation clause-variables
+    (lib cond Ts (lib lab takes-rest)
+      ("(Seq.append Typing.Tx)" (Datatype.dropLast (Datatype.dropLast written-variables))
+        ("(Seq.single Typing.Tx)"
+          (Datatype.nthTx written-variables
+            (node Bits
+              (pair
+                (lib sub (lib lab ("(Seq.length Typing.Tx)" written-variables))
+                  (lib lab (kernel 1)))
+                (nil T))))))
+      written-variables))
+  (abbreviation split-variables
+    (Datatype.splitVars (Datatype.elems constructor-types) rest-type clause-variables entry))
+  (abbreviation metadata-form
+    (lib cond T (lib lab t1)
+      (lib cond T (lib lab t2)
+        (lib cond T (lib lab (Prelude.and two rest))
+          ("(Option.just Typing.Tx)"
+            (Typing.tList
+              (cons T a (cons T (Typing.tList xs) ("(Seq.single Typing.Tx)" (Typing.tList ys))))))
+          "(Option.nothing Typing.Tx)")
+        "(Option.nothing Typing.Tx)")
+      "(Option.nothing Typing.Tx)"))
+  (abbreviation two-elements-test
+    (node Bits
+      (pair (lib eqB (lib lab ("(Seq.length Typing.Tx)" (Datatype.elems c))) (lib lab (kernel 2)))
+        (nil T))))
+  (abbreviation constructor-datatype (lib lcase T T fields-from-datatype head-cases))
+  (abbreviation Fold-tree (Prod (Arrow T (Arrow T T)) T))
+  (abbreviation start-tree (lam ((p Fold-tree)) (snd p)))
+  (abbreviation step-tree (lam ((p Fold-tree)) ((fst p) y (r p))))
+  (abbreviation variables-test
+    (Prelude.and (Datatype.sameName constructor-datatype d)
+      (Prelude.and
+        (node Bits
+          (pair
+            (lib eqB (lib lab ("(Seq.length Typing.Tx)" written-variables))
+              (lib lab
+                (node Bits
+                  (pair
+                    (lib add (lib lab ("(Seq.length Typing.Tx)" (Datatype.elems constructor-types)))
+                      (lib lab
+                        (node Bits
+                          (pair (lib mul (lib lab (kernel 2)) (lib lab takes-rest)) (nil T)))))
+                    (nil T)))))
+            (nil T)))
+        (Prelude.and
+          (lib cond T (lib lab takes-rest)
+            (Datatype.namedTx
+              (Datatype.nthTx written-variables
+                ("(Seq.length Typing.Tx)" (Datatype.elems constructor-types)))
+              Datatype.kwAmp)
+            (kernel 1))
+          ((list-rec start-tree (y r) step-tree clause-variables)
+           (pair
+             (lam ((x T) (ok T))
+               (Prelude.and
+                 (Prelude.and (Datatype.isAtomTx x)
+                   (lib cond T (lib lab (Datatype.namedTx x Datatype.kwAmp)) (kernel 0) (kernel 1)))
+                 ok))
+             (kernel 1)))))))
+  (abbreviation declared-label (lib lcase T T fields-from-label head-cases))
+  (abbreviation shape-entry
+    (lam ((e T)) (equal (lib lab (Prelude.isSome (Prelude.nth (Datatype.elems e) (kernel 2)))) n0)))
+  (abbreviation metadata-shape
+    (lam ((md T))
+      (and (lib cond Omega (lib lab (Datatype.isListTx md)) true false)
+        (and
+          (lib cond Omega
+            (lib lab (Datatype.isListTx (Datatype.nthTx (Datatype.elems md) (kernel 1))))
+            true
+            false)
+          (lib cond Omega
+            (lib lab (Datatype.isListTx (Datatype.nthTx (Datatype.elems md) (kernel 2))))
+            true
+            false)))))
+  (abbreviation fixed-variables (Datatype.elems (Datatype.nthTx (Datatype.elems md) (kernel 1))))
+  (abbreviation rest-variables (Datatype.elems (Datatype.nthTx (Datatype.elems md) (kernel 2))))
+  (abbreviation cata-shape
+    (lam ((md T))
+      (and (metadata-shape md)
+        (and (all-of flag-entry fixed-variables)
+          (and (all-of flag-entry rest-variables)
+            (and (all-of shape-entry fixed-variables) (all-of shape-entry rest-variables)))))))
+  ; A predicate pr of every value of the function entry; and the variables vars split at the fields'
+  ; types fts and the remaining children's type w by the function entry.
+  (abbreviation entries-are (all T (lam ((x T)) (all T (lam ((t T)) (pr (entry x t)))))))
+  (abbreviation split-at (Datatype.splitVars fts w vars entry))
+  ; The predicates of a structural recursion's clause's metadata md after their shape: each entry of
+  ; the fixed fields' variables and of the remaining children's flagged and without a third element.
+  (abbreviation cata-entries
+    (lam ((md T))
+      (and (all-of flag-entry fixed-variables)
+        (and (all-of flag-entry rest-variables)
+          (and (all-of shape-entry fixed-variables) (all-of shape-entry rest-variables))))))
+  ; As in datatype-case-sound.proofs.geb: the parts of the clauses cls by their pieces, at the
+  ; declarations ds, the datatype given d0, the clauses' expansions xo and the function entry; and
+  ; the rules of the parts.
+  (abbreviation Fold-list (Prod (Arrow T (Arrow Ts Ts)) Ts))
+  (abbreviation start-list (lam ((p Fold-list)) (snd p)))
+  (abbreviation step-list (lam ((p Fold-list)) ((fst p) y (r p))))
+  (abbreviation last-clause
+    (Datatype.nthTx cls
+      (node Bits
+        (pair (lib sub (lib lab ("(Seq.length Typing.Tx)" cls)) (lib lab (kernel 1))) (nil T)))))
+  (abbreviation else-test
+    (Prelude.and (Datatype.isListTx last-clause)
+      (Prelude.and
+        (node Bits
+          (pair
+            (lib eqB (lib lab ("(Seq.length Typing.Tx)" (Datatype.elems last-clause)))
+              (lib lab (kernel 2)))
+            (nil T)))
+        (Datatype.namedTx (Datatype.nthTx (Datatype.elems last-clause) (kernel 0))
+          Datatype.kwElse))))
+  (abbreviation clauses-read (lib cond Ts (lib lab else-test) (Datatype.dropLast cls) cls))
+  (abbreviation clauses-datatype
+    (lib cond T
+      (lib lab
+        (node Bits
+          (pair (lib eqB (lib lab (node Bits (pair (lib lab d0) (nil T)))) (lib lab (kernel 1)))
+            (nil T))))
+      (lib lcase T T (lib children d0) head-cases)
+      (lib cond T
+        (lib lab
+          (node Bits
+            (pair
+              (lib eqB
+                (lib lab
+                  (node Bits
+                    (pair (lib lab (Datatype.clauseCtor ds (Datatype.nthTx cls (kernel 0))))
+                      (nil T))))
+                (lib lab (kernel 1)))
+              (nil T))))
+        (Datatype.ctorData
+          (lib lcase T T (lib children (Datatype.clauseCtor ds (Datatype.nthTx cls (kernel 0))))
+            head-cases))
+        (node Bits (pair (lib lab (kernel 0)) (nil T))))))
+  (abbreviation metadata-of (lam ((c T)) (clause-metadata ds clauses-datatype entry c)))
+  (abbreviation metadata-collected
+    ("(Option.allJust Typing.Tx)"
+      ((list-rec start-list (y r) step-list clauses-read)
+       (pair (lam ((x T) (r Ts)) (cons T (metadata-of x) r)) (nil T)))))
+  (abbreviation clause-bodies
+    ((list-rec start-list (y r) step-list (snd xo))
+     (pair (lam ((e T) (r Ts)) (cons T (Datatype.nthTx (Datatype.elems e) (kernel 1)) r)) (nil T))))
+  (abbreviation two-elements (lam ((c T)) (lib cond Omega (lib lab two-elements-test) true false)))
+  (abbreviation metadata-present-at
+    (lam ((c T)) (lib cond Omega (lib lab (Prelude.isSome (metadata-of c))) true false)))
+  (abbreviation parts-rules (conditional-at-nil Ts) (conditional-at-cons Ts) clause-parts-value
+    trees
+    (folded parts-kept Datatype.clauseParts))
+  ; As in datatype-case-sound.proofs.geb: the soundness at a tree and at each child of a tree.
+  (abbreviation soundness (lam ((v T)) (typing-sound-at v)))
+  (abbreviation children-soundness (lam ((x T)) (all-of soundness (lib children x))))
+  ; The functions kept folded at the soundness of a structural recursion's source form: those of the
+  ; stages, the clauses' parts and the expansion's tests of the datatype.
+  (abbreviation source-kept stage-kept Datatype.clauseParts Datatype.isData Datatype.isAtomTx
+    Datatype.atomName
+    Datatype.defaultOf
+    Datatype.expandAliases)
+  ; Four is less than every number above four: by the cases of its bits, as arity-above-2 of
+  ; datatype-folds.proofs.geb.
+  (theorem arity-above-4
+    (internal ()
+      (forall ((w Bits))
+        (equal (lib ltB n4 (lib succ (lib succ (lib succ (lib succ (lib succ w)))))) n1)))
+    (by (bits-cases w 4 (reduce full)))
+    (normal full trees))
+  ; The expansion of a structural recursion of a datatype, a result type, a scrutinee and at least
+  ; one clause: where the scrutinee's expansion is present, the datatype's form is an atom naming a
+  ; datatype of the declarations and the clauses are well formed, the typing's node of the
+  ; datatype's atom, the result type's form, the scrutinee's expansion, the default's form, the list
+  ; of the clauses' metadata and the clauses' bodies; each variable's entry flags whether its
+  ; field's type names the datatype. By the expansion's fold at a list, the keyword and the number
+  ; of elements computed.
+  (theorem expand-cata
+    (internal ()
+      (forall ((ds Ts) (d T) (r T) (x T) (c T) (cs Ts))
+        (equal
+          (Datatype.expandExpr ds
+            (node Bits
+              (pair n2 (cons T cata-keyword (cons T d (cons T r (cons T x (cons T c cs))))))))
+          (lib cond T (lib lab (Prelude.isSome (Datatype.expandExpr ds x)))
+            (lib cond T
+              (lib lab
+                (Prelude.and (Datatype.isAtomTx datatype-form) (Datatype.isData datatype-name ds)))
+              (lib cond T (lib lab (fst cata-parts))
+                (Prelude.some
+                  ((lam ((D T) (r T) (s T) (dr T) (mds Ts) (bodies Ts)) cata-node)
+                   (fst (snd cata-parts))
+                   result-form
+                   (Prelude.get (Datatype.expandExpr ds x))
+                   (Datatype.defaultOf (Datatype.expandAliases ds result-form))
+                   (fst (snd (snd cata-parts)))
+                   (snd (snd (snd cata-parts)))))
+                Prelude.none)
+              Prelude.none)
+            Prelude.none))))
+    (by
+      (with-rules
+        (expansion-rules add-one-folded arity-above-4
+          (folded cata-names Datatype.clauseParts Datatype.isData Datatype.isAtomTx
+            Datatype.atomName
+            Datatype.defaultOf
+            Datatype.expandAliases))
+        (reduce full)))
+    (normal full trees
+      (folded stage-kept cata-names Datatype.clauseParts Datatype.isData Datatype.isAtomTx
+        Datatype.atomName
+        Datatype.defaultOf
+        Datatype.expandAliases
+        Typing.tList
+        "(Seq.single Typing.Tx)"
+        Datatype.numAtom
+        Reader.named)))
+  ; The equality of bitstrings of a bitstring with itself is the numeral one: by induction on the
+  ; bitstring and the case analysis of its first bit, as eq-bits-reflexive of
+  ; datatype-atom.proofs.geb.
+  (theorem eq-bits-one (internal () (forall ((x Bits)) (equal (lib eqB x x) n1)))
+    (by
+      (with-rules (atom-kit)
+        (induction x (b bs ih) (reduce full)
+          (obtain cb bit-cases () (b)
+            (or-elim cb (bz bo) (matches ih full bz) (matches ih full bo))))))
+    (normal full atom-kit))
+  ; The elementwise equality of a list of trees with itself is the numeral one where the equality of
+  ; each element with itself is: by induction on the list, the head's equality a nonempty bitstring
+  ; by its reflexivity (equal-reflexive of datatype-atom.proofs.geb).
+  (theorem all-zip-one
+    (internal ()
+      (forall ((cs Ts))
+        (implies (all-of (lam ((t T)) equal-one-at) cs) (equal (lib allZip equal-kids cs) n1))))
+    (by
+      (with-rules (atom-kit)
+        (induction cs (y ys ih) (assume ha (reduce full))
+          (holds ih (ihf)
+            (assume ha
+              (reduce-hypothesis ha ha2 head ()
+                (and-elim ha2 (py pys)
+                  (imp-elim ihf (matches pys full) hz
+                    (obtain ce list-cases (Bit) ((lib equal y y))
+                      (or-elim ce (q0 q1) (obtain rr equal-reflexive () (y) (absurd rr full q0))
+                        (exists-elim q1 (qb q2)
+                          (exists-elim q2 (qs q3)
+                            (reduce-hypotheses full (q3) (matches hz full q3))))))))))))))
+    (normal full atom-kit))
+  ; The hypothesis of an induction on trees at a list of children, for the equality of a tree with
+  ; itself, is that equality at every child, as rose-all-reflexive of datatype-atom.proofs.geb.
+  (theorem rose-all-one
+    (internal ()
+      (forall ((cs Ts))
+        (implies
+          (equal (list-rec (nil Omega) (t r) (cons Omega equal-one-at r) cs)
+            (list-rec (nil Omega) (t r) (cons Omega (equal unit unit) r) cs))
+          (all-of (lam ((t T)) equal-one-at) cs))))
+    (by
+      (with-rules (atom-kit)
+        (induction cs (y ys ih) (assume h (reduce full))
+          (holds ih (ihf)
+            (assume h
+              (congruence h (g1 (z (List Omega)) (lib headD Omega (equal unit unit) z))
+                (reduce-hypotheses full (g1)
+                  (holds g1 (g2)
+                    (congruence h (g4 (z (List Omega)) (lib tail Omega z))
+                      (reduce-hypotheses full (g4)
+                        (imp-elim ihf (matches g4 full) hall
+                          (reduced full
+                            (and-intro (matches g2 full) (matches hall full))))))))))))))
+    (normal full atom-kit))
+  ; The equality of trees of a tree with itself is the numeral one: by induction on the tree, the
+  ; labels' equality by eq-bits-one and the children's by all-zip-one.
+  (theorem equal-one (internal () (forall ((t T)) equal-one-at))
+    (by
+      (with-rules (atom-kit)
+        (tree-induction t (l cs ih)
+          (obtain rl eq-bits-one () (l)
+            (obtain ra rose-all-one () (cs)
+              (imp-elim ra (hypothesis ih) hall
+                (obtain za all-zip-one () (cs)
+                  (imp-elim za (hypothesis hall) hz
+                    (reduce-hypotheses full (rl) (matches hz full rl))))))))))
+    (normal full atom-kit))
+  ; The test that a tree is an atom of the name n is the numeral zero or one: the tree's label
+  ; decided, a label other than an atom's giving zero; at an atom, the equality of its name with n
+  ; decided, the empty bitstring giving zero and any other the name equal to n (equal-sound of
+  ; normalization-base.proofs.geb), so that the test is the equality of n with itself, one
+  ; (equal-one).
+  (theorem named-values
+    (internal ()
+      (forall ((t T) (n T))
+        (or (equal (Reader.named t n) (kernel 0)) (equal (Reader.named t n) (kernel 1)))))
+    (by
+      (with-rules (atom-kit)
+        (tree-cases t (l cs) lambek
+          (bits-cases l 2 (reduced head (or-left (reduce full))) (1)
+            (reduced head
+              (obtain ce list-cases (Bit) ((lib equal (node Bits (pair n0 cs)) n))
+                (or-elim ce (q0 q1) (reduce-hypotheses full (q0) (or-left (reduce full q0)))
+                  (exists-elim q1 (qb q2)
+                    (exists-elim q2 (qs q3)
+                      (obtain same equal-sound () ((node Bits (pair n0 cs)))
+                        (all-elim same n same-1
+                          (imp-elim same-1 (reduce full q3) same-2
+                            (obtain one equal-one () (n)
+                              (reduce-hypotheses full (same-2 one)
+                                (or-right (reduce full same-2 one))))))))))))))))
+    (normal full atom-kit))
+  ; The flag of a structural recursion's clause's entry is the atom of the numeral zero or one: the
+  ; test of the atom's name is (named-values), and the flag's test is computed at each.
+  (theorem named-flag
+    (internal ()
+      (forall ((y T) (t T) (n T))
+        (flag-entry
+          (Typing.tList
+            (cons T y ("(Seq.single Typing.Tx)" (Datatype.numAtom (Reader.named t n))))))))
+    (by
+      (with-rules (trees (folded Reader.named))
+        (obtain values named-values () (t n)
+          (or-elim values (value-0 value-1) (reduce full value-0) (reduce full value-1)))))
+    (normal full atom-kit))
+  ; A predicate of each value of the function of the entries holds of each entry of the variables'
+  ; split at the fields' types (Datatype.splitVars), the entries of both lists being its values: by
+  ; induction on the variables, the fields' types split at a construction.
+  (theorem split-entries
+    (internal ()
+      (forall ((pr Pred) (entry Entry) (w T) (vars Ts))
+        (implies entries-are
+          (all Ts (lam ((fts Ts)) (and (all-of pr (fst split-at)) (all-of pr (snd split-at))))))))
+    (by
+      (with-rules ((unfold all-of) (rebuild-lcase T (Prod Ts Ts)) trees)
+        (induction vars (y ys ih)
+          (assume h (all-intro fts (reduced full (and-intro (reduce full) (reduce full)))))
+          (holds ih (ihf)
+            (assume h
+              (imp-elim ihf (hypothesis h) rest
+                (all-intro fts
+                  (induction fts (f fs ih-2)
+                    (all-elim rest (nil T) r0
+                      (all-elim h y h1
+                        (all-elim h1 w h2
+                          (reduce-hypothesis r0 r1 full ()
+                            (and-elim r1 (a b)
+                              (reduced full
+                                (and-intro (matches a full)
+                                  (and-intro (matches h2 full) (matches b full)))))))))
+                    (all-elim rest fs r0
+                      (all-elim h y h1
+                        (all-elim h1 f h2
+                          (reduce-hypothesis r0 r1 full ()
+                            (and-elim r1 (a b)
+                              (reduced full
+                                (and-intro (and-intro (matches h2 full) (matches a full))
+                                  (matches b full))))))))))))))))
+    (normal full trees (folded parts-kept)))
+  ; Where an optional tree of the form of a clause's metadata is present, the entries of its lists
+  ; are those of the lists it is written of: the tests are decided in turn, each one's failure
+  ; refuting the presence, as metadata-form-present of datatype-case-sound.proofs.geb.
+  (theorem cata-form-entries
+    (internal ()
+      (forall ((t1 T) (t2 T) (two T) (rest T) (a T) (xs Ts) (ys Ts))
+        (assuming (present (lib cond Omega (lib lab (Prelude.isSome metadata-form)) true false))
+          (flags-fixed (all-of flag-entry xs))
+          (flags-rest (all-of flag-entry ys))
+          (shapes-fixed (all-of shape-entry xs))
+          (shapes-rest (all-of shape-entry ys))
+          (cata-entries (Prelude.get metadata-form)))))
+    (by
+      (with-rules (trees)
+        (obtain c-first list-cases (Bit) ((lib lab t1))
+          (or-elim c-first (z-first u-first)
+            (reduce-hypothesis z-first first full () (absurd present full first))
+            (exists-elim u-first (b-first v-first)
+              (exists-elim v-first (s-first t-first)
+                (reduce-hypothesis t-first first full ()
+                  (obtain c-second list-cases (Bit) ((lib lab t2))
+                    (or-elim c-second (z-second u-second)
+                      (reduce-hypothesis z-second second full (first)
+                        (absurd present full first second))
+                      (exists-elim u-second (b-second v-second)
+                        (exists-elim v-second (s-second t-second)
+                          (reduce-hypothesis t-second second full (first)
+                            (obtain c-third list-cases (Bit) ((lib lab two))
+                              (or-elim c-third (z-third u-third)
+                                (reduce-hypothesis z-third third full (first second)
+                                  (absurd present full first second third))
+                                (exists-elim u-third (b-third v-third)
+                                  (exists-elim v-third (s-third t-third)
+                                    (reduce-hypothesis t-third third full (first second)
+                                      (obtain c-fourth list-cases (Bit) ((lib lab rest))
+                                        (or-elim c-fourth (z-fourth u-fourth)
+                                          (reduce-hypothesis z-fourth fourth full
+                                            (first second third)
+                                            (absurd present full first second third fourth))
+                                          (exists-elim u-fourth (b-fourth v-fourth)
+                                            (exists-elim v-fourth (s-fourth t-fourth)
+                                              (reduce-hypothesis t-fourth fourth full
+                                                (first second third)
+                                                (reduced full
+                                                  (and-intro
+                                                    (matches flags-fixed full first second third
+                                                      fourth)
+                                                    (and-intro
+                                                      (matches flags-rest full first second third
+                                                        fourth)
+                                                      (and-intro
+                                                        (matches shapes-fixed full first second
+                                                          third
+                                                          fourth)
+                                                        (matches shapes-rest full first second third
+                                                          fourth)))))))))))))))))))))))))))
+    (normal full trees (folded parts-kept)))
+  ; Where a clause's metadata are present at an entry function each of whose values is flagged and
+  ; without a third element, the clause has two elements and the metadata have the shape of a
+  ; structural recursion's: their shape as the expansion writes them (metadata-present of
+  ; datatype-case-sound.proofs.geb), and the entries' predicates at the variables split at the fixed
+  ; fields (split-entries, cata-form-entries).
+  (theorem cata-metadata-present
+    (internal ()
+      (forall ((ds Ts) (d T) (entry Entry) (c T))
+        (assuming (flags (all T (lam ((x T)) (all T (lam ((t T)) (flag-entry (entry x t)))))))
+          (shapes (all T (lam ((x T)) (all T (lam ((t T)) (shape-entry (entry x t)))))))
+          (present
+            (lib cond Omega (lib lab (Prelude.isSome (clause-metadata ds d entry c))) true false))
+          (and (lib cond Omega (lib lab two-elements-test) true false)
+            (cata-shape (Prelude.get (clause-metadata ds d entry c)))))))
+    (by
+      (with-rules ((unfold clause-metadata) trees (folded parts-kept))
+        (obtain fact metadata-present () (ds d entry c) (hypothesis present)
+          (and-elim fact (two shape)
+            (obtain flag-split split-entries () (flag-entry entry rest-type clause-variables)
+              (imp-elim flag-split (hypothesis flags) flag-split-1
+                (all-elim flag-split-1 (Datatype.elems constructor-types) flag-split-2
+                  (and-elim flag-split-2 (flags-fixed flags-rest)
+                    (obtain shape-split split-entries ()
+                      (shape-entry entry rest-type clause-variables)
+                      (imp-elim shape-split (hypothesis shapes) shape-split-1
+                        (all-elim shape-split-1 (Datatype.elems constructor-types) shape-split-2
+                          (and-elim shape-split-2 (shapes-fixed shapes-rest)
+                            (obtain entries cata-form-entries ()
+                              ((node Bits
+                                 (pair
+                                   (lib eqB
+                                     (lib lab
+                                       (node Bits
+                                         (pair (lib lab (Datatype.clauseCtor ds c)) (nil T))))
+                                     (lib lab (kernel 1)))
+                                   (nil T)))
+                               (node Bits
+                                 (pair
+                                   (lib eqB
+                                     (lib lab
+                                       (node Bits (pair (lib lab clause-declaration) (nil T))))
+                                     (lib lab (kernel 0)))
+                                   (nil T)))
+                               two-elements-test
+                               variables-test
+                               (Datatype.numAtom declared-label)
+                               (fst split-variables)
+                               (snd split-variables))
+                              (matches present full)
+                              (matches flags-fixed full)
+                              (matches flags-rest full)
+                              (matches shapes-fixed full)
+                              (matches shapes-rest full)
+                              (and-intro (hypothesis two)
+                                (reduced full
+                                  (and-intro (matches shape full)
+                                    (matches entries full)))))))))))))))))
+    (normal full trees (folded parts-kept)))
+  ; Where the clauses' parts are present at an entry function each of whose values is flagged and
+  ; without a third element, the clauses' expansions are present, each clause has two elements, the
+  ; metadata have the shape of a structural recursion's, and the bodies are the expanded clauses'
+  ; second elements: as clause-parts-present of datatype-case-sound.proofs.geb, each clause's
+  ; metadata shaped by cata-metadata-present.
+  (theorem cata-parts-present
+    (internal ()
+      (forall ((ds Ts) (d0 T) (cls Ts) (xo (Prod T Ts)) (entry Entry))
+        (assuming (entry-flags (all T (lam ((x T)) (all T (lam ((t T)) (flag-entry (entry x t)))))))
+          (entry-shapes (all T (lam ((x T)) (all T (lam ((t T)) (shape-entry (entry x t)))))))
+          (present
+            (lib cond Omega (lib lab (fst (Datatype.clauseParts ds d0 cls xo entry))) true false))
+          (and (lib cond Omega (lib lab (fst xo)) true false)
+            (and (all-of two-elements cls)
+              (and (all-of cata-shape (fst (snd (snd (Datatype.clauseParts ds d0 cls xo entry)))))
+                (equal (snd (snd (snd (Datatype.clauseParts ds d0 cls xo entry))))
+                  clause-bodies)))))))
+    (by
+      (with-rules (parts-rules)
+        (reduce-hypothesis present present-1 full ()
+          (obtain first-branch parts-form-present ()
+            ((Prelude.and (fst xo)
+               (Prelude.and
+                 (node Bits
+                   (pair (lib ltB (lib lab (kernel 0)) (lib lab ("(Seq.length Typing.Tx)" cls)))
+                     (nil T)))
+                 (fst metadata-collected)))
+             (pair (Typing.tAtom (lib children clauses-datatype))
+               (pair (snd metadata-collected) clause-bodies))
+             (pair Typing.tx0 (pair (nil T) (nil T))))
+            (matches present-1 full)
+            (and-elim first-branch (test-holds value)
+              (obtain c1 conjunction-parts ()
+                ((fst xo)
+                 (Prelude.and
+                   (node Bits
+                     (pair (lib ltB (lib lab (kernel 0)) (lib lab ("(Seq.length Typing.Tx)" cls)))
+                       (nil T)))
+                   (fst metadata-collected)))
+                (matches test-holds full)
+                (and-elim c1 (expansions rest1)
+                  (obtain c2 conjunction-parts ()
+                    ((node Bits
+                       (pair (lib ltB (lib lab (kernel 0)) (lib lab ("(Seq.length Typing.Tx)" cls)))
+                         (nil T))) (fst metadata-collected))
+                    (matches rest1 full)
+                    (and-elim c2 (some-clause metadata)
+                      (obtain c-last list-cases (Bit) ((lib lab else-test))
+                        (or-elim c-last (z-last u-last)
+                          (reduce-hypothesis z-last last full ()
+                            (with-rules (last parts-rules)
+                              (reduce-hypothesis value value-1 full ()
+                                (reduce-hypothesis metadata collected-1 full ()
+                                  (obtain each all-present-each () (metadata-of cls)
+                                    (imp-elim each (matches collected-1 full) present-each
+                                      (obtain mono all-of-monotone () (cls)
+                                        (all-elim mono metadata-present-at mono-1
+                                          (all-elim mono-1 two-elements mono-2
+                                            (imp-elim mono-2 (matches present-each full) mono-3
+                                              (imp-elim mono-3
+                                                (reduced full
+                                                  (all-intro q
+                                                    (reduced full
+                                                      (assume here
+                                                        (obtain fact cata-metadata-present ()
+                                                          (ds clauses-datatype entry q)
+                                                          (hypothesis entry-flags)
+                                                          (hypothesis entry-shapes)
+                                                          (matches here full)
+                                                          (and-elim fact (two shape)
+                                                            (matches two full)))))))
+                                                twos-read
+                                                (obtain values all-present-values ()
+                                                  (metadata-of cata-shape cls)
+                                                  (imp-elim values
+                                                    (reduced full
+                                                      (all-intro q
+                                                        (reduced full
+                                                          (assume here
+                                                            (obtain fact cata-metadata-present ()
+                                                              (ds clauses-datatype entry q)
+                                                              (hypothesis entry-flags)
+                                                              (hypothesis entry-shapes)
+                                                              (matches here full)
+                                                              (and-elim fact (two shape)
+                                                                (matches shape full)))))))
+                                                    values-1
+                                                    (imp-elim values-1 (matches collected-1 full)
+                                                      shapes
+                                                      (and-intro (matches expansions full)
+                                                        (and-intro (matches twos-read full)
+                                                          (and-intro (matches shapes full value-1)
+                                                            (reduce full value-1))))))))))))))))))
+                          (exists-elim u-last (b-last v-last)
+                            (exists-elim v-last (s-last t-last)
+                              (reduce-hypothesis t-last last full ()
+                                (with-rules (last parts-rules)
+                                  (reduce-hypothesis value value-1 full ()
+                                    (reduce-hypothesis metadata collected-1 full ()
+                                      (obtain each all-present-each ()
+                                        (metadata-of (Datatype.dropLast cls))
+                                        (imp-elim each (matches collected-1 full) present-each
+                                          (obtain mono all-of-monotone () ((Datatype.dropLast cls))
+                                            (all-elim mono metadata-present-at mono-1
+                                              (all-elim mono-1 two-elements mono-2
+                                                (imp-elim mono-2 (matches present-each full) mono-3
+                                                  (imp-elim mono-3
+                                                    (reduced full
+                                                      (all-intro q
+                                                        (reduced full
+                                                          (assume here
+                                                            (obtain fact cata-metadata-present ()
+                                                              (ds clauses-datatype entry q)
+                                                              (hypothesis entry-flags)
+                                                              (hypothesis entry-shapes)
+                                                              (matches here full)
+                                                              (and-elim fact (two shape)
+                                                                (matches two full)))))))
+                                                    twos-read
+                                                    (obtain values all-present-values ()
+                                                      (metadata-of cata-shape
+                                                        (Datatype.dropLast cls))
+                                                      (imp-elim values
+                                                        (reduced full
+                                                          (all-intro q
+                                                            (reduced full
+                                                              (assume here
+                                                                (obtain fact cata-metadata-present
+                                                                  ()
+                                                                  (ds clauses-datatype entry q)
+                                                                  (hypothesis entry-flags)
+                                                                  (hypothesis entry-shapes)
+                                                                  (matches here full)
+                                                                  (and-elim fact (two shape)
+                                                                    (matches shape full)))))))
+                                                        values-1
+                                                        (imp-elim values-1
+                                                          (matches collected-1 full)
+                                                          shapes
+                                                          (obtain c3 conjunction-parts ()
+                                                            ((Datatype.isListTx last-clause)
+                                                             (Prelude.and
+                                                               (node Bits
+                                                                 (pair
+                                                                   (lib eqB
+                                                                     (lib lab
+                                                                       ("(Seq.length Typing.Tx)"
+                                                                         (Datatype.elems
+                                                                           last-clause)))
+                                                                     (lib lab (kernel 2)))
+                                                                   (nil T)))
+                                                               (Datatype.namedTx
+                                                                 (Datatype.nthTx
+                                                                   (Datatype.elems last-clause)
+                                                                   (kernel 0))
+                                                                 Datatype.kwElse)))
+                                                            (reduce full last
+                                                              (conditional-at-cons Omega))
+                                                            (and-elim c3 (is-list rest3)
+                                                              (obtain c4 conjunction-parts ()
+                                                                ((node Bits
+                                                                   (pair
+                                                                     (lib eqB
+                                                                       (lib lab
+                                                                         ("(Seq.length Typing.Tx)"
+                                                                           (Datatype.elems
+                                                                             last-clause)))
+                                                                       (lib lab (kernel 2)))
+                                                                     (nil T)))
+                                                                 (Datatype.namedTx
+                                                                   (Datatype.nthTx
+                                                                     (Datatype.elems last-clause)
+                                                                     (kernel 0))
+                                                                   Datatype.kwElse))
+                                                                (matches rest3 full)
+                                                                (and-elim c4 (last-two last-named)
+                                                                  (obtain twos drop-last-all ()
+                                                                    (two-elements cls)
+                                                                    (matches twos-read full)
+                                                                    (matches last-two full)
+                                                                    (and-intro
+                                                                      (matches expansions full)
+                                                                      (and-intro (matches twos full)
+                                                                        (and-intro
+                                                                          (matches shapes full
+                                                                            value-1)
+                                                                          (reduce full
+                                                                            value-1))))))))))))))))))))))))))))))))))))
+    (normal full trees (folded parts-kept Datatype.clauseParts)))
+  ; Each entry a structural recursion's expansion writes at the datatype's name n is flagged
+  ; (named-flag).
+  (theorem cata-entry-flags
+    (internal ()
+      (forall ((n T))
+        (all T
+          (lam ((x T))
+            (all T
+              (lam ((t T))
+                (flag-entry
+                  ((lam ((y T) (t T))
+                     (Typing.tList
+                       (cons T y ("(Seq.single Typing.Tx)" (Datatype.numAtom (Reader.named t n))))))
+                   x
+                   t))))))))
+    (by
+      (with-rules (atom-kit)
+        (all-intro x (all-intro t (obtain flagged named-flag () (x t n) (matches flagged full))))))
+    (normal full trees (folded source-kept)))
+  ; A bitstring is equal to itself: a formula, which the scripts match where a predicate is an
+  ; equality with a bitstring, as list-itself of datatype-cata-sound.proofs.geb at a list.
+  (theorem bits-itself (internal () (forall ((b Bits)) (equal b b))) (by (reduce full))
+    (normal full))
+  ; No entry a structural recursion's expansion writes has a third element: by computation.
+  (theorem cata-entry-shapes
+    (internal ()
+      (forall ((n T))
+        (all T
+          (lam ((x T))
+            (all T
+              (lam ((t T))
+                (shape-entry
+                  ((lam ((y T) (t T))
+                     (Typing.tList
+                       (cons T y ("(Seq.single Typing.Tx)" (Datatype.numAtom (Reader.named t n))))))
+                   x
+                   t))))))))
+    (by
+      (with-rules (trees)
+        (all-intro x
+          (all-intro t (reduced full (obtain same bits-itself () (n0) (matches same full)))))))
+    (normal full trees (folded source-kept)))
+  ; The soundness at a structural recursion of a datatype, a result type, a scrutinee and at least
+  ; one clause, given that at the scrutinee and at each child of each clause. The expansion is that
+  ; of expand-cata: the scrutinee's expansion, the test of the datatype and the well-formedness of
+  ; the clauses are decided, a failure refuting the expansion's presence. The clauses' parts then
+  ; give the clauses' expansions present, each clause of two elements, the metadata shaped as a
+  ; structural recursion's, each entry's flag the atom of a numeral zero or one (named-flag), and
+  ; the bodies the expanded clauses' second elements (cata-parts-present); the soundness at expanded
+  ; forms holds at the scrutinee's expansion (expansion-sound) and at each body
+  ; (clause-bodies-sound), so at the typing's node (expanded-cata-sound of
+  ; datatype-cata-core.proofs.geb), whose instance at the statement's variables is the conclusion
+  ; (expanded-instance).
+  (theorem cata-analysis-sound
+    (internal ()
+      (forall ((d T) (r T) (x T) (c T) (cs Ts))
+        (assuming (sound-scrutinee (typing-sound-at x))
+          (sound-clauses (all-of children-soundness (cons T c cs)))
+          (typing-sound-at
+            (node Bits
+              (pair n2 (cons T cata-keyword (cons T d (cons T r (cons T x (cons T c cs)))))))))))
+    (by
+      (with-rules
+        (expand-cata trees
+          (folded source-kept Typing.tList "(Seq.single Typing.Tx)" Datatype.numAtom Reader.named))
+        (unfold-formula
+          (all-intro gt
+            (all-intro kc
+              (all-intro ds
+                (all-intro E
+                  (all-intro cx
+                    (all-intro tys
+                      (all-intro nums
+                        (all-intro names
+                          (all-intro env
+                            (all-intro R
+                              (assume globals
+                                (assume environment
+                                  (assume numerals
+                                    (assume defined
+                                      (assume source
+                                        (assume present
+                                          (assume typed
+                                            (assume resolved
+                                              (assume checked
+                                                (assume keywords
+                                                  (assume memberships
+                                                    (assume recognizers
+                                                      (assume named
+                                                        (obtain c-scrutinee some-test-label ()
+                                                          ((Datatype.expandExpr ds x))
+                                                          (or-elim c-scrutinee
+                                                            (z-scrutinee o-scrutinee)
+                                                            (reduce-hypothesis z-scrutinee scrutinee
+                                                              full
+                                                              ()
+                                                              (absurd present full scrutinee))
+                                                            (reduce-hypothesis o-scrutinee scrutinee
+                                                              full
+                                                              ()
+                                                              (obtain c-data-test list-cases (Bit)
+                                                                ((lib lab
+                                                                   (Prelude.and
+                                                                     (Datatype.isAtomTx
+                                                                       datatype-form)
+                                                                     (Datatype.isData datatype-name
+                                                                       ds))))
+                                                                (or-elim c-data-test
+                                                                  (z-data-test u-data-test)
+                                                                  (reduce-hypothesis z-data-test
+                                                                    data-test
+                                                                    full
+                                                                    (scrutinee)
+                                                                    (absurd present full scrutinee
+                                                                      data-test))
+                                                                  (exists-elim u-data-test
+                                                                    (b-data-test v-data-test)
+                                                                    (exists-elim v-data-test
+                                                                      (s-data-test t-data-test)
+                                                                      (reduce-hypothesis t-data-test
+                                                                        data-test
+                                                                        full
+                                                                        (scrutinee)
+                                                                        (obtain c-formed list-cases
+                                                                          (Bit)
+                                                                          ((lib lab
+                                                                             (fst cata-parts)))
+                                                                          (or-elim c-formed
+                                                                            (z-formed u-formed)
+                                                                            (reduce-hypothesis
+                                                                              z-formed
+                                                                              formed
+                                                                              full
+                                                                              (scrutinee data-test)
+                                                                              (absurd present full
+                                                                                scrutinee
+                                                                                data-test
+                                                                                formed))
+                                                                            (exists-elim u-formed
+                                                                              (b-formed v-formed)
+                                                                              (exists-elim v-formed
+                                                                                (s-formed t-formed)
+                                                                                (reduce-hypothesis
+                                                                                  t-formed
+                                                                                  formed
+                                                                                  full
+                                                                                  (scrutinee
+                                                                                    data-test)
+                                                                                  (obtain parts
+                                                                                    cata-parts-present
+                                                                                    ()
+                                                                                    (ds
+                                                                                      (node Bits
+                                                                                        (pair n1
+                                                                                          (cons T
+                                                                                            datatype-name
+                                                                                            (nil
+                                                                                              T))))
+                                                                                      clause-forms
+                                                                                      clause-expansions
+                                                                                      cata-entry)
+                                                                                    (use
+                                                                                      cata-entry-flags
+                                                                                      ()
+                                                                                      (datatype-name))
+                                                                                    (use
+                                                                                      cata-entry-shapes
+                                                                                      ()
+                                                                                      (datatype-name))
+                                                                                    (reduce full
+                                                                                      formed)
+                                                                                    (and-elim parts
+                                                                                      (expansions
+                                                                                        parts-1)
+                                                                                      (and-elim
+                                                                                        parts-1
+                                                                                        (twos
+                                                                                          parts-2)
+                                                                                        (and-elim
+                                                                                          parts-2
+                                                                                          (shapes
+                                                                                            bodies-are)
+                                                                                          (obtain
+                                                                                            sound-expanded
+                                                                                            expansion-sound
+                                                                                            ()
+                                                                                            (x ds)
+                                                                                            (hypothesis
+                                                                                              sound-scrutinee)
+                                                                                            (reduce
+                                                                                              full
+                                                                                              scrutinee)
+                                                                                            (obtain
+                                                                                              bodies
+                                                                                              clause-bodies-sound
+                                                                                              ()
+                                                                                              (ds
+                                                                                                (cons
+                                                                                                  T
+                                                                                                  c
+                                                                                                  cs))
+                                                                                              (imp-elim
+                                                                                                bodies
+                                                                                                (hypothesis
+                                                                                                  sound-clauses)
+                                                                                                bodies-1
+                                                                                                (imp-elim
+                                                                                                  bodies-1
+                                                                                                  (matches
+                                                                                                    expansions
+                                                                                                    full)
+                                                                                                  bodies-2
+                                                                                                  (imp-elim
+                                                                                                    bodies-2
+                                                                                                    (matches
+                                                                                                      twos
+                                                                                                      full)
+                                                                                                    sound-bodies
+                                                                                                    (obtain
+                                                                                                      at-node
+                                                                                                      expanded-cata-sound
+                                                                                                      ()
+                                                                                                      ((fst
+                                                                                                         (snd
+                                                                                                           cata-parts))
+                                                                                                       result-form
+                                                                                                       (Prelude.get
+                                                                                                         (Datatype.expandExpr
+                                                                                                           ds
+                                                                                                           x))
+                                                                                                       (Datatype.defaultOf
+                                                                                                         (Datatype.expandAliases
+                                                                                                           ds
+                                                                                                           result-form))
+                                                                                                       (fst
+                                                                                                         (snd
+                                                                                                           (snd
+                                                                                                             cata-parts)))
+                                                                                                       (snd
+                                                                                                         (snd
+                                                                                                           (snd
+                                                                                                             cata-parts))))
+                                                                                                      (matches
+                                                                                                        sound-expanded
+                                                                                                        full)
+                                                                                                      (reduce-hypotheses
+                                                                                                        full
+                                                                                                        (bodies-are)
+                                                                                                        (matches
+                                                                                                          sound-bodies
+                                                                                                          full
+                                                                                                          bodies-are))
+                                                                                                      (matches
+                                                                                                        shapes
+                                                                                                        full)
+                                                                                                      (obtain
+                                                                                                        converged
+                                                                                                        expanded-instance
+                                                                                                        ()
+                                                                                                        (((lam
+                                                                                                            ((D
+                                                                                                               T)
+                                                                                                             (r
+                                                                                                               T)
+                                                                                                             (s
+                                                                                                               T)
+                                                                                                             (dr
+                                                                                                               T)
+                                                                                                             (mds
+                                                                                                               Ts)
+                                                                                                             (bodies
+                                                                                                               Ts))
+                                                                                                            cata-node)
+                                                                                                          (fst
+                                                                                                            (snd
+                                                                                                              cata-parts))
+                                                                                                          result-form
+                                                                                                          (Prelude.get
+                                                                                                            (Datatype.expandExpr
+                                                                                                              ds
+                                                                                                              x))
+                                                                                                          (Datatype.defaultOf
+                                                                                                            (Datatype.expandAliases
+                                                                                                              ds
+                                                                                                              result-form))
+                                                                                                          (fst
+                                                                                                            (snd
+                                                                                                              (snd
+                                                                                                                cata-parts)))
+                                                                                                          (snd
+                                                                                                            (snd
+                                                                                                              (snd
+                                                                                                                cata-parts))))
+                                                                                                         gt
+                                                                                                         kc
+                                                                                                         E
+                                                                                                         cx
+                                                                                                         tys
+                                                                                                         nums
+                                                                                                         names
+                                                                                                         env
+                                                                                                         R)
+                                                                                                        (matches
+                                                                                                          at-node
+                                                                                                          full)
+                                                                                                        (hypothesis
+                                                                                                          globals)
+                                                                                                        (hypothesis
+                                                                                                          environment)
+                                                                                                        (hypothesis
+                                                                                                          numerals)
+                                                                                                        (hypothesis
+                                                                                                          defined)
+                                                                                                        (matches
+                                                                                                          source
+                                                                                                          full
+                                                                                                          scrutinee
+                                                                                                          data-test
+                                                                                                          formed)
+                                                                                                        (matches
+                                                                                                          typed
+                                                                                                          full
+                                                                                                          scrutinee
+                                                                                                          data-test
+                                                                                                          formed)
+                                                                                                        (matches
+                                                                                                          resolved
+                                                                                                          full
+                                                                                                          scrutinee
+                                                                                                          data-test
+                                                                                                          formed)
+                                                                                                        (matches
+                                                                                                          checked
+                                                                                                          full
+                                                                                                          scrutinee
+                                                                                                          data-test
+                                                                                                          formed)
+                                                                                                        (hypothesis
+                                                                                                          keywords)
+                                                                                                        (hypothesis
+                                                                                                          memberships)
+                                                                                                        (hypothesis
+                                                                                                          recognizers)
+                                                                                                        (hypothesis
+                                                                                                          named)
+                                                                                                        (matches
+                                                                                                          converged
+                                                                                                          full
+                                                                                                          scrutinee
+                                                                                                          data-test
+                                                                                                          formed)))))))))))))))))))))))))))))))))))))))))))))))))))
+    (normal full trees (folded source-kept)))
+  ; The soundness at a list headed by the keyword of structural recursions, given that at each
+  ; further element and at each child of each. The further elements are decided. Fewer than four:
+  ; the expansion reads the list as an application of the keyword's atom, by the expansion's fold at
+  ; a list of fewer elements than a structural recursion has, and the soundness is that at an atom's
+  ; application (atom-as-application-sound of datatype-case-sound.proofs.geb), no keyword of the
+  ; typing naming the atom. A datatype, a result type, a scrutinee and at least one clause: the
+  ; soundness at a structural recursion (cata-analysis-sound).
+  (theorem cata-source-sound
+    (internal ()
+      (forall ((rs Ts))
+        (assuming (sound (all-of soundness rs)) (sound-children (all-of children-soundness rs))
+          (typing-sound-at (node Bits (pair n2 (cons T cata-keyword rs)))))))
+    (by
+      (with-rules ((unfold all-of) trees (folded source-kept))
+        (obtain c-first list-cases (T) (rs)
+          (or-elim c-first (z-first u-first)
+            (reduce-hypothesis z-first first full ()
+              (obtain short atom-as-application-sound () ((lib children Datatype.kwCata) (nil T))
+                (matches sound full first)
+                (all-intro ds
+                  (with-rules
+                    (expansion-rules add-one-folded (cond-same T)
+                      (folded cata-names Datatype.clauseParts Datatype.isData Datatype.isAtomTx
+                        Datatype.atomName
+                        Datatype.defaultOf
+                        Datatype.expandAliases))
+                    (reduce full)))
+                (with-rules (trees) (reduce full))
+                (with-rules (trees) (reduce full))
+                (with-rules (trees) (reduce full))
+                (with-rules (trees) (reduce full))
+                (with-rules (trees) (reduce full))
+                (with-rules (trees) (reduce full))
+                (with-rules (trees) (reduce full))
+                (with-rules (trees) (reduce full))
+                (with-rules (trees) (reduce full))
+                (with-rules (trees) (reduce full))
+                (with-rules (trees) (reduce full))
+                (with-rules (trees) (reduce full))
+                (with-rules (trees) (reduce full))
+                (with-rules (trees) (reduce full))
+                (with-rules (trees) (reduce full))
+                (with-rules (trees) (reduce full))
+                (with-rules (trees) (reduce full))
+                (matches short full first)))
+            (exists-elim u-first (h-first v-first)
+              (exists-elim v-first (s-first t-first)
+                (reduce-hypothesis t-first first full ()
+                  (obtain c-second list-cases (T) (s-first)
+                    (or-elim c-second (z-second u-second)
+                      (reduce-hypothesis z-second second full (first)
+                        (obtain short atom-as-application-sound ()
+                          ((lib children Datatype.kwCata) (cons T h-first (nil T)))
+                          (matches sound full first second)
+                          (all-intro ds
+                            (with-rules
+                              (expansion-rules add-one-folded (cond-same T)
+                                (folded cata-names Datatype.clauseParts Datatype.isData
+                                  Datatype.isAtomTx
+                                  Datatype.atomName
+                                  Datatype.defaultOf
+                                  Datatype.expandAliases))
+                              (reduce full)))
+                          (with-rules (trees) (reduce full))
+                          (with-rules (trees) (reduce full))
+                          (with-rules (trees) (reduce full))
+                          (with-rules (trees) (reduce full))
+                          (with-rules (trees) (reduce full))
+                          (with-rules (trees) (reduce full))
+                          (with-rules (trees) (reduce full))
+                          (with-rules (trees) (reduce full))
+                          (with-rules (trees) (reduce full))
+                          (with-rules (trees) (reduce full))
+                          (with-rules (trees) (reduce full))
+                          (with-rules (trees) (reduce full))
+                          (with-rules (trees) (reduce full))
+                          (with-rules (trees) (reduce full))
+                          (with-rules (trees) (reduce full))
+                          (with-rules (trees) (reduce full))
+                          (with-rules (trees) (reduce full))
+                          (matches short full first second)))
+                      (exists-elim u-second (h-second v-second)
+                        (exists-elim v-second (s-second t-second)
+                          (reduce-hypothesis t-second second full (first)
+                            (obtain c-third list-cases (T) (s-second)
+                              (or-elim c-third (z-third u-third)
+                                (reduce-hypothesis z-third third full (first second)
+                                  (obtain short atom-as-application-sound ()
+                                    ((lib children Datatype.kwCata)
+                                     (cons T h-first (cons T h-second (nil T))))
+                                    (matches sound full first second third)
+                                    (all-intro ds
+                                      (with-rules
+                                        (expansion-rules add-one-folded (cond-same T)
+                                          (folded cata-names Datatype.clauseParts Datatype.isData
+                                            Datatype.isAtomTx
+                                            Datatype.atomName
+                                            Datatype.defaultOf
+                                            Datatype.expandAliases))
+                                        (reduce full)))
+                                    (with-rules (trees) (reduce full))
+                                    (with-rules (trees) (reduce full))
+                                    (with-rules (trees) (reduce full))
+                                    (with-rules (trees) (reduce full))
+                                    (with-rules (trees) (reduce full))
+                                    (with-rules (trees) (reduce full))
+                                    (with-rules (trees) (reduce full))
+                                    (with-rules (trees) (reduce full))
+                                    (with-rules (trees) (reduce full))
+                                    (with-rules (trees) (reduce full))
+                                    (with-rules (trees) (reduce full))
+                                    (with-rules (trees) (reduce full))
+                                    (with-rules (trees) (reduce full))
+                                    (with-rules (trees) (reduce full))
+                                    (with-rules (trees) (reduce full))
+                                    (with-rules (trees) (reduce full))
+                                    (with-rules (trees) (reduce full))
+                                    (matches short full first second third)))
+                                (exists-elim u-third (h-third v-third)
+                                  (exists-elim v-third (s-third t-third)
+                                    (reduce-hypothesis t-third third full (first second)
+                                      (obtain c-fourth list-cases (T) (s-third)
+                                        (or-elim c-fourth (z-fourth u-fourth)
+                                          (reduce-hypothesis z-fourth fourth full
+                                            (first second third)
+                                            (obtain short atom-as-application-sound ()
+                                              ((lib children Datatype.kwCata)
+                                               (cons T h-first
+                                                 (cons T h-second (cons T h-third (nil T)))))
+                                              (matches sound full first second third fourth)
+                                              (all-intro ds
+                                                (with-rules
+                                                  (expansion-rules add-one-folded (cond-same T)
+                                                    (folded cata-names Datatype.clauseParts
+                                                      Datatype.isData
+                                                      Datatype.isAtomTx
+                                                      Datatype.atomName
+                                                      Datatype.defaultOf
+                                                      Datatype.expandAliases))
+                                                  (reduce full)))
+                                              (with-rules (trees) (reduce full))
+                                              (with-rules (trees) (reduce full))
+                                              (with-rules (trees) (reduce full))
+                                              (with-rules (trees) (reduce full))
+                                              (with-rules (trees) (reduce full))
+                                              (with-rules (trees) (reduce full))
+                                              (with-rules (trees) (reduce full))
+                                              (with-rules (trees) (reduce full))
+                                              (with-rules (trees) (reduce full))
+                                              (with-rules (trees) (reduce full))
+                                              (with-rules (trees) (reduce full))
+                                              (with-rules (trees) (reduce full))
+                                              (with-rules (trees) (reduce full))
+                                              (with-rules (trees) (reduce full))
+                                              (with-rules (trees) (reduce full))
+                                              (with-rules (trees) (reduce full))
+                                              (with-rules (trees) (reduce full))
+                                              (matches short full first second third fourth)))
+                                          (exists-elim u-fourth (h-fourth v-fourth)
+                                            (exists-elim v-fourth (s-fourth t-fourth)
+                                              (reduce-hypothesis t-fourth fourth full
+                                                (first second third)
+                                                (reduce-hypothesis sound sound-1 full
+                                                  (first second third fourth)
+                                                  (and-elim sound-1 (sound-d sound-2)
+                                                    (and-elim sound-2 (sound-r sound-3)
+                                                      (and-elim sound-3 (sound-x sound-rest)
+                                                        (reduce-hypothesis sound-children children-1
+                                                          full
+                                                          (first second third fourth)
+                                                          (and-elim children-1
+                                                            (children-d children-2)
+                                                            (and-elim children-2
+                                                              (children-r children-3)
+                                                              (and-elim children-3
+                                                                (children-x children-clauses)
+                                                                (obtain fact cata-analysis-sound ()
+                                                                  (h-first h-second h-third h-fourth
+                                                                    s-fourth)
+                                                                  (matches sound-x full)
+                                                                  (matches children-clauses full)
+                                                                  (matches fact full first second
+                                                                    third
+                                                                    fourth))))))))))))))))))))))))))))))))
+    (normal full trees (folded source-kept)))
+  ; The soundness at every list headed by the keyword of structural recursions, in the form in which
+  ; datatype-sound.proofs.geb takes it as a hypothesis: the quantifier and the hypotheses of
+  ; cata-source-sound introduced.
+  (theorem cata-headed-sound
+    (internal ()
+      (all Ts
+        (lam ((rs Ts))
+          (implies (all-of soundness rs)
+            (implies (all-of children-soundness rs)
+              (typing-sound-at (node Bits (pair n2 (cons T cata-keyword rs)))))))))
+    (by
+      (all-intro rs
+        (assume sound
+          (assume sound-children
+            (use cata-source-sound () (rs) (hypothesis sound) (hypothesis sound-children))))))
+    (normal full trees (folded source-kept))))
