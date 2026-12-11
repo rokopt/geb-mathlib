@@ -932,6 +932,19 @@ about programs being about their translations:
   is one of the implementation's. Their proofs of every program on
   which the passes succeed, the last of the forms module elaboration
   gives the expansion, remove them from the statement.
+* The proofs of the steps that
+  {ref "verification-boundary"}[The verification boundary] gives as
+  tested and the bootstrap leaves so, by which correctness is carried
+  through the whole path that runs a program: the tokenizer of
+  `bootstrap/reader.geb` and the erasure of notes; the reading and the
+  typing of each form against the declarations it mentions, which the
+  compiler runs, against the reader's bundle and the typing the
+  soundness is proved of, and the agreement of the two compilers; the
+  loading of the Lean the compiler emits for the compilers, the
+  kernel's checker and evaluator and the proof runner; the proof
+  runner's reading of statements and scripts, that the formula a replay
+  checks is the statement as written; and the hash and the linker
+  written in Geb against Lean's.
 * The setoid language: quotients whose respect is proved, subset types by
   propositions, definitions by equations whose unique solution is
   proved, and dependent products of families, each a construction of
@@ -7142,14 +7155,19 @@ remains.
 *
   * Verification boundary
   * Which steps of parsing, elaboration, serialization, code generation
-    and host execution are proved and which tested is stated, and
-    correctness is carried through the whole path that runs a program.
+    and host execution are proved and which tested is stated. The
+    elaboration of modules and the serialization of images are proved:
+    the elaboration of modules written in Geb, with its tries, and the
+    serializer written in Geb are each proved in Lean to agree with
+    their Lean counterparts at every input, and the reader of images
+    retracts the writer. The other steps the boundary gives as tested
+    remain tested, and their proofs follow the bootstrap
+    ({ref "after-the-bootstrap"}[After the bootstrap]).
   * In progress. {ref "verification-boundary"}[The verification
     boundary] states of each step what is proved and what is tested.
-    Remaining: the proofs of the steps it gives as tested, by which
-    correctness is carried through the whole path; ready, but for those
-    of the expansion and the typing of the datatype language, which are
-    in progress.
+    Remaining: the agreement of the elaboration of modules and of the
+    serializer, and the retraction of the reader of images over the
+    writer; ready.
 *
   * Reproducible builds
   * Source, the closure of dependencies and the compiler profile are
@@ -7553,6 +7571,19 @@ about which the soundness development states its theorem.
     one definition; a definition inspecting the trees of a type parameter
     is rejected though nothing uses it; and the stage-0 compiler and the
     committed image reproduce themselves
+*
+  * Fillings of holes searched against specifications
+  * Given a named hole and theorems of a proof document that name the
+    definition holding it, `geb-author suggest` reports a filling only
+    where the prover written in Geb proves those theorems about the
+    filled program within the budget and their certificate replays. In
+    a copy of `library/Optional.geb` whose bodies of `Optional.orElse`
+    are `?present` and `?absent` and whose examples are removed, the
+    theorems `or-else-some` and `or-else-none` of
+    `library/Datatypes.proofs.geb` select `x` and `d`, and a filling
+    returning `d` in both branches is not reported. Failure or
+    exhaustion of the budget refutes nothing
+    ({ref "search-synthesis"}[Search and synthesis])
 :::
 
 The sources are converted to the forms a step adds in one mechanical
