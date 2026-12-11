@@ -1792,6 +1792,44 @@ the sum of their thresholds; the removal and the right fold are its instances.
 on the children, from the denotation of the fold's step at every bit so far and
 child's bits (`rest-body-denotes`). The step's reading does not depend on the
 environment, so its term at every environment is the one read at the first.
+`bootstrap/proofs/datatype-recognizer.proofs.geb` imports the walk document.
+Its `data-denotes` proves the test of a list of constructors by induction on the
+list, the constructors' labels unique (`uniq-tail`, `uniq-head`). The typing's
+marker at a datatype's index has a large normal form, so `element-at-marker`
+states the bit's denotation at a marker variable, given the writer's marker and
+the typing's constructors there, and `element-denotes` instantiates it at the
+marker of the index (`marker-of-at`). `fold-exact` proves the fold's
+convergence by induction on trees, the children's values converging together
+(`values-converge`); `binary-denotes` is the two-operand case of
+`ternary-denotes`, of which the writer's fold is an instance.
+A rule whose left side normalizes to a variable, as that of `lib children` at a node
+of variable children does under the tree rules, applies to every term of its type, and
+a reduction with it exhausted the memory of a check; the document states no such rule.
+With the walk document's theorems cached, checking the document took 69 minutes, at a
+peak of 13.5 gigabytes.
+`bootstrap/proofs/datatype-recognizer-fold.proofs.geb` imports the recognizer
+document. `step-denotes` and `recognizer-abstraction-denotes` read the body's
+term once, at the empty tree, and identify it with the term read at every other
+tree, as `rest-den` does; the scopes the binders extend keep the primitives'
+names absent (`outside-step-child`, `outside-one-child`). The closure's first
+datatype is kept by the addition of datatypes, a step of the closure and its
+iteration, each by induction (`add-fold-head`, `close-fold-head`,
+`iter-head`), so the bit at the first position of a tree's bits is the
+datatype's (`recognizer-denotes`).
+With the recognizer document's theorems cached, checking the document took 71 minutes,
+at a peak of 14.7 gigabytes.
+`bootstrap/proofs/datatype-constructor.proofs.geb` imports the recognizer-fold
+document. `field-atom-denotes` and `rest-atom-denotes` state the denotation of
+the atom of a constructor's field bound in the scope, the value the
+environment holds at its index, and `field-variable-related` and
+`rest-variable-related` relate that value at the field's type. A case on an
+option is decided by an equation for the label of its presence test
+(`both-present`, `when-present`, `then-present`). `cons-denotes` and
+`node-denotes` give the denotations of the writer's list and node forms, and
+`ctor-list` proves that of the writer's list of a constructor's fields by
+induction on the fields (`list-of-cons`, `walk-cons`). With the imported
+theorems cached, proving the document took 123 minutes and wrote a
+67.3-megabyte certificate, whose replay took 87 minutes.
 `bootstrap/proofs/datatype-program.proofs.geb` uses the tree lemmas to
 prove the checker's runs over program forms. Its `marker-partition`
 names the fold in `Datatype.markersFirst`. The induction in `markers-run`

@@ -507,6 +507,12 @@ imports the case document and proves what the forms written by the
 recognizer generator denote (`denDev` in `DatatypeRecognizer.lean`).
 `datatype-walk.proofs.geb` continues it with the walk of a constructor's
 fields and the test of the rest of its children (`walkDev`).
+`datatype-recognizer.proofs.geb` continues it with the test of a datatype's
+constructors and the bits of a tree's memberships (`recognizerDev`).
+`datatype-recognizer-fold.proofs.geb` continues it with the recognizer of a
+datatype (`recognizerFoldDev`).
+`datatype-constructor.proofs.geb` continues it with the fields of a
+datatype's constructors (`constructorDev`).
 The checker's runs over program forms (`programDev` in `DatatypeProgram.lean`)
 are in `datatype-program.proofs.geb`, which imports the tree lemmas.
 `datatype-program-read.proofs.geb` continues it with the reader and typing steps
@@ -6926,6 +6932,17 @@ applications, binding and conditional the recognizer generator writes.
 fields denotes a bit true exactly where the typing's walk of the fields
 accepts them, and that the right fold of the test of the remaining children
 denotes a bit true exactly where the walk's end holds.
+`datatype-recognizer.proofs.geb` proves that the writer's test of a datatype's
+constructors denotes a bit true exactly where some constructor of the
+datatype's marker passes the typing's test, and that the writer's list of the
+bits of the closure denotes the quotations of a tree's memberships.
+`datatype-recognizer-fold.proofs.geb` proves that a datatype's recognizer, where
+the writer gives one, defines the datatype's recognizer name over an
+abstraction denoting a function which converges at the quotation of every tree
+to a bit true exactly where the tree is a member of the datatype.
+`datatype-constructor.proofs.geb` proves that the writer's list of a
+constructor's fields denotes the list of the quotations of trees of which
+the walk of the marker's fields holds.
 `datatype-program.proofs.geb` proves that checking a concatenation composes
 the two runs, checking the markers selected by `Datatype.markersFirst`
 appends them to the environment's markers in source order, and a run
@@ -9795,6 +9812,13 @@ integrated in sequence.
   `bootstrap/proofs/datatype-walk.proofs.geb` proves the `datatype-walk`
   development, the walk of a constructor's field tests and the right fold
   of the test of the rest of its children.
+  `bootstrap/proofs/datatype-recognizer.proofs.geb` proves the
+  `recognizerDev` development, the test of a datatype's constructors and
+  the bits of a tree's memberships.
+  `bootstrap/proofs/datatype-recognizer-fold.proofs.geb` proves the
+  `recognizerFoldDev` development, the recognizer of a datatype.
+  `bootstrap/proofs/datatype-constructor.proofs.geb` proves the
+  `constructorDev` development, the fields of a datatype's constructors.
   `bootstrap/proofs/datatype-program.proofs.geb` proves the
   `datatype-program` development of `DatatypeProgram.lean` for the runs
   of `Typing.checkAll` over concatenated forms, markers and forms following
