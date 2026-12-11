@@ -2006,6 +2006,23 @@ entry's variable as a binder, by induction on the entries. With the imported
 theorems cached, proving the document took 140 minutes and wrote a
 77.5-megabyte certificate, whose replay took 89 minutes; both ran beside
 proofs of other documents on the same host.
+`bootstrap/proofs/datatype-cata-chain.proofs.geb` proves the development
+`datatype-cata-chain` of
+`GebTests/Prototypes/FreeTopos/DatatypeCataChain.lean`. The chain is that of a
+case analysis's clauses (`chain-sound` of the clauses document) at the node's
+test, scope and environment, with the clause of a structural recursion
+(`cata-clause-at`). The erasure fixes the entries of a clause's metadata, each
+a list of an admitted variable and a numeral's flag (`erase-entry`,
+`erase-entries`), so that it keeps the parts of the metadata the typing and
+the erasure read (`cata-erase-meta`). An entry with a third element is refuted
+at the element of its list at position 2 (`third-entry` of
+`datatype-cata.proofs.geb`). The reader resolves the node's test at the node's
+index in the scope of the recursion's clauses (`node-test-resolved`), and the
+test converges at the third entry of the clauses' environment
+(`node-test-converges`); `cata-chain` is the chain's soundness. With the
+imported theorems cached, proving the document took 166 minutes and wrote an
+83.1-megabyte certificate, whose replay took 106 minutes; both ran beside
+proofs of other documents on the same host.
 
 # The cache of a development
 %%%

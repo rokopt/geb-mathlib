@@ -521,6 +521,9 @@ the soundness of the walk of a structural recursion's clause's fields,
 of `DatatypeCata.lean`.
 `datatype-cata-clauses.proofs.geb` imports it and proves the soundness of
 a structural recursion's clause, of `DatatypeCataClauses.lean`.
+`datatype-cata-chain.proofs.geb` imports the clauses document and proves
+the soundness of the chain of a structural recursion's clauses, of
+`DatatypeCataChain.lean`.
 Each further port goes in a document that imports
 the developments it uses. The section on the atom gives what the first port
 found of the proof runner's costs, a companion's default normal form and
@@ -6928,6 +6931,9 @@ the soundness of the walk of a structural recursion's clause's fields,
 of `DatatypeCata.lean`, given that of the clause's body.
 `datatype-cata-clauses.proofs.geb` imports it and proves the soundness of
 a structural recursion's clause, of `DatatypeCataClauses.lean`.
+`datatype-cata-chain.proofs.geb` imports the clauses document and proves
+the soundness of the chain of a structural recursion's clauses, of
+`DatatypeCataChain.lean`, given that of the clauses' bodies.
 The syntax of statements and proof scripts is a step of the sequence
 ({ref "authoring-sequence"}[The sequence and its
 acceptance]). It adds no rule to the metalogic: a script is a program for
@@ -9803,7 +9809,12 @@ integrated in sequence.
   `datatype-cata-clauses` development of `DatatypeCataClauses.lean`: the
   soundness of a structural recursion's clause, from the walk's at the
   environment and named context the split's and the children's bindings
-  extend. Proof documents state
+  extend.
+  `bootstrap/proofs/datatype-cata-chain.proofs.geb` proves the
+  `datatype-cata-chain` development of `DatatypeCataChain.lean`: the chain
+  of a structural recursion's clauses is that of a case analysis's at the
+  node's test, scope and environment, with the clause of a structural
+  recursion. Proof documents state
   theorems over the datatype language
   ({ref "typed-statements"}[Statements over the datatype language]), and
   the case analysis of a member of a datatype, which a proof about the
