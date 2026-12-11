@@ -4205,6 +4205,12 @@ import-direction rules above are enforced by
   not reserved after them are names of definitions, and the definitions'
   relation to the typing environment extends by a definition whose term
   converges to a value related at its type.
+  `datatype-program-kernel.proofs.geb` imports
+  `normalization-base.proofs.geb` for the `datatype-program-kernel`
+  development: the kernel check's run over a concatenation is its run over the
+  second list from the state its run over the first leaves, a run that ends
+  without failure began without it, and where the check accepts a program's
+  terms, a term among them has a type given those before it.
   `datatype-clauses.proofs.geb` imports the case document and proves the
   development of `DatatypeClauses.lean`: the erasure of a clause
   converges to a value related at the clause's type where the scrutinee

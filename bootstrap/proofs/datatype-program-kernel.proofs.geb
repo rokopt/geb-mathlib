@@ -1,0 +1,174 @@
+; The kernel check's runs over a program's terms, from programKernelDev in
+; GebTests/Prototypes/FreeTopos/DatatypeProgramRuns.lean.
+(proofs 8 (program datatype-soundness) (import normalization-base.proofs.geb)
+  (abbreviation Ts (List T))
+  (abbreviation Chk (Prod T Ts))
+  (abbreviation n0 (lib bnil))
+  (abbreviation yes (lam ((v T)) (lib cond Omega (lib lab v) true false)))
+  (abbreviation kc-init (pair (kernel 1) (nil T)))
+  (abbreviation kc-rules lambek unfold-rebuild map-id
+    (folded (lib equal) Check.typeIn Prelude.append kc-run kc-step))
+  (definition kc-step ((s Chk) (t T)) Chk
+    (kernel
+      (if (fst s)
+        (if (Prelude.isSome (Check.typeOf (snd s) t))
+          (pair 1 (Prelude.append (snd s) (Prelude.single (Prelude.get (Check.typeOf (snd s) t)))))
+          (pair 0 (snd s)))
+        s)))
+  (definition kc-run ((ts Ts) (s Chk)) Chk
+    (kernel
+      ((foldr T (Arrow Chk Chk)
+         (lam ((t T) (k (Arrow Chk Chk)) (q Chk))
+           (k
+             (if (fst q)
+               (if (Prelude.isSome (Check.typeOf (snd q) t))
+                 (pair 1
+                   (Prelude.append (snd q) (Prelude.single (Prelude.get (Check.typeOf (snd q) t)))))
+                 (pair 0 (snd q)))
+               q)))
+         (lam ((q Chk)) q)
+         ts) s)))
+  (theorem kc-run-cons
+    (internal ()
+      (forall ((t T) (ts Ts) (s Chk)) (equal (kc-run (cons T t ts) s) (kc-run ts (kc-step s t)))))
+    (by
+      (with-rules
+        (lambek unfold-rebuild map-id (unfold kc-run) (unfold kc-step)
+          (folded (lib equal) Check.typeIn Prelude.append))
+        (reduce full)))
+    (normal full kc-rules))
+  (theorem kc-step-failed
+    (internal ()
+      (forall ((t T) (s Chk))
+        (assuming (failed (equal (lib lab (fst s)) n0)) (equal (kc-step s t) s))))
+    (by
+      (reduce-hypotheses full (failed)
+        (with-rules
+          (failed lambek unfold-rebuild map-id (unfold kc-step)
+            (folded (lib equal) Check.typeIn Prelude.append))
+          (reduce full))))
+    (normal full kc-rules))
+  (theorem kc-failed
+    (internal ()
+      (forall ((ts Ts))
+        (all Chk
+          (lam ((s Chk))
+            (implies (equal (lib lab (fst s)) n0) (equal (lib lab (fst (kc-run ts s))) n0))))))
+    (by
+      (with-rules (kc-rules)
+        (induction ts (t rest ih)
+          (all-intro s
+            (assume failed (with-rules (kc-rules (unfold kc-run)) (matches failed full))))
+          (holds ih (ihf)
+            (all-intro s
+              (assume failed
+                (obtain st kc-step-failed () (t s) (hypothesis failed)
+                  (all-elim ihf s i1
+                    (imp-elim i1 (hypothesis failed) i2
+                      (reduce-hypotheses full (st i2)
+                        (with-rules (kc-run-cons st i2 kc-rules) (reduce full))))))))))))
+    (normal full kc-rules))
+  (theorem pa-nil (internal () (forall ((ys Ts)) (equal (Prelude.append (nil T) ys) ys)))
+    (by (with-rules (lambek unfold-rebuild map-id) (reduce full)))
+    (normal full kc-rules))
+  (theorem pa-cons
+    (internal ()
+      (forall ((x T) (ys Ts) (xs Ts))
+        (equal (Prelude.append (cons T x xs) ys) (cons T x (Prelude.append xs ys)))))
+    (by (with-rules (lambek unfold-rebuild map-id) (reduce full)))
+    (normal full kc-rules))
+  (theorem kc-append
+    (internal ()
+      (forall ((xs Ts))
+        (all Ts
+          (lam ((ys Ts))
+            (all Chk
+              (lam ((s Chk))
+                (equal (kc-run (Prelude.append xs ys) s) (kc-run ys (kc-run xs s)))))))))
+    (by
+      (with-rules (kc-rules)
+        (induction xs (x rest ih)
+          (all-intro ys (all-intro s (with-rules (pa-nil kc-rules (unfold kc-run)) (reduce full))))
+          (holds ih (ihf)
+            (all-intro ys
+              (all-intro s
+                (all-elim ihf ys i1
+                  (all-elim i1 (kc-step s x) i2
+                    (reduce-hypotheses full (i2)
+                      (with-rules (pa-cons kc-run-cons i2 kc-rules) (reduce full)))))))))))
+    (normal full kc-rules))
+  (theorem kc-prefix
+    (internal () (forall ((ts Ts) (s Chk)) (assuming (ok (yes (fst (kc-run ts s)))) (yes (fst s)))))
+    (by
+      (with-rules (kc-rules)
+        (obtain c list-cases (Bit) ((lib lab (fst s)))
+          (or-elim c (z nz0)
+            (obtain rf kc-failed () (ts)
+              (all-elim rf s r1 (imp-elim r1 (matches z full) r2 (absurd ok full r2))))
+            (exists-elim nz0 (b s2) (exists-elim s2 (bs nz) (reduce full nz)))))))
+    (normal full kc-rules))
+  (theorem check-program-kc
+    (internal ()
+      (forall ((ts Ts))
+        (equal (Check.checkProgram ts)
+          ((kernel (lam ((s Chk)) (if (fst s) (Prelude.some (node 0 (snd s))) Prelude.none)))
+           (kc-run ts kc-init)))))
+    (by
+      (with-rules
+        (lambek unfold-rebuild map-id (unfold kc-run)
+          (folded (lib equal) Check.typeIn Prelude.append))
+        (reduce full)))
+    (normal full kc-rules))
+  (theorem check-program-run
+    (internal ()
+      (forall ((ts Ts))
+        (assuming (ok (yes (Prelude.isSome (Check.checkProgram ts))))
+          (yes (fst (kc-run ts kc-init))))))
+    (by
+      (with-rules (kc-rules)
+        (obtain c list-cases (Bit) ((lib lab (fst (kc-run ts kc-init))))
+          (or-elim c (z nz0)
+            (reduce-hypotheses full (z) (with-rules (check-program-kc z kc-rules) (absurd ok full)))
+            (exists-elim nz0 (b s2)
+              (exists-elim s2 (bs nz) (reduce-hypotheses full (nz) (reduce full nz))))))))
+    (normal full kc-rules))
+  (abbreviation kc-all (Prelude.append pre (cons T t ext)))
+  (abbreviation kc-s (kc-run pre kc-init))
+  (theorem kc-typed
+    (internal ()
+      (forall ((ext Ts) (t T) (pre Ts))
+        (assuming (h (yes (Prelude.isSome (Check.checkProgram kc-all))))
+          (yes (Prelude.isSome (Check.typeIn (snd kc-s) (nil T) t))))))
+    (by
+      (with-rules (kc-rules)
+        (obtain run check-program-run () (kc-all) (hypothesis h)
+          (obtain ap kc-append () (pre)
+            (all-elim ap (cons T t ext) a1
+              (all-elim a1 kc-init a2
+                (reduce-hypotheses full (a2)
+                  (obtain cc kc-run-cons () (t ext kc-s)
+                    (reduce-hypotheses full (cc)
+                      (reduce-hypothesis run run2 full (a2 cc kc-rules)
+                        (obtain pf kc-prefix () (ext (kc-step kc-s t)) (matches run2 full)
+                          (obtain c list-cases (Bit) ((lib lab (fst kc-s)))
+                            (or-elim c (z nz0)
+                              (reduce-hypotheses full (z)
+                                (obtain sf kc-step-failed () (t kc-s) (matches z full)
+                                  (reduce-hypotheses full (sf)
+                                    (with-rules (sf z kc-rules) (absurd pf full)))))
+                              (exists-elim nz0 (b s2)
+                                (exists-elim s2 (bs nz)
+                                  (reduce-hypotheses full (nz)
+                                    (obtain d list-cases (Bit)
+                                      ((lib lab
+                                         (Prelude.isSome (Check.typeIn (snd kc-s) (nil T) t))))
+                                      (or-elim d (z2 nz2)
+                                        (reduce-hypotheses full (z2)
+                                          (with-rules (nz z2 kc-rules (unfold kc-step))
+                                            (absurd pf full)))
+                                        (exists-elim nz2 (b2 s3)
+                                          (exists-elim s3 (bs2 nz3)
+                                            (reduce-hypotheses full (nz3)
+                                              (with-rules (nz3 kc-rules)
+                                                (reduce full)))))))))))))))))))))))
+    (normal full kc-rules)))

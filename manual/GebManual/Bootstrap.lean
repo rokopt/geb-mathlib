@@ -538,6 +538,8 @@ indices of names in lists extended by further names (`programListsDev`).
 the typing's lookups and the reader's terms (`programLookupDev`).
 `datatype-program-inv.proofs.geb` continues it with the invariants a
 definition's reading preserves (`programInvDev`).
+`datatype-program-kernel.proofs.geb` imports the normalization base and proves
+the kernel check's runs over a program's terms (`programKernelDev`).
 `datatype-clauses.proofs.geb` imports the case document and proves the
 soundness of the chain of a case analysis's clauses, of
 `DatatypeClauses.lean`.
@@ -6999,6 +7001,8 @@ its type and keep the others', and the reader's run extends its state's terms.
 The reader's names in `datatype-program-inv.proofs.geb` remain names of
 definitions, and the definitions' relation to the typing environment extends,
 when a definition is read.
+Where the kernel check in `datatype-program-kernel.proofs.geb` accepts a
+program's terms, each has a type given those before it.
 `datatype-clauses.proofs.geb` imports the case document and proves the
 soundness of the chain of a case analysis's clauses, of
 `DatatypeClauses.lean`, given that of the clauses' bodies.
@@ -9898,6 +9902,8 @@ integrated in sequence.
   lookups and the extension of the reader's terms.
   `bootstrap/proofs/datatype-program-inv.proofs.geb` proves the invariants a
   definition's reading preserves.
+  `bootstrap/proofs/datatype-program-kernel.proofs.geb` proves the kernel
+  check's runs over a program's terms.
   `bootstrap/proofs/datatype-clauses.proofs.geb` imports the case
   document and proves the `datatype-clauses` development of
   `DatatypeClauses.lean`: the erasure of a clause converges to a value
