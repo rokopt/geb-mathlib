@@ -4171,6 +4171,13 @@ import-direction rules above are enforced by
   given results related at its children; and the erasure of a structural
   recursion, where the reader resolves it, resolves to the kernel's term
   of its parts' resolutions.
+  `datatype-cata-core.proofs.geb` imports that document and proves the
+  development of `DatatypeCataCore.lean`: the typing's node of a
+  structural recursion is typed at its result type where its clauses
+  are, its erasure is the kernel's fold applied to the unit, and the fold
+  converges to a value related at the result type, given the soundness at
+  the scrutinee and at each body and the shape the expansion writes of the
+  clauses' metadata.
   `scripts/proofs.sh` proves and replays them all, and
   `slow-checks.yml` runs it. Statements over the datatype language's
   datatypes remain to be exposed.
