@@ -4277,6 +4277,12 @@ import-direction rules above are enforced by
   the expansion writes, each entry's flag a numeral's atom; and the
   soundness holds at every list the keyword of structural recursions
   heads, given that at the list's elements and at their children.
+  `datatype-closed.proofs.geb` imports `datatype-sound.proofs.geb` and
+  `datatype-cata-src.proofs.geb` and proves the development of
+  `DatatypeClosed.lean`: the soundness at every list headed by the keyword
+  of a datum or of a decoding, at every number of further elements, given
+  that at the further elements; and the soundness at every tree without
+  hypotheses, those of `every-tree-sound` discharged.
   `scripts/proofs.sh` proves and replays them all, and
   `slow-checks.yml` runs it. Statements over the datatype language's
   datatypes remain to be exposed.

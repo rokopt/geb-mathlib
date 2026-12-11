@@ -2169,6 +2169,23 @@ keyword heads, given that at the list's elements and at their children, and
 theorems cached, proving the document took 138 minutes and wrote a
 92.3-megabyte certificate, whose replay took 92 minutes; both ran beside
 proofs of other documents on the same host.
+`bootstrap/proofs/datatype-closed.proofs.geb` proves the development
+`datatype-closed` of `GebTests/Prototypes/FreeTopos/DatatypeClosed.lean`. At
+a number of further elements other than its form's, a list headed by the
+keyword of a datum or of a decoding expands as an application
+(`expand-datum-long`, `expand-decode-short-0` and the like), the expansion's
+tests of its keywords at the keyword's atom decided by computation
+(`datum-named-case` and the like), and the typing gives it no type, so that
+the soundness at it holds, its hypotheses contradictory; at the form's number
+it is the soundness of `datum-sound` or `decode-sound`. `datum-list-sound` and
+`decode-list-sound` are the soundness at every list the keyword heads, given
+that at the further elements, and `every-tree-sound-closed` is
+`every-tree-sound` of `datatype-sound.proofs.geb` with its hypotheses
+discharged by them and by `case-headed-sound` and `cata-headed-sound`. With
+the theorems of the structural recursions' documents cached and those of
+`datatype-lists.proofs.geb` and `datatype-sound.proofs.geb` proved again,
+proving the document took 201 minutes and wrote a 101.3-megabyte certificate,
+whose replay took 118 minutes, beside a run of the pre-push checklist.
 
 # The cache of a development
 %%%

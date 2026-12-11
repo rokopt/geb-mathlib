@@ -292,6 +292,9 @@ of `DatatypeCataCore.lean`, given that at the scrutinee and at each body.
 document and proves the soundness at every list the keyword of
 structural recursions heads, of `DatatypeCataSrc.lean`, given that at the
 list's elements and at their children.
+`bootstrap/proofs/datatype-closed.proofs.geb` imports the soundness
+document and the structural recursions' sources document and proves the
+soundness at every tree without hypotheses, of `DatatypeClosed.lean`.
 The Bootstrap chapter's authoring table states what of the proof syntax,
 holes and editor acceptance remains.
 
