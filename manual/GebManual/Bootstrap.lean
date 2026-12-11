@@ -564,6 +564,9 @@ the typing's node of a structural recursion, of `DatatypeCataCore.lean`.
 `datatype-cata-src.proofs.geb` imports the core document and proves the
 soundness at every list the keyword of structural recursions heads, of
 `DatatypeCataSrc.lean`.
+`datatype-closed.proofs.geb` imports the soundness document and the
+structural recursions' sources document and proves the soundness at every
+tree without hypotheses, of `DatatypeClosed.lean`.
 Each further port goes in a document that imports
 the developments it uses. The section on the atom gives what the first port
 found of the proof runner's costs, a companion's default normal form and
@@ -7032,6 +7035,9 @@ given that at the scrutinee and at each body.
 soundness at every list the keyword of structural recursions heads, of
 `DatatypeCataSrc.lean`, given that at the list's elements and at their
 children.
+`datatype-closed.proofs.geb` imports the soundness document and the
+structural recursions' sources document and proves the soundness at every
+tree without hypotheses, of `DatatypeClosed.lean`.
 The syntax of statements and proof scripts is a step of the sequence
 ({ref "authoring-sequence"}[The sequence and its
 acceptance]). It adds no rule to the metalogic: a script is a program for
@@ -9963,7 +9969,13 @@ integrated in sequence.
   at every list the keyword of structural recursions heads, given that at
   the list's elements and at their children, in the form in which
   `every-tree-sound` of `datatype-sound.proofs.geb` takes it as a
-  hypothesis. Proof documents state
+  hypothesis.
+  `bootstrap/proofs/datatype-closed.proofs.geb` proves the
+  `datatype-closed` development of `DatatypeClosed.lean`: the soundness at
+  every tree without hypotheses, those of `every-tree-sound` discharged by
+  the soundness at the lists headed by the keyword of a datum and of a
+  decoding at every number of further elements, and by
+  `case-headed-sound` and `cata-headed-sound`. Proof documents state
   theorems over the datatype language
   ({ref "typed-statements"}[Statements over the datatype language]), and
   the case analysis of a member of a datatype, which a proof about the
