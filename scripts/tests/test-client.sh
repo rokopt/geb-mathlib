@@ -20,6 +20,21 @@ trap 'rm -rf "$scratch"' EXIT
 "$author" replay library/Datatypes.proofs.geb "$scratch/datatypes.cert"
 "$author" prove library/Monoids.proofs.geb "$scratch/monoids.cert"
 "$author" replay library/Monoids.proofs.geb "$scratch/monoids.cert"
+# The obligation of a certificate at an instance cites the theorem its import names, so a
+# document without it is rejected; a form names a module the program declares; a statement at
+# an instance is written by no document.
+rejected() {
+  printf '%s' "$1" > "$scratch/rejected.proofs.geb"
+  if "$author" prove library/library.manifest "$scratch/rejected.proofs.geb" \
+      "$scratch/rejected.cert"; then
+    echo "test-client: a document was accepted: $1" >&2
+    exit 1
+  fi
+}
+rejected '(proofs 13 (module Monoids.Fold))'
+rejected '(proofs 13 (module Nowhere (theorem t (typed (equal 0 0)) (by (reduce full)))))'
+rejected '(proofs 13 (theorem s (typed (equal 0 0)) (by (reduce full)))
+  (theorem t (typed (equal 0 1) __geb_statement_s) (by (reduce full))))'
 
 client="$scratch/client λ"
 cp -R examples/client "$client"

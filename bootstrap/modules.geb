@@ -11,8 +11,9 @@
 ; tries (bootstrap/trie.geb), so that a name is looked up in the time of its length.
 ;
 ; A certificate parameter (parameter (h P)) is supplied by the name of a theorem, or of a
-; hypothesis among the importer's parameters, and emits nothing: the import's obligation, that
-; the theorem proves the statement P at the instance, is recorded beside the forms. A named
+; hypothesis among the importer's parameters, and emits nothing. Each import of a module with
+; parameters outside a form (%generic ...) is recorded beside the forms as an instance, with the
+; theorem each certificate names and the statement P it is to prove at the instance. A named
 ; telescope (parameter (m I)) stands for the entries of the interface (interface I entries ...),
 ; each name x a parameter among them binds written m.x, and an import supplies it by a list of
 ; the entries' arguments or by the name of a named telescope among its own parameters.
@@ -408,20 +409,20 @@
   ; component is the state of the declarations with type parameters: a node over the trie of
   ; the names declared with them, the trie of the names of the instances written, the trie of
   ; the type abbreviations declared, whether the block is elaborated at opaque arguments, inside a
-  ; form (%generic ...), and the node of the obligations recorded at the imports that supply
-  ; certificates, the latest first
+  ; form (%generic ...), and the node of the instances of modules with parameters recorded at the
+  ; imports outside such a form, the latest first
   (deftype ModSt (Prod T (Prod T (Prod Ts (Prod T (Prod Ts (Prod Ts (Prod Ts T))))))))
   (def mkSt
     (lam ((vis T) (out Ts) (reg T) (ex Ts) (mem Ts) (mods Ts) (px T))
       (pair 1 (pair vis (pair out (pair reg (pair ex (pair mem (pair mods px)))))))))
   (def pxMk
-    (lam ((polys T) (insts T) (abbrs T) (generic T) (obls T))
-      (node 0 (cons polys (cons insts (cons abbrs (cons generic (single obls))))))))
+    (lam ((polys T) (insts T) (abbrs T) (generic T) (found T))
+      (node 0 (cons polys (cons insts (cons abbrs (cons generic (single found))))))))
   (def pxPolys (lam ((px T)) (child px 0)))
   (def pxInsts (lam ((px T)) (child px 1)))
   (def pxAbbrs (lam ((px T)) (child px 2)))
   (def pxGeneric (lam ((px T)) (child px 3)))
-  (def pxObls (lam ((px T)) (child px 4)))
+  (def pxFound (lam ((px T)) (child px 4)))
   ; the state before a program
   (def stStart
     (mkSt empty (nil T) empty (nil T) (nil T) (nil T) (pxMk empty empty empty 0 (node 0 (nil T)))))
@@ -454,7 +455,7 @@
               (pxMk (pxPolys px) (pxInsts px)
                 (putNew (nameOf (child e 1)) (expandAbbrs (pxAbbrs px) (child e 2)) (pxAbbrs px))
                 (pxGeneric px)
-                (pxObls px))
+                (pxFound px))
               px)))
         s)))
   ; the elaboration of a form in a block under a prefix, from a state: one level of the tower of
@@ -540,10 +541,7 @@
   ; of the argument, and an operation (parameter (f (A ...) R)) as a definition of the argument
   ; applied to fresh variables of the argument types, its result bound at type R. A certificate
   ; (parameter (h P)) emits nothing: its argument is a name, that of a theorem or of a hypothesis
-  ; among the importer's parameters, which h is bound to, and outside a form (%generic ...) the
-  ; import's obligation is recorded, a list of the instance's name, h, the theorem's name, the
-  ; statement P as a datum and the parameters before it, each a list of its name and its name in
-  ; the flat program, in whose scope P is read
+  ; among the importer's parameters, which h is bound to (certName)
   (def aDeftypeM (quote (1 deftype)))
   (def aDefM (quote (1 def)))
   (def aLamM (quote (1 lam)))
@@ -566,39 +564,13 @@
           (pair (length xs) (nil T))
           xs))))
   (def bindParam
-    (lam ((rec ElabK) (inst T) (importer T) (prior Ts) (s ModSt) (p T) (arg T))
+    (lam ((rec ElabK) (inst T) (importer T) (s ModSt) (p T) (arg T))
       (if (if (fst s) (eq (arity p) 2) 0)
         (let* ((sig T (child p 1)) (pl T (stPolys s)))
           (cond
             ((if (isList sig) (eq (arity sig) 2) 0)
              (if (if (isAtom (child sig 0)) (if (isAtom (child sig 1)) 0 (isAtom arg)) 0)
-               (let*
-                 ((h T (nameOf (child sig 0))) (thm T (certName importer (nameOf arg)))
-                  (s1 ModSt (declare s h thm))
-                  (px T (stPx s1)))
-                 (if (if (fst s1) (if (pxGeneric px) 0 1) 0)
-                   (mkSt (stVis s1) (stOut s1) (stReg s1) (stEx s1) (stMem s1) (stMods s1)
-                     (pxMk (pxPolys px) (pxInsts px) (pxAbbrs px) (pxGeneric px)
-                       (node 0
-                         (cons
-                           (mkList
-                             (cons (atomOf inst)
-                               (cons (atomOf h)
-                                 (cons (atomOf thm)
-                                   (cons (child sig 1)
-                                     (single
-                                       (mkList
-                                         (foldr T Ts
-                                           (lam ((b T) (acc Ts))
-                                             (cons
-                                               (mkList
-                                                 (cons (atomOf (child b 0))
-                                                   (single (atomOf (child b 1)))))
-                                               acc))
-                                           (nil T)
-                                           prior))))))))
-                           (children (pxObls px))))))
-                   s1))
+               (declare s (nameOf (child sig 0)) (certName importer (nameOf arg)))
                stFail))
             ((isAtom sig)
              (let fl T (qualify inst (nameOf sig))
@@ -717,7 +689,7 @@
                   (children (child dd 2))) 0
                 (mkSt (child dd 5) (stOut s) (stReg s) (nil T) (nil T) (stMods s)
                   (pxMk (pxPolys px) (put inst 0 (pxInsts px)) (pxAbbrs px) (pxGeneric px)
-                    (pxObls px)))))
+                    (pxFound px)))))
              (s2 ModSt
                (emitDecl rec s1 (stVis s1) (child dd 3) inst
                  (lam ((c T)) (instName (qualify pre c) args))
@@ -797,13 +769,13 @@
                    (use T (node 3 (cons fl sorts)))
                    (s3 ModSt
                      (mkSt (stVis s2) (stOut s2) (stReg s2) (stEx s2) (stMem s2) (stMods s2)
-                       (pxMk polys (pxInsts px) (pxAbbrs px) (pxGeneric px) (pxObls px)))))
+                       (pxMk polys (pxInsts px) (pxAbbrs px) (pxGeneric px) (pxFound px)))))
                   (if (pxGeneric px)
                     (rec (node 0 (nil T)) (withOut s3 (append (reverse sortForms) (stOut s3))) use)
                     (let g ModSt
                       (rec (node 0 (nil T))
                         (mkSt (stVis s3) (nil T) (stReg s3) (stEx s3) (stMem s3) (stMods s3)
-                          (pxMk polys (pxInsts px) (pxAbbrs px) 1 (pxObls px)))
+                          (pxMk polys (pxInsts px) (pxAbbrs px) 1 (pxFound px)))
                         use)
                       (if (fst g)
                         (withOut s3
@@ -949,28 +921,44 @@
          (lam ((e T) (k (Arrow ModSt ModSt)) (s ModSt)) (k (rec pre s e)))
          (lam ((s ModSt)) s)
          es) s)))
-  ; the name a parameter binds and its name in the flat program at an instance, as a single node
-  ; over the two where it is a sort or an operation, and nothing otherwise
-  (def paramBinding
-    (lam ((inst T) (p T))
-      (let sig T (child p 1)
-        (cond ((isAtom sig) (single (node2 0 (nameOf sig) (qualify inst (nameOf sig)))))
-          ((if (isList sig) (if (eq (arity sig) 3) (isAtom (child sig 0)) 0) 0)
-           (single (node2 0 (nameOf (child sig 0)) (qualify inst (nameOf (child sig 0))))))
-          (else (nil T))))))
   ; a template's instance under a path at arguments, elaborated from its importer's state: its
   ; parameters bound to the arguments and its forms elaborated in the scope of its declaration
   (def instantiate
     (lam ((rec ElabK) (s ModSt) (d T) (inst T) (args Ts))
       (elabForms rec inst
-        ((foldr T (Arrow T (Arrow Ts (Arrow ModSt ModSt)))
-           (lam ((prm T) (k (Arrow T (Arrow Ts (Arrow ModSt ModSt)))) (i T) (prior Ts) (acc ModSt))
-             (k (add i 1) (append prior (paramBinding inst prm))
-               (bindParam rec inst (stVis s) prior acc prm (at args i))))
-           (lam ((i T) (prior Ts) (acc ModSt)) acc)
-           (children (child d 0))) 0 (nil T)
+        ((foldr T (Arrow T (Arrow ModSt ModSt))
+           (lam ((prm T) (k (Arrow T (Arrow ModSt ModSt))) (i T) (acc ModSt))
+             (k (add i 1) (bindParam rec inst (stVis s) acc prm (at args i))))
+           (lam ((i T) (acc ModSt)) acc)
+           (children (child d 0))) 0
          (mkSt (child d 3) (stOut s) (stReg s) (children (child d 1)) (nil T) (stMods s) (stPx s)))
         (children (child d 2)))))
+  ; the certificates an import supplies: for each certificate parameter (parameter (h P)) the list
+  ; of h, the name of the theorem its argument denotes in the importer's scope (certName) and the
+  ; statement P, read in the template's scope
+  (def certificates
+    (lam ((importer T) (params Ts) (args Ts))
+      (foldr T Ts (lam ((x T) (acc Ts)) (append (children x) acc)) (nil T)
+        (zipWith2
+          (lam ((p T) (a T))
+            (let sig T (child p 1)
+              (node 0
+                (if (if (isList sig) (eq (arity sig) 2) 0)
+                  (single
+                    (mkList
+                      (cons (child sig 0)
+                        (cons (atomOf (certName importer (nameOf a))) (single (child sig 1))))))
+                  (nil T)))))
+          params
+          args))))
+  ; the state after an import with an instance recorded, outside a form (%generic ...)
+  (def withInstance
+    (lam ((s ModSt) (r T))
+      (let px T (stPx s)
+        (if (pxGeneric px) s
+          (mkSt (stVis s) (stOut s) (stReg s) (stEx s) (stMem s) (stMods s)
+            (pxMk (pxPolys px) (pxInsts px) (pxAbbrs px) (pxGeneric px)
+              (node 0 (cons r (children (pxFound px))))))))))
   ; a template's instance at opaque arguments, which the stage-1 compiler checks and every
   ; compiler then drops: the form (%generic ...) over the declarations of fresh arguments, a sort
   ; (%sort S) for each sort parameter and a constant (%postulate P A) of the parameter's type for
@@ -1028,7 +1016,7 @@
               (lam ((acc ModSt)) acc)
               decls)
             (mkSt (stVis s) (nil T) (stReg s) (stEx s) (stMem s) (stMods s)
-              (pxMk (pxPolys px) (pxInsts px) (pxAbbrs px) 1 (pxObls px)))))
+              (pxMk (pxPolys px) (pxInsts px) (pxAbbrs px) 1 (pxFound px)))))
          (s2 ModSt (instantiate rec s1 d (nameCat path 37 (quote (0 generic))) args)))
         (if (fst s2) (some (mkList (cons aGeneric (reverse (stOut s2))))) none))))
   ; the elaboration of one form of a block, given the elaboration of the forms of the modules
@@ -1073,11 +1061,17 @@
                                    (ex T (if (fst s2) (exportsOf s2) none)))
                                   (if (isSome ex)
                                     (declareAll
-                                      (mkSt (stVis s) (stOut s2) (stReg s2) (stEx s)
-                                        (cons (memberSub inst) (stMem s))
-                                        (cons (modNode inst (stMem s2) (children (get ex)))
-                                          (stMods s2))
-                                        (stPx s2))
+                                      (withInstance
+                                        (mkSt (stVis s) (stOut s2) (stReg s2) (stEx s)
+                                          (cons (memberSub inst) (stMem s))
+                                          (cons (modNode inst (stMem s2) (children (get ex)))
+                                            (stMods s2))
+                                          (stPx s2))
+                                        (mkList
+                                          (cons (atomOf inst)
+                                            (cons (atomOf p)
+                                              (certificates (stVis s) (children (child d 0))
+                                                (children (get targs)))))))
                                       (importAs as (children (get ex))))
                                     stFail))
                                 stFail)))))
@@ -1181,9 +1175,10 @@
         0
         es)))
   ; a program's forms with its modules elaborated, with its tree of modules, the root block last,
-  ; and the obligations recorded at the imports that supply certificates, in order, as a node over
-  ; the node of the forms, the node of the modules and the node of the obligations, when they
-  ; elaborate
+  ; and the instances of modules with parameters recorded outside forms (%generic ...), in order,
+  ; each a list of its name in the flat program, the template's path and its certificates, as a
+  ; node over the node of the forms, the node of the modules and the node of the instances, when
+  ; they elaborate
   (def expandModulesTree
     (lam ((es Ts))
       (let s ModSt (elabForms (elabAt (add (moduleCount es) 1)) (node 0 (nil T)) stStart es)
@@ -1195,7 +1190,7 @@
                   (cons
                     (node 0
                       (reverse (cons (modNode (node 0 (nil T)) (stMem s) (nil T)) (stMods s))))
-                    (single (node 0 (reverse (children (pxObls (stPx s)))))))))))
+                    (single (node 0 (reverse (children (pxFound (stPx s)))))))))))
           none))))
   ; a program's forms with its modules elaborated, as a node over them, when they elaborate
   (def expandModules

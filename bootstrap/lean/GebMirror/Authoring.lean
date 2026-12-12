@@ -5851,7 +5851,7 @@ def «Authoring.readTyped» :=
                                           x0
                                           x6;
                                         let x8 : _root_.Geb.Kernel.Tree := _root_.GebMirror.Metalogic.«Reader.indexOf»
-                                          (_root_.GebMirror.Metalogic.«Authoring.typedName» x5)
+                                          x5
                                           x3;
                                         if (_root_.GebMirror.Metalogic.«Prelude.and»
                                           (_root_.GebMirror.Metalogic.«Prelude.isSome» x7)
@@ -6031,57 +6031,82 @@ def «Authoring.readStatement» :=
         x2
         x3
         x4
-        x5
+        (_root_.GebMirror.Metalogic.«Authoring.typedName» x5)
         (_root_.Geb.Kernel.Const.child x6 (_root_.Geb.Kernel.leaf 1))
     else
       if (_root_.GebMirror.Metalogic.«Prelude.and»
-        (_root_.Geb.Kernel.Const.lt (_root_.Geb.Kernel.leaf 1) x0)
-        (_root_.GebMirror.Metalogic.«Authoring.form»
-          x6
-          (_root_.Geb.Kernel.mk 0 [_root_.Geb.Kernel.leaf 105,
-            _root_.Geb.Kernel.leaf 110,
-            _root_.Geb.Kernel.leaf 116,
-            _root_.Geb.Kernel.leaf 101,
-            _root_.Geb.Kernel.leaf 114,
-            _root_.Geb.Kernel.leaf 110,
-            _root_.Geb.Kernel.leaf 97,
-            _root_.Geb.Kernel.leaf 108])
-          (_root_.Geb.Kernel.leaf 3))).label ≠ 0 then
-        let x7 : _root_.List
-          _root_.Geb.Kernel.Tree := _root_.GebMirror.Metalogic.«Base.mapT»
-          _root_.GebMirror.Metalogic.«Reader.nameOf»
-          (_root_.Geb.Kernel.Const.children
-            (_root_.Geb.Kernel.Const.child x6 (_root_.Geb.Kernel.leaf 1)));
-        if (_root_.GebMirror.Metalogic.«Prelude.and»
-          (_root_.GebMirror.Metalogic.«Reader.isList»
-            (_root_.Geb.Kernel.Const.child x6 (_root_.Geb.Kernel.leaf 1)))
-          (_root_.GebMirror.Metalogic.«Prelude.and»
-            (_root_.GebMirror.Metalogic.«Base.allT»
-              (_root_.GebMirror.Metalogic.«Authoring.bindable» x0)
-              (_root_.Geb.Kernel.Const.children
-                (_root_.Geb.Kernel.Const.child x6 (_root_.Geb.Kernel.leaf 1))))
-            (_root_.GebMirror.Metalogic.«Authoring.distinctFrom» x4 x7))).label ≠ 0 then
-          _root_.GebMirror.Metalogic.«Authoring.readQuantified»
-            x0
-            x1
-            x2
-            x3
-            (_root_.GebMirror.Metalogic.«Prelude.append» x4 x7)
-            x7
-            (_root_.Geb.Kernel.leaf 1)
-            (_root_.Geb.Kernel.Const.child x6 (_root_.Geb.Kernel.leaf 2))
-        else
-          _root_.GebMirror.Metalogic.Authoring.«$284f7074696f6e2e6e6f7468696e6720417574686f72696e672e53746174656d656e7429»
-      else
-        _root_.GebMirror.Metalogic.«Authoring.readQuantified»
+        (_root_.Geb.Kernel.Const.lt (_root_.Geb.Kernel.leaf 12) x0)
+        (_root_.GebMirror.Metalogic.«Prelude.and»
+          (_root_.GebMirror.Metalogic.«Authoring.form»
+            x6
+            (_root_.Geb.Kernel.mk 0 [_root_.Geb.Kernel.leaf 116,
+              _root_.Geb.Kernel.leaf 121,
+              _root_.Geb.Kernel.leaf 112,
+              _root_.Geb.Kernel.leaf 101,
+              _root_.Geb.Kernel.leaf 100])
+            (_root_.Geb.Kernel.leaf 3))
+          (_root_.GebMirror.Metalogic.«Reader.isAtom»
+            (_root_.Geb.Kernel.Const.child
+              x6
+              (_root_.Geb.Kernel.leaf 2))))).label ≠ 0 then
+        _root_.GebMirror.Metalogic.«Authoring.readTyped»
           x0
           x1
           x2
           x3
           x4
-          ([] : _root_.List _root_.Geb.Kernel.Tree)
-          (_root_.Geb.Kernel.leaf 0)
-          x6);
+          (_root_.GebMirror.Metalogic.«Reader.nameOf»
+            (_root_.Geb.Kernel.Const.child x6 (_root_.Geb.Kernel.leaf 2)))
+          (_root_.Geb.Kernel.Const.child x6 (_root_.Geb.Kernel.leaf 1))
+      else
+        if (_root_.GebMirror.Metalogic.«Prelude.and»
+          (_root_.Geb.Kernel.Const.lt (_root_.Geb.Kernel.leaf 1) x0)
+          (_root_.GebMirror.Metalogic.«Authoring.form»
+            x6
+            (_root_.Geb.Kernel.mk 0 [_root_.Geb.Kernel.leaf 105,
+              _root_.Geb.Kernel.leaf 110,
+              _root_.Geb.Kernel.leaf 116,
+              _root_.Geb.Kernel.leaf 101,
+              _root_.Geb.Kernel.leaf 114,
+              _root_.Geb.Kernel.leaf 110,
+              _root_.Geb.Kernel.leaf 97,
+              _root_.Geb.Kernel.leaf 108])
+            (_root_.Geb.Kernel.leaf 3))).label ≠ 0 then
+          let x7 : _root_.List
+            _root_.Geb.Kernel.Tree := _root_.GebMirror.Metalogic.«Base.mapT»
+            _root_.GebMirror.Metalogic.«Reader.nameOf»
+            (_root_.Geb.Kernel.Const.children
+              (_root_.Geb.Kernel.Const.child x6 (_root_.Geb.Kernel.leaf 1)));
+          if (_root_.GebMirror.Metalogic.«Prelude.and»
+            (_root_.GebMirror.Metalogic.«Reader.isList»
+              (_root_.Geb.Kernel.Const.child x6 (_root_.Geb.Kernel.leaf 1)))
+            (_root_.GebMirror.Metalogic.«Prelude.and»
+              (_root_.GebMirror.Metalogic.«Base.allT»
+                (_root_.GebMirror.Metalogic.«Authoring.bindable» x0)
+                (_root_.Geb.Kernel.Const.children
+                  (_root_.Geb.Kernel.Const.child x6 (_root_.Geb.Kernel.leaf 1))))
+              (_root_.GebMirror.Metalogic.«Authoring.distinctFrom» x4 x7))).label ≠ 0 then
+            _root_.GebMirror.Metalogic.«Authoring.readQuantified»
+              x0
+              x1
+              x2
+              x3
+              (_root_.GebMirror.Metalogic.«Prelude.append» x4 x7)
+              x7
+              (_root_.Geb.Kernel.leaf 1)
+              (_root_.Geb.Kernel.Const.child x6 (_root_.Geb.Kernel.leaf 2))
+          else
+            _root_.GebMirror.Metalogic.Authoring.«$284f7074696f6e2e6e6f7468696e6720417574686f72696e672e53746174656d656e7429»
+        else
+          _root_.GebMirror.Metalogic.«Authoring.readQuantified»
+            x0
+            x1
+            x2
+            x3
+            x4
+            ([] : _root_.List _root_.Geb.Kernel.Tree)
+            (_root_.Geb.Kernel.leaf 0)
+            x6);
     x7
 
 def «Authoring.failTac» :=
@@ -17269,6 +17294,339 @@ def «Authoring.expandForms» :=
         (_root_.GebMirror.Metalogic.«Prelude.reverse» x1)).2;
     x2
 
+def «Authoring.qualifyName» :=
+  fun (x0 : _root_.Geb.Kernel.Tree) (x1 : _root_.Geb.Kernel.Tree) =>
+    let x2 : _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.node
+      (_root_.Geb.Kernel.leaf 0)
+      (_root_.GebMirror.Metalogic.«Prelude.append»
+        (_root_.Geb.Kernel.Const.children x0)
+        ((_root_.Geb.Kernel.leaf 46) ::
+          (_root_.Geb.Kernel.Const.children x1)));
+    x2
+
+def «Authoring.renameAt» :=
+  fun (x0 : _root_.Geb.Kernel.Tree)
+    (x1 : _root_.List _root_.Geb.Kernel.Tree)
+    (x2 : _root_.List _root_.Geb.Kernel.Tree)
+    (x3 : _root_.Geb.Kernel.Tree) =>
+    let x4 : _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.para
+      (α := _root_.Geb.Kernel.Tree)
+      (fun (x4 : _root_.Geb.Kernel.Tree)
+         (x5 : _root_.List _root_.Geb.Kernel.Tree) =>
+        if (_root_.GebMirror.Metalogic.«Reader.isAtom» x4).label ≠ 0 then
+          let x6 : _root_.Geb.Kernel.Tree := _root_.GebMirror.Metalogic.«Authoring.qualifyName»
+            x0
+            (_root_.GebMirror.Metalogic.«Reader.nameOf» x4);
+          if (_root_.GebMirror.Metalogic.«Prelude.or»
+            (_root_.GebMirror.Metalogic.«Authoring.has»
+              (_root_.GebMirror.Metalogic.«Reader.nameOf» x4)
+              x1)
+            (_root_.GebMirror.Metalogic.«Authoring.has» x6 x2)).label ≠ 0 then
+            _root_.GebMirror.Metalogic.«Authoring.atomOf» x6
+          else
+            x4
+        else
+          _root_.Geb.Kernel.Const.node (_root_.Geb.Kernel.Const.label x4) x5)
+      x3;
+    x4
+
+def «Authoring.atStatement» :=
+  fun (x0 : _root_.Geb.Kernel.Tree)
+    (x1 : _root_.Geb.Kernel.Tree)
+    (x2 : _root_.Geb.Kernel.Tree) =>
+    let x3 : _root_.Geb.Kernel.Tree := _root_.GebMirror.Metalogic.«Authoring.listOf»
+      (_root_.GebMirror.Metalogic.«Theory.l3»
+        (_root_.GebMirror.Metalogic.«Authoring.atomOf»
+          (_root_.Geb.Kernel.mk 0 [_root_.Geb.Kernel.leaf 116,
+            _root_.Geb.Kernel.leaf 121,
+            _root_.Geb.Kernel.leaf 112,
+            _root_.Geb.Kernel.leaf 101,
+            _root_.Geb.Kernel.leaf 100]))
+        x2
+        (_root_.GebMirror.Metalogic.«Authoring.atomOf»
+          (_root_.GebMirror.Metalogic.«Authoring.qualifyName»
+            x0
+            (_root_.GebMirror.Metalogic.«Authoring.typedName» x1))));
+    x3
+
+def «Authoring.certificateTheorem» :=
+  fun (x0 : _root_.Geb.Kernel.Tree) (x1 : _root_.Geb.Kernel.Tree) =>
+    let x2 : _root_.Geb.Kernel.Tree := (let x2 : _root_.Geb.Kernel.Tree := _root_.GebMirror.Metalogic.«Reader.nameOf»
+                                          (_root_.Geb.Kernel.Const.child
+                                            x1
+                                            (_root_.Geb.Kernel.leaf 0));
+                                        let x3 : _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.child
+                                          x1
+                                          (_root_.Geb.Kernel.leaf 2);
+                                        _root_.GebMirror.Metalogic.«Authoring.listOf»
+                                          (_root_.GebMirror.Metalogic.«Theory.l4»
+                                            (_root_.GebMirror.Metalogic.«Authoring.atomOf»
+                                              (_root_.Geb.Kernel.mk 0 [_root_.Geb.Kernel.leaf 116,
+                                                _root_.Geb.Kernel.leaf 104,
+                                                _root_.Geb.Kernel.leaf 101,
+                                                _root_.Geb.Kernel.leaf 111,
+                                                _root_.Geb.Kernel.leaf 114,
+                                                _root_.Geb.Kernel.leaf 101,
+                                                _root_.Geb.Kernel.leaf 109]))
+                                            (_root_.GebMirror.Metalogic.«Authoring.atomOf»
+                                              (_root_.GebMirror.Metalogic.«Authoring.qualifyName» x0 x2))
+                                            (_root_.GebMirror.Metalogic.«Authoring.atStatement» x0 x2 x3)
+                                            (_root_.GebMirror.Metalogic.«Authoring.listOf»
+                                              (_root_.GebMirror.Metalogic.«Theory.l2»
+                                                (_root_.GebMirror.Metalogic.«Authoring.atomOf»
+                                                  (_root_.Geb.Kernel.mk 0 [_root_.Geb.Kernel.leaf 98,
+                                                    _root_.Geb.Kernel.leaf 121]))
+                                                (_root_.GebMirror.Metalogic.«Authoring.listOf»
+                                                  (_root_.GebMirror.Metalogic.«Theory.l5»
+                                                    (_root_.GebMirror.Metalogic.«Authoring.atomOf»
+                                                      (_root_.Geb.Kernel.mk 0 [_root_.Geb.Kernel.leaf 105,
+                                                        _root_.Geb.Kernel.leaf 110,
+                                                        _root_.Geb.Kernel.leaf 115,
+                                                        _root_.Geb.Kernel.leaf 116,
+                                                        _root_.Geb.Kernel.leaf 97,
+                                                        _root_.Geb.Kernel.leaf 110,
+                                                        _root_.Geb.Kernel.leaf 99,
+                                                        _root_.Geb.Kernel.leaf 101]))
+                                                    (_root_.Geb.Kernel.Const.child
+                                                      x1
+                                                      (_root_.Geb.Kernel.leaf 1))
+                                                    (_root_.GebMirror.Metalogic.«Authoring.listOf»
+                                                      (if (_root_.GebMirror.Metalogic.«Authoring.form»
+                                                        x3
+                                                        (_root_.Geb.Kernel.mk 0 [_root_.Geb.Kernel.leaf 102,
+                                                          _root_.Geb.Kernel.leaf 111,
+                                                          _root_.Geb.Kernel.leaf 114,
+                                                          _root_.Geb.Kernel.leaf 97,
+                                                          _root_.Geb.Kernel.leaf 108,
+                                                          _root_.Geb.Kernel.leaf 108])
+                                                        (_root_.Geb.Kernel.leaf 3)).label ≠ 0 then
+                                                        _root_.GebMirror.Metalogic.«Base.mapT»
+                                                          (fun (x4 : _root_.Geb.Kernel.Tree) =>
+                                                            _root_.Geb.Kernel.Const.child
+                                                              x4
+                                                              (_root_.Geb.Kernel.leaf 0))
+                                                          (_root_.Geb.Kernel.Const.children
+                                                            (_root_.Geb.Kernel.Const.child
+                                                              x3
+                                                              (_root_.Geb.Kernel.leaf 1)))
+                                                      else
+                                                        ([] : _root_.List _root_.Geb.Kernel.Tree)))
+                                                    (_root_.GebMirror.Metalogic.«Authoring.listOf»
+                                                      ([] : _root_.List _root_.Geb.Kernel.Tree))
+                                                    (_root_.GebMirror.Metalogic.«Authoring.atomOf»
+                                                      (_root_.Geb.Kernel.mk 0 [_root_.Geb.Kernel.leaf 102,
+                                                        _root_.Geb.Kernel.leaf 117,
+                                                        _root_.Geb.Kernel.leaf 108,
+                                                        _root_.Geb.Kernel.leaf 108]))))))));
+    x2
+
+def «Authoring.instanceTheorem» :=
+  fun (x0 : _root_.Geb.Kernel.Tree)
+    (x1 : _root_.List _root_.Geb.Kernel.Tree)
+    (x2 : _root_.List _root_.Geb.Kernel.Tree)
+    (x3 : _root_.Geb.Kernel.Tree) =>
+    let x4 : _root_.Geb.Kernel.Tree := (let x4 : _root_.Geb.Kernel.Tree := _root_.GebMirror.Metalogic.«Authoring.theoremName»
+                                          x3;
+                                        _root_.GebMirror.Metalogic.«Authoring.listOf»
+                                          ((_root_.Geb.Kernel.Const.child
+                                            x3
+                                            (_root_.Geb.Kernel.leaf 0)) ::
+                                            ((_root_.GebMirror.Metalogic.«Authoring.atomOf»
+                                              (_root_.GebMirror.Metalogic.«Authoring.qualifyName» x0 x4)) ::
+                                              ((_root_.GebMirror.Metalogic.«Authoring.atStatement»
+                                                x0
+                                                x4
+                                                (_root_.Geb.Kernel.Const.child
+                                                  (_root_.Geb.Kernel.Const.child
+                                                    x3
+                                                    (_root_.Geb.Kernel.leaf 2))
+                                                  (_root_.Geb.Kernel.leaf 1))) ::
+                                                (_root_.GebMirror.Metalogic.«Base.mapT»
+                                                  (_root_.GebMirror.Metalogic.«Authoring.renameAt» x0 x1 x2)
+                                                  (_root_.GebMirror.Metalogic.«Prelude.drop»
+                                                    (_root_.Geb.Kernel.leaf 3)
+                                                    (_root_.Geb.Kernel.Const.children x3)))))));
+    x4
+
+def «Authoring.moduleTheorems» :=
+  fun (x0 : _root_.List _root_.Geb.Kernel.Tree)
+    (x1 : _root_.List _root_.Geb.Kernel.Tree)
+    (x2 : _root_.Geb.Kernel.Tree) =>
+    let x3 : _root_.List
+      _root_.Geb.Kernel.Tree := (let x3 : _root_.Geb.Kernel.Tree := _root_.GebMirror.Metalogic.«Reader.nameOf»
+                                   (_root_.Geb.Kernel.Const.child x2 (_root_.Geb.Kernel.leaf 1));
+                                 let x4 : _root_.List
+                                   _root_.Geb.Kernel.Tree := _root_.GebMirror.Metalogic.«Prelude.drop»
+                                   (_root_.Geb.Kernel.leaf 2)
+                                   (_root_.Geb.Kernel.Const.children x2);
+                                 _root_.Geb.Kernel.Const.foldr
+                                   (α := _root_.Geb.Kernel.Tree)
+                                   (β := _root_.List _root_.Geb.Kernel.Tree)
+                                   (fun (x5 : _root_.Geb.Kernel.Tree)
+                                      (x6 : _root_.List _root_.Geb.Kernel.Tree) =>
+                                     if (_root_.Geb.Kernel.Const.equal
+                                       (_root_.GebMirror.Metalogic.«Reader.nameOf»
+                                         (_root_.Geb.Kernel.Const.child
+                                           x5
+                                           (_root_.Geb.Kernel.leaf 1)))
+                                       x3).label ≠ 0 then
+                                       let x7 : _root_.Geb.Kernel.Tree := _root_.GebMirror.Metalogic.«Reader.nameOf»
+                                         (_root_.Geb.Kernel.Const.child
+                                           x5
+                                           (_root_.Geb.Kernel.leaf 0));
+                                       let x8 : _root_.List
+                                         _root_.Geb.Kernel.Tree := _root_.GebMirror.Metalogic.«Prelude.drop»
+                                         (_root_.Geb.Kernel.leaf 2)
+                                         (_root_.Geb.Kernel.Const.children x5);
+                                       _root_.GebMirror.Metalogic.«Prelude.append»
+                                         (_root_.GebMirror.Metalogic.«Base.mapT»
+                                           (_root_.GebMirror.Metalogic.«Authoring.certificateTheorem» x7)
+                                           x8)
+                                         (_root_.GebMirror.Metalogic.«Prelude.append»
+                                           (_root_.GebMirror.Metalogic.«Base.mapT»
+                                             (_root_.GebMirror.Metalogic.«Authoring.instanceTheorem»
+                                               x7
+                                               (_root_.GebMirror.Metalogic.«Prelude.append»
+                                                 (_root_.GebMirror.Metalogic.«Base.mapT»
+                                                   (fun (x9 : _root_.Geb.Kernel.Tree) =>
+                                                     _root_.GebMirror.Metalogic.«Reader.nameOf»
+                                                       (_root_.Geb.Kernel.Const.child
+                                                         x9
+                                                         (_root_.Geb.Kernel.leaf 0)))
+                                                   x8)
+                                                 (_root_.GebMirror.Metalogic.«Base.mapT»
+                                                   _root_.GebMirror.Metalogic.«Authoring.theoremName»
+                                                   x4))
+                                               x1)
+                                             x4)
+                                           x6)
+                                     else
+                                       x6)
+                                   ([] : _root_.List _root_.Geb.Kernel.Tree)
+                                   x0);
+    x3
+
+def «Authoring.moduleForm» :=
+  fun (x0 : _root_.Geb.Kernel.Tree) =>
+    let x1 : _root_.Geb.Kernel.Tree := _root_.GebMirror.Metalogic.«Prelude.and»
+      (_root_.GebMirror.Metalogic.«Reader.isAtom»
+        (_root_.Geb.Kernel.Const.child x0 (_root_.Geb.Kernel.leaf 1)))
+      (_root_.GebMirror.Metalogic.«Base.allT»
+        (fun (x1 : _root_.Geb.Kernel.Tree) =>
+          _root_.GebMirror.Metalogic.«Prelude.and»
+            (_root_.GebMirror.Metalogic.«Authoring.headed»
+              x1
+              (_root_.Geb.Kernel.mk 0 [_root_.Geb.Kernel.leaf 116,
+                _root_.Geb.Kernel.leaf 104,
+                _root_.Geb.Kernel.leaf 101,
+                _root_.Geb.Kernel.leaf 111,
+                _root_.Geb.Kernel.leaf 114,
+                _root_.Geb.Kernel.leaf 101,
+                _root_.Geb.Kernel.leaf 109]))
+            (_root_.GebMirror.Metalogic.«Prelude.and»
+              (_root_.Geb.Kernel.Const.lt
+                (_root_.Geb.Kernel.leaf 3)
+                (_root_.GebMirror.Metalogic.«Prelude.length»
+                  (_root_.Geb.Kernel.Const.children x1)))
+              (_root_.GebMirror.Metalogic.«Prelude.and»
+                (_root_.GebMirror.Metalogic.«Reader.isAtom»
+                  (_root_.Geb.Kernel.Const.child x1 (_root_.Geb.Kernel.leaf 1)))
+                (_root_.GebMirror.Metalogic.«Authoring.form»
+                  (_root_.Geb.Kernel.Const.child x1 (_root_.Geb.Kernel.leaf 2))
+                  (_root_.Geb.Kernel.mk 0 [_root_.Geb.Kernel.leaf 116,
+                    _root_.Geb.Kernel.leaf 121,
+                    _root_.Geb.Kernel.leaf 112,
+                    _root_.Geb.Kernel.leaf 101,
+                    _root_.Geb.Kernel.leaf 100])
+                  (_root_.Geb.Kernel.leaf 2)))))
+        (_root_.GebMirror.Metalogic.«Prelude.drop»
+          (_root_.Geb.Kernel.leaf 2)
+          (_root_.Geb.Kernel.Const.children x0)));
+    x1
+
+def «Authoring.atInstance» :=
+  fun (x0 : _root_.Geb.Kernel.Tree) =>
+    let x1 : _root_.Geb.Kernel.Tree := _root_.GebMirror.Metalogic.«Prelude.and»
+      (_root_.GebMirror.Metalogic.«Authoring.headed»
+        x0
+        (_root_.Geb.Kernel.mk 0 [_root_.Geb.Kernel.leaf 116,
+          _root_.Geb.Kernel.leaf 104,
+          _root_.Geb.Kernel.leaf 101,
+          _root_.Geb.Kernel.leaf 111,
+          _root_.Geb.Kernel.leaf 114,
+          _root_.Geb.Kernel.leaf 101,
+          _root_.Geb.Kernel.leaf 109]))
+      (_root_.GebMirror.Metalogic.«Prelude.and»
+        (_root_.Geb.Kernel.Const.lt
+          (_root_.Geb.Kernel.leaf 2)
+          (_root_.GebMirror.Metalogic.«Prelude.length»
+            (_root_.Geb.Kernel.Const.children x0)))
+        (_root_.GebMirror.Metalogic.«Authoring.headed»
+          (_root_.Geb.Kernel.Const.child x0 (_root_.Geb.Kernel.leaf 2))
+          (_root_.Geb.Kernel.mk 0 [_root_.Geb.Kernel.leaf 116,
+            _root_.Geb.Kernel.leaf 121,
+            _root_.Geb.Kernel.leaf 112,
+            _root_.Geb.Kernel.leaf 101,
+            _root_.Geb.Kernel.leaf 100])));
+    x1
+
+def «Authoring.moduleForms» :=
+  fun (x0 : _root_.List _root_.Geb.Kernel.Tree)
+    (x1 : _root_.List _root_.Geb.Kernel.Tree)
+    (x2 : _root_.Geb.Kernel.Tree)
+    (x3 : _root_.List _root_.Geb.Kernel.Tree) =>
+    let x4 : _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.foldr
+      (α := _root_.Geb.Kernel.Tree)
+      (β := _root_.Geb.Kernel.Tree)
+      (fun (x4 : _root_.Geb.Kernel.Tree) (x5 : _root_.Geb.Kernel.Tree) =>
+        _root_.GebMirror.Metalogic.«Base.bindO»
+          x5
+          (fun (x6 : _root_.Geb.Kernel.Tree) =>
+            if (_root_.GebMirror.Metalogic.«Authoring.headed»
+              x4
+              (_root_.Geb.Kernel.mk 0 [_root_.Geb.Kernel.leaf 109,
+                _root_.Geb.Kernel.leaf 111,
+                _root_.Geb.Kernel.leaf 100,
+                _root_.Geb.Kernel.leaf 117,
+                _root_.Geb.Kernel.leaf 108,
+                _root_.Geb.Kernel.leaf 101])).label ≠ 0 then
+              if (_root_.GebMirror.Metalogic.«Authoring.moduleForm» x4).label ≠ 0 then
+                _root_.GebMirror.Metalogic.«Prelude.some»
+                  (_root_.Geb.Kernel.Const.node
+                    (_root_.Geb.Kernel.leaf 0)
+                    (if (x2).label ≠ 0 then
+                      _root_.GebMirror.Metalogic.«Prelude.append»
+                        (_root_.GebMirror.Metalogic.«Authoring.moduleTheorems» x0 x1 x4)
+                        (_root_.Geb.Kernel.Const.children x6)
+                    else
+                      (x4 :: (_root_.Geb.Kernel.Const.children x6))))
+              else
+                _root_.GebMirror.Metalogic.«Prelude.none»
+            else
+              if (_root_.GebMirror.Metalogic.«Prelude.and»
+                (_root_.GebMirror.Metalogic.«Authoring.atInstance» x4)
+                (_root_.GebMirror.Metalogic.«Base.not»
+                  (_root_.GebMirror.Metalogic.«Authoring.form»
+                    (_root_.Geb.Kernel.Const.child x4 (_root_.Geb.Kernel.leaf 2))
+                    (_root_.Geb.Kernel.mk 0 [_root_.Geb.Kernel.leaf 116,
+                      _root_.Geb.Kernel.leaf 121,
+                      _root_.Geb.Kernel.leaf 112,
+                      _root_.Geb.Kernel.leaf 101,
+                      _root_.Geb.Kernel.leaf 100])
+                    (_root_.Geb.Kernel.leaf 2)))).label ≠ 0 then
+                _root_.GebMirror.Metalogic.«Prelude.none»
+              else
+                _root_.GebMirror.Metalogic.«Prelude.some»
+                  (_root_.Geb.Kernel.Const.node
+                    (_root_.Geb.Kernel.leaf 0)
+                    (x4 :: (_root_.Geb.Kernel.Const.children x6)))))
+      (_root_.GebMirror.Metalogic.«Prelude.some»
+        (_root_.Geb.Kernel.Const.node
+          (_root_.Geb.Kernel.leaf 0)
+          ([] : _root_.List _root_.Geb.Kernel.Tree)))
+      x3;
+    x4
+
 def «Authoring.document» :=
   fun (x0 : _root_.Geb.Kernel.Tree)
     (x1 : _root_.List _root_.Geb.Kernel.Tree) =>
@@ -17286,30 +17644,33 @@ def Authoring.«$284f7074696f6e2e6a75737420417574686f72696e672e446f63756d656e742
       (x0 :: ([] : _root_.List _root_.Geb.Kernel.Tree))
 
 def «Authoring.readDocument» :=
-  fun (x0 : _root_.Geb.Kernel.Tree) =>
-    let x1 : _root_.Geb.Kernel.Tree := (let x1 : _root_.Geb.Kernel.Tree := _root_.GebMirror.Metalogic.«Reader.readSExps»
-                                          (_root_.Geb.Kernel.Const.children x0);
-                                        let x2 : _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.child
-                                          (_root_.GebMirror.Metalogic.«Prelude.get» x1)
+  fun (x0 : _root_.List _root_.Geb.Kernel.Tree)
+    (x1 : _root_.List _root_.Geb.Kernel.Tree)
+    (x2 : _root_.Geb.Kernel.Tree)
+    (x3 : _root_.Geb.Kernel.Tree) =>
+    let x4 : _root_.Geb.Kernel.Tree := (let x4 : _root_.Geb.Kernel.Tree := _root_.GebMirror.Metalogic.«Reader.readSExps»
+                                          (_root_.Geb.Kernel.Const.children x3);
+                                        let x5 : _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.child
+                                          (_root_.GebMirror.Metalogic.«Prelude.get» x4)
                                           (_root_.Geb.Kernel.leaf 0);
-                                        let x3 : _root_.Geb.Kernel.Tree := _root_.GebMirror.Metalogic.«Authoring.number»
+                                        let x6 : _root_.Geb.Kernel.Tree := _root_.GebMirror.Metalogic.«Authoring.number»
                                           (_root_.Geb.Kernel.Const.child
-                                            x2
+                                            x5
                                             (_root_.Geb.Kernel.leaf 1));
                                         if (_root_.GebMirror.Metalogic.«Prelude.and»
-                                          (_root_.GebMirror.Metalogic.«Prelude.isSome» x1)
+                                          (_root_.GebMirror.Metalogic.«Prelude.isSome» x4)
                                           (_root_.GebMirror.Metalogic.«Prelude.and»
                                             (_root_.Geb.Kernel.Const.eq
                                               (_root_.GebMirror.Metalogic.«Prelude.length»
                                                 (_root_.Geb.Kernel.Const.children
-                                                  (_root_.GebMirror.Metalogic.«Prelude.get» x1)))
+                                                  (_root_.GebMirror.Metalogic.«Prelude.get» x4)))
                                               (_root_.Geb.Kernel.leaf 1))
                                             (_root_.GebMirror.Metalogic.«Prelude.and»
-                                              (_root_.GebMirror.Metalogic.«Reader.isList» x2)
+                                              (_root_.GebMirror.Metalogic.«Reader.isList» x5)
                                               (_root_.GebMirror.Metalogic.«Prelude.and»
                                                 (_root_.GebMirror.Metalogic.«Authoring.word»
                                                   (_root_.Geb.Kernel.Const.child
-                                                    x2
+                                                    x5
                                                     (_root_.Geb.Kernel.leaf 0))
                                                   (_root_.Geb.Kernel.mk 0 [_root_.Geb.Kernel.leaf 112,
                                                     _root_.Geb.Kernel.leaf 114,
@@ -17318,25 +17679,25 @@ def «Authoring.readDocument» :=
                                                     _root_.Geb.Kernel.leaf 102,
                                                     _root_.Geb.Kernel.leaf 115]))
                                                 (_root_.GebMirror.Metalogic.«Prelude.and»
-                                                  (_root_.GebMirror.Metalogic.«Prelude.isSome» x3)
+                                                  (_root_.GebMirror.Metalogic.«Prelude.isSome» x6)
                                                   (_root_.Geb.Kernel.Const.lt
-                                                    (_root_.GebMirror.Metalogic.«Prelude.get» x3)
-                                                    (_root_.Geb.Kernel.leaf 13))))))).label ≠ 0 then
-                                          let x4 : _root_.List
+                                                    (_root_.GebMirror.Metalogic.«Prelude.get» x6)
+                                                    (_root_.Geb.Kernel.leaf 14))))))).label ≠ 0 then
+                                          let x7 : _root_.List
                                             _root_.Geb.Kernel.Tree := _root_.GebMirror.Metalogic.«Authoring.expandForms»
-                                            (_root_.GebMirror.Metalogic.«Prelude.get» x3)
+                                            (_root_.GebMirror.Metalogic.«Prelude.get» x6)
                                             (_root_.Geb.Kernel.Const.foldr
                                               (α := _root_.Geb.Kernel.Tree)
                                               (β := _root_.List _root_.Geb.Kernel.Tree)
-                                              (fun (x4 : _root_.Geb.Kernel.Tree)
-                                                 (x5 : _root_.List _root_.Geb.Kernel.Tree) =>
+                                              (fun (x7 : _root_.Geb.Kernel.Tree)
+                                                 (x8 : _root_.List _root_.Geb.Kernel.Tree) =>
                                                 if (_root_.GebMirror.Metalogic.«Prelude.and»
                                                   (_root_.Geb.Kernel.Const.lt
                                                     (_root_.Geb.Kernel.leaf 1)
-                                                    (_root_.GebMirror.Metalogic.«Prelude.get» x3))
+                                                    (_root_.GebMirror.Metalogic.«Prelude.get» x6))
                                                   (_root_.GebMirror.Metalogic.«Prelude.or»
                                                     (_root_.GebMirror.Metalogic.«Authoring.form»
-                                                      x4
+                                                      x7
                                                       (_root_.Geb.Kernel.mk 0 [_root_.Geb.Kernel.leaf 105,
                                                         _root_.Geb.Kernel.leaf 109,
                                                         _root_.Geb.Kernel.leaf 112,
@@ -17345,7 +17706,7 @@ def «Authoring.readDocument» :=
                                                         _root_.Geb.Kernel.leaf 116])
                                                       (_root_.Geb.Kernel.leaf 2))
                                                     (_root_.GebMirror.Metalogic.«Authoring.form»
-                                                      x4
+                                                      x7
                                                       (_root_.Geb.Kernel.mk 0 [_root_.Geb.Kernel.leaf 112,
                                                         _root_.Geb.Kernel.leaf 114,
                                                         _root_.Geb.Kernel.leaf 111,
@@ -17354,28 +17715,79 @@ def «Authoring.readDocument» :=
                                                         _root_.Geb.Kernel.leaf 97,
                                                         _root_.Geb.Kernel.leaf 109])
                                                       (_root_.Geb.Kernel.leaf 2)))).label ≠ 0 then
-                                                  x5
+                                                  x8
                                                 else
-                                                  (x4 :: x5))
+                                                  (x7 :: x8))
                                               ([] : _root_.List _root_.Geb.Kernel.Tree)
                                               (_root_.GebMirror.Metalogic.«Prelude.drop»
                                                 (_root_.Geb.Kernel.leaf 2)
-                                                (_root_.Geb.Kernel.Const.children x2)));
-                                          if (_root_.GebMirror.Metalogic.«Base.isEmpty» x4).label ≠ 0 then
+                                                (_root_.Geb.Kernel.Const.children x5)));
+                                          let x8 : _root_.Geb.Kernel.Tree := (if (_root_.Geb.Kernel.Const.lt
+                                            (_root_.Geb.Kernel.leaf 12)
+                                            (_root_.GebMirror.Metalogic.«Prelude.get» x6)).label ≠ 0 then
+                                            _root_.GebMirror.Metalogic.«Authoring.moduleForms» x0 x1 x2 x7
+                                          else
+                                            _root_.GebMirror.Metalogic.«Prelude.some»
+                                              (_root_.Geb.Kernel.Const.node
+                                                (_root_.Geb.Kernel.leaf 0)
+                                                x7));
+                                          if (_root_.GebMirror.Metalogic.«Prelude.or»
+                                            (_root_.GebMirror.Metalogic.«Base.not»
+                                              (_root_.GebMirror.Metalogic.«Prelude.isSome» x8))
+                                            (_root_.GebMirror.Metalogic.«Base.isEmpty» x7)).label ≠ 0 then
                                             _root_.GebMirror.Metalogic.Authoring.«$284f7074696f6e2e6e6f7468696e6720417574686f72696e672e446f63756d656e7429»
                                           else
                                             _root_.GebMirror.Metalogic.Authoring.«$284f7074696f6e2e6a75737420417574686f72696e672e446f63756d656e7429»
                                               (_root_.GebMirror.Metalogic.«Authoring.document»
-                                                (_root_.GebMirror.Metalogic.«Prelude.get» x3)
-                                                x4)
+                                                (_root_.GebMirror.Metalogic.«Prelude.get» x6)
+                                                (_root_.Geb.Kernel.Const.children
+                                                  (_root_.GebMirror.Metalogic.«Prelude.get» x8)))
                                         else
                                           _root_.GebMirror.Metalogic.Authoring.«$284f7074696f6e2e6e6f7468696e6720417574686f72696e672e446f63756d656e7429»);
-    x1
+    x4
 
 def «Authoring.formList» :=
   fun (x0 : _root_.Geb.Kernel.Tree)
     (x1 : _root_.List _root_.Geb.Kernel.Tree) =>
     _root_.Geb.Kernel.Const.node (_root_.Geb.Kernel.leaf 0) (x0 :: x1)
+
+def «Authoring.instancesIn» :=
+  fun (x0 : _root_.List _root_.Geb.Kernel.Tree) =>
+    let x1 : _root_.List
+      _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.foldr
+      (α := _root_.Geb.Kernel.Tree)
+      (β := _root_.List _root_.Geb.Kernel.Tree)
+      (fun (x1 : _root_.Geb.Kernel.Tree)
+         (x2 : _root_.List _root_.Geb.Kernel.Tree) =>
+        if (_root_.Geb.Kernel.Const.eq
+          (_root_.Geb.Kernel.Const.label x1)
+          (_root_.Geb.Kernel.leaf 1)).label ≠ 0 then
+          _root_.GebMirror.Metalogic.«Prelude.append»
+            (_root_.Geb.Kernel.Const.children x1)
+            x2
+        else
+          x2)
+      ([] : _root_.List _root_.Geb.Kernel.Tree)
+      x0;
+    x1
+
+def «Authoring.documentsIn» :=
+  fun (x0 : _root_.List _root_.Geb.Kernel.Tree) =>
+    let x1 : _root_.List
+      _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.foldr
+      (α := _root_.Geb.Kernel.Tree)
+      (β := _root_.List _root_.Geb.Kernel.Tree)
+      (fun (x1 : _root_.Geb.Kernel.Tree)
+         (x2 : _root_.List _root_.Geb.Kernel.Tree) =>
+        if (_root_.Geb.Kernel.Const.eq
+          (_root_.Geb.Kernel.Const.label x1)
+          (_root_.Geb.Kernel.leaf 1)).label ≠ 0 then
+          x2
+        else
+          (x1 :: x2))
+      ([] : _root_.List _root_.Geb.Kernel.Tree)
+      x0;
+    x1
 
 def Authoring.«$284f7074696f6e2e6e6f7468696e6720417574686f72696e672e466f726d7329» :=
   _root_.Geb.Kernel.Const.node
@@ -17403,146 +17815,168 @@ def Authoring.«$285365712e617070656e64204c616e67756167652e545061697229» :=
     x2
 
 def «Authoring.readDocuments» :=
-  fun (x0 : _root_.List _root_.Geb.Kernel.Tree) =>
-    let x1 : _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.foldr
-      (α := _root_.Geb.Kernel.Tree)
-      (β := _root_.Geb.Kernel.Tree)
-      (fun (x1 : _root_.Geb.Kernel.Tree) (x2 : _root_.Geb.Kernel.Tree) =>
-        let x3 : _root_.Geb.Kernel.Tree := x2;
-        if (_root_.Geb.Kernel.Const.eq
-          (_root_.Geb.Kernel.Const.label x3)
-          (_root_.Geb.Kernel.leaf 0)).label ≠ 0 then
-          let _ : _root_.List
-            _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.children x3;
-          _root_.GebMirror.Metalogic.Authoring.«$284f7074696f6e2e6e6f7468696e6720417574686f72696e672e466f726d7329»
-        else
-          let x4 : _root_.List
-            _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.children x3;
-          let x5 : _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.lcase
-            (α := _root_.Geb.Kernel.Tree)
-            (β := _root_.Geb.Kernel.Tree)
-            x4
-            (_root_.Geb.Kernel.leaf 0)
-            (fun (x5 : _root_.Geb.Kernel.Tree)
-               (_ : _root_.List _root_.Geb.Kernel.Tree) =>
-              x5);
-          let _ : _root_.List
-            _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.lcase
-            (α := _root_.Geb.Kernel.Tree)
-            (β := _root_.List _root_.Geb.Kernel.Tree)
-            x4
-            ([] : _root_.List _root_.Geb.Kernel.Tree)
-            (fun (_ : _root_.Geb.Kernel.Tree)
-               (x7 : _root_.List _root_.Geb.Kernel.Tree) =>
-              x7);
-          let x7 : _root_.Geb.Kernel.Tree := x5;
-          let x8 : _root_.List
-            _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.children x7;
-          let x9 : _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.lcase
-            (α := _root_.Geb.Kernel.Tree)
-            (β := _root_.Geb.Kernel.Tree)
-            x8
-            (_root_.Geb.Kernel.leaf 0)
-            (fun (x9 : _root_.Geb.Kernel.Tree)
-               (_ : _root_.List _root_.Geb.Kernel.Tree) =>
-              x9);
-          let x10 : _root_.List
-            _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.lcase
-            (α := _root_.Geb.Kernel.Tree)
-            (β := _root_.List _root_.Geb.Kernel.Tree)
-            x8
-            ([] : _root_.List _root_.Geb.Kernel.Tree)
-            (fun (_ : _root_.Geb.Kernel.Tree)
-               (x11 : _root_.List _root_.Geb.Kernel.Tree) =>
-              x11);
-          let x11 : _root_.List _root_.Geb.Kernel.Tree := x10;
-          let x12 : _root_.Geb.Kernel.Tree := _root_.GebMirror.Metalogic.«Authoring.readDocument»
-            x1;
-          if (_root_.Geb.Kernel.Const.eq
-            (_root_.Geb.Kernel.Const.label x12)
-            (_root_.Geb.Kernel.leaf 0)).label ≠ 0 then
-            let _ : _root_.List
-              _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.children x12;
-            _root_.GebMirror.Metalogic.Authoring.«$284f7074696f6e2e6e6f7468696e6720417574686f72696e672e466f726d7329»
-          else
-            let x13 : _root_.List
-              _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.children x12;
-            let x14 : _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.lcase
-              (α := _root_.Geb.Kernel.Tree)
-              (β := _root_.Geb.Kernel.Tree)
-              x13
-              (_root_.Geb.Kernel.leaf 0)
-              (fun (x14 : _root_.Geb.Kernel.Tree)
-                 (_ : _root_.List _root_.Geb.Kernel.Tree) =>
-                x14);
-            let _ : _root_.List
-              _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.lcase
-              (α := _root_.Geb.Kernel.Tree)
-              (β := _root_.List _root_.Geb.Kernel.Tree)
-              x13
-              ([] : _root_.List _root_.Geb.Kernel.Tree)
-              (fun (_ : _root_.Geb.Kernel.Tree)
-                 (x16 : _root_.List _root_.Geb.Kernel.Tree) =>
-                x16);
-            let x16 : _root_.Geb.Kernel.Tree := x14;
-            let x17 : _root_.List
-              _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.children x16;
-            let x18 : _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.lcase
-              (α := _root_.Geb.Kernel.Tree)
-              (β := _root_.Geb.Kernel.Tree)
-              x17
-              (_root_.Geb.Kernel.leaf 0)
-              (fun (x18 : _root_.Geb.Kernel.Tree)
-                 (_ : _root_.List _root_.Geb.Kernel.Tree) =>
-                x18);
-            let x19 : _root_.List
-              _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.lcase
-              (α := _root_.Geb.Kernel.Tree)
-              (β := _root_.List _root_.Geb.Kernel.Tree)
-              x17
-              ([] : _root_.List _root_.Geb.Kernel.Tree)
-              (fun (_ : _root_.Geb.Kernel.Tree)
-                 (x20 : _root_.List _root_.Geb.Kernel.Tree) =>
-                x20);
-            let x20 : _root_.List _root_.Geb.Kernel.Tree := x19;
-            if (_root_.GebMirror.Metalogic.«Prelude.or»
-              (_root_.GebMirror.Metalogic.«Prelude.and»
-                (_root_.Geb.Kernel.Const.eq x18 (_root_.Geb.Kernel.leaf 0))
-                (_root_.Geb.Kernel.Const.lt
-                  (_root_.Geb.Kernel.leaf 1)
-                  (_root_.GebMirror.Metalogic.«Prelude.length» x0)))
-              (_root_.GebMirror.Metalogic.«Prelude.and»
-                (_root_.Geb.Kernel.Const.lt
-                  (_root_.Geb.Kernel.leaf 0)
-                  (_root_.GebMirror.Metalogic.«$285365712e6c656e677468204c616e67756167652e545061697229»
-                    x11))
-                (_root_.Geb.Kernel.Const.lt x9 x18))).label ≠ 0 then
-              _root_.GebMirror.Metalogic.Authoring.«$284f7074696f6e2e6e6f7468696e6720417574686f72696e672e466f726d7329»
-            else
-              _root_.GebMirror.Metalogic.Authoring.«$284f7074696f6e2e6a75737420417574686f72696e672e466f726d7329»
-                (_root_.GebMirror.Metalogic.«Authoring.formList»
-                  (if (_root_.Geb.Kernel.Const.eq
-                    (_root_.GebMirror.Metalogic.«$285365712e6c656e677468204c616e67756167652e545061697229»
-                      x11)
-                    (_root_.Geb.Kernel.leaf 0)).label ≠ 0 then
-                    x18
-                  else
-                    x9)
-                  (_root_.GebMirror.Metalogic.Authoring.«$285365712e617070656e64204c616e67756167652e545061697229»
-                    (_root_.GebMirror.Metalogic.«$284d61702e6d61702054204c616e67756167652e545061697229»
-                      (fun (x21 : _root_.Geb.Kernel.Tree) =>
-                        _root_.GebMirror.Metalogic.«Language.pr» x18 x21)
-                      x20)
-                    x11)))
-      (if (_root_.GebMirror.Metalogic.«Base.isEmpty» x0).label ≠ 0 then
-        _root_.GebMirror.Metalogic.Authoring.«$284f7074696f6e2e6e6f7468696e6720417574686f72696e672e466f726d7329»
-      else
-        _root_.GebMirror.Metalogic.Authoring.«$284f7074696f6e2e6a75737420417574686f72696e672e466f726d7329»
-          (_root_.GebMirror.Metalogic.«Authoring.formList»
-            (_root_.Geb.Kernel.leaf 0)
-            ([] : _root_.List _root_.Geb.Kernel.Tree)))
-      x0;
-    x1
+  fun (x0 : _root_.List _root_.Geb.Kernel.Tree)
+    (x1 : _root_.Geb.Kernel.Tree)
+    (x2 : _root_.List _root_.Geb.Kernel.Tree) =>
+    let x3 : _root_.Geb.Kernel.Tree := (let x3 : _root_.List
+                                          _root_.Geb.Kernel.Tree := _root_.GebMirror.Metalogic.«Authoring.instancesIn»
+                                          x2;
+                                        let x4 : _root_.List
+                                          _root_.Geb.Kernel.Tree := _root_.GebMirror.Metalogic.«Authoring.documentsIn»
+                                          x2;
+                                        _root_.Geb.Kernel.Const.foldr
+                                          (α := _root_.Geb.Kernel.Tree)
+                                          (β := _root_.Geb.Kernel.Tree)
+                                          (fun (x5 : _root_.Geb.Kernel.Tree)
+                                             (x6 : _root_.Geb.Kernel.Tree) =>
+                                            let x7 : _root_.Geb.Kernel.Tree := x6;
+                                            if (_root_.Geb.Kernel.Const.eq
+                                              (_root_.Geb.Kernel.Const.label x7)
+                                              (_root_.Geb.Kernel.leaf 0)).label ≠ 0 then
+                                              let _ : _root_.List
+                                                _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.children
+                                                x7;
+                                              _root_.GebMirror.Metalogic.Authoring.«$284f7074696f6e2e6e6f7468696e6720417574686f72696e672e466f726d7329»
+                                            else
+                                              let x8 : _root_.List
+                                                _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.children
+                                                x7;
+                                              let x9 : _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.lcase
+                                                (α := _root_.Geb.Kernel.Tree)
+                                                (β := _root_.Geb.Kernel.Tree)
+                                                x8
+                                                (_root_.Geb.Kernel.leaf 0)
+                                                (fun (x9 : _root_.Geb.Kernel.Tree)
+                                                   (_ : _root_.List _root_.Geb.Kernel.Tree) =>
+                                                  x9);
+                                              let _ : _root_.List
+                                                _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.lcase
+                                                (α := _root_.Geb.Kernel.Tree)
+                                                (β := _root_.List _root_.Geb.Kernel.Tree)
+                                                x8
+                                                ([] : _root_.List _root_.Geb.Kernel.Tree)
+                                                (fun (_ : _root_.Geb.Kernel.Tree)
+                                                   (x11 : _root_.List _root_.Geb.Kernel.Tree) =>
+                                                  x11);
+                                              let x11 : _root_.Geb.Kernel.Tree := x9;
+                                              let x12 : _root_.List
+                                                _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.children
+                                                x11;
+                                              let x13 : _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.lcase
+                                                (α := _root_.Geb.Kernel.Tree)
+                                                (β := _root_.Geb.Kernel.Tree)
+                                                x12
+                                                (_root_.Geb.Kernel.leaf 0)
+                                                (fun (x13 : _root_.Geb.Kernel.Tree)
+                                                   (_ : _root_.List _root_.Geb.Kernel.Tree) =>
+                                                  x13);
+                                              let x14 : _root_.List
+                                                _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.lcase
+                                                (α := _root_.Geb.Kernel.Tree)
+                                                (β := _root_.List _root_.Geb.Kernel.Tree)
+                                                x12
+                                                ([] : _root_.List _root_.Geb.Kernel.Tree)
+                                                (fun (_ : _root_.Geb.Kernel.Tree)
+                                                   (x15 : _root_.List _root_.Geb.Kernel.Tree) =>
+                                                  x15);
+                                              let x15 : _root_.List _root_.Geb.Kernel.Tree := x14;
+                                              let x16 : _root_.Geb.Kernel.Tree := _root_.GebMirror.Metalogic.«Authoring.readDocument»
+                                                x3
+                                                x0
+                                                x1
+                                                x5;
+                                              if (_root_.Geb.Kernel.Const.eq
+                                                (_root_.Geb.Kernel.Const.label x16)
+                                                (_root_.Geb.Kernel.leaf 0)).label ≠ 0 then
+                                                let _ : _root_.List
+                                                  _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.children
+                                                  x16;
+                                                _root_.GebMirror.Metalogic.Authoring.«$284f7074696f6e2e6e6f7468696e6720417574686f72696e672e466f726d7329»
+                                              else
+                                                let x17 : _root_.List
+                                                  _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.children
+                                                  x16;
+                                                let x18 : _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.lcase
+                                                  (α := _root_.Geb.Kernel.Tree)
+                                                  (β := _root_.Geb.Kernel.Tree)
+                                                  x17
+                                                  (_root_.Geb.Kernel.leaf 0)
+                                                  (fun (x18 : _root_.Geb.Kernel.Tree)
+                                                     (_ : _root_.List _root_.Geb.Kernel.Tree) =>
+                                                    x18);
+                                                let _ : _root_.List
+                                                  _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.lcase
+                                                  (α := _root_.Geb.Kernel.Tree)
+                                                  (β := _root_.List _root_.Geb.Kernel.Tree)
+                                                  x17
+                                                  ([] : _root_.List _root_.Geb.Kernel.Tree)
+                                                  (fun (_ : _root_.Geb.Kernel.Tree)
+                                                     (x20 : _root_.List _root_.Geb.Kernel.Tree) =>
+                                                    x20);
+                                                let x20 : _root_.Geb.Kernel.Tree := x18;
+                                                let x21 : _root_.List
+                                                  _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.children
+                                                  x20;
+                                                let x22 : _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.lcase
+                                                  (α := _root_.Geb.Kernel.Tree)
+                                                  (β := _root_.Geb.Kernel.Tree)
+                                                  x21
+                                                  (_root_.Geb.Kernel.leaf 0)
+                                                  (fun (x22 : _root_.Geb.Kernel.Tree)
+                                                     (_ : _root_.List _root_.Geb.Kernel.Tree) =>
+                                                    x22);
+                                                let x23 : _root_.List
+                                                  _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.lcase
+                                                  (α := _root_.Geb.Kernel.Tree)
+                                                  (β := _root_.List _root_.Geb.Kernel.Tree)
+                                                  x21
+                                                  ([] : _root_.List _root_.Geb.Kernel.Tree)
+                                                  (fun (_ : _root_.Geb.Kernel.Tree)
+                                                     (x24 : _root_.List _root_.Geb.Kernel.Tree) =>
+                                                    x24);
+                                                let x24 : _root_.List _root_.Geb.Kernel.Tree := x23;
+                                                if (_root_.GebMirror.Metalogic.«Prelude.or»
+                                                  (_root_.GebMirror.Metalogic.«Prelude.and»
+                                                    (_root_.Geb.Kernel.Const.eq
+                                                      x22
+                                                      (_root_.Geb.Kernel.leaf 0))
+                                                    (_root_.Geb.Kernel.Const.lt
+                                                      (_root_.Geb.Kernel.leaf 1)
+                                                      (_root_.GebMirror.Metalogic.«Prelude.length» x4)))
+                                                  (_root_.GebMirror.Metalogic.«Prelude.and»
+                                                    (_root_.Geb.Kernel.Const.lt
+                                                      (_root_.Geb.Kernel.leaf 0)
+                                                      (_root_.GebMirror.Metalogic.«$285365712e6c656e677468204c616e67756167652e545061697229»
+                                                        x15))
+                                                    (_root_.Geb.Kernel.Const.lt
+                                                      x13
+                                                      x22))).label ≠ 0 then
+                                                  _root_.GebMirror.Metalogic.Authoring.«$284f7074696f6e2e6e6f7468696e6720417574686f72696e672e466f726d7329»
+                                                else
+                                                  _root_.GebMirror.Metalogic.Authoring.«$284f7074696f6e2e6a75737420417574686f72696e672e466f726d7329»
+                                                    (_root_.GebMirror.Metalogic.«Authoring.formList»
+                                                      (if (_root_.Geb.Kernel.Const.eq
+                                                        (_root_.GebMirror.Metalogic.«$285365712e6c656e677468204c616e67756167652e545061697229»
+                                                          x15)
+                                                        (_root_.Geb.Kernel.leaf 0)).label ≠ 0 then
+                                                        x22
+                                                      else
+                                                        x13)
+                                                      (_root_.GebMirror.Metalogic.Authoring.«$285365712e617070656e64204c616e67756167652e545061697229»
+                                                        (_root_.GebMirror.Metalogic.«$284d61702e6d61702054204c616e67756167652e545061697229»
+                                                          (fun (x25 : _root_.Geb.Kernel.Tree) =>
+                                                            _root_.GebMirror.Metalogic.«Language.pr» x22 x25)
+                                                          x24)
+                                                        x15)))
+                                          (if (_root_.GebMirror.Metalogic.«Base.isEmpty» x4).label ≠ 0 then
+                                            _root_.GebMirror.Metalogic.Authoring.«$284f7074696f6e2e6e6f7468696e6720417574686f72696e672e466f726d7329»
+                                          else
+                                            _root_.GebMirror.Metalogic.Authoring.«$284f7074696f6e2e6a75737420417574686f72696e672e466f726d7329»
+                                              (_root_.GebMirror.Metalogic.«Authoring.formList»
+                                                (_root_.Geb.Kernel.leaf 0)
+                                                ([] : _root_.List _root_.Geb.Kernel.Tree)))
+                                          x4);
+    x3
 
 def «Authoring.numeralOne» :=
   _root_.Geb.Kernel.Const.node
@@ -17686,9 +18120,128 @@ def «Authoring.typedForm» :=
         _root_.GebMirror.Metalogic.«Prelude.none»);
     x2
 
+def «Authoring.certificatesOf» :=
+  fun (x0 : _root_.List _root_.Geb.Kernel.Tree)
+    (x1 : _root_.Geb.Kernel.Tree) =>
+    let x2 : _root_.List
+      _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.foldr
+      (α := _root_.Geb.Kernel.Tree)
+      (β := _root_.List _root_.Geb.Kernel.Tree)
+      (fun (x2 : _root_.Geb.Kernel.Tree)
+         (x3 : _root_.List _root_.Geb.Kernel.Tree) =>
+        if (_root_.Geb.Kernel.Const.equal
+          (_root_.GebMirror.Metalogic.«Reader.nameOf»
+            (_root_.Geb.Kernel.Const.child x2 (_root_.Geb.Kernel.leaf 1)))
+          x1).label ≠ 0 then
+          _root_.GebMirror.Metalogic.«Prelude.drop»
+            (_root_.Geb.Kernel.leaf 2)
+            (_root_.Geb.Kernel.Const.children x2)
+        else
+          x3)
+      ([] : _root_.List _root_.Geb.Kernel.Tree)
+      x0;
+    x2
+
+def «Authoring.certificateForm» :=
+  fun (x0 : _root_.Geb.Kernel.Tree) =>
+    let x1 : _root_.Geb.Kernel.Tree := _root_.GebMirror.Metalogic.«Authoring.listOf»
+      (_root_.GebMirror.Metalogic.«Theory.l3»
+        (_root_.GebMirror.Metalogic.«Authoring.atomOf»
+          (_root_.Geb.Kernel.mk 0 [_root_.Geb.Kernel.leaf 116,
+            _root_.Geb.Kernel.leaf 104,
+            _root_.Geb.Kernel.leaf 101,
+            _root_.Geb.Kernel.leaf 111,
+            _root_.Geb.Kernel.leaf 114,
+            _root_.Geb.Kernel.leaf 101,
+            _root_.Geb.Kernel.leaf 109]))
+        (_root_.Geb.Kernel.Const.child x0 (_root_.Geb.Kernel.leaf 0))
+        (_root_.GebMirror.Metalogic.«Authoring.listOf»
+          (_root_.GebMirror.Metalogic.«Theory.l2»
+            (_root_.GebMirror.Metalogic.«Authoring.atomOf»
+              (_root_.Geb.Kernel.mk 0 [_root_.Geb.Kernel.leaf 116,
+                _root_.Geb.Kernel.leaf 121,
+                _root_.Geb.Kernel.leaf 112,
+                _root_.Geb.Kernel.leaf 101,
+                _root_.Geb.Kernel.leaf 100]))
+            (_root_.Geb.Kernel.Const.child x0 (_root_.Geb.Kernel.leaf 2)))));
+    x1
+
+def «Authoring.formsOf» :=
+  fun (x0 : _root_.Geb.Kernel.Tree)
+    (x1 : _root_.List _root_.Geb.Kernel.Tree) =>
+    let x2 : _root_.List
+      _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.foldr
+      (α := _root_.Geb.Kernel.Tree)
+      (β := _root_.List _root_.Geb.Kernel.Tree)
+      (fun (x2 : _root_.Geb.Kernel.Tree)
+         (x3 : _root_.List _root_.Geb.Kernel.Tree) =>
+        let x4 : _root_.Geb.Kernel.Tree := _root_.GebMirror.Metalogic.«Authoring.typedForm»
+          x0
+          x2;
+        if (_root_.GebMirror.Metalogic.«Prelude.isSome» x4).label ≠ 0 then
+          ((_root_.GebMirror.Metalogic.«Prelude.get» x4) :: x3)
+        else
+          x3)
+      ([] : _root_.List _root_.Geb.Kernel.Tree)
+      x1;
+    x2
+
+def «Authoring.moduleDefinitions» :=
+  fun (x0 : _root_.List _root_.Geb.Kernel.Tree)
+    (x1 : _root_.List _root_.Geb.Kernel.Tree) =>
+    let x2 : _root_.List
+      _root_.Geb.Kernel.Tree := (_root_.Geb.Kernel.Const.foldr
+      (α := _root_.Geb.Kernel.Tree)
+      (β := _root_.List _root_.Geb.Kernel.Tree ×
+        _root_.List _root_.Geb.Kernel.Tree)
+      (fun (x2 : _root_.Geb.Kernel.Tree)
+         (x3 : _root_.List _root_.Geb.Kernel.Tree ×
+           _root_.List _root_.Geb.Kernel.Tree) =>
+        let x4 : _root_.Geb.Kernel.Tree := _root_.GebMirror.Metalogic.«Language.p2» x2;
+        if (_root_.GebMirror.Metalogic.«Prelude.and»
+          (_root_.Geb.Kernel.Const.lt
+            (_root_.Geb.Kernel.leaf 12)
+            (_root_.GebMirror.Metalogic.«Language.p1» x2))
+          (_root_.GebMirror.Metalogic.«Authoring.headed»
+            x4
+            (_root_.Geb.Kernel.mk 0 [_root_.Geb.Kernel.leaf 109,
+              _root_.Geb.Kernel.leaf 111,
+              _root_.Geb.Kernel.leaf 100,
+              _root_.Geb.Kernel.leaf 117,
+              _root_.Geb.Kernel.leaf 108,
+              _root_.Geb.Kernel.leaf 101]))).label ≠ 0 then
+          let x5 : _root_.Geb.Kernel.Tree := _root_.GebMirror.Metalogic.«Reader.nameOf»
+            (_root_.Geb.Kernel.Const.child x4 (_root_.Geb.Kernel.leaf 1));
+          ((x5 :: (x3).1),
+            ((_root_.GebMirror.Metalogic.«Authoring.listOf»
+              ((_root_.GebMirror.Metalogic.«Authoring.atomOf» x5) ::
+                (_root_.GebMirror.Metalogic.«Prelude.append»
+                  (if (_root_.GebMirror.Metalogic.«Authoring.has» x5 (x3).1).label ≠ 0 then
+                    ([] : _root_.List _root_.Geb.Kernel.Tree)
+                  else
+                    _root_.GebMirror.Metalogic.«Authoring.formsOf»
+                      (_root_.GebMirror.Metalogic.«Language.p1» x2)
+                      (_root_.GebMirror.Metalogic.«Base.mapT»
+                        _root_.GebMirror.Metalogic.«Authoring.certificateForm»
+                        (_root_.GebMirror.Metalogic.«Authoring.certificatesOf» x0 x5)))
+                  (_root_.GebMirror.Metalogic.«Authoring.formsOf»
+                    (_root_.GebMirror.Metalogic.«Language.p1» x2)
+                    (_root_.GebMirror.Metalogic.«Prelude.drop»
+                      (_root_.Geb.Kernel.leaf 2)
+                      (_root_.Geb.Kernel.Const.children x4)))))) ::
+              (x3).2))
+        else
+          x3)
+      (([] : _root_.List _root_.Geb.Kernel.Tree),
+        ([] : _root_.List _root_.Geb.Kernel.Tree))
+      x1).2;
+    x2
+
 def «Authoring.typed» :=
   fun (x0 : _root_.Geb.Kernel.Tree) =>
     let x1 : _root_.Geb.Kernel.Tree := (let x1 : _root_.Geb.Kernel.Tree := _root_.GebMirror.Metalogic.«Authoring.readDocuments»
+                                          ([] : _root_.List _root_.Geb.Kernel.Tree)
+                                          (_root_.Geb.Kernel.leaf 0)
                                           (_root_.Geb.Kernel.Const.children x0);
                                         if (_root_.Geb.Kernel.Const.eq
                                           (_root_.Geb.Kernel.Const.label x1)
@@ -17742,7 +18295,7 @@ def «Authoring.typed» :=
                                                (x9 : _root_.List _root_.Geb.Kernel.Tree) =>
                                               x9);
                                           let x9 : _root_.List _root_.Geb.Kernel.Tree := x8;
-                                          _root_.Geb.Kernel.Const.node
+                                          let x10 : _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.node
                                             (_root_.Geb.Kernel.leaf 0)
                                             (_root_.GebMirror.Metalogic.«Prelude.reverse»
                                               (_root_.Geb.Kernel.Const.foldr
@@ -17815,7 +18368,22 @@ def «Authoring.typed» :=
                                                   x10)
                                                 x9
                                                 (([] : _root_.List _root_.Geb.Kernel.Tree),
-                                                  ([] : _root_.List _root_.Geb.Kernel.Tree))).2));
+                                                  ([] : _root_.List _root_.Geb.Kernel.Tree))).2);
+                                          let x11 : _root_.List
+                                            _root_.Geb.Kernel.Tree := _root_.GebMirror.Metalogic.«Authoring.moduleDefinitions»
+                                            (_root_.GebMirror.Metalogic.«Authoring.instancesIn»
+                                              (_root_.Geb.Kernel.Const.children x0))
+                                            x9;
+                                          if (_root_.GebMirror.Metalogic.«Base.isEmpty» x11).label ≠ 0 then
+                                            x10
+                                          else
+                                            _root_.Geb.Kernel.Const.node
+                                              (_root_.Geb.Kernel.leaf 1)
+                                              (_root_.GebMirror.Metalogic.«Theory.l2»
+                                                x10
+                                                (_root_.Geb.Kernel.Const.node
+                                                  (_root_.Geb.Kernel.leaf 0)
+                                                  x11)));
     x1
 
 def «Authoring.results» :=
@@ -18856,6 +19424,8 @@ def «Authoring.readSources» :=
     (x2 : _root_.List _root_.Geb.Kernel.Tree)
     (x3 : _root_.List _root_.Geb.Kernel.Tree) =>
     let x4 : _root_.Geb.Kernel.Tree := (let x4 : _root_.Geb.Kernel.Tree := _root_.GebMirror.Metalogic.«Authoring.readDocuments»
+                                          x1
+                                          (_root_.Geb.Kernel.leaf 1)
                                           x3;
                                         if (_root_.Geb.Kernel.Const.eq
                                           (_root_.Geb.Kernel.Const.label x4)

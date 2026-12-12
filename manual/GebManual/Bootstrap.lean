@@ -866,11 +866,11 @@ Extension:
   of the strict encodings of RFC 9804 with their retraction. Modules with
   parameters, imports, export lists and named telescopes are complete,
   and {ref "proposition-parameters"}[propositions as module parameters]
-  are elaborated, each import recording its obligation, the library's
-  monoids their first consumer; the checking of the obligations and the
-  theorems about modules with parameters, proved at each instance, remain
-  and are required by the bootstrap, and a theorem proved once over a
-  module's parameters follows it. The executable
+  are complete, each import recorded as an instance with its
+  certificates, whose obligations a proof document checks with the
+  theorems about the module, proved at each instance, the library's
+  monoids their first consumer; a theorem proved once over a module's
+  parameters follows the bootstrap. The executable
   `geb-compile` reports what rejects a program at the line and column of
   the declaration, atom or parenthesis concerned, manifests with editions
   record each program's sources and entry points, and a durable document
@@ -2358,7 +2358,7 @@ section below opens with a table of the states of its parts.
   * Complete
   * Propositions as module parameters, the checking of the obligations
     their imports record and the theorems about modules with parameters,
-    proved at each instance: ready, required by the bootstrap; a theorem
+    proved at each instance: complete; a theorem
     proved once over a module's parameters and instantiated by
     application at each import: deferred until after the bootstrap,
     where the metalogic's type variables translate sort parameters; the
@@ -4366,7 +4366,8 @@ tag := "authoring-compatibility"
     Lean and Geb, and the sources organized into modules without the
     prefixes that avoided collisions or the copies of one function at
     several element types, complete; the checking of certificates'
-    obligations and theorems about modules with parameters
+    obligations and theorems about modules with parameters, proved at
+    each instance, complete
     ({ref "proposition-parameters"}[Propositions as module parameters])
 *
   * Diagnostics naming the failing definition
@@ -5424,9 +5425,9 @@ of a named telescope among the importer's own parameters, which supplies
 its entries, so the expansion is the identity on the semantics. A
 certificate `(parameter (h P))` emits nothing: at an import its argument
 is a name, which `h` is bound to, so that a hypothesis passed through
-names the theorem its own import supplied, and the import's obligation is
-recorded ({ref "proposition-parameters"}[Propositions as module
-parameters]). The library's `library/Monoids.geb` takes a monoid as a
+names the theorem its own import supplied, and the import is recorded as
+an instance with its certificates ({ref "proposition-parameters"}[Propositions
+as module parameters]). The library's `library/Monoids.geb` takes a monoid as a
 named telescope and a certificate of its left unit law, and imports the
 module at the lists of trees under concatenation, naming the theorem of
 `library/Monoids.proofs.geb` that proves the law there.
@@ -5516,8 +5517,8 @@ which are already instances, so the step requires three things:
   parameter a variable of the context, where the elaboration checks the
   generic form and keeps the instances alone;
 * an obligation recorded by the elaboration at each import supplying
-  such a parameter, the proposition with the instance and the import's
-  arguments, in a form the authoring runner reads, which changes
+  such a parameter, the proposition with the instance, in a form the
+  authoring runner reads, which changes
   `bootstrap/modules.geb` and `Geb/Prototypes/Kernel/Modules.lean`
   together and so regenerates the committed images;
 * the instantiation of a theorem about a module at each import, by the
@@ -5552,11 +5553,12 @@ of the context, a morphism into a subobject is a morphism into the
 context that factors through it, and the name is the proof that it does.
 
 The elaboration of modules reads no statement. It keeps `P` as a datum,
-as it keeps a quotation, and records it with the instance and the
-import's arguments; the authoring runner reads it at the version of the
-`proofs` document it is run on, in the scope of the header's entries
-before it. A version of the `proofs` document that adds a form therefore
-changes no compiler and regenerates no image.
+as it keeps a quotation, and records it with the instance; the host
+compiles it as a statement over the datatype language at the end of the
+module, in the scope of the module's parameters and definitions, where
+the module's elaboration at opaque arguments types it and each instance
+holds it under its own name. A version of the `proofs` document that
+adds a form therefore changes no compiler and regenerates no image.
 
 Theorems about a module with parameters are kept in the `proofs`
 document, in a block `(module M THEOREM…)` named by the module's path,
@@ -5571,34 +5573,39 @@ later, where narrowing the grammar is not
 text is then not the whole of its theory, and an export list names no
 theorem.
 
-The second of the three is complete. Each import supplying a
-certificate records, beside the elaborated forms, a list of the
-instance's name, the hypothesis, the theorem's name, the statement as a
-datum, and the sort and operation parameters before it, each with its
-name in the flat program, in whose scope the statement is read
-({name}`Geb.Kernel.obligationsOf`, and the third component of
-`Modules.expandModulesTree` in `bootstrap/modules.geb`). A certificate
-adds no declaration to a template's generic form, `(%generic …)` over
-the declarations `(%sort S)` and `(%postulate P A)`, which
-`bootstrap/stage1/typing.geb` and `bootstrap/stage1/datatype.geb` read,
-so the sources of the program whose typing's soundness is proved are
-unchanged.
+The second of the three is complete. Each import of a module with
+parameters records, beside the elaborated forms, its instance: a list of
+the instance's name in the flat program, the module's path and, for each
+certificate, its name, the name of the theorem the import supplies and
+the statement as a datum ({name}`Geb.Kernel.instancesOf`, and the third
+component of `Modules.expandModulesTree` in `bootstrap/modules.geb`). A
+certificate adds no declaration to a template's generic form,
+`(%generic …)` over the declarations `(%sort S)` and `(%postulate P A)`,
+which `bootstrap/stage1/typing.geb` and `bootstrap/stage1/datatype.geb`
+read, so the sources of the program whose typing's soundness is proved
+are unchanged.
 
 During the bootstrap a theorem about a module is proved at each of its
-instances, which the bootstrap requires. The authoring runner reads,
-with the program, the instances of each module whose block a document
-states and the obligations their imports record. It states each theorem
-of the block at each instance, the module's parameters and exports read
-as the instance's names in the flat program, and runs the theorem's
-script there, a hypothesis cited under its name standing for the theorem
-the import names; and it proves each obligation, its statement read in
-the scope the obligation records, from the theorem the import names, the
-instance's parameters reducing to the import's arguments. Each
+instances, which the bootstrap requires and which is complete
+({ref "module-theorems"}[Theorems about a module]). The host gives the
+authoring runner the instances the program writes, and compiles the
+statements of a block's theorems and of the module's certificates at the
+end of the module, so that each instance holds its own definition of
+each, its parameters and definitions the instance's names in the flat
+program. In the block's place the runner states, at each instance, the
+obligation of each certificate, proved by the instance of the theorem the
+import names at the statement's variables, the two having the same
+normal forms, and then each theorem of the block, its
+script run there with the names of the block's certificates and theorems
+and the instance's definitions qualified by the instance's name. Each
 instance's theorem is then a theorem about a compiled program's
 definitions, checked as every other is, so that no translation over the
 parameters is needed. The cost is a proof at each instance where the
-first and third items above prove once. Until the runner reads them, a
-certificate's theorem is named and not checked.
+first and third items above prove once. A certificate whose module no
+document states a block for is named and not checked. The library's
+`library/Monoids.proofs.geb` checks the certificate of its import of
+`Monoids.Fold` and proves there that the unit before a list leaves its
+product unchanged.
 
 The first and third items follow the bootstrap, where they replace the
 proof at each instance by one proof and a step of application at each

@@ -245,7 +245,7 @@ def kwProgram : List Char := "program".toList
 
 /-- Whether an atom names a supported proof profile at or above the given version. -/
 def proofVersionFrom (first : ℕ) (atom : Option (List Char)) : Bool :=
-  (List.range' first (13 - first)).any fun v ↦ atom == some (toString v).toList
+  (List.range' first (14 - first)).any fun v ↦ atom == some (toString v).toList
 
 /-- The atoms of the forms {lit}`(HEAD ATOM)` of a given head among those of a proof document's
 form {lit}`(proofs V …)`, or what rejects them: such a form in a document of a version before 2,
@@ -315,10 +315,26 @@ def development (proofs : System.FilePath) (profile : Profile) :
     throw <| IO.userError s!"{proofs}: the imports of the development return to a document"
   return ordered
 
+/-- An S-expression as the Geb reader holds it: an atom the node of label 1 over the leaves of
+its characters, a list the node of label 2 over its elements ({lit}`sexpOfTree` inverts it). -/
+def treeOfSExp : SExp → Tree :=
+  RoseTree.elim fun a rs ↦
+    match a with
+    | some s => mk 1 (s.map fun c ↦ leaf c.toNat)
+    | none => mk 2 rs
+
 /-- The sources of a development as the runner written in Geb reads them: the node of its
-documents, each the node of its characters in the authoring spelling. -/
-def sourcesTree (docs : List (System.FilePath × Durable)) : Tree :=
-  mk 0 (docs.map fun d ↦ ofBytes (sourceBytes d.2.doc))
+documents, each the node of its characters in the authoring spelling, followed, where the
+program writes instances of modules with parameters ({name}`Geb.Kernel.instancesOf`), by the
+node of label 1 over them. -/
+def sourcesTree (docs : List (System.FilePath × Durable)) (instances : List SExp := []) : Tree :=
+  mk 0 (docs.map (fun d ↦ ofBytes (sourceBytes d.2.doc)) ++
+    if instances.isEmpty then [] else [mk 1 (instances.map treeOfSExp)])
+
+/-- The instances of modules with parameters a program's text writes
+({name}`Geb.Kernel.instancesOf`). -/
+def instancesIn (text : ByteArray) : List SExp :=
+  Geb.Kernel.instancesOf ((readSExps (text.data.toList.map fun b ↦ Char.ofNat b.toNat)).getD [])
 
 /-- The certificate format of a development's version, that of its last document: version 0
 saves one declaration for each theorem, and the later versions save each theorem followed by its
@@ -327,7 +343,7 @@ connectives' rules before every theorem, and version 4 the rules of every connec
 them, the declarations of the definitions the development declares. Version 5 preserves formula
 conclusions in their declarations and gives them companions equating them with truth, and
 versions 6 through 9 save what version 5 does. Version 10 inserts the arithmetic prefix and its
-readiness declaration before the declarations of the source, and versions 11 and 12 save the
+readiness declaration before the declarations of the source, and versions 11 through 13 save the
 same declarations. -/
 def formatOf (version : Tree) : Tree :=
   nameTree (match version.label with
@@ -343,7 +359,8 @@ def formatOf (version : Tree) : Tree :=
     | 9 => "geb-proof/v10"
     | 10 => "geb-proof/v11"
     | 11 => "geb-proof/v12"
-    | _ => "geb-proof/v13").toList
+    | 12 => "geb-proof/v13"
+    | _ => "geb-proof/v14").toList
 
 /-! ## Failures and obligations -/
 
@@ -632,20 +649,61 @@ def typedRejection (proofs : String) (written : List Compiler.Source) (r : Compi
   | none =>
     ⟨proofs, none, s!"the statements over the datatype language do not compile: {r.message}"⟩
 
+/-- A program's forms with forms added at the end of the module of a path from the root, the
+module itself found by its path as the elaboration qualifies it ({name}`Geb.Kernel.qualify`).
+Each list is elaborated under the path of the module it lies in, which a form
+{lit}`(module NAME …)` extends by its name for the forms in it. -/
+def appendInModule (path : List Char) (extra : List SExp) (forms : List SExp) : List SExp :=
+  let under : SExp → List Char → SExp := RoseTree.elim fun a rs pre ↦
+    match a with
+    | some s => atom s
+    | none =>
+      let kids := rs.map (· pre)
+      match kids with
+      | k :: n :: _ =>
+        match k.label, n.label with
+        | some kw, some name =>
+          if kw == "module".toList then
+            let inner := Geb.Kernel.qualify pre name
+            let kids := rs.map (· inner)
+            slist (if inner == path then kids ++ extra else kids)
+          else slist kids
+        | _, _ => slist kids
+      | _ => slist kids
+  forms.map (under · [])
+
 /-- The program a development is read against: a manifest's program, and after it the
 definitions that hold the terms of the development's statements over the datatype language
 ({lit}`Authoring.typed`), which the compiler types and erases with the program, writing the
 instances of the declarations with type parameters and the recognizers they refer to. The
 definitions extend the state after the program's layers where one is kept, as an example's
-expressions do, and are otherwise compiled with the program's text. A development with no such
-statement is read against the manifest's program as it is. -/
+expressions do, and are otherwise compiled with the program's text. The definitions of the
+statements of theorems about a module are added at the end of the module
+({name}`appendInModule`), so that every instance of it holds them under its own name, and the
+program is then compiled whole. A development with no such statement is read against the
+manifest's program as it is. -/
 def typedProgram (proofs : String) (written : List Compiler.Source) (text : ByteArray)
     (state : Option Layers.State) (b input : Tree) : IO Tree := do
-  let forms := (GebMirror.Metalogic.«Authoring.typed» input).children
-  if forms.isEmpty then return b
+  let out := GebMirror.Metalogic.«Authoring.typed» input
+  let (forms, groups) := match out.label, out.children with
+    | 1, [root, gs] => (root.children, gs.children.map sexpOfTree)
+    | _, _ => (out.children, [])
+  if forms.isEmpty && groups.isEmpty then return b
   let suffix := bytesOf (forms.flatMap fun f ↦ canonOf (sexpOfTree f) ++ ['\n'])
-  if let some b' := state.bind (Layers.advance · suffix) |>.bind Layers.State.bundle then
-    return b'
+  if groups.isEmpty then
+    if let some b' := state.bind (Layers.advance · suffix) |>.bind Layers.State.bundle then
+      return b'
+  let text ← if groups.isEmpty then pure text else do
+    let some sx := readSExps (text.data.toList.map fun b ↦ Char.ofNat b.toNat)
+      | throw <| IO.userError "the program does not read"
+    let sx ← groups.foldlM (fun acc g ↦ do
+      let (some path, defs) := (g.children.head?.bind (·.label), g.children.drop 1) | pure acc
+      let out := appendInModule path defs acc
+      if !defs.isEmpty && decide (out = acc) then
+        throw <| IO.userError
+          s!"{proofs}: the program declares no module {String.ofList path}"
+      pure out) sx
+    pure (bytesOf (sx.flatMap fun f ↦ canonOf f ++ ['\n']))
   let file := ofBytes (text ++ suffix)
   let b' ← IO.ofExcept <| (Compiler.bundleResult file).mapError fun r ↦
     (typedRejection proofs written r).render
@@ -675,7 +733,7 @@ def Session.read (manifest proofs : String) (cache : Option System.FilePath := n
   let (m, text, b, state) ← readProgram manifest cache (examples := true)
   let docs ← development proofs m.profile
   let written ← writtenSources (docs.map (·.1))
-  let input := sourcesTree docs
+  let input := sourcesTree docs (instancesIn text)
   let b ← typedProgram proofs written text state b input
   let version ← IO.ofExcept
     (present proofs written (GebMirror.Metalogic.«Authoring.version» b input))

@@ -46,6 +46,9 @@
 ; Version 11 adds (lazy FUEL RULE ...), a reduction that decides first, up to FUEL times, the
 ; datum a side's weak head normal form is blocked on, by the tactic {geb}`Tactics.byLazy`.
 ; Version 12 lets member-cases name further hypotheses to specialize at each constructor.
+; Version 13 adds theorems about a module with parameters, (module PATH THEOREM ...), each proved
+; at every instance of the module that the program writes, after the obligations of the
+; instance's certificates ({geb}`Authoring.moduleTheorems`).
 ; Statements and scripts are read before proof search. Each proof is checked as it is found
 ; by {geb}`Conversion.convDeclStep`. A reduction whose derivation exceeds the prover's bound is
 ; named by the step that computes it. Replay checks the saved development and its recorded
@@ -645,9 +648,9 @@
   ; The statement read from the definition that holds its terms: the definition's kernel type
   ; gives the kernel types of the variables, its translation's abstractions their types, and the
   ; pairing under them the equations, the hypotheses' before the conclusion's.
-  (defn readTyped ((v T) (G Globals) (gt Ts) (defs Ts) (taken Ts) (name T) (q T))
+  (defn readTyped ((v T) (G Globals) (gt Ts) (defs Ts) (taken Ts) (dn T) (q T))
     (Option.Maybe Statement)
-    (let* ((parts T (typedParts v q)) (i T (Source.indexOf (typedName name) defs)))
+    (let* ((parts T (typedParts v q)) (i T (Source.indexOf dn defs)))
       (if (and (isSome parts) (isSome i))
         (let*
           ((bs Ts (children (child (get parts) 0))) (hs Ts (children (child (get parts) 1)))
@@ -685,7 +688,10 @@
   (defn readStatement ((v T) (G Globals) (gt Ts) (defs Ts) (taken Ts) (name T) (e T))
     (Option.Maybe Statement)
     (cond
-      ((and (lt 6 v) (form e (quote (0 typed)) 2)) (readTyped v G gt defs taken name (child e 1)))
+      ((and (lt 6 v) (form e (quote (0 typed)) 2))
+       (readTyped v G gt defs taken (typedName name) (child e 1)))
+      ((and (lt 12 v) (and (form e (quote (0 typed)) 3) (Source.isAtom (child e 2))))
+       (readTyped v G gt defs taken (Source.nameOf (child e 2)) (child e 1)))
       ((and (lt 1 v) (form e (quote (0 internal)) 3))
        (let ovars Ts (mapT Source.nameOf (children (child e 1)))
          (if
@@ -2468,11 +2474,113 @@
           (pair (nil T) (nil T))
           (reverse fs)))))
 
+  ; Theorems about a module. A document of version 13 states theorems about a module with parameters
+  ; by a form (module PATH THEOREM ...), PATH the module's path from the root and each THEOREM a
+  ; theorem stated over the datatype language, in the module's scope. The host gives the runner the
+  ; instances of modules with parameters that the program writes, each the list of its name in the
+  ; flat program, the module's path and its certificates, each the list of the certificate's name,
+  ; the theorem the import names for it and its statement; and the host compiles the definitions of
+  ; the statements of the form's theorems and of the module's certificates in the module
+  ; ({geb}`Authoring.typed`), so that each instance holds them under its own name. The form stands,
+  ; in its place, for the theorems of each instance of the module, in the order of the instances:
+  ; for each certificate, the theorem under the instance's name qualified by the certificate's of
+  ; its statement at the instance, by the instance of the theorem the import names at the
+  ; statement's variables, (instance NAME (x ...) () full), which proves it where the two have the
+  ; same normal forms at the instance; then each theorem of the form, under the instance's name
+  ; qualified by its own, of its statement at the instance, its script and companion with each name
+  ; of a certificate or theorem of the form, or of a definition of the instance, qualified by the
+  ; instance's name. A statement at an instance, (typed Q NAME), is read from the definition NAME of
+  ; the program, the variables and hypotheses named by Q; it is written by this expansion and by no
+  ; document.
+  (defn qualifyName ((i T) (n T)) T (node 0 (append (children i) (cons 46 (children n)))))
+  (defn renameAt ((i T) (local Ts) (defs Ts) (e T)) T
+    (para T
+      (lam ((nd T) (rs Ts))
+        (if (Source.isAtom nd)
+          (let q T (qualifyName i (Source.nameOf nd))
+            (if (or (has (Source.nameOf nd) local) (has q defs)) (atomOf q) nd))
+          (node (label nd) rs)))
+      e))
+  (defn atStatement ((i T) (n T) (q T)) T
+    (listOf (l3 (atomOf (quote (0 typed))) q (atomOf (qualifyName i (typedName n))))))
+  (defn certificateTheorem ((i T) (c T)) T
+    (let* ((h T (Source.nameOf (child c 0))) (p T (child c 2)))
+      (listOf
+        (l4 (atomOf (quote (0 theorem))) (atomOf (qualifyName i h)) (atStatement i h p)
+          (listOf
+            (l2 (atomOf (quote (0 by)))
+              (listOf
+                (l5 (atomOf (quote (0 instance))) (child c 1)
+                  (listOf
+                    (if (form p (quote (0 forall)) 3)
+                      (mapT (lam ((b T)) (child b 0)) (children (child p 1)))
+                      (nil T)))
+                  (listOf (nil T))
+                  (atomOf (quote (0 full)))))))))))
+  (defn instanceTheorem ((i T) (local Ts) (defs Ts) (f T)) T
+    (let n T (theoremName f)
+      (listOf
+        (cons (child f 0)
+          (cons (atomOf (qualifyName i n))
+            (cons (atStatement i n (child (child f 2) 1))
+              (mapT (renameAt i local defs) (drop 3 (children f)))))))))
+  (defn moduleTheorems ((insts Ts) (defs Ts) (f T)) Ts
+    (let* ((m T (Source.nameOf (child f 1))) (thms Ts (drop 2 (children f))))
+      (foldr T Ts
+        (lam ((r T) (acc Ts))
+          (if (equal (Source.nameOf (child r 1)) m)
+            (let* ((i T (Source.nameOf (child r 0))) (certs Ts (drop 2 (children r))))
+              (append (mapT (certificateTheorem i) certs)
+                (append
+                  (mapT
+                    (instanceTheorem i
+                      (append (mapT (lam ((c T)) (Source.nameOf (child c 0))) certs)
+                        (mapT theoremName thms))
+                      defs)
+                    thms)
+                  acc)))
+            acc))
+        (nil T)
+        insts)))
+  ; A form about a module: a path and theorems stated over the datatype language.
+  (defn moduleForm ((f T)) T
+    (and (Source.isAtom (child f 1))
+      (allT
+        (lam ((x T))
+          (and (headed x (quote (0 theorem)))
+            (and (lt 3 (length (children x)))
+              (and (Source.isAtom (child x 1)) (form (child x 2) (quote (0 typed)) 2)))))
+        (drop 2 (children f)))))
+  (defn atInstance ((f T)) T
+    (and (headed f (quote (0 theorem)))
+      (and (lt 2 (length (children f))) (headed (child f 2) (quote (0 typed))))))
+  ; The forms of a document of version 13 with its forms about modules expanded where expand is
+  ; 1 and kept otherwise; none where such a form is not one, or a theorem as written states a
+  ; statement at an instance.
+  (defn moduleForms ((insts Ts) (defs Ts) (expand T) (fs Ts)) T
+    (foldr T T
+      (lam ((f T) (acc T))
+        (bindO acc
+          (lam ((r T))
+            (cond
+              ((headed f (quote (0 module)))
+               (if (moduleForm f)
+                 (some
+                   (node 0
+                     (if expand (append (moduleTheorems insts defs f) (children r))
+                       (cons f (children r)))))
+                 none))
+              ((and (atInstance f) (not (form (child f 2) (quote (0 typed)) 2))) none)
+              (else (some (node 0 (cons f (children r)))))))))
+      (some (node 0 (nil T)))
+      fs))
+
   ; A proof document's version and the forms of its theorems. From version 2 the forms
-  ; (import PATH) and (program NAME), which the host resolves, are left out.
+  ; (import PATH) and (program NAME), which the host resolves, are left out; from version 13 the
+  ; forms about modules are expanded at the instances given where expand is 1.
   (data Document (document T & T))
 
-  (defn readDocument ((source T)) (Option.Maybe Document)
+  (defn readDocument ((insts Ts) (defs Ts) (expand T) (source T)) (Option.Maybe Document)
     (let*
       ((parsed T (Source.readSExps (children source))) (root T (child (get parsed) 0))
        (v T (number (child root 1))))
@@ -2480,46 +2588,58 @@
         (and (isSome parsed)
           (and (eq (length (children (get parsed))) 1)
             (and (Source.isList root)
-              (and (word (child root 0) (quote (0 proofs))) (and (isSome v) (lt (get v) 13))))))
-        (let fs Ts
-          (expandForms (get v)
-            (foldr T Ts
-              (lam ((f T) (acc Ts))
-                (if
-                  (and (lt 1 (get v))
-                    (or (form f (quote (0 import)) 2) (form f (quote (0 program)) 2)))
-                  acc
-                  (cons f acc)))
-              (nil T)
-              (drop 2 (children root))))
-          (if (isEmpty fs) (Option.nothing Document) (Option.just Document (document (get v) fs))))
+              (and (word (child root 0) (quote (0 proofs))) (and (isSome v) (lt (get v) 14))))))
+        (let*
+          ((fs Ts
+             (expandForms (get v)
+               (foldr T Ts
+                 (lam ((f T) (acc Ts))
+                   (if
+                     (and (lt 1 (get v))
+                       (or (form f (quote (0 import)) 2) (form f (quote (0 program)) 2)))
+                     acc
+                     (cons f acc)))
+                 (nil T)
+                 (drop 2 (children root)))))
+           (xs T (if (lt 12 (get v)) (moduleForms insts defs expand fs) (some (node 0 fs)))))
+          (if (or (not (isSome xs)) (isEmpty fs)) (Option.nothing Document)
+            (Option.just Document (document (get v) (children (get xs))))))
         (Option.nothing Document))))
   ; The theorems of a development's documents in order, each with the version of its document, and
   ; the version of the last document: every document reads, and where there are several, none is
-  ; of version 0, which saves no companion to cite, or of a version after the last document's.
+  ; of version 0, which saves no companion to cite, or of a version after the last document's. The
+  ; sources are the development's documents and, where the program writes instances of modules
+  ; with parameters, the node of label 1 over them.
   (data Forms (formList T & TPair))
 
-  (defn readDocuments ((sources Ts)) (Option.Maybe Forms)
-    (foldr T (Option.Maybe Forms)
-      (lam ((source T) (acc (Option.Maybe Forms)))
-        (case acc ((Option.nothing Forms) (Option.nothing Forms))
-          ((Option.just Forms fs)
-           (case fs
-             ((formList last & items)
-              (case (readDocument source) ((Option.nothing Document) (Option.nothing Forms))
-                ((Option.just Document d)
-                 (case d
-                   ((document v & xs)
-                    (if
-                      (or (and (eq v 0) (lt 1 (length sources)))
-                        (and (lt 0 (Seq.length TPair items)) (lt last v)))
-                      (Option.nothing Forms)
-                      (Option.just Forms
-                        (formList (if (eq (Seq.length TPair items) 0) v last)
-                          (Seq.append TPair (Map.map T TPair (lam ((f T)) (pr v f)) xs)
-                            items)))))))))))))
-      (if (isEmpty sources) (Option.nothing Forms) (Option.just Forms (formList 0 (nil TPair))))
+  (defn instancesIn ((sources Ts)) Ts
+    (foldr T Ts (lam ((s T) (acc Ts)) (if (eq (label s) 1) (append (children s) acc) acc)) (nil T)
       sources))
+  (defn documentsIn ((sources Ts)) Ts
+    (foldr T Ts (lam ((s T) (acc Ts)) (if (eq (label s) 1) acc (cons s acc))) (nil T) sources))
+  (defn readDocuments ((defs Ts) (expand T) (all Ts)) (Option.Maybe Forms)
+    (let* ((insts Ts (instancesIn all)) (sources Ts (documentsIn all)))
+      (foldr T (Option.Maybe Forms)
+        (lam ((source T) (acc (Option.Maybe Forms)))
+          (case acc ((Option.nothing Forms) (Option.nothing Forms))
+            ((Option.just Forms fs)
+             (case fs
+               ((formList last & items)
+                (case (readDocument insts defs expand source)
+                  ((Option.nothing Document) (Option.nothing Forms))
+                  ((Option.just Document d)
+                   (case d
+                     ((document v & xs)
+                      (if
+                        (or (and (eq v 0) (lt 1 (length sources)))
+                          (and (lt 0 (Seq.length TPair items)) (lt last v)))
+                        (Option.nothing Forms)
+                        (Option.just Forms
+                          (formList (if (eq (Seq.length TPair items) 0) v last)
+                            (Seq.append TPair (Map.map T TPair (lam ((f T)) (pr v f)) xs)
+                              items)))))))))))))
+        (if (isEmpty sources) (Option.nothing Forms) (Option.just Forms (formList 0 (nil TPair))))
+        sources)))
 
   ; The definition that holds the terms of a statement over the datatype language, as a source
   ; form: (def NAME TERM), TERM the abstraction over the statement's binders, where it has any,
@@ -2566,32 +2686,74 @@
   ; compiles after the program's sources, the development being read against the program so
   ; extended: the node of the forms ({geb}`Authoring.typedForm`) of the theorems so stated in
   ; documents of version 7, in their order, the first of each name, and of no form where a
-  ; document does not read.
+  ; document does not read. Where documents of version 13 state theorems about modules, it is the
+  ; node of label 1 over that node and the node of the lists (PATH DEF ...), each the definitions
+  ; the host compiles at the end of the module of the path: those of the statements of a form
+  ; about the module, preceded, for the first such form of the module, by those of the module's
+  ; certificates, as their instances give them, each under the certificate's name.
+  (defn certificatesOf ((insts Ts) (m T)) Ts
+    (foldr T Ts
+      (lam ((r T) (acc Ts)) (if (equal (Source.nameOf (child r 1)) m) (drop 2 (children r)) acc))
+      (nil T)
+      insts))
+  (defn certificateForm ((c T)) T
+    (listOf
+      (l3 (atomOf (quote (0 theorem))) (child c 0)
+        (listOf (l2 (atomOf (quote (0 typed))) (child c 2))))))
+  (defn formsOf ((v T) (fs Ts)) Ts
+    (foldr T Ts
+      (lam ((f T) (acc Ts)) (let d T (typedForm v f) (if (isSome d) (cons (get d) acc) acc)))
+      (nil T)
+      fs))
+  (defn moduleDefinitions ((insts Ts) (items (List TPair))) Ts
+    (snd
+      (foldr TPair (Prod Ts Ts)
+        (lam ((p TPair) (acc (Prod Ts Ts)))
+          (let f T (p2 p)
+            (if (and (lt 12 (p1 p)) (headed f (quote (0 module))))
+              (let m T (Source.nameOf (child f 1))
+                (pair (cons m (fst acc))
+                  (cons
+                    (listOf
+                      (cons (atomOf m)
+                        (append
+                          (if (has m (fst acc)) (nil T)
+                            (formsOf (p1 p) (mapT certificateForm (certificatesOf insts m))))
+                          (formsOf (p1 p) (drop 2 (children f))))))
+                    (snd acc))))
+              acc)))
+        (pair (nil T) (nil T))
+        items)))
   (defn typed ((sources T)) T
-    (case (readDocuments (children sources)) ((Option.nothing Forms) (node 0 (nil T)))
+    (case (readDocuments (nil T) 0 (children sources)) ((Option.nothing Forms) (node 0 (nil T)))
       ((Option.just Forms fs)
        (case fs
          ((formList w & items)
-          (node 0
-            (reverse
-              (snd
-                ((foldr TPair (Arrow (Prod Ts Ts) (Prod Ts Ts))
-                   (lam ((p TPair) (k (Arrow (Prod Ts Ts) (Prod Ts Ts))) (s (Prod Ts Ts)))
-                     (let*
-                       ((f T (p2 p)) (name T (theoremName f))
-                        (d T
-                          (if
-                            (and (lt 6 (p1 p))
-                              (and (headed f (quote (0 theorem)))
-                                (and (lt 2 (length (children f)))
-                                  (and (Source.isAtom (child f 1))
-                                    (and (not (isEmpty (children (child f 1))))
-                                      (not (has name (fst s))))))))
-                            (typedForm (p1 p) f)
-                            none)))
-                       (k (if (isSome d) (pair (cons name (fst s)) (cons (get d) (snd s))) s))))
-                   (lam ((s (Prod Ts Ts))) s)
-                   items) (pair (nil T) (nil T)))))))))))
+          (let*
+            ((root T
+               (node 0
+                 (reverse
+                   (snd
+                     ((foldr TPair (Arrow (Prod Ts Ts) (Prod Ts Ts))
+                        (lam ((p TPair) (k (Arrow (Prod Ts Ts) (Prod Ts Ts))) (s (Prod Ts Ts)))
+                          (let*
+                            ((f T (p2 p)) (name T (theoremName f))
+                             (d T
+                               (if
+                                 (and (lt 6 (p1 p))
+                                   (and (headed f (quote (0 theorem)))
+                                     (and (lt 2 (length (children f)))
+                                       (and (Source.isAtom (child f 1))
+                                         (and (not (isEmpty (children (child f 1))))
+                                           (not (has name (fst s))))))))
+                                 (typedForm (p1 p) f)
+                                 none)))
+                            (k
+                              (if (isSome d) (pair (cons name (fst s)) (cons (get d) (snd s))) s))))
+                        (lam ((s (Prod Ts Ts))) s)
+                        items) (pair (nil T) (nil T)))))))
+             (groups Ts (moduleDefinitions (instancesIn (children sources)) items)))
+            (if (isEmpty groups) root (node 1 (l2 root (node 0 groups))))))))))
 
   ; Requests are read before proving, with distinct names and the version of the development's
   ; last document, which fixes the globals its statements are read in and the layout of its
@@ -2702,7 +2864,7 @@
         (readOk (requests v dd (nil Request)))
         (range (length names)))))
   (defn readSources ((gt Ts) (defs Ts) (ds (List LDefn)) (sources Ts)) Read
-    (case (readDocuments sources) ((Option.nothing Forms) (readBad 0 (node 0 (nil T))))
+    (case (readDocuments defs 1 sources) ((Option.nothing Forms) (readBad 0 (node 0 (nil T))))
       ((Option.just Forms fs)
        (case fs
          ((formList v & items)
