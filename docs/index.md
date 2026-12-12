@@ -4387,7 +4387,14 @@ import-direction rules above are enforced by
   abbreviation of its argument, written before the declaration that
   first uses it and named by the S-expression of its use
   (`Geb.Kernel.instName`), and elaborated once at opaque arguments where
-  it is declared (`Geb.Kernel.elabDecl`). The same pass expands
+  it is declared (`Geb.Kernel.elabDecl`). A named telescope,
+  `(parameter (m I))` for an interface `(interface I entries…)`, stands
+  for the interface's entries with each bound name written `m.x`
+  (`Geb.Kernel.expandTelescopes`), supplied by an import as a list of the
+  entries' arguments or by the name of the importer's own
+  (`Geb.Kernel.telescopeArgs`); a certificate `(parameter (h P))` is
+  supplied by the name of a theorem, and each import supplying one
+  records its obligation (`Geb.Kernel.obligationsOf`). The same pass expands
   sequential typed bindings
   (`let*`) and guarded clauses ending in `else` (`cond`) to nested `let`
   and `if` forms, preserving each binding's scope and leaving quoted data

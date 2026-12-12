@@ -31,7 +31,9 @@ function and a datatype take type parameters of their own: a use denotes an inst
 its use and written once for each list of arguments, whose type abbreviations are expanded, and
 the declaration is elaborated at opaque arguments where it is declared; a use at another number
 of types, and a datatype applied in its own declaration to types other than its parameters, are
-rejected. The elaboration
+rejected. A named telescope stands for its interface's entries, supplied by a list of their
+arguments or passed through by name, and an import supplying a certificate records its
+obligation. The elaboration
 written in Geb, {lit}`bootstrap/modules.geb`, agrees with Lean's, and the stage-0 compiler
 compiles a module of the datatype language. A module's identifier is unchanged by renaming the
 module and its members, and changed, with the root's, by a change of one of its definitions;
@@ -236,6 +238,88 @@ def moduleTexts : List String :=
 #guard moduleTexts.all fun text ↦
   runMain elaborator.toList (mk 0 (text.toList.map fun c ↦ leaf c.toNat)) ==
     some (expectedModules text.toList)
+
+/-- An interface of monoids, a module over a monoid and a certificate of its left unit law,
+imported at the sum of numbers with a theorem's name, and a module passing its own monoid and
+hypothesis through to an import of the first. -/
+def monoidal : String :=
+  "(interface Monoid (parameter A) (parameter (e () A)) (parameter (op (A A) A)))" ++
+    " (module Fold (parameter (m Monoid))" ++
+    " (parameter (left-unit (forall ((x m.A)) (equal (m.op m.e x) x)))) (export concat)" ++
+    " (def concat (lam ((xs (List m.A))) (foldr m.A m.A m.op m.e xs))))" ++
+    " (def plus (lam ((x T) (y T)) (add x y)))" ++
+    " (import (Fold (T 0 plus) add-zero-left) as Sum)" ++
+    " (module Pass (parameter (m Monoid))" ++
+    " (parameter (h (forall ((x m.A)) (equal (m.op m.e x) x)))) (export c)" ++
+    " (import (Fold m h)) (def c concat))" ++
+    " (import (Pass (T 0 plus) zero-plus) as P)" ++
+    " (def main (lam ((t T)) (node 0 (cons (Sum.concat (cons 1 (cons 2 (nil T))))" ++
+    " (cons (P.c (cons 3 (nil T))) (nil T))))))"
+
+-- a named telescope supplies its entries, by a list of arguments or by the name of the importer's
+-- own; a certificate is supplied by a name and adds nothing to the program
+#guard runMain monoidal.toList (leaf 0) = some (mk 0 [leaf 3, leaf 3])
+-- each import supplying a certificate records its obligation: the instance, the hypothesis, the
+-- theorem, the statement and the parameters before it with their names in the flat program; a
+-- hypothesis passed through is the theorem it is bound to
+#guard (obligationsOf ((readSExps monoidal.toList).getD [])).map (String.ofList ∘ canonOf) =
+  ["(4:/Sum9:left-unit13:add-zero-left(6:forall((1:x3:m.A))(5:equal(4:m.op3:m.e1:x)1:x))" ++
+      "((3:m.A8:/Sum.m.A)(3:m.e8:/Sum.m.e)(4:m.op9:/Sum.m.op)))",
+    "(2:/P1:h9:zero-plus(6:forall((1:x3:m.A))(5:equal(4:m.op3:m.e1:x)1:x))" ++
+      "((3:m.A6:/P.m.A)(3:m.e6:/P.m.e)(4:m.op7:/P.m.op)))",
+    "(7:/P/Fold9:left-unit9:zero-plus(6:forall((1:x3:m.A))(5:equal(4:m.op3:m.e1:x)1:x))" ++
+      "((3:m.A11:/P/Fold.m.A)(3:m.e11:/P/Fold.m.e)(4:m.op12:/P/Fold.m.op)))"]
+
+/-- Programs with named telescopes and certificates that the elaboration rejects, with the
+message of each. -/
+def telescopeFailures : List (String × String) :=
+  [("(module M (parameter (m Nope)))", "the interface Nope is not declared"),
+    ("(interface I (parameter A)) (import I)", "I is an interface"),
+    ("(interface I (parameter A) (def x 0))",
+      "an interface entry is neither a parameter nor an import"),
+    ("(interface I (parameter A) (parameter (f (A) A)))" ++
+        " (module M (parameter (m I)) (export g) (def g (lam ((x m.A)) (m.f x))))" ++
+        " (import (M (T)))",
+      "a named telescope is supplied by neither a name nor its entries' arguments"),
+    ("(module M (parameter (h (true))) (export g) (def g 0)) (import (M (h)))",
+      "a certificate is supplied by a name"),
+    ("(module M (parameter (h (true))) (export g) (def g 0)) (import (M t)) (import (M t))",
+      "g is reserved or declared before")]
+
+#guard telescopeFailures.all fun (p, m) ↦ diagnose p.toList == some m
+
+/-- The texts with named telescopes and certificates the elaborations are compared on. -/
+def telescopeTexts : List String :=
+  monoidal :: telescopeFailures.map Prod.fst ++
+    ["(interface I (parameter A)) (interface J (parameter (i I)) (parameter (f (i.A) i.A)))" ++
+      " (module M (parameter (j J)) (export g) (def g (lam ((x j.i.A)) (j.f x))))" ++
+      " (import (M (T (lam ((x T)) (add x 1))))) (def main (lam ((t T)) (g 4)))",
+    "(module A (export B) (deftype B T)) (interface I (import A) (parameter (f (A.B) A.B)))" ++
+      " (module M (parameter (m I)) (export g) (def g (lam ((x B)) (m.f x))))" ++
+      " (def inc (lam ((x T)) (add x 1))) (import (M (inc))) (def main (lam ((t T)) (g 4)))"]
+
+-- a named telescope among an interface's entries, supplied with them by one list, and an import
+-- among an interface's entries, which the module taking it then imports
+#guard (telescopeTexts.drop (1 + telescopeFailures.length)).map (runMain ·.toList (leaf 0)) =
+  [some (leaf 5), some (leaf 5)]
+
+/-- The elaboration of modules written in Geb, applied to a text's S-expressions: the node of
+label 1 over the node of the obligations it records, or the leaf 0. -/
+def obligator : String :=
+  compiler ++ "(import Prelude) (import Reader) (import Modules) " ++
+    "(def modulesMain (lam ((file T)) (let sx T (readSExps (children file)) " ++
+    "(if (isSome sx) (let r T (expandModulesTree (children (get sx))) " ++
+    "(if (isSome r) (some (child (get r) 2)) none)) none))))"
+
+-- the elaboration written in Geb agrees with Lean's on named telescopes and certificates, in its
+-- forms and in the obligations it records
+#guard telescopeTexts.all fun text ↦
+  runMain elaborator.toList (mk 0 (text.toList.map fun c ↦ leaf c.toNat)) ==
+    some (expectedModules text.toList) &&
+  runMain obligator.toList (mk 0 (text.toList.map fun c ↦ leaf c.toNat)) ==
+    some (match (readSExps text.toList).bind expandModules with
+      | some _ => mk 1 [mk 0 ((obligationsOf ((readSExps text.toList).getD [])).map sexpTree)]
+      | none => leaf 0)
 
 /-- A module of definitions, a datatype and a function over it, each with a type parameter. -/
 def generic : String :=
