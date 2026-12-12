@@ -450,7 +450,10 @@ The executable is compiled, and each benchmark's measured computations
 are not extracted as closed terms, so that they run when they are timed
 rather than when the program starts. `slow-checks.yml` runs the
 benchmarks daily and on demand, and the correctness facts a benchmark
-observes are checked by the tests. The executable reads the stored
+observes are checked by the tests. A benchmark that reads its input
+from files the environment names, such as the step-cost benchmark's
+certificates written with the provers' bound at zero, runs only when
+named. The executable reads the stored
 certificates when it starts, which recurses deeper than the default
 stack allows, so the workflow runs it with the stack limit raised to the
 hard limit, as `scripts/certificates.sh` runs the generator.
