@@ -94,13 +94,14 @@ waiting or deferred).
   derivations with the combinators' certificates ({ref "logic"}[The
   logic]). Kernel
   programs are reasoned about through their translation into the
-  language, sound by a theorem in Lean. In progress: the checker and the
+  language, sound by a theorem in Lean. Complete: the checker and the
   translation are constructed in Lean and proved sound, the proofs
   about the compiler's components are made in the language, and the
   checker, the translation, the prover, its tactics and the combinator
   prover are written in Geb and proved in Lean to agree with their Lean
-  prototypes; the stronger checkers admitted beside the checker written
-  in Geb are in progress.
+  prototypes; the two stronger checkers the bootstrap requires, the
+  checker with a step of conversion and the checker of holes in proofs,
+  are admitted beside the checker written in Geb by proofs in Lean.
   The checker of Gödel's T, the equational theory of the kernel's terms,
   constructed and written in Geb first, is retired: equations between
   kernel programs are proved in the metalogic
@@ -111,8 +112,14 @@ waiting or deferred).
   the rest of Geb in, with diagnostics that name what fails. In
   progress. Closed bundles, content identity, datatype checking,
   modules with imports and exports, and definitions with type parameters
-  of their own support writing library code. A downstream application
-  exercises the remaining authoring requirements.
+  of their own support writing library code, and the sections of the
+  plan that state them are complete, their acceptance met, as are the
+  steps of the downstream application
+  ({ref "downstream-authoring"}[A Geb library and its downstream
+  application]). What remains is stated, with its state, in the plan's
+  table of the states of its sections: named telescopes and propositions
+  as module parameters, in progress with their first consumer, and the
+  fillings of holes searched against specifications, ready, among it.
 
 ## A Geb library and its downstream application
 %%%
@@ -755,14 +762,15 @@ the sections below detail:
     rewritten so with the rest of the metalogic's sources
     ({ref "interaction-net-affine-certificates"}[Elementary-affine
     certificates]).
-  * In progress. Stronger checkers admitted beside it by relative
+  * Complete. Stronger checkers admitted beside it by relative
     soundness, each by a translation of its certificates into the
     metalogic's derivations, proved in Lean during the bootstrap
     ({ref "metalogic-and-checker"}[The metalogic and its checker]). Two
-    are required by the bootstrap: the checker with a step of conversion
-    to a normal form under named rules, the evaluation of primitives at
-    literals among its rules, whose acceptance remains the recorded
-    measurement of the provers' bound, and the checker of holes in
+    are required by the bootstrap, and both are complete: the checker
+    with a step of conversion to a normal form under named rules, the
+    evaluation of primitives at literals among its rules, the provers'
+    bound fixed above every stored derivation by a recorded measurement
+    ({ref "measurements"}[The measurements]), and the checker of holes in
     proofs, admitted beside it
     ({ref "the-next-phase"}[The next phase]). The first is written in
     Lean beside the Lean checker (`Geb.FreeTopos.Internal.convCheck`),
@@ -801,8 +809,12 @@ the sections below detail:
     that literal ({ref "conversion-continuation"}[Completing the checker
     with a step of conversion]). The checker of proof holes is written
     in Lean and Geb over those conversion rules. The Lean checker has a
-    conditional soundness theorem, and both return completed proofs
-    as conversion certificates
+    conditional soundness theorem
+    ({name}`Geb.FreeTopos.Internal.ProofHoles.holeChecks_sound`), the
+    checker written in Geb is proved in Lean to agree with it at every
+    sketch none of whose steps names a prepared theorem (`checks_eq` of
+    `GebTests/Prototypes/FreeTopos/Agreement/ProofHoles.lean`), and both
+    return completed proofs as conversion certificates
     ({ref "typed-holes"}[Typed holes]). Open sketches translate to
     conditional conversion certificates through closed lemmas, including
     rose-tree uniqueness premises and embedded sequent certificates.
@@ -854,7 +866,7 @@ Extension:
   of the strict encodings of RFC 9804 with their retraction. Modules with
   parameters, imports and export lists are complete but for named
   telescopes and {ref "proposition-parameters"}[propositions as module
-  parameters], which follow their first consumers. The executable
+  parameters], in progress with their first consumer. The executable
   `geb-compile` reports what rejects a program at the line and column of
   the declaration, atom or parenthesis concerned, manifests with editions
   record each program's sources and entry points, and a durable document
@@ -920,6 +932,19 @@ about programs being about their translations:
   is one of the implementation's. Their proofs of every program on
   which the passes succeed, the last of the forms module elaboration
   gives the expansion, remove them from the statement.
+* The proofs of the steps that
+  {ref "verification-boundary"}[The verification boundary] gives as
+  tested and the bootstrap leaves so, by which correctness is carried
+  through the whole path that runs a program: the tokenizer of
+  `bootstrap/reader.geb` and the erasure of notes; the reading and the
+  typing of each form against the declarations it mentions, which the
+  compiler runs, against the reader's bundle and the typing the
+  soundness is proved of, and the agreement of the two compilers; the
+  loading of the Lean the compiler emits for the compilers, the
+  kernel's checker and evaluator and the proof runner; the proof
+  runner's reading of statements and scripts, that the formula a replay
+  checks is the statement as written; and the hash and the linker
+  written in Geb against Lean's.
 * The setoid language: quotients whose respect is proved, subset types by
   propositions, definitions by equations whose unique solution is
   proved, and dependent products of families, each a construction of
@@ -2327,8 +2352,8 @@ section below opens with a table of the states of its parts.
 *
   * {ref "authoring-compatibility"}[Authoring across bootstrap revisions]
   * Complete
-  * Named telescopes and propositions as module parameters: waiting on
-    their first consumers; the further requirements: in progress, each
+  * Named telescopes and propositions as module parameters: in progress,
+    with their first consumer; the further requirements: in progress, each
     with its contract stated and no remainder information a source
     supplies; fillings of holes searched against specifications: ready;
     richer navigation and expression-level prose in the literate pages:
@@ -2340,20 +2365,21 @@ section below opens with a table of the states of its parts.
   * Nothing
 *
   * {ref "metalogic"}[The metalogic]
-  * In progress
+  * Complete
   * The Mitchell–Bénabou language's completeness, the model of functional
     relations and the retirement of the checker of Gödel's T: complete;
     the checker and the translation written in Geb and the proofs of
     their agreement: complete; the prover, its tactics and the
     combinator prover written in Geb and the proofs of their agreement:
-    complete; stronger checkers: in progress, the checker of holes in
-    proofs complete, and the checker with a step of conversion in
-    progress, its acceptance remaining the recorded measurement of the
-    provers' bound
+    complete; the stronger checkers the bootstrap requires: complete,
+    the checker of holes in proofs and the checker with a step of
+    conversion, the provers' bound fixed by the recorded measurement
     ({ref "conversion-continuation"}[Completing the checker with a step
     of conversion]); the base checker's
     evaluation in the checker written in Geb and the prover's reduction
-    as compiled in the prover written in Geb: complete
+    as compiled in the prover written in Geb: complete; the checker of
+    shared certificates: deferred until after the bootstrap, unless
+    measurement of the checking or storage of certificates calls for it
 :::
 
 The fixed points hold on images and on Lean. The seed builds the
@@ -4332,7 +4358,7 @@ tag := "authoring-compatibility"
     or the copies of one function at several element types, complete;
     named telescopes and propositions as parameters
     ({ref "proposition-parameters"}[Propositions as module parameters]),
-    with their first consumers
+    in progress, with their first consumer
 *
   * Diagnostics naming the failing definition
   * Complete
@@ -7129,14 +7155,19 @@ remains.
 *
   * Verification boundary
   * Which steps of parsing, elaboration, serialization, code generation
-    and host execution are proved and which tested is stated, and
-    correctness is carried through the whole path that runs a program.
+    and host execution are proved and which tested is stated. The
+    elaboration of modules and the serialization of images are proved:
+    the elaboration of modules written in Geb, with its tries, and the
+    serializer written in Geb are each proved in Lean to agree with
+    their Lean counterparts at every input, and the reader of images
+    retracts the writer. The other steps the boundary gives as tested
+    remain tested, and their proofs follow the bootstrap
+    ({ref "after-the-bootstrap"}[After the bootstrap]).
   * In progress. {ref "verification-boundary"}[The verification
     boundary] states of each step what is proved and what is tested.
-    Remaining: the proofs of the steps it gives as tested, by which
-    correctness is carried through the whole path; ready, but for those
-    of the expansion and the typing of the datatype language, which are
-    in progress.
+    Remaining: the agreement of the elaboration of modules and of the
+    serializer, and the retraction of the reader of images over the
+    writer; ready.
 *
   * Reproducible builds
   * Source, the closure of dependencies and the compiler profile are
@@ -7540,6 +7571,19 @@ about which the soundness development states its theorem.
     one definition; a definition inspecting the trees of a type parameter
     is rejected though nothing uses it; and the stage-0 compiler and the
     committed image reproduce themselves
+*
+  * Fillings of holes searched against specifications
+  * Given a named hole and theorems of a proof document that name the
+    definition holding it, `geb-author suggest` reports a filling only
+    where the prover written in Geb proves those theorems about the
+    filled program within the budget and their certificate replays. In
+    a copy of `library/Optional.geb` whose bodies of `Optional.orElse`
+    are `?present` and `?absent` and whose examples are removed, the
+    theorems `or-else-some` and `or-else-none` of
+    `library/Datatypes.proofs.geb` select `x` and `d`, and a filling
+    returning `d` in both branches is not reported. Failure or
+    exhaustion of the budget refutes nothing
+    ({ref "search-synthesis"}[Search and synthesis])
 :::
 
 The sources are converted to the forms a step adds in one mechanical
@@ -9771,7 +9815,7 @@ Where the work changes a compiler source, its generated artifacts are
 integrated in sequence.
 
 * Stronger checkers ({ref "metalogic-and-checker"}[The metalogic and its
-  checker]), in progress, described below: the measurement that decides
+  checker]), complete, described below: the measurement that decides
   the rules of the checker with a step of conversion is made, and that
   checker is written in Lean and transcribed into Geb, in sources of
   their own that change no source of the program whose typing's
@@ -10132,7 +10176,9 @@ shortens the certificate and lengthens its check where the reduction
 rewrites little of the term it traverses. The questions of
 {ref "conversion-open"}[The questions that remain open] bear on the
 bound's value and on the time of the checks, and are not conditions of
-the acceptance. This
+the acceptance. The acceptance is met: the bound is above every stored
+derivation, fixed by the measurement of each step against the
+derivation it replaces. This
 section states what is written, the steps in their order with what
 remains of them, and the constraints each of them carries.
 
@@ -10597,11 +10643,14 @@ remains of them, and the constraints each of them carries.
    measured from 1.7 to 9.6 times with every reduction a step and from
    1.4 to 6.1 at the bound of 1024, the most where the reductions
    rewrite little of a large term
+   ({ref "measurements"}[The measurements]). Timed at each of their
+   sites against the derivation it replaces, a step, with its rules cut
+   to those the derivation applies or not, makes the checks longer at
+   every bound below one above every derivation, absolute or relative to
+   the size of the term reduced
    ({ref "measurements"}[The measurements]), so the provers' bound is
-   above the stored developments' derivations, and their certificates
-   are those of derivations until a step is checked in the time of the
-   derivation it replaces
-   ({ref "conversion-open"}[The questions that remain open]). A lower
+   fixed above the stored developments' derivations, and their
+   certificates are those of derivations. A lower
    bound is followed by `scripts/certificates.sh regen`, and by the
    check of the certificates by the conversion checker in those modules,
    which read them by `convDeclsOfText`.
@@ -10632,13 +10681,17 @@ tag := "conversion-open"
   provers' bound ({name}`Geb.FreeTopos.Internal.stepBound`) trades the
   two: each derivation a step replaces leaves the certificate and adds
   to the check, at both bounds measured (step 4 above), and the stored
-  certificates are kept at derivations. Whether a step that names only
-  the rules its reduction applies, so that the check tries no other at a
-  node, takes the time of the derivation's check is not measured, nor is
-  a bound relative to the size of the term reduced, which would keep the
-  derivations of the reductions that rewrite little of it. Either changes
-  the provers and their bound, and neither the checker nor its soundness,
-  so the acceptance of this section does not wait on them.
+  certificates are kept at derivations. A step that names only the
+  rules its reduction applies, so that the check tries no other at a
+  node, does not take the time of the derivation's check: for
+  derivations of 100 nodes or more it takes 2.3 to 3.8 times as long,
+  since its reduction still traverses the whole term; and a bound
+  relative to the size of the term reduced takes no less time than the
+  absolute bound that keeps the same nodes
+  ({ref "measurements"}[The measurements]). A step checked in the time
+  of its derivation would need a reduction that does not traverse the
+  parts of the term it leaves unchanged, which changes the provers and
+  their bound, and neither the checker nor its soundness.
 * The reach of the step of the machine. The step `machine` reduces by
   the environment machine; on the product of numerals of six decimal
   digits, in one run of the bench, the base checker takes 27.1 seconds,
