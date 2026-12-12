@@ -432,9 +432,11 @@ statements over the datatype language, on the documents of `library/`,
 and `scripts/tests/test-proof-members.sh` the case analysis of a member
 of a datatype, on `library/Members.proofs.geb`.
 `scripts/proofs.sh` proves
-and replays every development, each document that no other imports with
-those it imports, side by side; `slow-checks.yml` runs it daily and on
-demand. A change to `bootstrap/authoring.geb`, to a tactic it composes, or
+and replays every development, each document that no other imports (a
+root) with those it imports, side by side, or the roots it names;
+`slow-checks.yml` runs it daily and on demand, one runner a root, since
+side by side on one runner the roots exceed the six hours a
+GitHub-hosted job may run. A change to `bootstrap/authoring.geb`, to a tactic it composes, or
 to a document or the program it is about, is followed by
 `scripts/proofs.sh`.
 
