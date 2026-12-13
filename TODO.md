@@ -295,6 +295,20 @@ list's elements and at their children.
 `bootstrap/proofs/datatype-closed.proofs.geb` imports the soundness
 document and the structural recursions' sources document and proves the
 soundness at every tree without hypotheses, of `DatatypeClosed.lean`.
+`bootstrap/proofs/datatype-program-empty.proofs.geb` imports that document,
+the constructors' nesting document and the program documents `out`, `inv`,
+`kernel` and `plain`, and begins a chain of documents, each importing its
+predecessor, that proves the developments of `programSoundGroups` in
+`DatatypeProgramSound.lean`: the invariant's parts at the states the passes
+begin in and under the passes' steps; the steps at the forms that write a
+definition, a type or a numeral abbreviation, and at a template's instance;
+the soundness of a constructor's definition at the passes' states; the steps
+at a datatype's node, at its marker and at its constructors' definitions, and
+the step at a datatype's declaration; and the kinds of forms and the
+induction on the forms. Its last documents,
+`bootstrap/proofs/datatype-program-sound.proofs.geb` and
+`bootstrap/proofs/datatype-program-closed.proofs.geb`, prove the soundness of
+a whole program, with hypotheses and as one formula without them.
 The Bootstrap chapter's authoring table states what of the proof syntax,
 holes and editor acceptance remains.
 

@@ -1,0 +1,875 @@
+; The datatype-program-refs development of the soundness of a whole program, from
+; programSoundGroups in GebTests/Prototypes/FreeTopos/DatatypeProgramSound.lean.
+(proofs 8 (program datatype-soundness) (import datatype-program-occurs.proofs.geb)
+  (abbreviation Ts (List T))
+  (abbreviation yes (lam ((v T)) (lib cond Omega (lib lab v) true false)))
+  (theorem member-end-rec
+    (internal ()
+      (forall ((cs (List T)))
+        (equal
+          (Recognize.memberEnd
+            (lib children
+              ((lam ((cs (List T)))
+                 (node Bits
+                   (pair (lib b0 (lib bnil))
+                     (lib children
+                       (Typing.recognizerName
+                         (Typing.atomName (node Bits (pair (lib b0 (lib bnil)) cs)))))))) cs)))
+          (node Bits (pair (lib bnil) (nil T))))))
+    (by
+      (with-rules (lambek unfold-rebuild map-id (folded (lib equal)))
+        (induction cs (c rest ih) (reduce full)
+          (reduce-hypotheses full (ih)
+            (with-rules (ih lambek unfold-rebuild map-id (folded (lib equal))) (reduce full))))))
+    (normal full lambek unfold-rebuild map-id (folded (lib equal) Recognize.memberEnd)))
+  (definition refs ((fs Ts)) Ts
+    (kernel
+      (foldr T Ts (lam ((f T) (acc Ts)) (Prelude.append (Recognize.memberAtoms f) acc)) (nil T)
+        fs)))
+  (theorem ma-kids
+    (internal ()
+      (forall ((cs (List T)))
+        (equal
+          (list-rec (nil T) (w2 w3) (cons T (fst w2) w3)
+            (lib mapApp (Arrow T (Arrow (List (List T)) (List T))) (Prod T (List T))
+              (list-rec (nil (Arrow (Arrow T (Arrow (List (List T)) (List T))) (Prod T (List T))))
+                (w2 w3)
+                (cons (Arrow (Arrow T (Arrow (List (List T)) (List T))) (Prod T (List T)))
+                  (rose-rec (Arrow (Arrow T (Arrow (List (List T)) (List T))) (Prod T (List T)))
+                    (w4)
+                    (lam ((w5 (Arrow T (Arrow (List (List T)) (List T)))))
+                      (pair
+                        (node Bits
+                          (pair (fst w4)
+                            (list-rec (nil T) (w6 w7) (cons T (fst w6) w7)
+                              (lib mapApp (Arrow T (Arrow (List (List T)) (List T)))
+                                (Prod T (List T))
+                                (snd w4)
+                                w5))))
+                        (w5
+                          (node Bits
+                            (pair (fst w4)
+                              (list-rec (nil T) (w6 w7) (cons T (fst w6) w7)
+                                (lib mapApp (Arrow T (Arrow (List (List T)) (List T)))
+                                  (Prod T (List T))
+                                  (snd w4)
+                                  w5))))
+                          (list-rec (nil (List T)) (w6 w7) (cons (List T) (snd w6) w7)
+                            (lib mapApp (Arrow T (Arrow (List (List T)) (List T))) (Prod T (List T))
+                              (snd w4)
+                              w5)))))
+                    w2)
+                  w3)
+                cs)
+              (lam ((w2 T))
+                (lam ((w3 (List (List T))))
+                  ((list-rec (lam ((w4 (List T))) (lam ((w5 (List T))) w5)) (w4 w5)
+                     (lam ((w6 (List T))) (lam ((w7 (List T))) w6))
+                     (rose-rec Bits (w4) (fst w4)
+                       ((list-rec (lam ((w4 T)) (lam ((w5 T)) w5)) (w4 w5)
+                          (lam ((w6 T)) (lam ((w7 T)) w6))
+                          (snd
+                            ((list-rec
+                               (lam ((w4 (Prod (Arrow Unit Bits) (Arrow Bit (Arrow Bits Bits)))))
+                                 (pair (lib bnil) ((fst w4) unit)))
+                               (w4 w5)
+                               (lam ((w6 (Prod (Arrow Unit Bits) (Arrow Bit (Arrow Bits Bits)))))
+                                 (pair (cons Bit w4 (fst (w5 w6))) ((snd w6) w4 (fst (w5 w6)))))
+                               (rose-rec Bits (w4) (fst w4) w2))
+                             (pair (lam ((w4 Unit)) (lib bnil))
+                               (lam ((w4 Bit))
+                                 (lam ((w5 Bits))
+                                   ((case Unit Unit Bits
+                                      (pair
+                                        (lam ((w6 Unit))
+                                          (list-rec (cons Bit (inl Unit Unit unit) (nil Bit))
+                                            (w7 w8)
+                                            (lib bnil)
+                                            w5))
+                                        (lam ((w6 Unit)) (lib bnil)))) w4)))))))
+                        (node Bits
+                          (pair
+                            (lib equal
+                              (Recognize.memberEnd
+                                (snd
+                                  (rose-rec (Prod Bits (List T)) (w4)
+                                    (pair (fst w4)
+                                      (list-rec (nil T) (w5 w6) (cons T (node Bits w5) w6)
+                                        (snd w4)))
+                                    w2)))
+                              (node Bits (pair (lib bnil) (nil T))))
+                            (nil T)))
+                        (node Bits (pair (lib bnil) (nil T))))))
+                   (cons T w2
+                     ((list-rec
+                        (lam ((w4 (Prod (Arrow (List T) (Arrow (List T) (List T))) (List T))))
+                          (snd w4))
+                        (w4 w5)
+                        (lam ((w6 (Prod (Arrow (List T) (Arrow (List T) (List T))) (List T))))
+                          ((fst w6) w4 (w5 w6)))
+                        w3)
+                      (pair (lam ((w4 (List T))) (lam ((w5 (List T))) (Prelude.append w4 w5)))
+                        (nil T))))
+                   ((list-rec
+                      (lam ((w4 (Prod (Arrow (List T) (Arrow (List T) (List T))) (List T))))
+                        (snd w4))
+                      (w4 w5)
+                      (lam ((w6 (Prod (Arrow (List T) (Arrow (List T) (List T))) (List T))))
+                        ((fst w6) w4 (w5 w6)))
+                      w3)
+                    (pair (lam ((w4 (List T))) (lam ((w5 (List T))) (Prelude.append w4 w5)))
+                      (nil T))))))))
+          cs)))
+    (by
+      (with-rules
+        (lambek unfold-rebuild map-id (para-first (List T))
+          (folded (lib equal) Recognize.memberEnd Prelude.append))
+        (induction cs (y ys ih) (reduce full) (reduce-hypotheses full (ih) (reduce full ih)))))
+    (normal full lambek unfold-rebuild map-id
+      (folded (lib equal) (lib mapApp) Recognize.memberEnd Prelude.append)))
+  (theorem ma-rest
+    (internal ()
+      (forall ((cs (List T)))
+        (equal
+          ((list-rec
+             (lam ((w2 (Prod (Arrow (List T) (Arrow (List T) (List T))) (List T)))) (snd w2))
+             (w2 w3)
+             (lam ((w4 (Prod (Arrow (List T) (Arrow (List T) (List T))) (List T))))
+               ((fst w4) w2 (w3 w4)))
+             (list-rec (nil (List T)) (w2 w3) (cons (List T) (snd w2) w3)
+               (lib mapApp (Arrow T (Arrow (List (List T)) (List T))) (Prod T (List T))
+                 (list-rec
+                   (nil (Arrow (Arrow T (Arrow (List (List T)) (List T))) (Prod T (List T))))
+                   (w2 w3)
+                   (cons (Arrow (Arrow T (Arrow (List (List T)) (List T))) (Prod T (List T)))
+                     (rose-rec (Arrow (Arrow T (Arrow (List (List T)) (List T))) (Prod T (List T)))
+                       (w4)
+                       (lam ((w5 (Arrow T (Arrow (List (List T)) (List T)))))
+                         (pair
+                           (node Bits
+                             (pair (fst w4)
+                               (list-rec (nil T) (w6 w7) (cons T (fst w6) w7)
+                                 (lib mapApp (Arrow T (Arrow (List (List T)) (List T)))
+                                   (Prod T (List T))
+                                   (snd w4)
+                                   w5))))
+                           (w5
+                             (node Bits
+                               (pair (fst w4)
+                                 (list-rec (nil T) (w6 w7) (cons T (fst w6) w7)
+                                   (lib mapApp (Arrow T (Arrow (List (List T)) (List T)))
+                                     (Prod T (List T))
+                                     (snd w4)
+                                     w5))))
+                             (list-rec (nil (List T)) (w6 w7) (cons (List T) (snd w6) w7)
+                               (lib mapApp (Arrow T (Arrow (List (List T)) (List T)))
+                                 (Prod T (List T))
+                                 (snd w4)
+                                 w5)))))
+                       w2)
+                     w3)
+                   cs)
+                 (lam ((w2 T))
+                   (lam ((w3 (List (List T))))
+                     ((list-rec (lam ((w4 (List T))) (lam ((w5 (List T))) w5)) (w4 w5)
+                        (lam ((w6 (List T))) (lam ((w7 (List T))) w6))
+                        (rose-rec Bits (w4) (fst w4)
+                          ((list-rec (lam ((w4 T)) (lam ((w5 T)) w5)) (w4 w5)
+                             (lam ((w6 T)) (lam ((w7 T)) w6))
+                             (snd
+                               ((list-rec
+                                  (lam ((w4 (Prod (Arrow Unit Bits) (Arrow Bit (Arrow Bits Bits)))))
+                                    (pair (lib bnil) ((fst w4) unit)))
+                                  (w4 w5)
+                                  (lam ((w6 (Prod (Arrow Unit Bits) (Arrow Bit (Arrow Bits Bits)))))
+                                    (pair (cons Bit w4 (fst (w5 w6))) ((snd w6) w4 (fst (w5 w6)))))
+                                  (rose-rec Bits (w4) (fst w4) w2))
+                                (pair (lam ((w4 Unit)) (lib bnil))
+                                  (lam ((w4 Bit))
+                                    (lam ((w5 Bits))
+                                      ((case Unit Unit Bits
+                                         (pair
+                                           (lam ((w6 Unit))
+                                             (list-rec (cons Bit (inl Unit Unit unit) (nil Bit))
+                                               (w7 w8)
+                                               (lib bnil)
+                                               w5))
+                                           (lam ((w6 Unit)) (lib bnil)))) w4)))))))
+                           (node Bits
+                             (pair
+                               (lib equal
+                                 (Recognize.memberEnd
+                                   (snd
+                                     (rose-rec (Prod Bits (List T)) (w4)
+                                       (pair (fst w4)
+                                         (list-rec (nil T) (w5 w6) (cons T (node Bits w5) w6)
+                                           (snd w4)))
+                                       w2)))
+                                 (node Bits (pair (lib bnil) (nil T))))
+                               (nil T)))
+                           (node Bits (pair (lib bnil) (nil T))))))
+                      (cons T w2
+                        ((list-rec
+                           (lam ((w4 (Prod (Arrow (List T) (Arrow (List T) (List T))) (List T))))
+                             (snd w4))
+                           (w4 w5)
+                           (lam ((w6 (Prod (Arrow (List T) (Arrow (List T) (List T))) (List T))))
+                             ((fst w6) w4 (w5 w6)))
+                           w3)
+                         (pair (lam ((w4 (List T))) (lam ((w5 (List T))) (Prelude.append w4 w5)))
+                           (nil T))))
+                      ((list-rec
+                         (lam ((w4 (Prod (Arrow (List T) (Arrow (List T) (List T))) (List T))))
+                           (snd w4))
+                         (w4 w5)
+                         (lam ((w6 (Prod (Arrow (List T) (Arrow (List T) (List T))) (List T))))
+                           ((fst w6) w4 (w5 w6)))
+                         w3)
+                       (pair (lam ((w4 (List T))) (lam ((w5 (List T))) (Prelude.append w4 w5)))
+                         (nil T)))))))))
+           (pair (lam ((w2 (List T))) (lam ((w3 (List T))) (Prelude.append w2 w3))) (nil T)))
+          (refs cs))))
+    (by
+      (with-rules
+        (lambek unfold-rebuild map-id (para-first (List T)) (unfold refs)
+          (folded (lib equal) Recognize.memberEnd Prelude.append))
+        (induction cs (y ys ih) (reduce full) (reduce-hypotheses full (ih) (reduce full ih)))))
+    (normal full lambek unfold-rebuild map-id
+      (folded (lib equal) (lib mapApp) Recognize.memberEnd Prelude.append refs)))
+  (theorem ma-node
+    (internal ()
+      (forall ((l Bits) (cs (List T)))
+        (equal (Recognize.memberAtoms (node Bits (pair l cs)))
+          ((kernel
+             (lam ((n T) (xs (List T)))
+               (if
+                 (Prelude.and (eq (label n) 1)
+                   (equal (Recognize.memberEnd (children n)) (node 0 (nil T))))
+                 (cons n xs)
+                 xs))) (node Bits (pair l cs)) (refs cs)))))
+    (by
+      (with-rules
+        (lambek unfold-rebuild map-id ma-kids ma-rest
+          (folded (lib equal) Recognize.memberEnd Prelude.append refs (lib mapApp)))
+        (reduce full)))
+    (normal full lambek unfold-rebuild map-id
+      (folded (lib equal) Recognize.memberEnd Recognize.memberAtoms Prelude.append refs)))
+  (definition keep ((t T)) T
+    (kernel
+      (Prelude.and (eq (label t) 1) (equal (Recognize.memberEnd (children t)) (node 0 (nil T))))))
+  (definition ma-occ-at ((f T)) Omega
+    (all T
+      (lam ((a T))
+        (implies (yes (keep a))
+          (equal (occ-in a (Recognize.memberAtoms f)) (Recognize.occurs a f))))))
+  (theorem keep-rec
+    (internal ()
+      (forall ((cs (List T)))
+        ((lam ((v T)) (lib cond Omega (lib lab v) true false))
+         (keep
+           ((lam ((cs (List T)))
+              (node Bits
+                (pair (lib b0 (lib bnil))
+                  (lib children
+                    (Typing.recognizerName
+                      (Typing.atomName (node Bits (pair (lib b0 (lib bnil)) cs)))))))) cs)))))
+    (by
+      (with-rules
+        (member-end-rec lambek unfold-rebuild map-id (unfold keep) (folded Recognize.memberEnd))
+        (reduce full)))
+    (normal full lambek unfold-rebuild map-id (folded (lib equal) Recognize.memberEnd keep)))
+  (theorem rp-append-nil
+    (internal () (forall ((ys (List T))) (equal (Prelude.append (nil T) ys) ys)))
+    (by (with-rules (lambek unfold-rebuild map-id) (reduce full)))
+    (normal full lambek unfold-rebuild map-id (folded Prelude.append)))
+  (theorem rp-append-cons
+    (internal ()
+      (forall ((x T) (ys (List T)) (xs (List T)))
+        (equal (Prelude.append (cons T x xs) ys) (cons T x (Prelude.append xs ys)))))
+    (by (with-rules (lambek unfold-rebuild map-id) (reduce full)))
+    (normal full lambek unfold-rebuild map-id (folded Prelude.append)))
+  (theorem refs-nil (internal () (equal (refs (nil T)) (nil T)))
+    (by (with-rules (lambek unfold-rebuild map-id (unfold refs)) (reduce full)))
+    (normal full lambek unfold-rebuild map-id (folded refs)))
+  (theorem refs-cons
+    (internal ()
+      (forall ((f T) (fs (List T)))
+        (equal (refs (cons T f fs)) (Prelude.append (Recognize.memberAtoms f) (refs fs)))))
+    (by
+      (with-rules
+        (lambek unfold-rebuild map-id (unfold refs) (folded Recognize.memberAtoms Prelude.append))
+        (reduce full)))
+    (normal full lambek unfold-rebuild map-id (folded Recognize.memberAtoms Prelude.append refs)))
+  (theorem ma-skip
+    (internal ()
+      (forall ((l Bits) (cs (List T)))
+        (assuming (k (equal (lib lab (keep (node Bits (pair l cs)))) (nil Bit)))
+          (equal (Recognize.memberAtoms (node Bits (pair l cs))) (refs cs)))))
+    (by
+      (reduce-hypothesis k k2 full
+        ((unfold keep) lambek unfold-rebuild map-id (folded (lib equal) Recognize.memberEnd))
+        (with-rules
+          (k2 ma-node lambek unfold-rebuild map-id (unfold keep)
+            (folded (lib equal) Recognize.memberEnd Prelude.append refs Recognize.memberAtoms))
+          (reduce full))))
+    (normal full lambek unfold-rebuild map-id occ-in-cons occ-in-nil refs-nil refs-cons
+      rp-append-nil
+      rp-append-cons
+      (folded (lib equal) Recognize.occurs Recognize.memberAtoms Recognize.memberEnd occ-in refs
+        keep
+        Prelude.append
+        all-of
+        ma-occ-at)))
+  (theorem ma-keep
+    (internal ()
+      (forall ((l Bits) (cs (List T)) (bb Bit) (bs Bits))
+        (assuming (k (equal (lib lab (keep (node Bits (pair l cs)))) (cons Bit bb bs)))
+          (equal (Recognize.memberAtoms (node Bits (pair l cs)))
+            (cons T (node Bits (pair l cs)) (refs cs))))))
+    (by
+      (reduce-hypothesis k k2 full
+        ((unfold keep) lambek unfold-rebuild map-id (folded (lib equal) Recognize.memberEnd))
+        (with-rules
+          (k2 ma-node lambek unfold-rebuild map-id (unfold keep)
+            (folded (lib equal) Recognize.memberEnd Prelude.append refs Recognize.memberAtoms))
+          (reduce full))))
+    (normal full lambek unfold-rebuild map-id occ-in-cons occ-in-nil refs-nil refs-cons
+      rp-append-nil
+      rp-append-cons
+      (folded (lib equal) Recognize.occurs Recognize.memberAtoms Recognize.memberEnd occ-in refs
+        keep
+        Prelude.append
+        all-of
+        ma-occ-at)))
+  (theorem occ-in-app
+    (internal ()
+      (forall ((xs (List T)))
+        (all (List T)
+          (lam ((ys (List T)))
+            (all T
+              (lam ((a T))
+                (equal (occ-in a (Prelude.append xs ys))
+                  (Prelude.or (occ-in a xs) (occ-in a ys)))))))))
+    (by
+      (with-rules
+        (lambek unfold-rebuild map-id occ-in-cons occ-in-nil refs-nil refs-cons rp-append-nil
+          rp-append-cons
+          (folded (lib equal) Recognize.occurs Recognize.memberAtoms Recognize.memberEnd occ-in refs
+            keep
+            Prelude.append
+            all-of
+            ma-occ-at))
+        (induction xs (x rest ih) (all-intro ys (all-intro a (reduce full)))
+          (holds ih (ihf)
+            (all-intro ys
+              (all-intro a
+                (all-elim ihf ys i1
+                  (all-elim i1 a i2
+                    (reduce-hypotheses full (i2)
+                      (obtain d list-cases (Bit) ((lib lab (Recognize.occurs a x)))
+                        (or-elim d (z s)
+                          (reduce-hypotheses full (z)
+                            (with-rules
+                              (z i2 lambek unfold-rebuild map-id occ-in-cons occ-in-nil refs-nil
+                                refs-cons
+                                rp-append-nil
+                                rp-append-cons
+                                (folded (lib equal) Recognize.occurs Recognize.memberAtoms
+                                  Recognize.memberEnd
+                                  occ-in
+                                  refs
+                                  keep
+                                  Prelude.append
+                                  all-of
+                                  ma-occ-at))
+                              (reduce full)))
+                          (exists-elim s (bb t)
+                            (exists-elim t (bs c)
+                              (reduce-hypotheses full (c)
+                                (with-rules
+                                  (c i2 lambek unfold-rebuild map-id occ-in-cons occ-in-nil refs-nil
+                                    refs-cons
+                                    rp-append-nil
+                                    rp-append-cons
+                                    (folded (lib equal) Recognize.occurs Recognize.memberAtoms
+                                      Recognize.memberEnd
+                                      occ-in
+                                      refs
+                                      keep
+                                      Prelude.append
+                                      all-of
+                                      ma-occ-at))
+                                  (reduce full))))))))))))))))
+    (normal full lambek unfold-rebuild map-id occ-in-cons occ-in-nil refs-nil refs-cons
+      rp-append-nil
+      rp-append-cons
+      (folded (lib equal) Recognize.occurs Recognize.memberAtoms Recognize.memberEnd occ-in refs
+        keep
+        Prelude.append
+        all-of
+        ma-occ-at)))
+  (theorem occ-in-one
+    (internal ()
+      (forall ((fs (List T)))
+        (all T
+          (lam ((a T))
+            (implies ((lam ((v T)) (lib cond Omega (lib lab v) true false)) (occ-in a fs))
+              (equal (occ-in a fs) (node Bits (pair (lib b0 (lib bnil)) (nil T)))))))))
+    (by
+      (with-rules
+        (lambek unfold-rebuild map-id occ-in-cons occ-in-nil refs-nil refs-cons rp-append-nil
+          rp-append-cons
+          (folded (lib equal) Recognize.occurs Recognize.memberAtoms Recognize.memberEnd occ-in refs
+            keep
+            Prelude.append
+            all-of
+            ma-occ-at))
+        (induction fs (g rest ih) (all-intro a (assume h (absurd h full)))
+          (holds ih (ihf)
+            (all-intro a
+              (assume h
+                (obtain d list-cases (Bit) ((lib lab (Recognize.occurs a g)))
+                  (or-elim d (z s)
+                    (reduce-hypotheses full (z)
+                      (all-elim ihf a i1
+                        (imp-elim i1
+                          (with-rules
+                            (z lambek unfold-rebuild map-id occ-in-cons occ-in-nil refs-nil
+                              refs-cons
+                              rp-append-nil
+                              rp-append-cons
+                              (folded (lib equal) Recognize.occurs Recognize.memberAtoms
+                                Recognize.memberEnd
+                                occ-in
+                                refs
+                                keep
+                                Prelude.append
+                                all-of
+                                ma-occ-at))
+                            (matches h full))
+                          i2
+                          (reduce-hypotheses full (i2)
+                            (with-rules
+                              (z i2 lambek unfold-rebuild map-id occ-in-cons occ-in-nil refs-nil
+                                refs-cons
+                                rp-append-nil
+                                rp-append-cons
+                                (folded (lib equal) Recognize.occurs Recognize.memberAtoms
+                                  Recognize.memberEnd
+                                  occ-in
+                                  refs
+                                  keep
+                                  Prelude.append
+                                  all-of
+                                  ma-occ-at))
+                              (reduce full))))))
+                    (exists-elim s (bb t)
+                      (exists-elim t (bs c)
+                        (reduce-hypotheses full (c)
+                          (with-rules
+                            (c lambek unfold-rebuild map-id occ-in-cons occ-in-nil refs-nil
+                              refs-cons
+                              rp-append-nil
+                              rp-append-cons
+                              (folded (lib equal) Recognize.occurs Recognize.memberAtoms
+                                Recognize.memberEnd
+                                occ-in
+                                refs
+                                keep
+                                Prelude.append
+                                all-of
+                                ma-occ-at))
+                            (reduce full)))))))))))))
+    (normal full lambek unfold-rebuild map-id occ-in-cons occ-in-nil refs-nil refs-cons
+      rp-append-nil
+      rp-append-cons
+      (folded (lib equal) Recognize.occurs Recognize.memberAtoms Recognize.memberEnd occ-in refs
+        keep
+        Prelude.append
+        all-of
+        ma-occ-at)))
+  (theorem refs-occ-all
+    (internal ()
+      (forall ((fs (List T)))
+        (implies (all-of (lam ((f T)) (ma-occ-at f)) fs)
+          (all T
+            (lam ((a T))
+              (implies ((lam ((v T)) (lib cond Omega (lib lab v) true false)) (keep a))
+                (equal (occ-in a (refs fs)) (occ-in a fs))))))))
+    (by
+      (with-rules
+        (lambek unfold-rebuild map-id occ-in-cons occ-in-nil refs-nil refs-cons rp-append-nil
+          rp-append-cons
+          (folded (lib equal) Recognize.occurs Recognize.memberAtoms Recognize.memberEnd occ-in refs
+            keep
+            Prelude.append
+            all-of
+            ma-occ-at))
+        (induction fs (f rest ih) (assume h (all-intro a (assume k (reduce full))))
+          (holds ih (ihf)
+            (assume h
+              (reduce-hypothesis h h2 full
+                ((unfold all-of) lambek unfold-rebuild map-id occ-in-cons occ-in-nil refs-nil
+                 refs-cons
+                 rp-append-nil
+                 rp-append-cons
+                 (folded (lib equal) Recognize.occurs Recognize.memberAtoms Recognize.memberEnd
+                   occ-in
+                   refs
+                   keep
+                   Prelude.append
+                   all-of
+                   ma-occ-at))
+                (and-elim h2 (hf hr)
+                  (imp-elim ihf
+                    (with-rules
+                      (lambek unfold-rebuild map-id occ-in-cons occ-in-nil refs-nil refs-cons
+                        rp-append-nil
+                        rp-append-cons
+                        (folded (lib equal) Recognize.occurs Recognize.memberAtoms
+                          Recognize.memberEnd
+                          occ-in
+                          refs
+                          keep
+                          Prelude.append
+                          all-of
+                          ma-occ-at)
+                        (unfold all-of))
+                      (matches hr full))
+                    i1
+                    (all-intro a
+                      (assume k
+                        (all-elim i1 a i2
+                          (imp-elim i2 (hypothesis k) i3
+                            (unfold-hypothesis hf hf2
+                              (all-elim hf2 a j1
+                                (imp-elim j1 (hypothesis k) j2
+                                  (obtain ap occ-in-app () ((Recognize.memberAtoms f))
+                                    (all-elim ap (refs rest) a1
+                                      (all-elim a1 a a2
+                                        (reduce-hypotheses full (i3 j2 a2)
+                                          (with-rules
+                                            (a2 j2 i3 lambek unfold-rebuild map-id occ-in-cons
+                                              occ-in-nil
+                                              refs-nil
+                                              refs-cons
+                                              rp-append-nil
+                                              rp-append-cons
+                                              (folded (lib equal) Recognize.occurs
+                                                Recognize.memberAtoms
+                                                Recognize.memberEnd
+                                                occ-in
+                                                refs
+                                                keep
+                                                Prelude.append
+                                                all-of
+                                                ma-occ-at))
+                                            (reduce full)))))))))))))))))))))
+    (normal full lambek unfold-rebuild map-id occ-in-cons occ-in-nil refs-nil refs-cons
+      rp-append-nil
+      rp-append-cons
+      (folded (lib equal) Recognize.occurs Recognize.memberAtoms Recognize.memberEnd occ-in refs
+        keep
+        Prelude.append
+        all-of
+        ma-occ-at)))
+  (theorem ma-occ-all
+    (internal ()
+      (forall ((cs (List T)))
+        (implies
+          (equal (list-rec (nil Omega) (t r) (cons Omega (equal (ma-occ-at t) true) r) cs)
+            (list-rec (nil Omega) (t r) (cons Omega (equal unit unit) r) cs))
+          (all-of (lam ((t T)) (ma-occ-at t)) cs))))
+    (by
+      (with-rules
+        (lambek unfold-rebuild map-id (rebuild-tail-folded Omega) (unfold all-of)
+          (folded (lib equal) ma-occ-at))
+        (induction cs (y ys ih) (assume h (reduce full))
+          (holds ih (ihf)
+            (assume h
+              (congruence h (g1 (z (List Omega)) (lib headD Omega (equal unit unit) z))
+                (reduce-hypotheses full (g1)
+                  (holds g1 (g2)
+                    (holds g2 (g3)
+                      (congruence h (g4 (z (List Omega)) (lib tail Omega z))
+                        (reduce-hypotheses full (g4)
+                          (imp-elim ihf (matches g4 full) hall
+                            (reduced full
+                              (and-intro (matches g3 full) (matches hall full)))))))))))))))
+    (normal full lambek unfold-rebuild map-id occ-in-cons occ-in-nil refs-nil refs-cons
+      rp-append-nil
+      rp-append-cons
+      (folded (lib equal) Recognize.occurs Recognize.memberAtoms Recognize.memberEnd occ-in refs
+        keep
+        Prelude.append
+        all-of
+        ma-occ-at)))
+  (theorem ma-occ (internal () (forall ((t T)) (ma-occ-at t)))
+    (by
+      (with-rules
+        (lambek unfold-rebuild map-id occ-in-cons occ-in-nil refs-nil refs-cons rp-append-nil
+          rp-append-cons
+          (folded (lib equal) Recognize.occurs Recognize.memberAtoms Recognize.memberEnd occ-in refs
+            keep
+            Prelude.append
+            all-of
+            ma-occ-at))
+        (tree-induction t (l cs ih)
+          (obtain ma ma-occ-all () (cs)
+            (imp-elim ma (hypothesis ih) hall
+              (obtain ra refs-occ-all () (cs)
+                (imp-elim ra (matches hall full) hR
+                  (unfold-formula
+                    (all-intro a
+                      (assume k
+                        (all-elim hR a r1
+                          (imp-elim r1 (hypothesis k) r2
+                            (reduce-hypotheses full (r2)
+                              (obtain d list-cases (Bit) ((lib lab (keep (node Bits (pair l cs)))))
+                                (or-elim d (z s)
+                                  (obtain ms ma-skip () (l cs) (hypothesis z)
+                                    (reduce-hypotheses full (ms)
+                                      (obtain e list-cases (Bit)
+                                        ((lib equal (node Bits (pair l cs)) a))
+                                        (or-elim e (ez es)
+                                          (reduce-hypotheses full (ez)
+                                            (with-rules
+                                              (ms r2 ez occ-node lambek unfold-rebuild map-id
+                                                occ-in-cons
+                                                occ-in-nil
+                                                refs-nil
+                                                refs-cons
+                                                rp-append-nil
+                                                rp-append-cons
+                                                (folded (lib equal) Recognize.occurs
+                                                  Recognize.memberAtoms
+                                                  Recognize.memberEnd
+                                                  occ-in
+                                                  refs
+                                                  keep
+                                                  Prelude.append
+                                                  all-of
+                                                  ma-occ-at))
+                                              (reduce full)))
+                                          (exists-elim es (b1 t1)
+                                            (exists-elim t1 (bs1 ec)
+                                              (obtain sd equal-sound () ((node Bits (pair l cs)))
+                                                (all-elim sd a sd1
+                                                  (imp-elim sd1 (with-rules (ec) (reduce full)) same
+                                                    (reduce-hypothesis z z2 full (same)
+                                                      (with-rules
+                                                        (z2 lambek unfold-rebuild map-id occ-in-cons
+                                                          occ-in-nil
+                                                          refs-nil
+                                                          refs-cons
+                                                          rp-append-nil
+                                                          rp-append-cons
+                                                          (folded (lib equal) Recognize.occurs
+                                                            Recognize.memberAtoms
+                                                            Recognize.memberEnd
+                                                            occ-in
+                                                            refs
+                                                            keep
+                                                            Prelude.append
+                                                            all-of
+                                                            ma-occ-at))
+                                                        (absurd k full))))))))))))
+                                  (exists-elim s (bb t2)
+                                    (exists-elim t2 (bs c)
+                                      (obtain mk ma-keep () (l cs bb bs) (hypothesis c)
+                                        (reduce-hypotheses full (mk)
+                                          (obtain e list-cases (Bit)
+                                            ((lib equal (node Bits (pair l cs)) a))
+                                            (or-elim e (ez es)
+                                              (reduce-hypotheses full (ez)
+                                                (obtain o list-cases (Bit) ((lib lab (occ-in a cs)))
+                                                  (or-elim o (oz os)
+                                                    (reduce-hypotheses full (oz)
+                                                      (with-rules
+                                                        (mk r2 ez oz occ-node lambek unfold-rebuild
+                                                          map-id
+                                                          occ-in-cons
+                                                          occ-in-nil
+                                                          refs-nil
+                                                          refs-cons
+                                                          rp-append-nil
+                                                          rp-append-cons
+                                                          (folded (lib equal) Recognize.occurs
+                                                            Recognize.memberAtoms
+                                                            Recognize.memberEnd
+                                                            occ-in
+                                                            refs
+                                                            keep
+                                                            Prelude.append
+                                                            all-of
+                                                            ma-occ-at))
+                                                        (reduce full)))
+                                                    (exists-elim os (b3 t3)
+                                                      (exists-elim t3 (bs3 oc)
+                                                        (obtain one occ-in-one () (cs)
+                                                          (all-elim one a one1
+                                                            (imp-elim one1
+                                                              (with-rules
+                                                                (oc lambek unfold-rebuild map-id
+                                                                  occ-in-cons
+                                                                  occ-in-nil
+                                                                  refs-nil
+                                                                  refs-cons
+                                                                  rp-append-nil
+                                                                  rp-append-cons
+                                                                  (folded (lib equal)
+                                                                    Recognize.occurs
+                                                                    Recognize.memberAtoms
+                                                                    Recognize.memberEnd
+                                                                    occ-in
+                                                                    refs
+                                                                    keep
+                                                                    Prelude.append
+                                                                    all-of
+                                                                    ma-occ-at))
+                                                                (reduce full))
+                                                              one2
+                                                              (reduce-hypotheses full (one2)
+                                                                (with-rules
+                                                                  (mk r2 ez one2 occ-node lambek
+                                                                    unfold-rebuild
+                                                                    map-id
+                                                                    occ-in-cons
+                                                                    occ-in-nil
+                                                                    refs-nil
+                                                                    refs-cons
+                                                                    rp-append-nil
+                                                                    rp-append-cons
+                                                                    (folded (lib equal)
+                                                                      Recognize.occurs
+                                                                      Recognize.memberAtoms
+                                                                      Recognize.memberEnd
+                                                                      occ-in
+                                                                      refs
+                                                                      keep
+                                                                      Prelude.append
+                                                                      all-of
+                                                                      ma-occ-at))
+                                                                  (reduce full)))))))))))
+                                              (exists-elim es (b4 t4)
+                                                (exists-elim t4 (bs4 ec)
+                                                  (reduce-hypotheses full (ec)
+                                                    (with-rules
+                                                      (mk r2 ec occ-node lambek unfold-rebuild
+                                                        map-id
+                                                        occ-in-cons
+                                                        occ-in-nil
+                                                        refs-nil
+                                                        refs-cons
+                                                        rp-append-nil
+                                                        rp-append-cons
+                                                        (folded (lib equal) Recognize.occurs
+                                                          Recognize.memberAtoms
+                                                          Recognize.memberEnd
+                                                          occ-in
+                                                          refs
+                                                          keep
+                                                          Prelude.append
+                                                          all-of
+                                                          ma-occ-at))
+                                                      (reduce full))))))))))))))))))))))))))
+    (normal full lambek unfold-rebuild map-id occ-in-cons occ-in-nil refs-nil refs-cons
+      rp-append-nil
+      rp-append-cons
+      (folded (lib equal) Recognize.occurs Recognize.memberAtoms Recognize.memberEnd occ-in refs
+        keep
+        Prelude.append
+        all-of
+        ma-occ-at)))
+  (theorem refs-occ
+    (internal ()
+      (forall ((fs (List T)))
+        (all T
+          (lam ((a T))
+            (implies ((lam ((v T)) (lib cond Omega (lib lab v) true false)) (keep a))
+              (equal (occ-in a (refs fs)) (occ-in a fs)))))))
+    (by
+      (with-rules
+        (lambek unfold-rebuild map-id occ-in-cons occ-in-nil refs-nil refs-cons rp-append-nil
+          rp-append-cons
+          (folded (lib equal) Recognize.occurs Recognize.memberAtoms Recognize.memberEnd occ-in refs
+            keep
+            Prelude.append
+            all-of
+            ma-occ-at))
+        (induction fs (f rest ih) (all-intro a (assume k (reduce full)))
+          (holds ih (ihf)
+            (all-intro a
+              (assume k
+                (all-elim ihf a i2
+                  (imp-elim i2 (hypothesis k) i3
+                    (obtain hf ma-occ () (f)
+                      (unfold-hypothesis hf hf2
+                        (all-elim hf2 a j1
+                          (imp-elim j1 (hypothesis k) j2
+                            (obtain ap occ-in-app () ((Recognize.memberAtoms f))
+                              (all-elim ap (refs rest) a1
+                                (all-elim a1 a a2
+                                  (reduce-hypotheses full (i3 j2 a2)
+                                    (with-rules
+                                      (a2 j2 i3 lambek unfold-rebuild map-id occ-in-cons occ-in-nil
+                                        refs-nil
+                                        refs-cons
+                                        rp-append-nil
+                                        rp-append-cons
+                                        (folded (lib equal) Recognize.occurs Recognize.memberAtoms
+                                          Recognize.memberEnd
+                                          occ-in
+                                          refs
+                                          keep
+                                          Prelude.append
+                                          all-of
+                                          ma-occ-at))
+                                      (reduce full))))))))))))))))))
+    (normal full lambek unfold-rebuild map-id occ-in-cons occ-in-nil refs-nil refs-cons
+      rp-append-nil
+      rp-append-cons
+      (folded (lib equal) Recognize.occurs Recognize.memberAtoms Recognize.memberEnd occ-in refs
+        keep
+        Prelude.append
+        all-of
+        ma-occ-at)))
+  (theorem refs-occ-rec
+    (internal ()
+      (forall ((cs (List T)) (fs (List T)))
+        (equal
+          (occ-in
+            ((lam ((cs (List T)))
+               (node Bits
+                 (pair (lib b0 (lib bnil))
+                   (lib children
+                     (Typing.recognizerName
+                       (Typing.atomName (node Bits (pair (lib b0 (lib bnil)) cs)))))))) cs)
+            (refs fs))
+          (occ-in
+            ((lam ((cs (List T)))
+               (node Bits
+                 (pair (lib b0 (lib bnil))
+                   (lib children
+                     (Typing.recognizerName
+                       (Typing.atomName (node Bits (pair (lib b0 (lib bnil)) cs)))))))) cs)
+            fs))))
+    (by
+      (obtain ro refs-occ () (fs)
+        (all-elim ro
+          ((lam ((cs (List T)))
+             (node Bits
+               (pair (lib b0 (lib bnil))
+                 (lib children
+                   (Typing.recognizerName
+                     (Typing.atomName (node Bits (pair (lib b0 (lib bnil)) cs)))))))) cs)
+          r1
+          (obtain kr keep-rec () (cs) (imp-elim r1 (matches kr full) r2 (matches r2 full))))))
+    (normal full lambek unfold-rebuild map-id occ-in-cons occ-in-nil refs-nil refs-cons
+      rp-append-nil
+      rp-append-cons
+      (folded (lib equal) Recognize.occurs Recognize.memberAtoms Recognize.memberEnd occ-in refs
+        keep
+        Prelude.append
+        all-of
+        ma-occ-at))))

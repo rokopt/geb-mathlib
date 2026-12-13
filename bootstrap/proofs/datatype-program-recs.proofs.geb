@@ -1,0 +1,317 @@
+; The datatype-program-recs development of the soundness of a whole program, from
+; programSoundGroups in GebTests/Prototypes/FreeTopos/DatatypeProgramSound.lean.
+(proofs 8 (program datatype-soundness) (import datatype-program-forms.proofs.geb)
+  (abbreviation Ts (List T))
+  (abbreviation Env (Prod Ts (Prod Ts (Prod Ts (Prod Ts (Prod Ts Ts))))))
+  (abbreviation yes (lam ((v T)) (lib cond Omega (lib lab v) true false)))
+  (definition occ-in ((a T) (fs Ts)) T
+    (kernel (foldr T T (lam ((g T) (r T)) (Prelude.or (Recognize.occurs a g) r)) 0 fs)))
+  (definition forms-recognized ((E Env) (names Ts) (fs Ts)) Omega
+    (all T
+      (lam ((d T))
+        (implies (yes (Typing.hasName d (Typing.envNoms E)))
+          (implies
+            (yes
+              (occ-in
+                (node Bits (pair (lib b0 (lib bnil)) (lib children (Typing.recognizerName d))))
+                fs))
+            (yes (Prelude.isSome (Reader.indexOf (Typing.recognizerName d) names))))))))
+  (theorem recognizers-nil
+    (internal ()
+      (forall
+        ((E
+           (Prod (List T) (Prod (List T) (Prod (List T) (Prod (List T) (Prod (List T) (List T)))))))
+         (R (Prod (List T) (List T))))
+        (recognizers-related R E (nil T))))
+    (by
+      (with-rules
+        (lambek unfold-rebuild map-id
+          (folded (lib equal) Reader.indexOf Prelude.append Prelude.single Typing.hasName
+            Typing.envNoms
+            Typing.recognizerName
+            Typing.memberOf
+            converges
+            level-at
+            Recognize.occurs
+            occ-in
+            forms-recognized)
+          (unfold recognizers-related))
+        (unfold-formula
+          (all-intro dt
+            (assume h1
+              (assume h2
+                (with-rules (lambek unfold-rebuild map-id (folded Typing.recognizerName))
+                  (absurd h2 full))))))))
+    (normal full lambek unfold-rebuild map-id
+      (folded (lib equal) Reader.indexOf Prelude.append Prelude.single Typing.hasName Typing.envNoms
+        Typing.recognizerName
+        Typing.memberOf
+        converges
+        level-at
+        Recognize.occurs
+        occ-in
+        forms-recognized)))
+  (theorem recognizers-extend
+    (internal ()
+      (forall
+        ((n T) (names (List T))
+         (E2
+           (Prod (List T) (Prod (List T) (Prod (List T) (Prod (List T) (Prod (List T) (List T)))))))
+         (E
+           (Prod (List T) (Prod (List T) (Prod (List T) (Prod (List T) (Prod (List T) (List T)))))))
+         (R (Prod (List T) (List T))))
+        (assuming (hr (recognizers-related R E names))
+          (hn (equal (Typing.envNoms E2) (Typing.envNoms E)))
+          (hx
+            (all T
+              (lam ((d T))
+                (implies
+                  ((lam ((v T)) (lib cond Omega (lib lab v) true false))
+                   (Typing.hasName d (Typing.envNoms E)))
+                  (implies (equal (Typing.recognizerName d) n) false)))))
+          (recognizers-related R E2 (Prelude.append names (Prelude.single n))))))
+    (by
+      (with-rules
+        (lambek unfold-rebuild map-id
+          (folded (lib equal) Reader.indexOf Prelude.append Prelude.single Typing.hasName
+            Typing.envNoms
+            Typing.recognizerName
+            Typing.memberOf
+            converges
+            level-at
+            Recognize.occurs
+            occ-in
+            forms-recognized))
+        (unfold-formula
+          (all-intro dt
+            (assume h1
+              (assume h2
+                (obtain d1 list-cases (Bit)
+                  ((lib lab (Prelude.isSome (Reader.indexOf (Typing.recognizerName dt) names))))
+                  (or-elim d1 (z1 s1)
+                    (reduce-hypotheses full (z1)
+                      (obtain sc index-snoc-cases () (names)
+                        (all-elim sc (Typing.recognizerName dt) s2
+                          (all-elim s2 n s3
+                            (imp-elim s3 (matches h2 full) s4
+                              (imp-elim s4
+                                (assume a
+                                  (with-rules
+                                    (z1 lambek unfold-rebuild map-id
+                                      (folded (lib equal) Reader.indexOf Prelude.append
+                                        Prelude.single
+                                        Typing.hasName
+                                        Typing.envNoms
+                                        Typing.recognizerName
+                                        Typing.memberOf
+                                        converges
+                                        level-at
+                                        Recognize.occurs
+                                        occ-in
+                                        forms-recognized))
+                                    (absurd a full)))
+                                s5
+                                (obtain es equal-sound () ((Typing.recognizerName dt))
+                                  (all-elim es n e1
+                                    (imp-elim e1 (matches s5 full) e2
+                                      (all-elim hx dt x1
+                                        (imp-elim x1
+                                          (with-rules
+                                            (hn lambek unfold-rebuild map-id
+                                              (folded (lib equal) Reader.indexOf Prelude.append
+                                                Prelude.single
+                                                Typing.hasName
+                                                Typing.envNoms
+                                                Typing.recognizerName
+                                                Typing.memberOf
+                                                converges
+                                                level-at
+                                                Recognize.occurs
+                                                occ-in
+                                                forms-recognized))
+                                            (matches h1 full))
+                                          x2
+                                          (imp-elim x2 (hypothesis e2) f (absurd f full)))))))))))))
+                    (exists-elim s1 (bq tq)
+                      (exists-elim tq (bsq cq)
+                        (reduce-hypotheses full (cq)
+                          (reduce-hypothesis hr hr2 full
+                            ((unfold recognizers-related) lambek unfold-rebuild map-id
+                             (folded (lib equal) Reader.indexOf Prelude.append Prelude.single
+                               Typing.hasName
+                               Typing.envNoms
+                               Typing.recognizerName
+                               Typing.memberOf
+                               converges
+                               level-at
+                               Recognize.occurs
+                               occ-in
+                               forms-recognized))
+                            (all-elim hr2 dt g1
+                              (imp-elim g1
+                                (with-rules
+                                  (hn lambek unfold-rebuild map-id
+                                    (folded (lib equal) Reader.indexOf Prelude.append Prelude.single
+                                      Typing.hasName
+                                      Typing.envNoms
+                                      Typing.recognizerName
+                                      Typing.memberOf
+                                      converges
+                                      level-at
+                                      Recognize.occurs
+                                      occ-in
+                                      forms-recognized))
+                                  (matches h1 full))
+                                g2
+                                (imp-elim g2
+                                  (with-rules
+                                    (cq lambek unfold-rebuild map-id
+                                      (folded (lib equal) Reader.indexOf Prelude.append
+                                        Prelude.single
+                                        Typing.hasName
+                                        Typing.envNoms
+                                        Typing.recognizerName
+                                        Typing.memberOf
+                                        converges
+                                        level-at
+                                        Recognize.occurs
+                                        occ-in
+                                        forms-recognized))
+                                    (reduce full))
+                                  g3
+                                  (exists-elim g3 (i g4)
+                                    (and-elim g4 (ei g5)
+                                      (reduce-hypotheses full (ei)
+                                        (obtain ia index-append-old () (names)
+                                          (all-elim ia (Typing.recognizerName dt) ia1
+                                            (all-elim ia1 (Prelude.single n) ia2
+                                              (imp-elim ia2
+                                                (with-rules
+                                                  (ei lambek unfold-rebuild map-id
+                                                    (folded (lib equal) Reader.indexOf
+                                                      Prelude.append
+                                                      Prelude.single
+                                                      Typing.hasName
+                                                      Typing.envNoms
+                                                      Typing.recognizerName
+                                                      Typing.memberOf
+                                                      converges
+                                                      level-at
+                                                      Recognize.occurs
+                                                      occ-in
+                                                      forms-recognized))
+                                                  (reduce full))
+                                                ia3
+                                                (reduce-hypotheses full (ia3)
+                                                  (reduced full
+                                                    (exists-intro i
+                                                      (and-intro
+                                                        (with-rules
+                                                          (ia3 ei lambek unfold-rebuild map-id
+                                                            (folded (lib equal) Reader.indexOf
+                                                              Prelude.append
+                                                              Prelude.single
+                                                              Typing.hasName
+                                                              Typing.envNoms
+                                                              Typing.recognizerName
+                                                              Typing.memberOf
+                                                              converges
+                                                              level-at
+                                                              Recognize.occurs
+                                                              occ-in
+                                                              forms-recognized))
+                                                          (reduce full))
+                                                        (matches g5 full)))))))))))))))))))))))))))
+    (normal full lambek unfold-rebuild map-id
+      (folded (lib equal) Reader.indexOf Prelude.append Prelude.single Typing.hasName Typing.envNoms
+        Typing.recognizerName
+        Typing.memberOf
+        converges
+        level-at
+        Recognize.occurs
+        occ-in
+        forms-recognized)))
+  (theorem forms-recognized-extend
+    (internal ()
+      (forall
+        ((n T) (names (List T))
+         (E2
+           (Prod (List T) (Prod (List T) (Prod (List T) (Prod (List T) (Prod (List T) (List T)))))))
+         (E
+           (Prod (List T) (Prod (List T) (Prod (List T) (Prod (List T) (Prod (List T) (List T)))))))
+         (fs (List T)))
+        (assuming (hi (forms-recognized E names fs))
+          (hn (equal (Typing.envNoms E2) (Typing.envNoms E)))
+          (forms-recognized E2 (Prelude.append names (Prelude.single n)) fs))))
+    (by
+      (with-rules
+        (lambek unfold-rebuild map-id
+          (folded (lib equal) Reader.indexOf Prelude.append Prelude.single Typing.hasName
+            Typing.envNoms
+            Typing.recognizerName
+            Typing.memberOf
+            converges
+            level-at
+            Recognize.occurs
+            occ-in
+            forms-recognized))
+        (reduce-hypothesis hi hi2 full
+          ((unfold forms-recognized) lambek unfold-rebuild map-id
+           (folded (lib equal) Reader.indexOf Prelude.append Prelude.single Typing.hasName
+             Typing.envNoms
+             Typing.recognizerName
+             Typing.memberOf
+             converges
+             level-at
+             Recognize.occurs
+             occ-in
+             forms-recognized))
+          (unfold-formula
+            (all-intro dd
+              (assume h1
+                (assume h2
+                  (all-elim hi2 dd i1
+                    (imp-elim i1
+                      (with-rules
+                        (hn lambek unfold-rebuild map-id
+                          (folded (lib equal) Reader.indexOf Prelude.append Prelude.single
+                            Typing.hasName
+                            Typing.envNoms
+                            Typing.recognizerName
+                            Typing.memberOf
+                            converges
+                            level-at
+                            Recognize.occurs
+                            occ-in
+                            forms-recognized))
+                        (matches h1 full))
+                      i2
+                      (imp-elim i2 (matches h2 full) i3
+                        (obtain ia index-append-old () (names)
+                          (all-elim ia (Typing.recognizerName dd) ia1
+                            (all-elim ia1 (Prelude.single n) ia2
+                              (imp-elim ia2 (matches i3 full) ia3
+                                (reduce-hypotheses full (ia3)
+                                  (with-rules
+                                    (ia3 lambek unfold-rebuild map-id
+                                      (folded (lib equal) Reader.indexOf Prelude.append
+                                        Prelude.single
+                                        Typing.hasName
+                                        Typing.envNoms
+                                        Typing.recognizerName
+                                        Typing.memberOf
+                                        converges
+                                        level-at
+                                        Recognize.occurs
+                                        occ-in
+                                        forms-recognized))
+                                    (matches i3 full)))))))))))))))))
+    (normal full lambek unfold-rebuild map-id
+      (folded (lib equal) Reader.indexOf Prelude.append Prelude.single Typing.hasName Typing.envNoms
+        Typing.recognizerName
+        Typing.memberOf
+        converges
+        level-at
+        Recognize.occurs
+        occ-in
+        forms-recognized))))

@@ -1,0 +1,384 @@
+; The datatype-program-ctor development of the soundness of a whole program, from
+; programSoundGroups in GebTests/Prototypes/FreeTopos/DatatypeProgramSound.lean.
+(proofs 8 (program datatype-soundness) (import datatype-program-data.proofs.geb)
+  (abbreviation Ts (List T))
+  (abbreviation Ctx (Prod Ts Ts))
+  (abbreviation truth-of (lam ((a T)) (lib cond Omega (lib lab a) true false)))
+  (abbreviation refuted (lam ((a T)) (implies (truth-of a) false)))
+  (abbreviation Env (Prod Ts (Prod Ts (Prod Ts (Prod Ts (Prod Ts Ts))))))
+  (abbreviation first-of (kernel (lam ((e T)) (child e 0))))
+  (abbreviation the-scope (list-rec (nil T) (p r) (cons T (expName nums (first-of p)) r) cx))
+  (abbreviation node-name (Reader.nameOf Datatype.aNode))
+  (abbreviation form-all
+    (lam ((x T))
+      (all Ts
+        (lam ((cx Ts))
+          (all Ts
+            (lam ((env Ts))
+              (implies (typed-env-related R cx env)
+                (implies (refuted (Prelude.isSome (Typing.lookupName node-name cx)))
+                  (implies (refuted (Prelude.isSome (Reader.indexOf node-name the-scope)))
+                    (implies (truth-of (Prelude.isSome (Typing.synIn E cx x)))
+                      (implies
+                        (truth-of
+                          (Prelude.isSome
+                            (Reader.resolve tys names
+                              (Reader.expandNums nums (Datatype.eraseExpr x))
+                              the-scope)))
+                        (exists T
+                          (lam ((w T))
+                            (and
+                              (writer-denotes R nums names tys the-scope env (Datatype.eraseExpr x)
+                                w)
+                              ((typed-related R (Prelude.get (Typing.synIn E cx x)))
+                               w)))))))))))))))
+  (theorem foldr-rec
+    (internal (X C)
+      (forall ((f (Arrow X (Arrow C C))) (z C) (xs (List X)))
+        (equal
+          ((list-rec (lam ((p (Prod (Arrow X (Arrow C C)) C))) (snd p)) (y r)
+             (lam ((p (Prod (Arrow X (Arrow C C)) C))) ((fst p) y (r p)))
+             xs) (pair f z))
+          (list-rec z (y r) (f y r) xs))))
+    (by (induction xs (y rest ih) (reduce full) (reduce-hypotheses full (ih) (reduce full ih))))
+    (normal full))
+  (theorem ctor-decl-plain
+    (internal ()
+      (forall ((fs (List T)) (nm T) (j T) (d T))
+        (assuming
+          (h
+            ((lam ((a T)) (implies ((lam ((a T)) (lib cond Omega (lib lab a) true false)) a) false))
+             (Prelude.and
+               ((kernel (lam ((u T) (v T)) (lt u v))) (node Bits (pair (lib b0 (lib bnil)) (nil T)))
+                ("(Seq.length Typing.Tx)" fs))
+               (Datatype.namedTx
+                 (Datatype.nthTx fs
+                   ((kernel (lam ((u T) (v T)) (sub u v))) ("(Seq.length Typing.Tx)" fs)
+                    (node Bits (pair (lib b1 (lib bnil)) (nil T)))))
+                 Datatype.kwAmp))))
+          (equal
+            (snd
+              (snd (Datatype.ctorDecl d j (node Bits (pair (lib b1 (lib bnil)) (cons T nm fs))))))
+            ((lam ((n T) (c T))
+               (node Bits
+                 (pair (lib b1 (lib bnil)) (cons T Datatype.aDef (cons T n (cons T c (nil T)))))))
+             nm
+             ((lam ((bs (List T)) (body T))
+                (list-rec body (b r)
+                  (node Bits
+                    (pair (lib b1 (lib bnil))
+                      (cons T (node Bits (pair (lib b0 (lib bnil)) (lib children Reader.kwLam)))
+                        (cons T (node Bits (pair (lib b1 (lib bnil)) (cons T b (nil T))))
+                          (cons T r (nil T))))))
+                  bs))
+              ((lam ((nf T) (ts (List T)))
+                 (snd
+                   (list-rec (pair (node Bits (pair (lib bnil) (nil T))) (nil T)) (y q)
+                     (pair ((kernel (lam ((u T) (v T)) (add u v))) (fst q) (kernel 1))
+                       (cons T
+                         (node Bits
+                           (pair (lib b1 (lib bnil))
+                             (cons T
+                               ((lam ((k T))
+                                  (node Bits
+                                    (pair (lib b0 (lib bnil))
+                                      (cons T (kernel 37)
+                                        (cons T (kernel 102) (Typing.decimalChars k))))))
+                                ((kernel (lam ((u T) (v T)) (sub u v)))
+                                 ((kernel (lam ((u T) (v T)) (sub u v))) nf (kernel 1))
+                                 (fst q)))
+                               (cons T y (nil T)))))
+                         (snd q)))
+                     ts))) ("(Seq.length Typing.Tx)" fs) fs)
+              ((lam ((cs (List T)) (j T) (nf T) (z T) (fs (List T)))
+                 (Typing.tAs (node Bits (pair (lib b0 (lib bnil)) cs))
+                   (node Bits
+                     (pair (lib b1 (lib bnil))
+                       (cons T Datatype.aNode
+                         (cons T (Recognize.num j)
+                           (cons T
+                             (snd
+                               ((lam ((nf T) (z T) (ts (List T)))
+                                  (list-rec (pair (node Bits (pair (lib bnil) (nil T))) z) (y q)
+                                    (pair
+                                      ((kernel (lam ((u T) (v T)) (add u v))) (fst q) (kernel 1))
+                                      (node Bits
+                                        (pair (lib b1 (lib bnil))
+                                          (cons T
+                                            (node Bits
+                                              (pair (lib b0 (lib bnil))
+                                                (lib children Reader.kwCons)))
+                                            (cons T
+                                              (Typing.tOf y
+                                                ((lam ((k T))
+                                                   (node Bits
+                                                     (pair (lib b0 (lib bnil))
+                                                       (cons T (kernel 37)
+                                                         (cons T (kernel 102)
+                                                           (Typing.decimalChars k))))))
+                                                 ((kernel (lam ((u T) (v T)) (sub u v)))
+                                                  ((kernel (lam ((u T) (v T)) (sub u v))) nf
+                                                   (kernel 1))
+                                                  (fst q))))
+                                              (cons T (snd q) (nil T)))))))
+                                    ts)) nf z fs))
+                             (nil T)))))))) (lib children d) j ("(Seq.length Typing.Tx)" fs)
+               (Datatype.sx2 Datatype.aNil Datatype.aT)
+               fs)))))))
+    (by
+      (with-rules
+        (lambek unfold-rebuild map-id (rebuild-lcase T (List T)) (foldr-rec T T)
+          (foldr-rec T (Prod T T))
+          (foldr-rec T (Prod T (List T)))
+          (folded (lib equal) (lib add) (lib sub) (lib succ) (lib ltB) Typing.decimalChars
+            Typing.tAs
+            Typing.tOf
+            Datatype.namedTx
+            "(Seq.length Typing.Tx)"))
+        (obtain dm list-cases (Bit)
+          ((lib lab
+             ((kernel (lam ((u T) (v T)) (lt u v))) (node Bits (pair (lib b0 (lib bnil)) (nil T)))
+              ("(Seq.length Typing.Tx)" fs))))
+          (or-elim dm (zm sm)
+            (reduce-hypothesis zm zm2 full
+              (lambek unfold-rebuild map-id (rebuild-lcase T (List T)) (foldr-rec T T)
+                (foldr-rec T (Prod T T))
+                (foldr-rec T (Prod T (List T)))
+                (folded (lib equal) (lib add) (lib sub) (lib succ) (lib ltB) Typing.decimalChars
+                  Typing.tAs
+                  Typing.tOf
+                  Datatype.namedTx
+                  "(Seq.length Typing.Tx)"))
+              (with-rules
+                (zm2 lambek unfold-rebuild map-id (rebuild-lcase T (List T)) (foldr-rec T T)
+                  (foldr-rec T (Prod T T))
+                  (foldr-rec T (Prod T (List T)))
+                  (folded (lib equal) (lib add) (lib sub) (lib succ) (lib ltB) Typing.decimalChars
+                    Typing.tAs
+                    Typing.tOf
+                    Datatype.namedTx
+                    "(Seq.length Typing.Tx)"))
+                (reduce full)))
+            (exists-elim sm (bm tm)
+              (exists-elim tm (bsm cm)
+                (obtain da list-cases (Bit)
+                  ((lib lab
+                     (Datatype.namedTx
+                       (Datatype.nthTx fs
+                         ((kernel (lam ((u T) (v T)) (sub u v))) ("(Seq.length Typing.Tx)" fs)
+                          (node Bits (pair (lib b1 (lib bnil)) (nil T)))))
+                       Datatype.kwAmp)))
+                  (or-elim da (za sa)
+                    (reduce-hypothesis za za2 full
+                      (lambek unfold-rebuild map-id (rebuild-lcase T (List T)) (foldr-rec T T)
+                        (foldr-rec T (Prod T T))
+                        (foldr-rec T (Prod T (List T)))
+                        (folded (lib equal) (lib add) (lib sub) (lib succ) (lib ltB)
+                          Typing.decimalChars
+                          Typing.tAs
+                          Typing.tOf
+                          Datatype.namedTx
+                          "(Seq.length Typing.Tx)"))
+                      (reduce-hypothesis cm cm2 full
+                        (lambek unfold-rebuild map-id (rebuild-lcase T (List T)) (foldr-rec T T)
+                          (foldr-rec T (Prod T T))
+                          (foldr-rec T (Prod T (List T)))
+                          (folded (lib equal) (lib add) (lib sub) (lib succ) (lib ltB)
+                            Typing.decimalChars
+                            Typing.tAs
+                            Typing.tOf
+                            Datatype.namedTx
+                            "(Seq.length Typing.Tx)"))
+                        (with-rules
+                          (za2 cm2 lambek unfold-rebuild map-id (rebuild-lcase T (List T))
+                            (foldr-rec T T)
+                            (foldr-rec T (Prod T T))
+                            (foldr-rec T (Prod T (List T)))
+                            (folded (lib equal) (lib add) (lib sub) (lib succ) (lib ltB)
+                              Typing.decimalChars
+                              Typing.tAs
+                              Typing.tOf
+                              Datatype.namedTx
+                              "(Seq.length Typing.Tx)"))
+                          (reduce full))))
+                    (exists-elim sa (ba ta)
+                      (exists-elim ta (bsa ca)
+                        (reduce-hypothesis cm cm2 full
+                          (lambek unfold-rebuild map-id (rebuild-lcase T (List T)) (foldr-rec T T)
+                            (foldr-rec T (Prod T T))
+                            (foldr-rec T (Prod T (List T)))
+                            (folded (lib equal) (lib add) (lib sub) (lib succ) (lib ltB)
+                              Typing.decimalChars
+                              Typing.tAs
+                              Typing.tOf
+                              Datatype.namedTx
+                              "(Seq.length Typing.Tx)"))
+                          (reduce-hypothesis ca ca2 full
+                            (lambek unfold-rebuild map-id (rebuild-lcase T (List T)) (foldr-rec T T)
+                              (foldr-rec T (Prod T T))
+                              (foldr-rec T (Prod T (List T)))
+                              (folded (lib equal) (lib add) (lib sub) (lib succ) (lib ltB)
+                                Typing.decimalChars
+                                Typing.tAs
+                                Typing.tOf
+                                Datatype.namedTx
+                                "(Seq.length Typing.Tx)"))
+                            (reduce-hypothesis h h3 full
+                              (cm2 ca2 lambek unfold-rebuild map-id (rebuild-lcase T (List T))
+                                (foldr-rec T T)
+                                (foldr-rec T (Prod T T))
+                                (foldr-rec T (Prod T (List T)))
+                                (folded (lib equal) (lib add) (lib sub) (lib succ) (lib ltB)
+                                  Typing.decimalChars
+                                  Typing.tAs
+                                  Typing.tOf
+                                  Datatype.namedTx
+                                  "(Seq.length Typing.Tx)"))
+                              (imp-elim h3 (reduce full) hz (absurd hz full)))))))))))))))
+    (normal full lambek unfold-rebuild map-id tx-cons
+      (folded Datatype.ctorDecl (lib sub) (lib add) (lib equal) Datatype.expandTyped xp-run
+        typed-forms
+        marker-partition
+        Datatype.kernelForms
+        Recognize.markers
+        opt-fold
+        rec-map
+        refs
+        flat
+        reader-run
+        plain-run
+        Typing.checkAll
+        Typing.checkStep
+        Reader.progStep
+        Datatype.markersFirst
+        Check.checkProgram
+        Check.typeIn
+        kc-run
+        Typing.lookupName
+        Typing.hasName
+        Reader.indexOf
+        Reader.lookupAbbrev
+        Datatype.findAlias
+        Recognize.occurs
+        occ-in
+        all-of
+        "(Seq.append Typing.Tx)"
+        Recognize.recognizersAt
+        Datatype.eraseForm
+        Datatype.eraseExpr
+        Typing.synIn
+        Reader.resolve
+        Reader.expandNums
+        Reader.isFresh
+        Reader.isAtom
+        Prelude.append
+        Prelude.single
+        Prelude.length
+        Prelude.nth
+        converges
+        level-at
+        typed-related
+        implName
+        Reader.reservedNames
+        Reader.primNames
+        typed-globals-related
+        numerals-coherent
+        names-coherent
+        keywords-coherent
+        recognizers-related
+        forms-recognized
+        no-sorts
+        alias-coh
+        alias-kw
+        alias-tys
+        marker-pred
+        occ-pred
+        used-pred
+        user-pred
+        static-ok
+        Reader.nameOf
+        Typing.recognizerName
+        Datatype.dropLast
+        Datatype.nthTx
+        Datatype.sList
+        Typing.tAs
+        Typing.tOf
+        Typing.decimalChars
+        Datatype.expandAliases
+        Typing.readTy
+        typing-result)))
+  (theorem sound-of-form-all
+    (internal ()
+      (forall ((x T) (G Ts) (nums Ts) (names Ts) (tys Ts) (E Env) (R Ctx))
+        (assuming (fa (form-all x))
+          (implies (truth-of (Prelude.isSome (Typing.synIn E (nil T) x)))
+            (implies
+              (truth-of
+                (Prelude.isSome
+                  (Reader.resolve tys names (Reader.expandNums nums (Datatype.eraseExpr x))
+                    (nil T))))
+              (implies
+                (truth-of
+                  (Prelude.isSome
+                    (Check.typeIn G (nil T)
+                      (Prelude.get
+                        (Reader.resolve tys names (Reader.expandNums nums (Datatype.eraseExpr x))
+                          (nil T))))))
+                (converges
+                  (lam ((k Nat))
+                    ((fst (level-at (fst R) k)) (nil T)
+                     (Prelude.get
+                       (Reader.resolve tys names (Reader.expandNums nums (Datatype.eraseExpr x))
+                         (nil T)))))
+                  (typed-related R (Prelude.get (Typing.synIn E (nil T) x))))))))))
+    (by
+      (with-rules
+        (lambek unfold-rebuild map-id
+          (folded writer-denotes typed-related typed-env-related converges level-at Typing.synIn
+            Reader.resolve
+            Reader.expandNums
+            Datatype.eraseExpr
+            Check.typeIn
+            Typing.lookupName
+            Reader.indexOf))
+        (assume a1
+          (assume a2
+            (assume a3
+              (reduce-hypothesis fa fb full
+                (lambek unfold-rebuild map-id
+                  (folded writer-denotes typed-related typed-env-related converges level-at
+                    Typing.synIn
+                    Reader.resolve
+                    Reader.expandNums
+                    Datatype.eraseExpr
+                    Check.typeIn
+                    Typing.lookupName
+                    Reader.indexOf))
+                (all-elim fb (nil T) f1
+                  (all-elim f1 (nil T) f2
+                    (obtain en env-nil () (R)
+                      (imp-elim f2 (matches en full) f3
+                        (imp-elim f3
+                          (assume g (with-rules (lambek unfold-rebuild map-id) (absurd g full)))
+                          f4
+                          (imp-elim f4
+                            (assume g (with-rules (lambek unfold-rebuild map-id) (absurd g full)))
+                            f5
+                            (imp-elim f5 (matches a1 full) f6
+                              (imp-elim f6 (matches a2 full) f7
+                                (exists-elim f7 (w fw)
+                                  (and-elim fw (dn rl)
+                                    (obtain dc denoted-converges ()
+                                      (R nums names tys (nil T) (nil T) (Datatype.eraseExpr x) w
+                                        (Prelude.get (Typing.synIn E (nil T) x)))
+                                      (matches dn full)
+                                      (matches rl full)
+                                      (matches dc full))))))))))))))))))
+    (normal full lambek unfold-rebuild map-id
+      (folded writer-denotes typed-related typed-env-related converges level-at Typing.synIn
+        Reader.resolve
+        Reader.expandNums
+        Datatype.eraseExpr
+        Check.typeIn
+        Typing.lookupName
+        Reader.indexOf))))

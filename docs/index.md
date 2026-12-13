@@ -4283,6 +4283,22 @@ import-direction rules above are enforced by
   of a datum or of a decoding, at every number of further elements, given
   that at the further elements; and the soundness at every tree without
   hypotheses, those of `every-tree-sound` discharged.
+  `datatype-program-empty.proofs.geb` imports `datatype-closed.proofs.geb`,
+  `datatype-constructor-nest.proofs.geb` and the program documents
+  `datatype-program-out.proofs.geb`, `datatype-program-inv.proofs.geb`,
+  `datatype-program-kernel.proofs.geb` and
+  `datatype-program-plain.proofs.geb`, and begins the chain of the
+  `datatype-program-*` documents, each importing its predecessor, that
+  proves the developments of `programSoundGroups` in
+  `DatatypeProgramSound.lean`: the invariant's parts at the states the
+  passes over a program's forms begin in and under the passes' steps; the
+  steps at the forms that write a definition, a type or a numeral
+  abbreviation, at a template's instance, and at a datatype's declaration,
+  its node, its marker and its constructors' definitions; and the kinds of
+  forms and the induction on the forms. `datatype-program-sound.proofs.geb`
+  proves the soundness of a whole program, and
+  `datatype-program-closed.proofs.geb` states it as one formula without
+  hypotheses.
   `scripts/proofs.sh` proves and replays them all, and
   `slow-checks.yml` runs it. Statements over the datatype language's
   datatypes remain to be exposed.

@@ -1,0 +1,1883 @@
+; The datatype-program-data-inv development of the soundness of a whole program, from
+; programSoundGroups in GebTests/Prototypes/FreeTopos/DatatypeProgramSound.lean.
+(proofs 8 (program datatype-soundness) (import datatype-program-ctor-sound.proofs.geb)
+  (abbreviation Ts (List T))
+  (abbreviation n0 (lib bnil))
+  (abbreviation list3
+    (lam ((a T) (b T) (c T))
+      (node Bits (pair (lib b1 n0) (cons T a (cons T b (cons T c (nil T))))))))
+  (theorem erase-data
+    (internal ()
+      (forall ((d T))
+        (equal (Datatype.eraseForm (Typing.tData d)) (list3 Datatype.aDeftype d Datatype.aT))))
+    (by (with-rules (lambek unfold-rebuild map-id (folded Datatype.eraseExpr)) (reduce full)))
+    (normal full lambek unfold-rebuild map-id (folded Datatype.eraseForm)))
+  (theorem alias-tys-weaken
+    (internal ()
+      (forall ((ty T) (nm T) (tys Ts) (dv Ts))
+        (implies (alias-tys dv tys)
+          (alias-tys dv (cons T (Reader.node2 (node Bits (pair (lib bnil) (nil T))) nm ty) tys)))))
+    (by
+      (with-rules
+        (lambek unfold-rebuild map-id lookup-abbrev-cons
+          (folded (lib equal) Reader.lookupAbbrev Datatype.findAlias alias-tys))
+        (assume h
+          (unfold-formula
+            (all-intro n
+              (assume g
+                (obtain dN list-cases (Bit) ((lib equal n nm))
+                  (or-elim dN (zN sN)
+                    (reduce-hypotheses full (zN)
+                      (unfold-hypothesis h h1
+                        (all-elim h1 n h2
+                          (imp-elim h2 (matches g full) h3
+                            (with-rules
+                              (zN lambek unfold-rebuild map-id lookup-abbrev-cons
+                                (folded (lib equal) Reader.lookupAbbrev Datatype.findAlias
+                                  alias-tys))
+                              (matches h3 full))))))
+                    (exists-elim sN (bN tN)
+                      (exists-elim tN (bsN cN)
+                        (reduce-hypotheses full (cN)
+                          (with-rules
+                            (cN lambek unfold-rebuild map-id lookup-abbrev-cons
+                              (folded (lib equal) Reader.lookupAbbrev Datatype.findAlias alias-tys))
+                            (reduce full)))))))))))))
+    (normal full lambek unfold-rebuild map-id lookup-abbrev-cons
+      (folded (lib equal) Reader.lookupAbbrev Datatype.findAlias alias-tys)))
+  (theorem check-all-step
+    (internal ()
+      (forall
+        ((s
+           (Prod
+             (Prod (List T)
+               (Prod (List T) (Prod (List T) (Prod (List T) (Prod (List T) (List T))))))
+             T)) (d T) (fs (List T)))
+        (equal (Typing.checkAll s (cons T (Typing.tData d) fs))
+          (Typing.checkAll (Typing.checkStep s (Typing.tData d)) fs))))
+    (by
+      (with-rules (lambek unfold-rebuild map-id (folded Typing.checkStep Typing.checkRun))
+        (reduce full)))
+    (normal full lambek unfold-rebuild map-id (folded Typing.checkAll Typing.checkStep)))
+  (theorem data-inv
+    (internal ()
+      (forall
+        ((d T) (ws (List T)) (es (List T)) (fs (List T)) (ms (List T)) (terms (List T))
+         (names (List T))
+         (nums (List T))
+         (tys (List T))
+         (rej T)
+         (E
+           (Prod (List T) (Prod (List T) (Prod (List T) (Prod (List T) (Prod (List T) (List T)))))))
+         (dv (List T))
+         (Er
+           (Prod (List T)
+             (Prod (List T) (Prod (List T) (Prod (List T) (Prod (List T) (List T))))))))
+        (assuming
+          (h0
+            (lib cond Omega
+              (lib lab
+                (fst
+                  (xp-run es
+                    (pair (node Bits (pair (lib b0 (lib bnil)) (nil T))) (pair dv (nil T))))))
+              true
+              false))
+          (h1
+            (implies
+              (lib cond Omega
+                (lib lab
+                  (Prelude.isSome
+                    (snd
+                      (Typing.checkAll (pair E rej)
+                        (snd
+                          (marker-partition
+                            ("(Seq.append Typing.Tx)" (cons T (Typing.tData d) ws)
+                              (typed-forms es dv))))))))
+                true
+                false)
+              false))
+          (h2
+            (lib cond Omega
+              (lib lab
+                (fst
+                  (opt-fold
+                    (rec-map ms (refs fs)
+                      (Datatype.kernelForms
+                        ("(Seq.append Typing.Tx)" (cons T (Typing.tData d) ws)
+                          (typed-forms es dv)))))))
+              true
+              false))
+          (h3
+            (lib cond Omega
+              (lib lab
+                (fst
+                  (reader-run
+                    (flat
+                      (snd
+                        (opt-fold
+                          (rec-map ms (refs fs)
+                            (Datatype.kernelForms
+                              ("(Seq.append Typing.Tx)" (cons T (Typing.tData d) ws)
+                                (typed-forms es dv)))))))
+                    (pair (node Bits (pair (lib b0 (lib bnil)) (nil T)))
+                      (pair tys (pair nums (pair names terms)))))))
+              true
+              false))
+          (h4
+            (lib cond Omega
+              (lib lab
+                (Prelude.isSome
+                  (Check.checkProgram
+                    (snd
+                      (snd
+                        (snd
+                          (snd
+                            (reader-run
+                              (flat
+                                (snd
+                                  (opt-fold
+                                    (rec-map ms (refs fs)
+                                      (Datatype.kernelForms
+                                        ("(Seq.append Typing.Tx)" (cons T (Typing.tData d) ws)
+                                          (typed-forms es dv)))))))
+                              (pair (node Bits (pair (lib b0 (lib bnil)) (nil T)))
+                                (pair tys (pair nums (pair names terms))))))))))))
+              true
+              false))
+          (h5 (implies (lib cond Omega (lib lab (Prelude.isSome rej)) true false) false))
+          (h6
+            (typed-globals-related
+              (pair
+                (snd
+                  (snd
+                    (snd
+                      (snd
+                        (reader-run
+                          (flat
+                            (snd
+                              (opt-fold
+                                (rec-map ms (refs fs)
+                                  (Datatype.kernelForms
+                                    ("(Seq.append Typing.Tx)" (cons T (Typing.tData d) ws)
+                                      (typed-forms es dv)))))))
+                          (pair (node Bits (pair (lib b0 (lib bnil)) (nil T)))
+                            (pair tys (pair nums (pair names terms)))))))))
+                (Typing.envMs E))
+              E
+              names))
+          (h7 (numerals-coherent E nums))
+          (h8 (names-coherent names))
+          (h9 (keywords-coherent nums))
+          (h10 (equal (Prelude.length names) (Prelude.length terms)))
+          (h11
+            (recognizers-related
+              (pair
+                (snd
+                  (snd
+                    (snd
+                      (snd
+                        (reader-run
+                          (flat
+                            (snd
+                              (opt-fold
+                                (rec-map ms (refs fs)
+                                  (Datatype.kernelForms
+                                    ("(Seq.append Typing.Tx)" (cons T (Typing.tData d) ws)
+                                      (typed-forms es dv)))))))
+                          (pair (node Bits (pair (lib b0 (lib bnil)) (nil T)))
+                            (pair tys (pair nums (pair names terms)))))))))
+                (Typing.envMs E))
+              Er
+              names))
+          (h12
+            (lib cond Omega
+              (lib lab
+                (fst
+                  (plain-run es
+                    (pair (node Bits (pair (lib b0 (lib bnil)) (nil T))) (pair dv nums)))))
+              true
+              false))
+          (h13
+            (all-of (occ-pred fs)
+              (Datatype.kernelForms
+                ("(Seq.append Typing.Tx)" (cons T (Typing.tData d) ws) (typed-forms es dv)))))
+          (h14 (forms-recognized Er names fs))
+          (h15 (all-of (used-pred fs) names))
+          (h16 (all-of user-pred names))
+          (h17 (no-sorts E))
+          (h18 (alias-coh dv E ms))
+          (h19 (alias-kw dv))
+          (h20 (alias-tys dv tys))
+          (h21 (equal ms (Typing.envMs E)))
+          (h22
+            (all-of (marker-pred ms)
+              (Datatype.kernelForms
+                ("(Seq.append Typing.Tx)" (cons T (Typing.tData d) ws) (typed-forms es dv)))))
+          (h23 (static-ok ms))
+          (and
+            (lib cond Omega
+              (lib lab
+                (fst
+                  (xp-run es
+                    (pair (node Bits (pair (lib b0 (lib bnil)) (nil T))) (pair dv (nil T))))))
+              true
+              false)
+            (and
+              (implies
+                (lib cond Omega
+                  (lib lab
+                    (Prelude.isSome
+                      (snd
+                        (Typing.checkAll
+                          (pair
+                            (Typing.withNoms E
+                              ("(Seq.append Typing.Name)" (Typing.envNoms E)
+                                ("(Seq.single Typing.Name)" (Typing.atomName d))))
+                            "(Option.nothing Typing.Name)")
+                          (snd
+                            (marker-partition
+                              ("(Seq.append Typing.Tx)" ws (typed-forms es dv))))))))
+                  true
+                  false)
+                false)
+              (and
+                (lib cond Omega
+                  (lib lab
+                    (fst
+                      (opt-fold
+                        (rec-map ms (refs fs)
+                          (Datatype.kernelForms
+                            ("(Seq.append Typing.Tx)" ws (typed-forms es dv)))))))
+                  true
+                  false)
+                (and
+                  (lib cond Omega
+                    (lib lab
+                      (fst
+                        (reader-run
+                          (flat
+                            (snd
+                              (opt-fold
+                                (rec-map ms (refs fs)
+                                  (Datatype.kernelForms
+                                    ("(Seq.append Typing.Tx)" ws (typed-forms es dv)))))))
+                          (pair (node Bits (pair (lib b0 (lib bnil)) (nil T)))
+                            (pair
+                              (cons T
+                                (Reader.node2 (node Bits (pair (lib bnil) (nil T)))
+                                  (Reader.nameOf d)
+                                  (Prelude.get (Reader.readType tys Datatype.aT)))
+                                tys)
+                              (pair nums (pair names terms)))))))
+                    true
+                    false)
+                  (and
+                    (lib cond Omega
+                      (lib lab
+                        (Prelude.isSome
+                          (Check.checkProgram
+                            (snd
+                              (snd
+                                (snd
+                                  (snd
+                                    (reader-run
+                                      (flat
+                                        (snd
+                                          (opt-fold
+                                            (rec-map ms (refs fs)
+                                              (Datatype.kernelForms
+                                                ("(Seq.append Typing.Tx)" ws
+                                                  (typed-forms es dv)))))))
+                                      (pair (node Bits (pair (lib b0 (lib bnil)) (nil T)))
+                                        (pair
+                                          (cons T
+                                            (Reader.node2 (node Bits (pair (lib bnil) (nil T)))
+                                              (Reader.nameOf d)
+                                              (Prelude.get (Reader.readType tys Datatype.aT)))
+                                            tys)
+                                          (pair nums (pair names terms))))))))))))
+                      true
+                      false)
+                    (and
+                      (implies
+                        (lib cond Omega (lib lab (Prelude.isSome "(Option.nothing Typing.Name)"))
+                          true
+                          false)
+                        false)
+                      (and
+                        (typed-globals-related
+                          (pair
+                            (snd
+                              (snd
+                                (snd
+                                  (snd
+                                    (reader-run
+                                      (flat
+                                        (snd
+                                          (opt-fold
+                                            (rec-map ms (refs fs)
+                                              (Datatype.kernelForms
+                                                ("(Seq.append Typing.Tx)" ws
+                                                  (typed-forms es dv)))))))
+                                      (pair (node Bits (pair (lib b0 (lib bnil)) (nil T)))
+                                        (pair
+                                          (cons T
+                                            (Reader.node2 (node Bits (pair (lib bnil) (nil T)))
+                                              (Reader.nameOf d)
+                                              (Prelude.get (Reader.readType tys Datatype.aT)))
+                                            tys)
+                                          (pair nums (pair names terms)))))))))
+                            (Typing.envMs
+                              (Typing.withNoms E
+                                ("(Seq.append Typing.Name)" (Typing.envNoms E)
+                                  ("(Seq.single Typing.Name)" (Typing.atomName d))))))
+                          (Typing.withNoms E
+                            ("(Seq.append Typing.Name)" (Typing.envNoms E)
+                              ("(Seq.single Typing.Name)" (Typing.atomName d))))
+                          names)
+                        (and
+                          (numerals-coherent
+                            (Typing.withNoms E
+                              ("(Seq.append Typing.Name)" (Typing.envNoms E)
+                                ("(Seq.single Typing.Name)" (Typing.atomName d))))
+                            nums)
+                          (and (names-coherent names)
+                            (and (keywords-coherent nums)
+                              (and (equal (Prelude.length names) (Prelude.length terms))
+                                (and
+                                  (recognizers-related
+                                    (pair
+                                      (snd
+                                        (snd
+                                          (snd
+                                            (snd
+                                              (reader-run
+                                                (flat
+                                                  (snd
+                                                    (opt-fold
+                                                      (rec-map ms (refs fs)
+                                                        (Datatype.kernelForms
+                                                          ("(Seq.append Typing.Tx)" ws
+                                                            (typed-forms es dv)))))))
+                                                (pair (node Bits (pair (lib b0 (lib bnil)) (nil T)))
+                                                  (pair
+                                                    (cons T
+                                                      (Reader.node2
+                                                        (node Bits (pair (lib bnil) (nil T)))
+                                                        (Reader.nameOf d)
+                                                        (Prelude.get
+                                                          (Reader.readType tys Datatype.aT)))
+                                                      tys)
+                                                    (pair nums (pair names terms)))))))))
+                                      (Typing.envMs
+                                        (Typing.withNoms E
+                                          ("(Seq.append Typing.Name)" (Typing.envNoms E)
+                                            ("(Seq.single Typing.Name)" (Typing.atomName d))))))
+                                    Er
+                                    names)
+                                  (and
+                                    (lib cond Omega
+                                      (lib lab
+                                        (fst
+                                          (plain-run es
+                                            (pair (node Bits (pair (lib b0 (lib bnil)) (nil T)))
+                                              (pair dv nums)))))
+                                      true
+                                      false)
+                                    (and
+                                      (all-of (occ-pred fs)
+                                        (Datatype.kernelForms
+                                          ("(Seq.append Typing.Tx)" ws (typed-forms es dv))))
+                                      (and (forms-recognized Er names fs)
+                                        (and (all-of (used-pred fs) names)
+                                          (and (all-of user-pred names)
+                                            (and
+                                              (no-sorts
+                                                (Typing.withNoms E
+                                                  ("(Seq.append Typing.Name)" (Typing.envNoms E)
+                                                    ("(Seq.single Typing.Name)"
+                                                      (Typing.atomName d)))))
+                                              (and
+                                                (alias-coh dv
+                                                  (Typing.withNoms E
+                                                    ("(Seq.append Typing.Name)" (Typing.envNoms E)
+                                                      ("(Seq.single Typing.Name)"
+                                                        (Typing.atomName d))))
+                                                  ms)
+                                                (and (alias-kw dv)
+                                                  (and
+                                                    (alias-tys dv
+                                                      (cons T
+                                                        (Reader.node2
+                                                          (node Bits (pair (lib bnil) (nil T)))
+                                                          (Reader.nameOf d)
+                                                          (Prelude.get
+                                                            (Reader.readType tys Datatype.aT)))
+                                                        tys))
+                                                    (and
+                                                      (equal ms
+                                                        (Typing.envMs
+                                                          (Typing.withNoms E
+                                                            ("(Seq.append Typing.Name)"
+                                                              (Typing.envNoms E)
+                                                              ("(Seq.single Typing.Name)"
+                                                                (Typing.atomName d))))))
+                                                      (and
+                                                        (all-of (marker-pred ms)
+                                                          (Datatype.kernelForms
+                                                            ("(Seq.append Typing.Tx)" ws
+                                                              (typed-forms es dv))))
+                                                        (and (static-ok ms)
+                                                          (and
+                                                            (implies
+                                                              (and
+                                                                (equal
+                                                                  (Typing.envMs
+                                                                    (fst
+                                                                      (Typing.checkAll
+                                                                        (pair
+                                                                          (Typing.withNoms E
+                                                                            ("(Seq.append Typing.Name)"
+                                                                              (Typing.envNoms E)
+                                                                              ("(Seq.single Typing.Name)"
+                                                                                (Typing.atomName
+                                                                                  d))))
+                                                                          "(Option.nothing Typing.Name)")
+                                                                        (snd
+                                                                          (marker-partition
+                                                                            ("(Seq.append Typing.Tx)"
+                                                                              ws
+                                                                              (typed-forms es
+                                                                                dv)))))))
+                                                                  (Typing.envMs
+                                                                    (Typing.withNoms E
+                                                                      ("(Seq.append Typing.Name)"
+                                                                        (Typing.envNoms E)
+                                                                        ("(Seq.single Typing.Name)"
+                                                                          (Typing.atomName d))))))
+                                                                (and
+                                                                  (typed-globals-related
+                                                                    (pair
+                                                                      (snd
+                                                                        (snd
+                                                                          (snd
+                                                                            (snd
+                                                                              (reader-run
+                                                                                (flat
+                                                                                  (snd
+                                                                                    (opt-fold
+                                                                                      (rec-map ms
+                                                                                        (refs fs)
+                                                                                        (Datatype.kernelForms
+                                                                                          ("(Seq.append Typing.Tx)"
+                                                                                            ws
+                                                                                            (typed-forms
+                                                                                              es
+                                                                                              dv)))))))
+                                                                                (pair
+                                                                                  (node Bits
+                                                                                    (pair
+                                                                                      (lib b0
+                                                                                        (lib bnil))
+                                                                                      (nil T)))
+                                                                                  (pair
+                                                                                    (cons T
+                                                                                      (Reader.node2
+                                                                                        (node Bits
+                                                                                          (pair
+                                                                                            (lib
+                                                                                              bnil)
+                                                                                            (nil
+                                                                                              T)))
+                                                                                        (Reader.nameOf
+                                                                                          d)
+                                                                                        (Prelude.get
+                                                                                          (Reader.readType
+                                                                                            tys
+                                                                                            Datatype.aT)))
+                                                                                      tys)
+                                                                                    (pair nums
+                                                                                      (pair names
+                                                                                        terms)))))))))
+                                                                      (Typing.envMs
+                                                                        (Typing.withNoms E
+                                                                          ("(Seq.append Typing.Name)"
+                                                                            (Typing.envNoms E)
+                                                                            ("(Seq.single Typing.Name)"
+                                                                              (Typing.atomName
+                                                                                d))))))
+                                                                    (fst
+                                                                      (Typing.checkAll
+                                                                        (pair
+                                                                          (Typing.withNoms E
+                                                                            ("(Seq.append Typing.Name)"
+                                                                              (Typing.envNoms E)
+                                                                              ("(Seq.single Typing.Name)"
+                                                                                (Typing.atomName
+                                                                                  d))))
+                                                                          "(Option.nothing Typing.Name)")
+                                                                        (snd
+                                                                          (marker-partition
+                                                                            ("(Seq.append Typing.Tx)"
+                                                                              ws
+                                                                              (typed-forms es
+                                                                                dv))))))
+                                                                    (fst
+                                                                      (snd
+                                                                        (snd
+                                                                          (snd
+                                                                            (reader-run
+                                                                              (flat
+                                                                                (snd
+                                                                                  (opt-fold
+                                                                                    (rec-map ms
+                                                                                      (refs fs)
+                                                                                      (Datatype.kernelForms
+                                                                                        ("(Seq.append Typing.Tx)"
+                                                                                          ws
+                                                                                          (typed-forms
+                                                                                            es
+                                                                                            dv)))))))
+                                                                              (pair
+                                                                                (node Bits
+                                                                                  (pair
+                                                                                    (lib b0
+                                                                                      (lib bnil))
+                                                                                    (nil T)))
+                                                                                (pair
+                                                                                  (cons T
+                                                                                    (Reader.node2
+                                                                                      (node Bits
+                                                                                        (pair
+                                                                                          (lib bnil)
+                                                                                          (nil T)))
+                                                                                      (Reader.nameOf
+                                                                                        d)
+                                                                                      (Prelude.get
+                                                                                        (Reader.readType
+                                                                                          tys
+                                                                                          Datatype.aT)))
+                                                                                    tys)
+                                                                                  (pair nums
+                                                                                    (pair names
+                                                                                      terms))))))))))
+                                                                  (recognizers-related
+                                                                    (pair
+                                                                      (snd
+                                                                        (snd
+                                                                          (snd
+                                                                            (snd
+                                                                              (reader-run
+                                                                                (flat
+                                                                                  (snd
+                                                                                    (opt-fold
+                                                                                      (rec-map ms
+                                                                                        (refs fs)
+                                                                                        (Datatype.kernelForms
+                                                                                          ("(Seq.append Typing.Tx)"
+                                                                                            ws
+                                                                                            (typed-forms
+                                                                                              es
+                                                                                              dv)))))))
+                                                                                (pair
+                                                                                  (node Bits
+                                                                                    (pair
+                                                                                      (lib b0
+                                                                                        (lib bnil))
+                                                                                      (nil T)))
+                                                                                  (pair
+                                                                                    (cons T
+                                                                                      (Reader.node2
+                                                                                        (node Bits
+                                                                                          (pair
+                                                                                            (lib
+                                                                                              bnil)
+                                                                                            (nil
+                                                                                              T)))
+                                                                                        (Reader.nameOf
+                                                                                          d)
+                                                                                        (Prelude.get
+                                                                                          (Reader.readType
+                                                                                            tys
+                                                                                            Datatype.aT)))
+                                                                                      tys)
+                                                                                    (pair nums
+                                                                                      (pair names
+                                                                                        terms)))))))))
+                                                                      (Typing.envMs
+                                                                        (Typing.withNoms E
+                                                                          ("(Seq.append Typing.Name)"
+                                                                            (Typing.envNoms E)
+                                                                            ("(Seq.single Typing.Name)"
+                                                                              (Typing.atomName
+                                                                                d))))))
+                                                                    (fst
+                                                                      (Typing.checkAll
+                                                                        (pair
+                                                                          (Typing.withNoms E
+                                                                            ("(Seq.append Typing.Name)"
+                                                                              (Typing.envNoms E)
+                                                                              ("(Seq.single Typing.Name)"
+                                                                                (Typing.atomName
+                                                                                  d))))
+                                                                          "(Option.nothing Typing.Name)")
+                                                                        (snd
+                                                                          (marker-partition
+                                                                            ("(Seq.append Typing.Tx)"
+                                                                              ws
+                                                                              (typed-forms es
+                                                                                dv))))))
+                                                                    (fst
+                                                                      (snd
+                                                                        (snd
+                                                                          (snd
+                                                                            (reader-run
+                                                                              (flat
+                                                                                (snd
+                                                                                  (opt-fold
+                                                                                    (rec-map ms
+                                                                                      (refs fs)
+                                                                                      (Datatype.kernelForms
+                                                                                        ("(Seq.append Typing.Tx)"
+                                                                                          ws
+                                                                                          (typed-forms
+                                                                                            es
+                                                                                            dv)))))))
+                                                                              (pair
+                                                                                (node Bits
+                                                                                  (pair
+                                                                                    (lib b0
+                                                                                      (lib bnil))
+                                                                                    (nil T)))
+                                                                                (pair
+                                                                                  (cons T
+                                                                                    (Reader.node2
+                                                                                      (node Bits
+                                                                                        (pair
+                                                                                          (lib bnil)
+                                                                                          (nil T)))
+                                                                                      (Reader.nameOf
+                                                                                        d)
+                                                                                      (Prelude.get
+                                                                                        (Reader.readType
+                                                                                          tys
+                                                                                          Datatype.aT)))
+                                                                                    tys)
+                                                                                  (pair nums
+                                                                                    (pair names
+                                                                                      terms))))))))))))
+                                                              (and
+                                                                (equal
+                                                                  (Typing.envMs
+                                                                    (fst
+                                                                      (Typing.checkAll (pair E rej)
+                                                                        (snd
+                                                                          (marker-partition
+                                                                            ("(Seq.append Typing.Tx)"
+                                                                              (cons T
+                                                                                (Typing.tData d)
+                                                                                ws)
+                                                                              (typed-forms es
+                                                                                dv)))))))
+                                                                  (Typing.envMs E))
+                                                                (and
+                                                                  (typed-globals-related
+                                                                    (pair
+                                                                      (snd
+                                                                        (snd
+                                                                          (snd
+                                                                            (snd
+                                                                              (reader-run
+                                                                                (flat
+                                                                                  (snd
+                                                                                    (opt-fold
+                                                                                      (rec-map ms
+                                                                                        (refs fs)
+                                                                                        (Datatype.kernelForms
+                                                                                          ("(Seq.append Typing.Tx)"
+                                                                                            (cons T
+                                                                                              (Typing.tData
+                                                                                                d)
+                                                                                              ws)
+                                                                                            (typed-forms
+                                                                                              es
+                                                                                              dv)))))))
+                                                                                (pair
+                                                                                  (node Bits
+                                                                                    (pair
+                                                                                      (lib b0
+                                                                                        (lib bnil))
+                                                                                      (nil T)))
+                                                                                  (pair tys
+                                                                                    (pair nums
+                                                                                      (pair names
+                                                                                        terms)))))))))
+                                                                      (Typing.envMs E))
+                                                                    (fst
+                                                                      (Typing.checkAll (pair E rej)
+                                                                        (snd
+                                                                          (marker-partition
+                                                                            ("(Seq.append Typing.Tx)"
+                                                                              (cons T
+                                                                                (Typing.tData d)
+                                                                                ws)
+                                                                              (typed-forms es
+                                                                                dv))))))
+                                                                    (fst
+                                                                      (snd
+                                                                        (snd
+                                                                          (snd
+                                                                            (reader-run
+                                                                              (flat
+                                                                                (snd
+                                                                                  (opt-fold
+                                                                                    (rec-map ms
+                                                                                      (refs fs)
+                                                                                      (Datatype.kernelForms
+                                                                                        ("(Seq.append Typing.Tx)"
+                                                                                          (cons T
+                                                                                            (Typing.tData
+                                                                                              d)
+                                                                                            ws)
+                                                                                          (typed-forms
+                                                                                            es
+                                                                                            dv)))))))
+                                                                              (pair
+                                                                                (node Bits
+                                                                                  (pair
+                                                                                    (lib b0
+                                                                                      (lib bnil))
+                                                                                    (nil T)))
+                                                                                (pair tys
+                                                                                  (pair nums
+                                                                                    (pair names
+                                                                                      terms))))))))))
+                                                                  (recognizers-related
+                                                                    (pair
+                                                                      (snd
+                                                                        (snd
+                                                                          (snd
+                                                                            (snd
+                                                                              (reader-run
+                                                                                (flat
+                                                                                  (snd
+                                                                                    (opt-fold
+                                                                                      (rec-map ms
+                                                                                        (refs fs)
+                                                                                        (Datatype.kernelForms
+                                                                                          ("(Seq.append Typing.Tx)"
+                                                                                            (cons T
+                                                                                              (Typing.tData
+                                                                                                d)
+                                                                                              ws)
+                                                                                            (typed-forms
+                                                                                              es
+                                                                                              dv)))))))
+                                                                                (pair
+                                                                                  (node Bits
+                                                                                    (pair
+                                                                                      (lib b0
+                                                                                        (lib bnil))
+                                                                                      (nil T)))
+                                                                                  (pair tys
+                                                                                    (pair nums
+                                                                                      (pair names
+                                                                                        terms)))))))))
+                                                                      (Typing.envMs E))
+                                                                    (fst
+                                                                      (Typing.checkAll (pair E rej)
+                                                                        (snd
+                                                                          (marker-partition
+                                                                            ("(Seq.append Typing.Tx)"
+                                                                              (cons T
+                                                                                (Typing.tData d)
+                                                                                ws)
+                                                                              (typed-forms es
+                                                                                dv))))))
+                                                                    (fst
+                                                                      (snd
+                                                                        (snd
+                                                                          (snd
+                                                                            (reader-run
+                                                                              (flat
+                                                                                (snd
+                                                                                  (opt-fold
+                                                                                    (rec-map ms
+                                                                                      (refs fs)
+                                                                                      (Datatype.kernelForms
+                                                                                        ("(Seq.append Typing.Tx)"
+                                                                                          (cons T
+                                                                                            (Typing.tData
+                                                                                              d)
+                                                                                            ws)
+                                                                                          (typed-forms
+                                                                                            es
+                                                                                            dv)))))))
+                                                                              (pair
+                                                                                (node Bits
+                                                                                  (pair
+                                                                                    (lib b0
+                                                                                      (lib bnil))
+                                                                                    (nil T)))
+                                                                                (pair tys
+                                                                                  (pair nums
+                                                                                    (pair names
+                                                                                      terms)))))))))))))
+                                                            (and
+                                                              (lib cond Omega
+                                                                (lib lab (Reader.isAtom d))
+                                                                true
+                                                                false)
+                                                              (and
+                                                                (implies
+                                                                  (lib cond Omega
+                                                                    (lib lab
+                                                                      (Prelude.isSome
+                                                                        (Reader.indexOf
+                                                                          (Reader.nameOf d)
+                                                                          Reader.reservedNames)))
+                                                                    true
+                                                                    false)
+                                                                  false)
+                                                                (implies
+                                                                  (lib cond Omega
+                                                                    (lib lab
+                                                                      (Prelude.isSome
+                                                                        (Reader.lookupAbbrev
+                                                                          (Reader.nameOf d)
+                                                                          tys)))
+                                                                    true
+                                                                    false)
+                                                                  false)))))))))))))))))))))))))))))))
+    (by
+      (with-rules
+        (lambek unfold-rebuild map-id tx-cons check-all-step rec-map-cons opt-fold-cons flat-cons
+          papp-cons
+          papp-nil
+          papp-single
+          all-cons
+          mp-cons
+          kf-cons
+          rec-at-three
+          erase-data
+          rr-cons
+          (folded (lib equal) Datatype.expandTyped xp-run typed-forms marker-partition
+            Datatype.kernelForms
+            Recognize.markers
+            opt-fold
+            rec-map
+            refs
+            flat
+            reader-run
+            plain-run
+            Typing.checkAll
+            Typing.checkStep
+            Reader.progStep
+            Datatype.markersFirst
+            Check.checkProgram
+            Check.typeIn
+            kc-run
+            Typing.lookupName
+            Typing.hasName
+            Reader.indexOf
+            Reader.lookupAbbrev
+            Datatype.findAlias
+            Recognize.occurs
+            occ-in
+            all-of
+            "(Seq.append Typing.Tx)"
+            Recognize.recognizersAt
+            Datatype.eraseForm
+            Datatype.eraseExpr
+            Typing.synIn
+            Reader.resolve
+            Reader.expandNums
+            Reader.isFresh
+            Reader.isAtom
+            Reader.readType
+            Typing.atomName
+            "(Seq.append Typing.Name)"
+            "(Seq.single Typing.Name)"
+            Prelude.append
+            Prelude.single
+            Prelude.length
+            Prelude.nth
+            converges
+            level-at
+            typed-related
+            implName
+            Reader.reservedNames
+            Reader.primNames
+            typed-globals-related
+            numerals-coherent
+            names-coherent
+            keywords-coherent
+            recognizers-related
+            forms-recognized
+            no-sorts
+            alias-coh
+            alias-kw
+            alias-tys
+            marker-pred
+            occ-pred
+            used-pred
+            user-pred
+            static-ok
+            Reader.nameOf
+            Typing.recognizerName))
+        (obtain iCheck check-data () (d rej E) (matches h5 full)
+          (reduce-hypotheses full (iCheck)
+            (obtain rp read-prefix ()
+              ((flat
+                 (snd
+                   (opt-fold
+                     (rec-map ms (refs fs)
+                       (Datatype.kernelForms ("(Seq.append Typing.Tx)" ws (typed-forms es dv)))))))
+               (Reader.progStep
+                 (pair (node Bits (pair (lib b0 (lib bnil)) (nil T)))
+                   (pair tys (pair nums (pair names terms))))
+                 ((lam ((a T) (b T) (c T))
+                    (node Bits (pair (lib b1 (lib bnil)) (cons T a (cons T b (cons T c (nil T)))))))
+                  Datatype.aDeftype
+                  d
+                  Datatype.aT)))
+              (matches h3 full)
+              (obtain rd reader-deftype () (tys nums names terms Datatype.aDeftype d Datatype.aT)
+                (with-rules (lambek unfold-rebuild map-id) (assume g (absurd g full)))
+                (with-rules (lambek unfold-rebuild map-id) (reduce full))
+                (matches rp full)
+                (and-elim rd (iAtom r1)
+                  (and-elim r1 (iFresh r2)
+                    (and-elim r2 (iSomeTy iRead)
+                      (reduce-hypotheses full (iRead)
+                        (reduce-hypothesis h13 o13 full
+                          (iCheck iRead lambek unfold-rebuild map-id tx-cons check-all-step
+                            rec-map-cons
+                            opt-fold-cons
+                            flat-cons
+                            papp-cons
+                            papp-nil
+                            papp-single
+                            all-cons
+                            mp-cons
+                            kf-cons
+                            rec-at-three
+                            erase-data
+                            rr-cons
+                            (folded (lib equal) Datatype.expandTyped xp-run typed-forms
+                              marker-partition
+                              Datatype.kernelForms
+                              Recognize.markers
+                              opt-fold
+                              rec-map
+                              refs
+                              flat
+                              reader-run
+                              plain-run
+                              Typing.checkAll
+                              Typing.checkStep
+                              Reader.progStep
+                              Datatype.markersFirst
+                              Check.checkProgram
+                              Check.typeIn
+                              kc-run
+                              Typing.lookupName
+                              Typing.hasName
+                              Reader.indexOf
+                              Reader.lookupAbbrev
+                              Datatype.findAlias
+                              Recognize.occurs
+                              occ-in
+                              all-of
+                              "(Seq.append Typing.Tx)"
+                              Recognize.recognizersAt
+                              Datatype.eraseForm
+                              Datatype.eraseExpr
+                              Typing.synIn
+                              Reader.resolve
+                              Reader.expandNums
+                              Reader.isFresh
+                              Reader.isAtom
+                              Reader.readType
+                              Typing.atomName
+                              "(Seq.append Typing.Name)"
+                              "(Seq.single Typing.Name)"
+                              Prelude.append
+                              Prelude.single
+                              Prelude.length
+                              Prelude.nth
+                              converges
+                              level-at
+                              typed-related
+                              implName
+                              Reader.reservedNames
+                              Reader.primNames
+                              typed-globals-related
+                              numerals-coherent
+                              names-coherent
+                              keywords-coherent
+                              recognizers-related
+                              forms-recognized
+                              no-sorts
+                              alias-coh
+                              alias-kw
+                              alias-tys
+                              marker-pred
+                              occ-pred
+                              used-pred
+                              user-pred
+                              static-ok
+                              Reader.nameOf
+                              Typing.recognizerName))
+                          (reduce-hypothesis h22 o22 full
+                            (iCheck iRead lambek unfold-rebuild map-id tx-cons check-all-step
+                              rec-map-cons
+                              opt-fold-cons
+                              flat-cons
+                              papp-cons
+                              papp-nil
+                              papp-single
+                              all-cons
+                              mp-cons
+                              kf-cons
+                              rec-at-three
+                              erase-data
+                              rr-cons
+                              (folded (lib equal) Datatype.expandTyped xp-run typed-forms
+                                marker-partition
+                                Datatype.kernelForms
+                                Recognize.markers
+                                opt-fold
+                                rec-map
+                                refs
+                                flat
+                                reader-run
+                                plain-run
+                                Typing.checkAll
+                                Typing.checkStep
+                                Reader.progStep
+                                Datatype.markersFirst
+                                Check.checkProgram
+                                Check.typeIn
+                                kc-run
+                                Typing.lookupName
+                                Typing.hasName
+                                Reader.indexOf
+                                Reader.lookupAbbrev
+                                Datatype.findAlias
+                                Recognize.occurs
+                                occ-in
+                                all-of
+                                "(Seq.append Typing.Tx)"
+                                Recognize.recognizersAt
+                                Datatype.eraseForm
+                                Datatype.eraseExpr
+                                Typing.synIn
+                                Reader.resolve
+                                Reader.expandNums
+                                Reader.isFresh
+                                Reader.isAtom
+                                Reader.readType
+                                Typing.atomName
+                                "(Seq.append Typing.Name)"
+                                "(Seq.single Typing.Name)"
+                                Prelude.append
+                                Prelude.single
+                                Prelude.length
+                                Prelude.nth
+                                converges
+                                level-at
+                                typed-related
+                                implName
+                                Reader.reservedNames
+                                Reader.primNames
+                                typed-globals-related
+                                numerals-coherent
+                                names-coherent
+                                keywords-coherent
+                                recognizers-related
+                                forms-recognized
+                                no-sorts
+                                alias-coh
+                                alias-kw
+                                alias-tys
+                                marker-pred
+                                occ-pred
+                                used-pred
+                                user-pred
+                                static-ok
+                                Reader.nameOf
+                                Typing.recognizerName))
+                            (with-rules
+                              (iCheck iRead lambek unfold-rebuild map-id tx-cons check-all-step
+                                rec-map-cons
+                                opt-fold-cons
+                                flat-cons
+                                papp-cons
+                                papp-nil
+                                papp-single
+                                all-cons
+                                mp-cons
+                                kf-cons
+                                rec-at-three
+                                erase-data
+                                rr-cons
+                                (folded (lib equal) Datatype.expandTyped xp-run typed-forms
+                                  marker-partition
+                                  Datatype.kernelForms
+                                  Recognize.markers
+                                  opt-fold
+                                  rec-map
+                                  refs
+                                  flat
+                                  reader-run
+                                  plain-run
+                                  Typing.checkAll
+                                  Typing.checkStep
+                                  Reader.progStep
+                                  Datatype.markersFirst
+                                  Check.checkProgram
+                                  Check.typeIn
+                                  kc-run
+                                  Typing.lookupName
+                                  Typing.hasName
+                                  Reader.indexOf
+                                  Reader.lookupAbbrev
+                                  Datatype.findAlias
+                                  Recognize.occurs
+                                  occ-in
+                                  all-of
+                                  "(Seq.append Typing.Tx)"
+                                  Recognize.recognizersAt
+                                  Datatype.eraseForm
+                                  Datatype.eraseExpr
+                                  Typing.synIn
+                                  Reader.resolve
+                                  Reader.expandNums
+                                  Reader.isFresh
+                                  Reader.isAtom
+                                  Reader.readType
+                                  Typing.atomName
+                                  "(Seq.append Typing.Name)"
+                                  "(Seq.single Typing.Name)"
+                                  Prelude.append
+                                  Prelude.single
+                                  Prelude.length
+                                  Prelude.nth
+                                  converges
+                                  level-at
+                                  typed-related
+                                  implName
+                                  Reader.reservedNames
+                                  Reader.primNames
+                                  typed-globals-related
+                                  numerals-coherent
+                                  names-coherent
+                                  keywords-coherent
+                                  recognizers-related
+                                  forms-recognized
+                                  no-sorts
+                                  alias-coh
+                                  alias-kw
+                                  alias-tys
+                                  marker-pred
+                                  occ-pred
+                                  used-pred
+                                  user-pred
+                                  static-ok
+                                  Reader.nameOf
+                                  Typing.recognizerName))
+                              (and-elim o13 (iOccHead iOccRest)
+                                (and-elim o22 (iMkHead iMkRest)
+                                  (obtain fp fresh-parts () ((Reader.nameOf d) names nums tys)
+                                    (matches iFresh full)
+                                    (and-elim fp (iUnres f2)
+                                      (and-elim f2 (iNotIdx f3)
+                                        (and-elim f3 (iNotTys iNotNums)
+                                          (obtain atw alias-tys-weaken ()
+                                            ((Prelude.get (Reader.readType tys Datatype.aT))
+                                             (Reader.nameOf d)
+                                             tys
+                                             dv)
+                                            (imp-elim atw (matches h20 full) iAlTys
+                                              (and-intro (matches h0 full)
+                                                (and-intro (matches h1 full)
+                                                  (and-intro
+                                                    (obtain st some-truth ()
+                                                      ((fst
+                                                         (opt-fold
+                                                           (rec-map ms (refs fs)
+                                                             (Datatype.kernelForms
+                                                               ("(Seq.append Typing.Tx)" ws
+                                                                 (typed-forms es dv)))))))
+                                                      (matches h2 full)
+                                                      (matches st full))
+                                                    (and-intro (matches h3 full)
+                                                      (and-intro (matches h4 full)
+                                                        (and-intro (assume g (absurd g full))
+                                                          (and-intro
+                                                            (with-rules
+                                                              ((unfold typed-globals-related) iCheck
+                                                               iRead
+                                                               lambek
+                                                               unfold-rebuild
+                                                               map-id
+                                                               tx-cons
+                                                               check-all-step
+                                                               rec-map-cons
+                                                               opt-fold-cons
+                                                               flat-cons
+                                                               papp-cons
+                                                               papp-nil
+                                                               papp-single
+                                                               all-cons
+                                                               mp-cons
+                                                               kf-cons
+                                                               rec-at-three
+                                                               erase-data
+                                                               rr-cons
+                                                               (folded (lib equal)
+                                                                 Datatype.expandTyped
+                                                                 xp-run
+                                                                 typed-forms
+                                                                 marker-partition
+                                                                 Datatype.kernelForms
+                                                                 Recognize.markers
+                                                                 opt-fold
+                                                                 rec-map
+                                                                 refs
+                                                                 flat
+                                                                 reader-run
+                                                                 plain-run
+                                                                 Typing.checkAll
+                                                                 Typing.checkStep
+                                                                 Reader.progStep
+                                                                 Datatype.markersFirst
+                                                                 Check.checkProgram
+                                                                 Check.typeIn
+                                                                 kc-run
+                                                                 Typing.lookupName
+                                                                 Typing.hasName
+                                                                 Reader.indexOf
+                                                                 Reader.lookupAbbrev
+                                                                 Datatype.findAlias
+                                                                 Recognize.occurs
+                                                                 occ-in
+                                                                 all-of
+                                                                 "(Seq.append Typing.Tx)"
+                                                                 Recognize.recognizersAt
+                                                                 Datatype.eraseForm
+                                                                 Datatype.eraseExpr
+                                                                 Typing.synIn
+                                                                 Reader.resolve
+                                                                 Reader.expandNums
+                                                                 Reader.isFresh
+                                                                 Reader.isAtom
+                                                                 Reader.readType
+                                                                 Typing.atomName
+                                                                 "(Seq.append Typing.Name)"
+                                                                 "(Seq.single Typing.Name)"
+                                                                 Prelude.append
+                                                                 Prelude.single
+                                                                 Prelude.length
+                                                                 Prelude.nth
+                                                                 converges
+                                                                 level-at
+                                                                 typed-related
+                                                                 implName
+                                                                 Reader.reservedNames
+                                                                 Reader.primNames
+                                                                 typed-globals-related
+                                                                 numerals-coherent
+                                                                 names-coherent
+                                                                 keywords-coherent
+                                                                 recognizers-related
+                                                                 forms-recognized
+                                                                 no-sorts
+                                                                 alias-coh
+                                                                 alias-kw
+                                                                 alias-tys
+                                                                 marker-pred
+                                                                 occ-pred
+                                                                 used-pred
+                                                                 user-pred
+                                                                 static-ok
+                                                                 Reader.nameOf
+                                                                 Typing.recognizerName))
+                                                              (matches h6 full))
+                                                            (and-intro
+                                                              (with-rules
+                                                                ((unfold numerals-coherent) iCheck
+                                                                 iRead
+                                                                 lambek
+                                                                 unfold-rebuild
+                                                                 map-id
+                                                                 tx-cons
+                                                                 check-all-step
+                                                                 rec-map-cons
+                                                                 opt-fold-cons
+                                                                 flat-cons
+                                                                 papp-cons
+                                                                 papp-nil
+                                                                 papp-single
+                                                                 all-cons
+                                                                 mp-cons
+                                                                 kf-cons
+                                                                 rec-at-three
+                                                                 erase-data
+                                                                 rr-cons
+                                                                 (folded (lib equal)
+                                                                   Datatype.expandTyped
+                                                                   xp-run
+                                                                   typed-forms
+                                                                   marker-partition
+                                                                   Datatype.kernelForms
+                                                                   Recognize.markers
+                                                                   opt-fold
+                                                                   rec-map
+                                                                   refs
+                                                                   flat
+                                                                   reader-run
+                                                                   plain-run
+                                                                   Typing.checkAll
+                                                                   Typing.checkStep
+                                                                   Reader.progStep
+                                                                   Datatype.markersFirst
+                                                                   Check.checkProgram
+                                                                   Check.typeIn
+                                                                   kc-run
+                                                                   Typing.lookupName
+                                                                   Typing.hasName
+                                                                   Reader.indexOf
+                                                                   Reader.lookupAbbrev
+                                                                   Datatype.findAlias
+                                                                   Recognize.occurs
+                                                                   occ-in
+                                                                   all-of
+                                                                   "(Seq.append Typing.Tx)"
+                                                                   Recognize.recognizersAt
+                                                                   Datatype.eraseForm
+                                                                   Datatype.eraseExpr
+                                                                   Typing.synIn
+                                                                   Reader.resolve
+                                                                   Reader.expandNums
+                                                                   Reader.isFresh
+                                                                   Reader.isAtom
+                                                                   Reader.readType
+                                                                   Typing.atomName
+                                                                   "(Seq.append Typing.Name)"
+                                                                   "(Seq.single Typing.Name)"
+                                                                   Prelude.append
+                                                                   Prelude.single
+                                                                   Prelude.length
+                                                                   Prelude.nth
+                                                                   converges
+                                                                   level-at
+                                                                   typed-related
+                                                                   implName
+                                                                   Reader.reservedNames
+                                                                   Reader.primNames
+                                                                   typed-globals-related
+                                                                   numerals-coherent
+                                                                   names-coherent
+                                                                   keywords-coherent
+                                                                   recognizers-related
+                                                                   forms-recognized
+                                                                   no-sorts
+                                                                   alias-coh
+                                                                   alias-kw
+                                                                   alias-tys
+                                                                   marker-pred
+                                                                   occ-pred
+                                                                   used-pred
+                                                                   user-pred
+                                                                   static-ok
+                                                                   Reader.nameOf
+                                                                   Typing.recognizerName))
+                                                                (matches h7 full))
+                                                              (and-intro (matches h8 full)
+                                                                (and-intro (matches h9 full)
+                                                                  (and-intro (matches h10 full)
+                                                                    (and-intro
+                                                                      (with-rules
+                                                                        ((unfold
+                                                                           recognizers-related)
+                                                                         iCheck
+                                                                         iRead
+                                                                         lambek
+                                                                         unfold-rebuild
+                                                                         map-id
+                                                                         tx-cons
+                                                                         check-all-step
+                                                                         rec-map-cons
+                                                                         opt-fold-cons
+                                                                         flat-cons
+                                                                         papp-cons
+                                                                         papp-nil
+                                                                         papp-single
+                                                                         all-cons
+                                                                         mp-cons
+                                                                         kf-cons
+                                                                         rec-at-three
+                                                                         erase-data
+                                                                         rr-cons
+                                                                         (folded (lib equal)
+                                                                           Datatype.expandTyped
+                                                                           xp-run
+                                                                           typed-forms
+                                                                           marker-partition
+                                                                           Datatype.kernelForms
+                                                                           Recognize.markers
+                                                                           opt-fold
+                                                                           rec-map
+                                                                           refs
+                                                                           flat
+                                                                           reader-run
+                                                                           plain-run
+                                                                           Typing.checkAll
+                                                                           Typing.checkStep
+                                                                           Reader.progStep
+                                                                           Datatype.markersFirst
+                                                                           Check.checkProgram
+                                                                           Check.typeIn
+                                                                           kc-run
+                                                                           Typing.lookupName
+                                                                           Typing.hasName
+                                                                           Reader.indexOf
+                                                                           Reader.lookupAbbrev
+                                                                           Datatype.findAlias
+                                                                           Recognize.occurs
+                                                                           occ-in
+                                                                           all-of
+                                                                           "(Seq.append Typing.Tx)"
+                                                                           Recognize.recognizersAt
+                                                                           Datatype.eraseForm
+                                                                           Datatype.eraseExpr
+                                                                           Typing.synIn
+                                                                           Reader.resolve
+                                                                           Reader.expandNums
+                                                                           Reader.isFresh
+                                                                           Reader.isAtom
+                                                                           Reader.readType
+                                                                           Typing.atomName
+                                                                           "(Seq.append Typing.Name)"
+                                                                           "(Seq.single Typing.Name)"
+                                                                           Prelude.append
+                                                                           Prelude.single
+                                                                           Prelude.length
+                                                                           Prelude.nth
+                                                                           converges
+                                                                           level-at
+                                                                           typed-related
+                                                                           implName
+                                                                           Reader.reservedNames
+                                                                           Reader.primNames
+                                                                           typed-globals-related
+                                                                           numerals-coherent
+                                                                           names-coherent
+                                                                           keywords-coherent
+                                                                           recognizers-related
+                                                                           forms-recognized
+                                                                           no-sorts
+                                                                           alias-coh
+                                                                           alias-kw
+                                                                           alias-tys
+                                                                           marker-pred
+                                                                           occ-pred
+                                                                           used-pred
+                                                                           user-pred
+                                                                           static-ok
+                                                                           Reader.nameOf
+                                                                           Typing.recognizerName))
+                                                                        (matches h11 full))
+                                                                      (and-intro (matches h12 full)
+                                                                        (and-intro
+                                                                          (matches iOccRest full)
+                                                                          (and-intro
+                                                                            (matches h14 full)
+                                                                            (and-intro
+                                                                              (matches h15 full)
+                                                                              (and-intro
+                                                                                (matches h16 full)
+                                                                                (and-intro
+                                                                                  (with-rules
+                                                                                    ((unfold
+                                                                                       no-sorts)
+                                                                                     iCheck
+                                                                                     iRead
+                                                                                     lambek
+                                                                                     unfold-rebuild
+                                                                                     map-id
+                                                                                     tx-cons
+                                                                                     check-all-step
+                                                                                     rec-map-cons
+                                                                                     opt-fold-cons
+                                                                                     flat-cons
+                                                                                     papp-cons
+                                                                                     papp-nil
+                                                                                     papp-single
+                                                                                     all-cons
+                                                                                     mp-cons
+                                                                                     kf-cons
+                                                                                     rec-at-three
+                                                                                     erase-data
+                                                                                     rr-cons
+                                                                                     (folded
+                                                                                       (lib equal)
+                                                                                       Datatype.expandTyped
+                                                                                       xp-run
+                                                                                       typed-forms
+                                                                                       marker-partition
+                                                                                       Datatype.kernelForms
+                                                                                       Recognize.markers
+                                                                                       opt-fold
+                                                                                       rec-map
+                                                                                       refs
+                                                                                       flat
+                                                                                       reader-run
+                                                                                       plain-run
+                                                                                       Typing.checkAll
+                                                                                       Typing.checkStep
+                                                                                       Reader.progStep
+                                                                                       Datatype.markersFirst
+                                                                                       Check.checkProgram
+                                                                                       Check.typeIn
+                                                                                       kc-run
+                                                                                       Typing.lookupName
+                                                                                       Typing.hasName
+                                                                                       Reader.indexOf
+                                                                                       Reader.lookupAbbrev
+                                                                                       Datatype.findAlias
+                                                                                       Recognize.occurs
+                                                                                       occ-in
+                                                                                       all-of
+                                                                                       "(Seq.append Typing.Tx)"
+                                                                                       Recognize.recognizersAt
+                                                                                       Datatype.eraseForm
+                                                                                       Datatype.eraseExpr
+                                                                                       Typing.synIn
+                                                                                       Reader.resolve
+                                                                                       Reader.expandNums
+                                                                                       Reader.isFresh
+                                                                                       Reader.isAtom
+                                                                                       Reader.readType
+                                                                                       Typing.atomName
+                                                                                       "(Seq.append Typing.Name)"
+                                                                                       "(Seq.single Typing.Name)"
+                                                                                       Prelude.append
+                                                                                       Prelude.single
+                                                                                       Prelude.length
+                                                                                       Prelude.nth
+                                                                                       converges
+                                                                                       level-at
+                                                                                       typed-related
+                                                                                       implName
+                                                                                       Reader.reservedNames
+                                                                                       Reader.primNames
+                                                                                       typed-globals-related
+                                                                                       numerals-coherent
+                                                                                       names-coherent
+                                                                                       keywords-coherent
+                                                                                       recognizers-related
+                                                                                       forms-recognized
+                                                                                       no-sorts
+                                                                                       alias-coh
+                                                                                       alias-kw
+                                                                                       alias-tys
+                                                                                       marker-pred
+                                                                                       occ-pred
+                                                                                       used-pred
+                                                                                       user-pred
+                                                                                       static-ok
+                                                                                       Reader.nameOf
+                                                                                       Typing.recognizerName))
+                                                                                    (matches h17
+                                                                                      full))
+                                                                                  (and-intro
+                                                                                    (with-rules
+                                                                                      ((unfold
+                                                                                         alias-coh)
+                                                                                       iCheck
+                                                                                       iRead
+                                                                                       lambek
+                                                                                       unfold-rebuild
+                                                                                       map-id
+                                                                                       tx-cons
+                                                                                       check-all-step
+                                                                                       rec-map-cons
+                                                                                       opt-fold-cons
+                                                                                       flat-cons
+                                                                                       papp-cons
+                                                                                       papp-nil
+                                                                                       papp-single
+                                                                                       all-cons
+                                                                                       mp-cons
+                                                                                       kf-cons
+                                                                                       rec-at-three
+                                                                                       erase-data
+                                                                                       rr-cons
+                                                                                       (folded
+                                                                                         (lib equal)
+                                                                                         Datatype.expandTyped
+                                                                                         xp-run
+                                                                                         typed-forms
+                                                                                         marker-partition
+                                                                                         Datatype.kernelForms
+                                                                                         Recognize.markers
+                                                                                         opt-fold
+                                                                                         rec-map
+                                                                                         refs
+                                                                                         flat
+                                                                                         reader-run
+                                                                                         plain-run
+                                                                                         Typing.checkAll
+                                                                                         Typing.checkStep
+                                                                                         Reader.progStep
+                                                                                         Datatype.markersFirst
+                                                                                         Check.checkProgram
+                                                                                         Check.typeIn
+                                                                                         kc-run
+                                                                                         Typing.lookupName
+                                                                                         Typing.hasName
+                                                                                         Reader.indexOf
+                                                                                         Reader.lookupAbbrev
+                                                                                         Datatype.findAlias
+                                                                                         Recognize.occurs
+                                                                                         occ-in
+                                                                                         all-of
+                                                                                         "(Seq.append Typing.Tx)"
+                                                                                         Recognize.recognizersAt
+                                                                                         Datatype.eraseForm
+                                                                                         Datatype.eraseExpr
+                                                                                         Typing.synIn
+                                                                                         Reader.resolve
+                                                                                         Reader.expandNums
+                                                                                         Reader.isFresh
+                                                                                         Reader.isAtom
+                                                                                         Reader.readType
+                                                                                         Typing.atomName
+                                                                                         "(Seq.append Typing.Name)"
+                                                                                         "(Seq.single Typing.Name)"
+                                                                                         Prelude.append
+                                                                                         Prelude.single
+                                                                                         Prelude.length
+                                                                                         Prelude.nth
+                                                                                         converges
+                                                                                         level-at
+                                                                                         typed-related
+                                                                                         implName
+                                                                                         Reader.reservedNames
+                                                                                         Reader.primNames
+                                                                                         typed-globals-related
+                                                                                         numerals-coherent
+                                                                                         names-coherent
+                                                                                         keywords-coherent
+                                                                                         recognizers-related
+                                                                                         forms-recognized
+                                                                                         no-sorts
+                                                                                         alias-coh
+                                                                                         alias-kw
+                                                                                         alias-tys
+                                                                                         marker-pred
+                                                                                         occ-pred
+                                                                                         used-pred
+                                                                                         user-pred
+                                                                                         static-ok
+                                                                                         Reader.nameOf
+                                                                                         Typing.recognizerName))
+                                                                                      (matches h18
+                                                                                        full))
+                                                                                    (and-intro
+                                                                                      (matches h19
+                                                                                        full)
+                                                                                      (and-intro
+                                                                                        (matches
+                                                                                          iAlTys
+                                                                                          full)
+                                                                                        (and-intro
+                                                                                          (reduce-hypotheses
+                                                                                            full
+                                                                                            (h21)
+                                                                                            (with-rules
+                                                                                              (h21
+                                                                                                iCheck
+                                                                                                iRead
+                                                                                                lambek
+                                                                                                unfold-rebuild
+                                                                                                map-id
+                                                                                                tx-cons
+                                                                                                check-all-step
+                                                                                                rec-map-cons
+                                                                                                opt-fold-cons
+                                                                                                flat-cons
+                                                                                                papp-cons
+                                                                                                papp-nil
+                                                                                                papp-single
+                                                                                                all-cons
+                                                                                                mp-cons
+                                                                                                kf-cons
+                                                                                                rec-at-three
+                                                                                                erase-data
+                                                                                                rr-cons
+                                                                                                (folded
+                                                                                                  (lib
+                                                                                                    equal)
+                                                                                                  Datatype.expandTyped
+                                                                                                  xp-run
+                                                                                                  typed-forms
+                                                                                                  marker-partition
+                                                                                                  Datatype.kernelForms
+                                                                                                  Recognize.markers
+                                                                                                  opt-fold
+                                                                                                  rec-map
+                                                                                                  refs
+                                                                                                  flat
+                                                                                                  reader-run
+                                                                                                  plain-run
+                                                                                                  Typing.checkAll
+                                                                                                  Typing.checkStep
+                                                                                                  Reader.progStep
+                                                                                                  Datatype.markersFirst
+                                                                                                  Check.checkProgram
+                                                                                                  Check.typeIn
+                                                                                                  kc-run
+                                                                                                  Typing.lookupName
+                                                                                                  Typing.hasName
+                                                                                                  Reader.indexOf
+                                                                                                  Reader.lookupAbbrev
+                                                                                                  Datatype.findAlias
+                                                                                                  Recognize.occurs
+                                                                                                  occ-in
+                                                                                                  all-of
+                                                                                                  "(Seq.append Typing.Tx)"
+                                                                                                  Recognize.recognizersAt
+                                                                                                  Datatype.eraseForm
+                                                                                                  Datatype.eraseExpr
+                                                                                                  Typing.synIn
+                                                                                                  Reader.resolve
+                                                                                                  Reader.expandNums
+                                                                                                  Reader.isFresh
+                                                                                                  Reader.isAtom
+                                                                                                  Reader.readType
+                                                                                                  Typing.atomName
+                                                                                                  "(Seq.append Typing.Name)"
+                                                                                                  "(Seq.single Typing.Name)"
+                                                                                                  Prelude.append
+                                                                                                  Prelude.single
+                                                                                                  Prelude.length
+                                                                                                  Prelude.nth
+                                                                                                  converges
+                                                                                                  level-at
+                                                                                                  typed-related
+                                                                                                  implName
+                                                                                                  Reader.reservedNames
+                                                                                                  Reader.primNames
+                                                                                                  typed-globals-related
+                                                                                                  numerals-coherent
+                                                                                                  names-coherent
+                                                                                                  keywords-coherent
+                                                                                                  recognizers-related
+                                                                                                  forms-recognized
+                                                                                                  no-sorts
+                                                                                                  alias-coh
+                                                                                                  alias-kw
+                                                                                                  alias-tys
+                                                                                                  marker-pred
+                                                                                                  occ-pred
+                                                                                                  used-pred
+                                                                                                  user-pred
+                                                                                                  static-ok
+                                                                                                  Reader.nameOf
+                                                                                                  Typing.recognizerName))
+                                                                                              (reduce
+                                                                                                full)))
+                                                                                          (and-intro
+                                                                                            (matches
+                                                                                              iMkRest
+                                                                                              full)
+                                                                                            (and-intro
+                                                                                              (matches
+                                                                                                h23
+                                                                                                full)
+                                                                                              (and-intro
+                                                                                                (assume
+                                                                                                  c
+                                                                                                  (matches
+                                                                                                    c
+                                                                                                    full))
+                                                                                                (and-intro
+                                                                                                  (matches
+                                                                                                    iAtom
+                                                                                                    full)
+                                                                                                  (and-intro
+                                                                                                    (matches
+                                                                                                      iUnres
+                                                                                                      full)
+                                                                                                    (matches
+                                                                                                      iNotTys
+                                                                                                      full)))))))))))))))))))))))))))))))))))))))))))))))))
+    (normal full lambek unfold-rebuild map-id
+      (folded (lib equal) Datatype.expandTyped xp-run typed-forms marker-partition
+        Datatype.kernelForms
+        Recognize.markers
+        opt-fold
+        rec-map
+        refs
+        flat
+        reader-run
+        plain-run
+        Typing.checkAll
+        Typing.checkStep
+        Reader.progStep
+        Datatype.markersFirst
+        Check.checkProgram
+        Check.typeIn
+        kc-run
+        Typing.lookupName
+        Typing.hasName
+        Reader.indexOf
+        Reader.lookupAbbrev
+        Datatype.findAlias
+        Recognize.occurs
+        occ-in
+        all-of
+        "(Seq.append Typing.Tx)"
+        Recognize.recognizersAt
+        Datatype.eraseForm
+        Datatype.eraseExpr
+        Typing.synIn
+        Reader.resolve
+        Reader.expandNums
+        Reader.isFresh
+        Reader.isAtom
+        Reader.readType
+        Typing.atomName
+        "(Seq.append Typing.Name)"
+        "(Seq.single Typing.Name)"
+        Prelude.append
+        Prelude.single
+        Prelude.length
+        Prelude.nth
+        converges
+        level-at
+        typed-related
+        implName
+        Reader.reservedNames
+        Reader.primNames
+        typed-globals-related
+        numerals-coherent
+        names-coherent
+        keywords-coherent
+        recognizers-related
+        forms-recognized
+        no-sorts
+        alias-coh
+        alias-kw
+        alias-tys
+        marker-pred
+        occ-pred
+        used-pred
+        user-pred
+        static-ok
+        Reader.nameOf
+        Typing.recognizerName))))

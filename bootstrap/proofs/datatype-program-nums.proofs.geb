@@ -1,0 +1,251 @@
+; The datatype-program-nums development of the soundness of a whole program, from
+; programSoundGroups in GebTests/Prototypes/FreeTopos/DatatypeProgramSound.lean.
+(proofs 8 (program datatype-soundness) (import datatype-program-refs.proofs.geb)
+  (theorem has-name-nil (internal () (forall ((x T)) (equal (Typing.hasName x (nil T)) (kernel 0))))
+    (by (with-rules (lambek unfold-rebuild map-id (folded (lib equal))) (reduce full)))
+    (normal full lambek unfold-rebuild map-id (folded (lib equal) Typing.hasName)))
+  (theorem has-name-cons
+    (internal ()
+      (forall ((x T) (m T) (r (List T)))
+        (equal (Typing.hasName x (cons T m r))
+          ((kernel (lam ((m T) (x T) (r T)) (Prelude.or (equal m x) r))) m x
+           (Typing.hasName x r)))))
+    (by (with-rules (lambek unfold-rebuild map-id (folded (lib equal))) (reduce full)))
+    (normal full lambek unfold-rebuild map-id (folded (lib equal) Typing.hasName)))
+  (theorem nsa-nil
+    (internal () (forall ((ys (List T))) (equal ("(Seq.append Typing.Name)" (nil T) ys) ys)))
+    (by (with-rules (lambek unfold-rebuild map-id) (reduce full)))
+    (normal full lambek unfold-rebuild map-id (folded "(Seq.append Typing.Name)")))
+  (theorem nsa-cons
+    (internal ()
+      (forall ((x T) (ys (List T)) (xs (List T)))
+        (equal ("(Seq.append Typing.Name)" (cons T x xs) ys)
+          (cons T x ("(Seq.append Typing.Name)" xs ys)))))
+    (by (with-rules (lambek unfold-rebuild map-id) (reduce full)))
+    (normal full lambek unfold-rebuild map-id (folded "(Seq.append Typing.Name)")))
+  (theorem lookup-abbrev-nil
+    (internal () (forall ((n T)) (equal (Reader.lookupAbbrev n (nil T)) Prelude.none)))
+    (by (with-rules (lambek unfold-rebuild map-id (folded (lib equal))) (reduce full)))
+    (normal full lambek unfold-rebuild map-id (folded (lib equal) Reader.lookupAbbrev)))
+  (theorem lookup-abbrev-cons
+    (internal ()
+      (forall ((n T) (p T) (r (List T)))
+        (equal (Reader.lookupAbbrev n (cons T p r))
+          ((kernel
+             (lam ((n T) (p T) (r T)) (if (equal n (child p 0)) (Prelude.some (child p 1)) r))) n p
+           (Reader.lookupAbbrev n r)))))
+    (by (with-rules (lambek unfold-rebuild map-id (folded (lib equal))) (reduce full)))
+    (normal full lambek unfold-rebuild map-id (folded (lib equal) Reader.lookupAbbrev)))
+  (theorem has-snoc-old
+    (internal ()
+      (forall ((ns (List T)))
+        (all T
+          (lam ((x T))
+            (all T
+              (lam ((nm T))
+                (implies
+                  ((lam ((v T)) (lib cond Omega (lib lab v) true false)) (Typing.hasName x ns))
+                  ((lam ((v T)) (lib cond Omega (lib lab v) true false))
+                   (Typing.hasName x
+                     ("(Seq.append Typing.Name)" ns ("(Seq.single Typing.Name)" nm)))))))))))
+    (by
+      (with-rules
+        (lambek unfold-rebuild map-id has-name-nil has-name-cons nsa-nil nsa-cons
+          (folded (lib equal) Typing.hasName "(Seq.append Typing.Name)" Reader.lookupAbbrev))
+        (induction ns (b r ih) (all-intro x (all-intro nm (assume g (absurd g full))))
+          (holds ih (ihf)
+            (all-intro x
+              (all-intro nm
+                (assume g
+                  (obtain d list-cases (Bit) ((lib equal b x))
+                    (or-elim d (z s)
+                      (reduce-hypotheses full (z)
+                        (all-elim ihf x i1
+                          (all-elim i1 nm i2
+                            (imp-elim i2
+                              (with-rules
+                                (z lambek unfold-rebuild map-id has-name-nil has-name-cons nsa-nil
+                                  nsa-cons
+                                  (folded (lib equal) Typing.hasName "(Seq.append Typing.Name)"
+                                    Reader.lookupAbbrev))
+                                (matches g full))
+                              i3
+                              (with-rules
+                                (z lambek unfold-rebuild map-id has-name-nil has-name-cons nsa-nil
+                                  nsa-cons
+                                  (folded (lib equal) Typing.hasName "(Seq.append Typing.Name)"
+                                    Reader.lookupAbbrev))
+                                (matches i3 full))))))
+                      (exists-elim s (bb t)
+                        (exists-elim t (bs c)
+                          (reduce-hypotheses full (c)
+                            (with-rules
+                              (c lambek unfold-rebuild map-id has-name-nil has-name-cons nsa-nil
+                                nsa-cons
+                                (folded (lib equal) Typing.hasName "(Seq.append Typing.Name)"
+                                  Reader.lookupAbbrev))
+                              (reduce full))))))))))))))
+    (normal full lambek unfold-rebuild map-id has-name-nil has-name-cons nsa-nil nsa-cons
+      (folded (lib equal) Typing.hasName "(Seq.append Typing.Name)" Reader.lookupAbbrev)))
+  (theorem has-snoc-new
+    (internal ()
+      (forall ((ns (List T)))
+        (all T
+          (lam ((x T))
+            ((lam ((v T)) (lib cond Omega (lib lab v) true false))
+             (Typing.hasName x ("(Seq.append Typing.Name)" ns ("(Seq.single Typing.Name)" x))))))))
+    (by
+      (with-rules
+        (lambek unfold-rebuild map-id has-name-nil has-name-cons nsa-nil nsa-cons
+          (folded (lib equal) Typing.hasName "(Seq.append Typing.Name)" Reader.lookupAbbrev))
+        (induction ns (b r ih)
+          (all-intro x
+            (obtain rf equal-reflexive () (x)
+              (obtain d list-cases (Bit) ((lib equal x x))
+                (or-elim d (z s)
+                  (reduce-hypotheses full (z)
+                    (with-rules
+                      (z lambek unfold-rebuild map-id has-name-nil has-name-cons nsa-nil nsa-cons
+                        (folded (lib equal) Typing.hasName "(Seq.append Typing.Name)"
+                          Reader.lookupAbbrev))
+                      (absurd rf full)))
+                  (exists-elim s (bb t)
+                    (exists-elim t (bs c)
+                      (reduce-hypotheses full (c)
+                        (with-rules
+                          (c lambek unfold-rebuild map-id has-name-nil has-name-cons nsa-nil
+                            nsa-cons
+                            (folded (lib equal) Typing.hasName "(Seq.append Typing.Name)"
+                              Reader.lookupAbbrev))
+                          (reduce full)))))))))
+          (holds ih (ihf)
+            (all-intro x
+              (obtain d list-cases (Bit) ((lib equal b x))
+                (or-elim d (z s)
+                  (reduce-hypotheses full (z)
+                    (all-elim ihf x i1
+                      (with-rules
+                        (z lambek unfold-rebuild map-id has-name-nil has-name-cons nsa-nil nsa-cons
+                          (folded (lib equal) Typing.hasName "(Seq.append Typing.Name)"
+                            Reader.lookupAbbrev))
+                        (matches i1 full))))
+                  (exists-elim s (bb t)
+                    (exists-elim t (bs c)
+                      (reduce-hypotheses full (c)
+                        (with-rules
+                          (c lambek unfold-rebuild map-id has-name-nil has-name-cons nsa-nil
+                            nsa-cons
+                            (folded (lib equal) Typing.hasName "(Seq.append Typing.Name)"
+                              Reader.lookupAbbrev))
+                          (reduce full))))))))))))
+    (normal full lambek unfold-rebuild map-id has-name-nil has-name-cons nsa-nil nsa-cons
+      (folded (lib equal) Typing.hasName "(Seq.append Typing.Name)" Reader.lookupAbbrev)))
+  (theorem has-snoc-cases
+    (internal ()
+      (forall ((ns (List T)))
+        (all T
+          (lam ((x T))
+            (all T
+              (lam ((nm T))
+                (implies
+                  ((lam ((v T)) (lib cond Omega (lib lab v) true false))
+                   (Typing.hasName x
+                     ("(Seq.append Typing.Name)" ns ("(Seq.single Typing.Name)" nm))))
+                  (implies
+                    (implies
+                      ((lam ((v T)) (lib cond Omega (lib lab v) true false)) (Typing.hasName x ns))
+                      false)
+                    (lib cond Omega (lib equal nm x) true false)))))))))
+    (by
+      (with-rules
+        (lambek unfold-rebuild map-id has-name-nil has-name-cons nsa-nil nsa-cons
+          (folded (lib equal) Typing.hasName "(Seq.append Typing.Name)" Reader.lookupAbbrev))
+        (induction ns (b r ih)
+          (all-intro x
+            (all-intro nm
+              (assume h1
+                (assume h2
+                  (obtain d list-cases (Bit) ((lib equal nm x))
+                    (or-elim d (z s)
+                      (reduce-hypotheses full (z)
+                        (with-rules
+                          (z lambek unfold-rebuild map-id has-name-nil has-name-cons nsa-nil
+                            nsa-cons
+                            (folded (lib equal) Typing.hasName "(Seq.append Typing.Name)"
+                              Reader.lookupAbbrev))
+                          (absurd h1 full)))
+                      (exists-elim s (bb t)
+                        (exists-elim t (bs c)
+                          (reduce-hypotheses full (c)
+                            (with-rules
+                              (c lambek unfold-rebuild map-id has-name-nil has-name-cons nsa-nil
+                                nsa-cons
+                                (folded (lib equal) Typing.hasName "(Seq.append Typing.Name)"
+                                  Reader.lookupAbbrev))
+                              (reduce full)))))))))))
+          (holds ih (ihf)
+            (all-intro x
+              (all-intro nm
+                (assume h1
+                  (assume h2
+                    (obtain d list-cases (Bit) ((lib equal b x))
+                      (or-elim d (z s)
+                        (reduce-hypotheses full (z)
+                          (all-elim ihf x i1
+                            (all-elim i1 nm i2
+                              (imp-elim i2
+                                (with-rules
+                                  (z lambek unfold-rebuild map-id has-name-nil has-name-cons nsa-nil
+                                    nsa-cons
+                                    (folded (lib equal) Typing.hasName "(Seq.append Typing.Name)"
+                                      Reader.lookupAbbrev))
+                                  (matches h1 full))
+                                i3
+                                (imp-elim i3
+                                  (assume hr
+                                    (imp-elim h2
+                                      (with-rules
+                                        (z lambek unfold-rebuild map-id has-name-nil has-name-cons
+                                          nsa-nil
+                                          nsa-cons
+                                          (folded (lib equal) Typing.hasName
+                                            "(Seq.append Typing.Name)"
+                                            Reader.lookupAbbrev))
+                                        (matches hr full))
+                                      f
+                                      (hypothesis f)))
+                                  i4
+                                  (hypothesis i4))))))
+                        (exists-elim s (bb t)
+                          (exists-elim t (bs c)
+                            (reduce-hypotheses full (c)
+                              (imp-elim h2
+                                (with-rules
+                                  (c lambek unfold-rebuild map-id has-name-nil has-name-cons nsa-nil
+                                    nsa-cons
+                                    (folded (lib equal) Typing.hasName "(Seq.append Typing.Name)"
+                                      Reader.lookupAbbrev))
+                                  (reduce full))
+                                f
+                                (absurd f full)))))))))))))))
+    (normal full lambek unfold-rebuild map-id has-name-nil has-name-cons nsa-nil nsa-cons
+      (folded (lib equal) Typing.hasName "(Seq.append Typing.Name)" Reader.lookupAbbrev)))
+  (theorem atom-node
+    (internal ()
+      (forall ((t T))
+        (assuming (h ((lam ((v T)) (lib cond Omega (lib lab v) true false)) (Reader.isAtom t)))
+          (equal (node Bits (pair (lib b0 (lib bnil)) (lib children t))) t))))
+    (by
+      (obtain tn tree-node () (t)
+        (exists-elim tn (l e1)
+          (exists-elim e1 (cs e2)
+            (reduce-hypotheses full (e2)
+              (with-rules (e2 lambek unfold-rebuild map-id)
+                (reduce-hypothesis h h2 full (e2 lambek unfold-rebuild map-id)
+                  (obtain es eq-bits-sound () ((lib b0 (lib bnil)))
+                    (all-elim es l s1
+                      (imp-elim s1 (matches h2 full) same
+                        (reduce-hypotheses full (same)
+                          (with-rules (e2 same lambek unfold-rebuild map-id)
+                            (reduce full)))))))))))))
+    (normal full lambek unfold-rebuild map-id)))

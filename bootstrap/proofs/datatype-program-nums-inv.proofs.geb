@@ -1,0 +1,425 @@
+; The datatype-program-nums-inv development of the soundness of a whole program, from
+; programSoundGroups in GebTests/Prototypes/FreeTopos/DatatypeProgramSound.lean.
+(proofs 8 (program datatype-soundness) (import datatype-program-top.proofs.geb)
+  (theorem nums-extend
+    (internal ()
+      (forall
+        ((val T) (nm T) (nums (List T))
+         (E
+           (Prod (List T)
+             (Prod (List T) (Prod (List T) (Prod (List T) (Prod (List T) (List T))))))))
+        (assuming (h0 (numerals-coherent E nums))
+          (h1 ((lam ((v T)) (lib cond Omega (lib lab v) true false)) (Reader.isAtom val)))
+          (h2
+            ((lam ((v T)) (lib cond Omega (lib lab v) true false))
+             (Prelude.isSome (Reader.numeral (lib children val)))))
+          (numerals-coherent
+            (Typing.withNums E
+              ("(Seq.append Typing.Name)" (Typing.envNums E) ("(Seq.single Typing.Name)" nm)))
+            (cons T (Reader.node2 (node Bits (pair (lib bnil) (nil T))) nm val) nums)))))
+    (by
+      (with-rules
+        (lambek unfold-rebuild map-id has-name-nil has-name-cons nsa-nil nsa-cons lookup-abbrev-nil
+          lookup-abbrev-cons
+          (folded (lib equal) Typing.hasName "(Seq.append Typing.Name)" Reader.lookupAbbrev
+            Reader.indexOf
+            Reader.reservedNames
+            implName
+            Reader.numeral
+            Reader.isAtom
+            numerals-coherent
+            keywords-coherent))
+        (unfold-hypothesis h0 hc
+          (unfold-formula
+            (all-intro x
+              (obtain d list-cases (Bit) ((lib equal x nm))
+                (or-elim d (z s)
+                  (reduce-hypotheses full (z)
+                    (with-rules
+                      (z lambek unfold-rebuild map-id has-name-nil has-name-cons nsa-nil nsa-cons
+                        lookup-abbrev-nil
+                        lookup-abbrev-cons
+                        (folded (lib equal) Typing.hasName "(Seq.append Typing.Name)"
+                          Reader.lookupAbbrev
+                          Reader.indexOf
+                          Reader.reservedNames
+                          implName
+                          Reader.numeral
+                          Reader.isAtom
+                          numerals-coherent
+                          keywords-coherent))
+                      (and-intro
+                        (assume hA
+                          (obtain e list-cases (Bit)
+                            ((lib lab (Typing.hasName x (Typing.envNums E))))
+                            (or-elim e (z2 s2)
+                              (reduce-hypotheses full (z2)
+                                (obtain sc has-snoc-cases () ((Typing.envNums E))
+                                  (all-elim sc x sc1
+                                    (all-elim sc1 nm sc2
+                                      (imp-elim sc2 (matches hA full) sc3
+                                        (imp-elim sc3
+                                          (assume g
+                                            (with-rules
+                                              (z2 z lambek unfold-rebuild map-id has-name-nil
+                                                has-name-cons
+                                                nsa-nil
+                                                nsa-cons
+                                                lookup-abbrev-nil
+                                                lookup-abbrev-cons
+                                                (folded (lib equal) Typing.hasName
+                                                  "(Seq.append Typing.Name)"
+                                                  Reader.lookupAbbrev
+                                                  Reader.indexOf
+                                                  Reader.reservedNames
+                                                  implName
+                                                  Reader.numeral
+                                                  Reader.isAtom
+                                                  numerals-coherent
+                                                  keywords-coherent))
+                                              (absurd g full)))
+                                          eqn
+                                          (obtain sy eq-symm () (nm x) (hypothesis eqn)
+                                            (with-rules
+                                              (z lambek unfold-rebuild map-id has-name-nil
+                                                has-name-cons
+                                                nsa-nil
+                                                nsa-cons
+                                                lookup-abbrev-nil
+                                                lookup-abbrev-cons
+                                                (folded (lib equal) Typing.hasName
+                                                  "(Seq.append Typing.Name)"
+                                                  Reader.lookupAbbrev
+                                                  Reader.indexOf
+                                                  Reader.reservedNames
+                                                  implName
+                                                  Reader.numeral
+                                                  Reader.isAtom
+                                                  numerals-coherent
+                                                  keywords-coherent))
+                                              (absurd sy full)))))))))
+                              (exists-elim s2 (b2 t2)
+                                (exists-elim t2 (bs2 c2)
+                                  (reduce-hypotheses full (c2)
+                                    (all-elim hc x hx
+                                      (and-elim hx (ha hb)
+                                        (imp-elim ha
+                                          (with-rules
+                                            (c2 lambek unfold-rebuild map-id has-name-nil
+                                              has-name-cons
+                                              nsa-nil
+                                              nsa-cons
+                                              lookup-abbrev-nil
+                                              lookup-abbrev-cons
+                                              (folded (lib equal) Typing.hasName
+                                                "(Seq.append Typing.Name)"
+                                                Reader.lookupAbbrev
+                                                Reader.indexOf
+                                                Reader.reservedNames
+                                                implName
+                                                Reader.numeral
+                                                Reader.isAtom
+                                                numerals-coherent
+                                                keywords-coherent))
+                                            (reduce full))
+                                          ex
+                                          (exists-elim ex (ds ex2)
+                                            (and-elim ex2 (q1 q2)
+                                              (reduce-hypotheses full (q1)
+                                                (exists-intro ds
+                                                  (and-intro
+                                                    (with-rules
+                                                      (z q1 lambek unfold-rebuild map-id
+                                                        has-name-nil
+                                                        has-name-cons
+                                                        nsa-nil
+                                                        nsa-cons
+                                                        lookup-abbrev-nil
+                                                        lookup-abbrev-cons
+                                                        (folded (lib equal) Typing.hasName
+                                                          "(Seq.append Typing.Name)"
+                                                          Reader.lookupAbbrev
+                                                          Reader.indexOf
+                                                          Reader.reservedNames
+                                                          implName
+                                                          Reader.numeral
+                                                          Reader.isAtom
+                                                          numerals-coherent
+                                                          keywords-coherent))
+                                                      (reduce full))
+                                                    (matches q2 full)))))))))))))))
+                        (assume hB
+                          (all-elim hc x hx
+                            (and-elim hx (ha hb)
+                              (imp-elim hb (matches hB full) hn
+                                (obtain so has-snoc-old () ((Typing.envNums E))
+                                  (all-elim so x so1
+                                    (all-elim so1 nm so2
+                                      (imp-elim so2 (matches hn full) r (matches r full))))))))))))
+                  (exists-elim s (bb t)
+                    (exists-elim t (bs c)
+                      (reduce-hypotheses full (c)
+                        (obtain sd equal-sound () (x)
+                          (all-elim sd nm sd1
+                            (imp-elim sd1
+                              (with-rules
+                                (c lambek unfold-rebuild map-id has-name-nil has-name-cons nsa-nil
+                                  nsa-cons
+                                  lookup-abbrev-nil
+                                  lookup-abbrev-cons
+                                  (folded (lib equal) Typing.hasName "(Seq.append Typing.Name)"
+                                    Reader.lookupAbbrev
+                                    Reader.indexOf
+                                    Reader.reservedNames
+                                    implName
+                                    Reader.numeral
+                                    Reader.isAtom
+                                    numerals-coherent
+                                    keywords-coherent))
+                                (reduce full))
+                              same
+                              (obtain an atom-node () (val) (matches h1 full)
+                                (obtain sn has-snoc-new () ((Typing.envNums E))
+                                  (all-elim sn nm sn1
+                                    (with-rules
+                                      (c an lambek unfold-rebuild map-id has-name-nil has-name-cons
+                                        nsa-nil
+                                        nsa-cons
+                                        lookup-abbrev-nil
+                                        lookup-abbrev-cons
+                                        (folded (lib equal) Typing.hasName
+                                          "(Seq.append Typing.Name)"
+                                          Reader.lookupAbbrev
+                                          Reader.indexOf
+                                          Reader.reservedNames
+                                          implName
+                                          Reader.numeral
+                                          Reader.isAtom
+                                          numerals-coherent
+                                          keywords-coherent))
+                                      (and-intro
+                                        (assume g
+                                          (exists-intro (lib children val)
+                                            (and-intro (reduce full) (matches h2 full))))
+                                        (assume g
+                                          (with-rules
+                                            (same lambek unfold-rebuild map-id has-name-nil
+                                              has-name-cons
+                                              nsa-nil
+                                              nsa-cons
+                                              lookup-abbrev-nil
+                                              lookup-abbrev-cons
+                                              (folded (lib equal) Typing.hasName
+                                                "(Seq.append Typing.Name)"
+                                                Reader.lookupAbbrev
+                                                Reader.indexOf
+                                                Reader.reservedNames
+                                                implName
+                                                Reader.numeral
+                                                Reader.isAtom
+                                                numerals-coherent
+                                                keywords-coherent))
+                                            (matches sn1 full)))))))))))))))))))))
+    (normal full lambek unfold-rebuild map-id
+      (folded (lib equal) Typing.hasName "(Seq.append Typing.Name)" Reader.lookupAbbrev
+        Reader.indexOf
+        Reader.reservedNames
+        implName
+        Reader.numeral
+        Reader.isAtom
+        numerals-coherent
+        keywords-coherent)))
+  (theorem kws-extend
+    (internal ()
+      (forall ((val T) (nm T) (nums (List T)))
+        (assuming (h0 (keywords-coherent nums))
+          (h1
+            (implies
+              ((lam ((v T)) (lib cond Omega (lib lab v) true false))
+               (Prelude.isSome (Reader.indexOf nm Reader.reservedNames)))
+              false))
+          (h2 (implies ((lam ((v T)) (lib cond Omega (lib lab v) true false)) (implName nm)) false))
+          (h3
+            (implies
+              ((lam ((v T)) (lib cond Omega (lib lab v) true false))
+               (Prelude.isSome (Reader.numeral (lib children nm))))
+              false))
+          (keywords-coherent
+            (cons T (Reader.node2 (node Bits (pair (lib bnil) (nil T))) nm val) nums)))))
+    (by
+      (with-rules
+        (lambek unfold-rebuild map-id has-name-nil has-name-cons nsa-nil nsa-cons lookup-abbrev-nil
+          lookup-abbrev-cons
+          (folded (lib equal) Typing.hasName "(Seq.append Typing.Name)" Reader.lookupAbbrev
+            Reader.indexOf
+            Reader.reservedNames
+            implName
+            Reader.numeral
+            Reader.isAtom
+            numerals-coherent
+            keywords-coherent))
+        (unfold-hypothesis h0 hc
+          (unfold-formula
+            (all-intro x
+              (assume hL
+                (assume hP
+                  (obtain d list-cases (Bit) ((lib equal x nm))
+                    (or-elim d (z s)
+                      (reduce-hypotheses full (z)
+                        (all-elim hc x hx
+                          (imp-elim hx
+                            (with-rules
+                              (z lambek unfold-rebuild map-id has-name-nil has-name-cons nsa-nil
+                                nsa-cons
+                                lookup-abbrev-nil
+                                lookup-abbrev-cons
+                                (folded (lib equal) Typing.hasName "(Seq.append Typing.Name)"
+                                  Reader.lookupAbbrev
+                                  Reader.indexOf
+                                  Reader.reservedNames
+                                  implName
+                                  Reader.numeral
+                                  Reader.isAtom
+                                  numerals-coherent
+                                  keywords-coherent))
+                              (matches hL full))
+                            hy
+                            (imp-elim hy (matches hP full) f (absurd f full)))))
+                      (exists-elim s (bb t)
+                        (exists-elim t (bs c)
+                          (reduce-hypotheses full (c)
+                            (obtain sd equal-sound () (x)
+                              (all-elim sd nm sd1
+                                (imp-elim sd1
+                                  (with-rules
+                                    (c lambek unfold-rebuild map-id has-name-nil has-name-cons
+                                      nsa-nil
+                                      nsa-cons
+                                      lookup-abbrev-nil
+                                      lookup-abbrev-cons
+                                      (folded (lib equal) Typing.hasName "(Seq.append Typing.Name)"
+                                        Reader.lookupAbbrev
+                                        Reader.indexOf
+                                        Reader.reservedNames
+                                        implName
+                                        Reader.numeral
+                                        Reader.isAtom
+                                        numerals-coherent
+                                        keywords-coherent))
+                                    (reduce full))
+                                  same
+                                  (obtain d1 list-cases (Bit)
+                                    ((lib lab
+                                       (Prelude.isSome (Reader.indexOf nm Reader.reservedNames))))
+                                    (or-elim d1 (z1 s1)
+                                      (reduce-hypotheses full (z1)
+                                        (obtain d2 list-cases (Bit) ((lib lab (implName nm)))
+                                          (or-elim d2 (z2 s2)
+                                            (reduce-hypotheses full (z2)
+                                              (obtain d3 list-cases (Bit)
+                                                ((lib lab
+                                                   (Prelude.isSome
+                                                     (Reader.numeral (lib children nm)))))
+                                                (or-elim d3 (z3 s3)
+                                                  (reduce-hypotheses full (z3)
+                                                    (with-rules
+                                                      (z1 z2 z3 same lambek unfold-rebuild map-id
+                                                        has-name-nil
+                                                        has-name-cons
+                                                        nsa-nil
+                                                        nsa-cons
+                                                        lookup-abbrev-nil
+                                                        lookup-abbrev-cons
+                                                        (folded (lib equal) Typing.hasName
+                                                          "(Seq.append Typing.Name)"
+                                                          Reader.lookupAbbrev
+                                                          Reader.indexOf
+                                                          Reader.reservedNames
+                                                          implName
+                                                          Reader.numeral
+                                                          Reader.isAtom
+                                                          numerals-coherent
+                                                          keywords-coherent))
+                                                      (absurd hP full)))
+                                                  (exists-elim s3 (b3 t3)
+                                                    (exists-elim t3 (bs3 c3)
+                                                      (reduce-hypotheses full (c3)
+                                                        (imp-elim h3
+                                                          (with-rules
+                                                            (c3 lambek unfold-rebuild map-id
+                                                              has-name-nil
+                                                              has-name-cons
+                                                              nsa-nil
+                                                              nsa-cons
+                                                              lookup-abbrev-nil
+                                                              lookup-abbrev-cons
+                                                              (folded (lib equal) Typing.hasName
+                                                                "(Seq.append Typing.Name)"
+                                                                Reader.lookupAbbrev
+                                                                Reader.indexOf
+                                                                Reader.reservedNames
+                                                                implName
+                                                                Reader.numeral
+                                                                Reader.isAtom
+                                                                numerals-coherent
+                                                                keywords-coherent))
+                                                            (reduce full))
+                                                          f
+                                                          (absurd f full))))))))
+                                            (exists-elim s2 (b2 t2)
+                                              (exists-elim t2 (bs2 c2)
+                                                (reduce-hypotheses full (c2)
+                                                  (imp-elim h2
+                                                    (with-rules
+                                                      (c2 lambek unfold-rebuild map-id has-name-nil
+                                                        has-name-cons
+                                                        nsa-nil
+                                                        nsa-cons
+                                                        lookup-abbrev-nil
+                                                        lookup-abbrev-cons
+                                                        (folded (lib equal) Typing.hasName
+                                                          "(Seq.append Typing.Name)"
+                                                          Reader.lookupAbbrev
+                                                          Reader.indexOf
+                                                          Reader.reservedNames
+                                                          implName
+                                                          Reader.numeral
+                                                          Reader.isAtom
+                                                          numerals-coherent
+                                                          keywords-coherent))
+                                                      (reduce full))
+                                                    f
+                                                    (absurd f full))))))))
+                                      (exists-elim s1 (b1 t1)
+                                        (exists-elim t1 (bs1 c1)
+                                          (reduce-hypotheses full (c1)
+                                            (imp-elim h1
+                                              (with-rules
+                                                (c1 lambek unfold-rebuild map-id has-name-nil
+                                                  has-name-cons
+                                                  nsa-nil
+                                                  nsa-cons
+                                                  lookup-abbrev-nil
+                                                  lookup-abbrev-cons
+                                                  (folded (lib equal) Typing.hasName
+                                                    "(Seq.append Typing.Name)"
+                                                    Reader.lookupAbbrev
+                                                    Reader.indexOf
+                                                    Reader.reservedNames
+                                                    implName
+                                                    Reader.numeral
+                                                    Reader.isAtom
+                                                    numerals-coherent
+                                                    keywords-coherent))
+                                                (reduce full))
+                                              f
+                                              (absurd f full))))))))))))))))))))))
+    (normal full lambek unfold-rebuild map-id
+      (folded (lib equal) Typing.hasName "(Seq.append Typing.Name)" Reader.lookupAbbrev
+        Reader.indexOf
+        Reader.reservedNames
+        implName
+        Reader.numeral
+        Reader.isAtom
+        numerals-coherent
+        keywords-coherent))))

@@ -1,0 +1,114 @@
+; The datatype-program-forms development of the soundness of a whole program, from
+; programSoundGroups in GebTests/Prototypes/FreeTopos/DatatypeProgramSound.lean.
+(proofs 8 (program datatype-soundness) (import datatype-program-empty.proofs.geb)
+  (theorem erase-def-form
+    (internal ()
+      (forall ((b T) (n T))
+        (equal
+          (Datatype.eraseForm
+            ((lam ((a T) (b T) (c T))
+               (node Bits (pair (lib b1 (lib bnil)) (cons T a (cons T b (cons T c (nil T)))))))
+             Datatype.aDef
+             n
+             b))
+          ((lam ((a T) (b T) (c T))
+             (node Bits (pair (lib b1 (lib bnil)) (cons T a (cons T b (cons T c (nil T)))))))
+           Datatype.aDef
+           n
+           (Datatype.eraseExpr b)))))
+    (by (with-rules (lambek unfold-rebuild map-id (folded Datatype.eraseExpr)) (reduce full)))
+    (normal full lambek unfold-rebuild map-id
+      (folded (lib equal) Datatype.namedTx Typing.checkStep Datatype.xpStep Datatype.genericStep
+        Reader.progStep
+        Datatype.eraseForm
+        Datatype.eraseExpr
+        Recognize.recognizersAt
+        Recognize.occurs
+        Recognize.memberAtoms)))
+  (theorem rec-at-three
+    (internal ()
+      (forall ((x T) (n T) (h T) (fs (List T)) (ms (List T)))
+        (equal
+          (Recognize.recognizersAt ms fs
+            ((lam ((a T) (b T) (c T))
+               (node Bits (pair (lib b1 (lib bnil)) (cons T a (cons T b (cons T c (nil T))))))) h n
+             x))
+          (Prelude.some
+            (node Bits
+              (pair (lib bnil)
+                (cons T
+                  ((lam ((a T) (b T) (c T))
+                     (node Bits
+                       (pair (lib b1 (lib bnil)) (cons T a (cons T b (cons T c (nil T))))))) h n x)
+                  (nil T))))))))
+    (by
+      (with-rules
+        (lambek unfold-rebuild map-id (folded (lib equal) Recognize.occurs Recognize.memberAtoms))
+        (reduce full)))
+    (normal full lambek unfold-rebuild map-id
+      (folded (lib equal) Datatype.namedTx Typing.checkStep Datatype.xpStep Datatype.genericStep
+        Reader.progStep
+        Datatype.eraseForm
+        Datatype.eraseExpr
+        Recognize.recognizersAt
+        Recognize.occurs
+        Recognize.memberAtoms)))
+  (theorem erase-other
+    (internal ()
+      (forall ((x T) (n T) (h T))
+        (assuming
+          (nd
+            (implies
+              ((lam ((v T)) (lib cond Omega (lib lab v) true false))
+               (Datatype.namedTx h Reader.kwDef))
+              false))
+          (equal
+            (Datatype.eraseForm
+              ((lam ((a T) (b T) (c T))
+                 (node Bits (pair (lib b1 (lib bnil)) (cons T a (cons T b (cons T c (nil T))))))) h
+               n
+               x))
+            ((lam ((a T) (b T) (c T))
+               (node Bits (pair (lib b1 (lib bnil)) (cons T a (cons T b (cons T c (nil T))))))) h n
+             x)))))
+    (by
+      (with-rules
+        (lambek unfold-rebuild map-id
+          (folded (lib equal) Datatype.namedTx Typing.checkStep Datatype.xpStep Datatype.genericStep
+            Reader.progStep
+            Datatype.eraseForm
+            Datatype.eraseExpr
+            Recognize.recognizersAt
+            Recognize.occurs
+            Recognize.memberAtoms))
+        (obtain d list-cases (Bit) ((lib lab (Datatype.namedTx h Reader.kwDef)))
+          (or-elim d (z s)
+            (reduce-hypotheses full (z)
+              (with-rules
+                (z lambek unfold-rebuild map-id (folded Datatype.namedTx Datatype.eraseExpr))
+                (reduce full)))
+            (exists-elim s (b t)
+              (exists-elim t (bs c)
+                (reduce-hypotheses full (c)
+                  (imp-elim nd
+                    (with-rules
+                      (c lambek unfold-rebuild map-id
+                        (folded (lib equal) Datatype.namedTx Typing.checkStep Datatype.xpStep
+                          Datatype.genericStep
+                          Reader.progStep
+                          Datatype.eraseForm
+                          Datatype.eraseExpr
+                          Recognize.recognizersAt
+                          Recognize.occurs
+                          Recognize.memberAtoms))
+                      (reduce full))
+                    f
+                    (absurd f full)))))))))
+    (normal full lambek unfold-rebuild map-id
+      (folded (lib equal) Datatype.namedTx Typing.checkStep Datatype.xpStep Datatype.genericStep
+        Reader.progStep
+        Datatype.eraseForm
+        Datatype.eraseExpr
+        Recognize.recognizersAt
+        Recognize.occurs
+        Recognize.memberAtoms))))

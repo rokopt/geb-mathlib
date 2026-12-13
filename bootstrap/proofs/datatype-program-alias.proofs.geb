@@ -1,0 +1,1416 @@
+; The datatype-program-alias development of the soundness of a whole program, from
+; programSoundGroups in GebTests/Prototypes/FreeTopos/DatatypeProgramSound.lean.
+(proofs 8 (program datatype-soundness) (import datatype-program-nums.proofs.geb)
+  (abbreviation Ts (List T))
+  (abbreviation Env (Prod Ts (Prod Ts (Prod Ts (Prod Ts (Prod Ts Ts))))))
+  (abbreviation yes (lam ((v T)) (lib cond Omega (lib lab v) true false)))
+  (theorem rt-kids
+    (internal ()
+      (forall
+        ((F (Arrow T (Arrow (List (Arrow Unit (Prod T T))) (Arrow Unit (Prod T T))))) (cs (List T)))
+        (equal
+          (list-rec (nil T) (a b) (cons T (fst a) b)
+            (lib mapApp (Arrow T (Arrow (List (Arrow Unit (Prod T T))) (Arrow Unit (Prod T T))))
+              (Prod T (Arrow Unit (Prod T T)))
+              (list-rec
+                (nil
+                  (Arrow (Arrow T (Arrow (List (Arrow Unit (Prod T T))) (Arrow Unit (Prod T T))))
+                    (Prod T (Arrow Unit (Prod T T)))))
+                (a b)
+                (cons
+                  (Arrow (Arrow T (Arrow (List (Arrow Unit (Prod T T))) (Arrow Unit (Prod T T))))
+                    (Prod T (Arrow Unit (Prod T T))))
+                  (rose-rec
+                    (Arrow (Arrow T (Arrow (List (Arrow Unit (Prod T T))) (Arrow Unit (Prod T T))))
+                      (Prod T (Arrow Unit (Prod T T))))
+                    (n)
+                    (lam
+                      ((f (Arrow T (Arrow (List (Arrow Unit (Prod T T))) (Arrow Unit (Prod T T))))))
+                      (pair
+                        (node Bits
+                          (pair (fst n)
+                            (list-rec (nil T) (c r) (cons T (fst c) r)
+                              (lib mapApp
+                                (Arrow T
+                                  (Arrow (List (Arrow Unit (Prod T T))) (Arrow Unit (Prod T T))))
+                                (Prod T (Arrow Unit (Prod T T)))
+                                (snd n)
+                                f))))
+                        (f
+                          (node Bits
+                            (pair (fst n)
+                              (list-rec (nil T) (c r) (cons T (fst c) r)
+                                (lib mapApp
+                                  (Arrow T
+                                    (Arrow (List (Arrow Unit (Prod T T))) (Arrow Unit (Prod T T))))
+                                  (Prod T (Arrow Unit (Prod T T)))
+                                  (snd n)
+                                  f))))
+                          (list-rec (nil (Arrow Unit (Prod T T))) (c r)
+                            (cons (Arrow Unit (Prod T T)) (snd c) r)
+                            (lib mapApp
+                              (Arrow T
+                                (Arrow (List (Arrow Unit (Prod T T))) (Arrow Unit (Prod T T))))
+                              (Prod T (Arrow Unit (Prod T T)))
+                              (snd n)
+                              f)))))
+                    a)
+                  b)
+                cs)
+              F))
+          cs)))
+    (by
+      (with-rules (lambek unfold-rebuild map-id (para-first (Arrow Unit (Prod T T))))
+        (induction cs (y ys ih) (reduce full) (reduce-hypotheses full (ih) (reduce full ih)))))
+    (normal full lambek unfold-rebuild map-id (folded (lib mapApp))))
+  (theorem ea-kids
+    (internal ()
+      (forall ((F (Arrow T (Arrow (List (Arrow Unit T)) (Arrow Unit T)))) (cs (List T)))
+        (equal
+          (list-rec (nil T) (a b) (cons T (fst a) b)
+            (lib mapApp (Arrow T (Arrow (List (Arrow Unit T)) (Arrow Unit T)))
+              (Prod T (Arrow Unit T))
+              (list-rec
+                (nil
+                  (Arrow (Arrow T (Arrow (List (Arrow Unit T)) (Arrow Unit T)))
+                    (Prod T (Arrow Unit T))))
+                (a b)
+                (cons
+                  (Arrow (Arrow T (Arrow (List (Arrow Unit T)) (Arrow Unit T)))
+                    (Prod T (Arrow Unit T)))
+                  (rose-rec
+                    (Arrow (Arrow T (Arrow (List (Arrow Unit T)) (Arrow Unit T)))
+                      (Prod T (Arrow Unit T)))
+                    (n)
+                    (lam ((f (Arrow T (Arrow (List (Arrow Unit T)) (Arrow Unit T)))))
+                      (pair
+                        (node Bits
+                          (pair (fst n)
+                            (list-rec (nil T) (c r) (cons T (fst c) r)
+                              (lib mapApp (Arrow T (Arrow (List (Arrow Unit T)) (Arrow Unit T)))
+                                (Prod T (Arrow Unit T))
+                                (snd n)
+                                f))))
+                        (f
+                          (node Bits
+                            (pair (fst n)
+                              (list-rec (nil T) (c r) (cons T (fst c) r)
+                                (lib mapApp (Arrow T (Arrow (List (Arrow Unit T)) (Arrow Unit T)))
+                                  (Prod T (Arrow Unit T))
+                                  (snd n)
+                                  f))))
+                          (list-rec (nil (Arrow Unit T)) (c r) (cons (Arrow Unit T) (snd c) r)
+                            (lib mapApp (Arrow T (Arrow (List (Arrow Unit T)) (Arrow Unit T)))
+                              (Prod T (Arrow Unit T))
+                              (snd n)
+                              f)))))
+                    a)
+                  b)
+                cs)
+              F))
+          cs)))
+    (by
+      (with-rules (lambek unfold-rebuild map-id (para-first (Arrow Unit T)))
+        (induction cs (y ys ih) (reduce full) (reduce-hypotheses full (ih) (reduce full ih)))))
+    (normal full lambek unfold-rebuild map-id (folded (lib mapApp))))
+  (theorem rt-atom
+    (internal ()
+      (forall
+        ((E
+           (Prod (List T) (Prod (List T) (Prod (List T) (Prod (List T) (Prod (List T) (List T)))))))
+         (cs (List T)))
+        (equal
+          (Typing.readTy E ((lam ((cs (List T))) (node Bits (pair (lib b0 (lib bnil)) cs))) cs))
+          ((list-rec (lam ((w2 T)) (lam ((w3 T)) w3)) (w2 w3) (lam ((w4 T)) (lam ((w5 T)) w4))
+             (rose-rec Bits (w2) (fst w2)
+               (Typing.namedTx (node Bits (pair (cons Bit (inl Unit Unit unit) (nil Bit)) cs))
+                 (node Bits
+                   (pair (nil Bit)
+                     (cons T
+                       (node Bits
+                         (pair
+                           (cons Bit (inr Unit Unit unit)
+                             (cons Bit (inl Unit Unit unit)
+                               (cons Bit (inr Unit Unit unit)
+                                 (cons Bit (inl Unit Unit unit)
+                                   (cons Bit (inr Unit Unit unit)
+                                     (cons Bit (inl Unit Unit unit) (nil Bit)))))))
+                           (nil T)))
+                       (nil T)))))))
+           (node Bits
+             (pair (cons Bit (inl Unit Unit unit) (nil Bit))
+               (cons T (node Bits (pair (nil Bit) (nil T))) (nil T))))
+           ((list-rec (lam ((w2 T)) (lam ((w3 T)) w3)) (w2 w3) (lam ((w4 T)) (lam ((w5 T)) w4))
+              (rose-rec Bits (w2) (fst w2)
+                (Typing.namedTx (node Bits (pair (cons Bit (inl Unit Unit unit) (nil Bit)) cs))
+                  (node Bits
+                    (pair (nil Bit)
+                      (cons T
+                        (node Bits
+                          (pair
+                            (cons Bit (inl Unit Unit unit)
+                              (cons Bit (inr Unit Unit unit)
+                                (cons Bit (inr Unit Unit unit)
+                                  (cons Bit (inl Unit Unit unit)
+                                    (cons Bit (inr Unit Unit unit)
+                                      (cons Bit (inl Unit Unit unit) (nil Bit)))))))
+                            (nil T)))
+                        (cons T
+                          (node Bits
+                            (pair
+                              (cons Bit (inr Unit Unit unit)
+                                (cons Bit (inr Unit Unit unit)
+                                  (cons Bit (inr Unit Unit unit)
+                                    (cons Bit (inr Unit Unit unit)
+                                      (cons Bit (inl Unit Unit unit)
+                                        (cons Bit (inr Unit Unit unit) (nil Bit)))))))
+                              (nil T)))
+                          (cons T
+                            (node Bits
+                              (pair
+                                (cons Bit (inl Unit Unit unit)
+                                  (cons Bit (inr Unit Unit unit)
+                                    (cons Bit (inl Unit Unit unit)
+                                      (cons Bit (inr Unit Unit unit)
+                                        (cons Bit (inl Unit Unit unit)
+                                          (cons Bit (inr Unit Unit unit) (nil Bit)))))))
+                                (nil T)))
+                            (cons T
+                              (node Bits
+                                (pair
+                                  (cons Bit (inr Unit Unit unit)
+                                    (cons Bit (inl Unit Unit unit)
+                                      (cons Bit (inr Unit Unit unit)
+                                        (cons Bit (inl Unit Unit unit)
+                                          (cons Bit (inr Unit Unit unit)
+                                            (cons Bit (inr Unit Unit unit) (nil Bit)))))))
+                                  (nil T)))
+                              (nil T))))))))))
+            (node Bits
+              (pair (cons Bit (inl Unit Unit unit) (nil Bit))
+                (cons T (node Bits (pair (cons Bit (inl Unit Unit unit) (nil Bit)) (nil T)))
+                  (nil T))))
+            ((list-rec (lam ((w2 T)) (lam ((w3 T)) w3)) (w2 w3) (lam ((w4 T)) (lam ((w5 T)) w4))
+               (snd
+                 ((list-rec
+                    (lam ((w2 (Prod (Arrow Unit Bits) (Arrow Bit (Arrow Bits Bits)))))
+                      (pair (nil Bit) ((fst w2) unit)))
+                    (w2 w3)
+                    (lam ((w4 (Prod (Arrow Unit Bits) (Arrow Bit (Arrow Bits Bits)))))
+                      (pair (cons Bit w2 (fst (w3 w4))) ((snd w4) w2 (fst (w3 w4)))))
+                    (rose-rec Bits (w2) (fst w2)
+                      (Typing.lookupName (node Bits (pair (nil Bit) cs)) (fst E))))
+                  (pair (lam ((w2 Unit)) (nil Bit))
+                    (lam ((w2 Bit))
+                      (lam ((w3 Bits))
+                        ((case Unit Unit Bits
+                           (pair
+                             (lam ((w4 Unit))
+                               (list-rec (cons Bit (inl Unit Unit unit) (nil Bit)) (w5 w6) (nil Bit)
+                                 w3))
+                             (lam ((w4 Unit)) (nil Bit)))) w2)))))))
+             (node Bits
+               (pair (cons Bit (inl Unit Unit unit) (nil Bit))
+                 (cons T
+                   (snd
+                     ((list-rec
+                        (lam ((w2 (Prod (Arrow Unit T) (Arrow T (Arrow (List T) T)))))
+                          (pair (nil T) ((fst w2) unit)))
+                        (w2 w3)
+                        (lam ((w4 (Prod (Arrow Unit T) (Arrow T (Arrow (List T) T)))))
+                          (pair (cons T w2 (fst (w3 w4))) ((snd w4) w2 (fst (w3 w4)))))
+                        (snd
+                          (rose-rec (Prod Bits (List T)) (w2)
+                            (pair (fst w2)
+                              (list-rec (nil T) (w3 w4) (cons T (node Bits w3) w4) (snd w2)))
+                            (Typing.lookupName (node Bits (pair (nil Bit) cs)) (fst E)))))
+                      (pair (lam ((w2 Unit)) (node Bits (pair (nil Bit) (nil T))))
+                        (lam ((w2 T)) (lam ((w3 (List T))) w2)))))
+                   (nil T))))
+             ((list-rec (lam ((w2 T)) (lam ((w3 T)) w3)) (w2 w3) (lam ((w4 T)) (lam ((w5 T)) w4))
+                (rose-rec Bits (w2) (fst w2)
+                  (Typing.hasName (node Bits (pair (nil Bit) cs)) (fst (snd (snd E))))))
+              (node Bits
+                (pair (cons Bit (inl Unit Unit unit) (nil Bit))
+                  (cons T
+                    (node Bits
+                      (pair
+                        (cons Bit (inl Unit Unit unit) (cons Bit (inr Unit Unit unit) (nil Bit)))
+                        (cons T (node Bits (pair (nil Bit) cs)) (nil T))))
+                    (nil T))))
+              ((list-rec (lam ((w2 T)) (lam ((w3 T)) w3)) (w2 w3) (lam ((w4 T)) (lam ((w5 T)) w4))
+                 (rose-rec Bits (w2) (fst w2)
+                   (Typing.hasName (node Bits (pair (nil Bit) cs)) (fst (snd (snd (snd E)))))))
+               (node Bits
+                 (pair (cons Bit (inl Unit Unit unit) (nil Bit))
+                   (cons T
+                     (node Bits
+                       (pair
+                         (cons Bit (inr Unit Unit unit) (cons Bit (inr Unit Unit unit) (nil Bit)))
+                         (cons T (node Bits (pair (nil Bit) cs)) (nil T))))
+                     (nil T))))
+               (node Bits (pair (nil Bit) (nil T)))))))))))
+    (by
+      (with-rules
+        (lambek unfold-rebuild map-id (para-first (Arrow Unit (Prod T T))) rt-kids
+          (folded (lib equal) Typing.lookupName Typing.hasName Reader.indexOf Typing.namedTx
+            (lib mapApp)))
+        (reduce full)))
+    (normal full lambek unfold-rebuild map-id
+      (folded (lib equal) Typing.lookupName Typing.hasName Reader.indexOf Typing.namedTx
+        Typing.readTy)))
+  (theorem ea-atom
+    (internal ()
+      (forall ((dv (List T)) (cs (List T)))
+        (equal
+          (Datatype.expandAliases dv
+            ((lam ((cs (List T))) (node Bits (pair (lib b0 (lib bnil)) cs))) cs))
+          ((list-rec (lam ((w2 T)) (lam ((w3 T)) w3)) (w2 w3) (lam ((w4 T)) (lam ((w5 T)) w4))
+             (snd
+               ((list-rec
+                  (lam ((w2 (Prod (Arrow Unit Bits) (Arrow Bit (Arrow Bits Bits)))))
+                    (pair (nil Bit) ((fst w2) unit)))
+                  (w2 w3)
+                  (lam ((w4 (Prod (Arrow Unit Bits) (Arrow Bit (Arrow Bits Bits)))))
+                    (pair (cons Bit w2 (fst (w3 w4))) ((snd w4) w2 (fst (w3 w4)))))
+                  (rose-rec Bits (w2) (fst w2)
+                    (Datatype.findAlias (node Bits (pair (nil Bit) cs)) dv)))
+                (pair (lam ((w2 Unit)) (nil Bit))
+                  (lam ((w2 Bit))
+                    (lam ((w3 Bits))
+                      ((case Unit Unit Bits
+                         (pair
+                           (lam ((w4 Unit))
+                             (list-rec (cons Bit (inl Unit Unit unit) (nil Bit)) (w5 w6) (nil Bit)
+                               w3))
+                           (lam ((w4 Unit)) (nil Bit)))) w2)))))))
+           (snd
+             ((list-rec
+                (lam ((w2 (Prod (Arrow Unit T) (Arrow T (Arrow (List T) T)))))
+                  (pair (nil T) ((fst w2) unit)))
+                (w2 w3)
+                (lam ((w4 (Prod (Arrow Unit T) (Arrow T (Arrow (List T) T)))))
+                  (pair (cons T w2 (fst (w3 w4))) ((snd w4) w2 (fst (w3 w4)))))
+                (snd
+                  (rose-rec (Prod Bits (List T)) (w2)
+                    (pair (fst w2) (list-rec (nil T) (w3 w4) (cons T (node Bits w3) w4) (snd w2)))
+                    (Datatype.findAlias (node Bits (pair (nil Bit) cs)) dv))))
+              (pair (lam ((w2 Unit)) (node Bits (pair (nil Bit) (nil T))))
+                (lam ((w2 T)) (lam ((w3 (List T))) w2)))))
+           (node Bits (pair (cons Bit (inl Unit Unit unit) (nil Bit)) cs))))))
+    (by
+      (with-rules
+        (lambek unfold-rebuild map-id (para-first (Arrow Unit T)) ea-kids
+          (folded (lib equal) Datatype.findAlias (lib mapApp)))
+        (reduce full)))
+    (normal full lambek unfold-rebuild map-id
+      (folded (lib equal) Datatype.findAlias Datatype.expandAliases)))
+  (theorem ea-none
+    (internal ()
+      (forall ((dv (List T)) (cs (List T)))
+        (assuming
+          (z
+            (equal
+              (lib lab (Prelude.isSome (Datatype.findAlias (node Bits (pair (lib bnil) cs)) dv)))
+              (lib bnil)))
+          (equal
+            (Datatype.expandAliases dv
+              ((lam ((cs (List T))) (node Bits (pair (lib b0 (lib bnil)) cs))) cs))
+            ((lam ((cs (List T))) (node Bits (pair (lib b0 (lib bnil)) cs))) cs)))))
+    (by
+      (with-rules
+        (lambek unfold-rebuild map-id
+          (folded (lib equal) Datatype.findAlias Datatype.expandAliases))
+        (reduce-hypotheses full (z)
+          (with-rules
+            (z ea-atom lambek unfold-rebuild map-id
+              (folded (lib equal) Datatype.findAlias Datatype.expandAliases))
+            (reduce full)))))
+    (normal full lambek unfold-rebuild map-id
+      (folded (lib equal) Datatype.findAlias Datatype.expandAliases)))
+  (theorem ea-some
+    (internal ()
+      (forall ((dv (List T)) (cs (List T)))
+        (assuming
+          (o
+            (equal
+              (lib lab (Prelude.isSome (Datatype.findAlias (node Bits (pair (lib bnil) cs)) dv)))
+              (cons Bit (inl Unit Unit unit) (nil Bit))))
+          (equal
+            (Datatype.expandAliases dv
+              ((lam ((cs (List T))) (node Bits (pair (lib b0 (lib bnil)) cs))) cs))
+            (Prelude.get (Datatype.findAlias (node Bits (pair (lib bnil) cs)) dv))))))
+    (by
+      (with-rules
+        (lambek unfold-rebuild map-id
+          (folded (lib equal) Datatype.findAlias Datatype.expandAliases))
+        (reduce-hypotheses full (o)
+          (obtain d list-cases (T)
+            ((lib children (Datatype.findAlias (node Bits (pair (lib bnil) cs)) dv)))
+            (or-elim d (z s)
+              (reduce-hypotheses full (z)
+                (with-rules
+                  (z o ea-atom lambek unfold-rebuild map-id
+                    (folded (lib equal) Datatype.findAlias Datatype.expandAliases))
+                  (reduce full)))
+              (exists-elim s (y t)
+                (exists-elim t (ys c)
+                  (reduce-hypotheses full (c)
+                    (with-rules
+                      (c o ea-atom lambek unfold-rebuild map-id
+                        (folded (lib equal) Datatype.findAlias Datatype.expandAliases))
+                      (reduce full))))))))))
+    (normal full lambek unfold-rebuild map-id
+      (folded (lib equal) Datatype.findAlias Datatype.expandAliases)))
+  (theorem ea-not-atom
+    (internal ()
+      (forall ((dv (List T)) (l Bits) (cs (List T)))
+        (assuming
+          (h
+            ((lam ((v T)) (lib cond Omega (lib lab v) true false))
+             (Reader.isAtom (Datatype.expandAliases dv (node Bits (pair l cs))))))
+          (equal l (lib b0 (lib bnil))))))
+    (by
+      (with-rules
+        (lambek unfold-rebuild map-id (para-first (Arrow Unit T)) ea-kids
+          (folded (lib equal) Datatype.findAlias (lib mapApp)))
+        (obtain d list-cases (Bit) ((lib eqB l (lib b0 (lib bnil))))
+          (or-elim d (z s)
+            (reduce-hypotheses full (z)
+              (obtain d2 list-cases (Bit) ((lib eqB l (lib b1 (lib bnil))))
+                (or-elim d2 (z2 s2)
+                  (reduce-hypotheses full (z2)
+                    (with-rules
+                      (z z2 lambek unfold-rebuild map-id (para-first (Arrow Unit T)) ea-kids
+                        (folded (lib equal) Datatype.findAlias (lib mapApp)))
+                      (absurd h full)))
+                  (exists-elim s2 (b2 t2)
+                    (exists-elim t2 (bs2 c2)
+                      (obtain es eq-bits-sound () ((lib b1 (lib bnil)))
+                        (all-elim es l s1
+                          (imp-elim s1 (with-rules (c2) (reduce full)) same
+                            (reduce-hypotheses full (same)
+                              (with-rules
+                                (same lambek unfold-rebuild map-id (para-first (Arrow Unit T))
+                                  ea-kids
+                                  (folded (lib equal) Datatype.findAlias (lib mapApp)))
+                                (absurd h full)))))))))))
+            (exists-elim s (b t)
+              (exists-elim t (bs c)
+                (obtain es eq-bits-sound () ((lib b0 (lib bnil)))
+                  (all-elim es l s1
+                    (imp-elim s1 (with-rules (c) (reduce full)) same (hypothesis same))))))))))
+    (normal full lambek unfold-rebuild map-id
+      (folded (lib equal) Datatype.findAlias Datatype.expandAliases Reader.isAtom)))
+  (definition alias-coh ((dv Ts) (E Env) (ms Ts)) Omega
+    (all T
+      (lam ((x T))
+        (and
+          (implies (implies (yes (Prelude.isSome (Datatype.findAlias x dv))) false)
+            (implies (yes (Prelude.isSome (Typing.lookupName x (Typing.envAl E)))) false))
+          (implies (yes (Prelude.isSome (Datatype.findAlias x dv)))
+            (and (yes (Prelude.isSome (Typing.lookupName x (Typing.envAl E))))
+              (implies
+                (yes
+                  (Prelude.isSome
+                    (Reader.indexOf (Prelude.get (Datatype.findAlias x dv))
+                      (Typing.markerNames ms))))
+                (equal (Prelude.get (Typing.lookupName x (Typing.envAl E)))
+                  (Typing.tyData
+                    (node Bits
+                      (pair (lib bnil)
+                        (lib children (Prelude.get (Datatype.findAlias x dv))))))))))))))
+  (definition alias-kw ((dv Ts)) Omega
+    (and (implies (yes (Prelude.isSome (Datatype.findAlias Reader.kwT dv))) false)
+      (implies (yes (Prelude.isSome (Datatype.findAlias Reader.kwUnit dv))) false)))
+  (definition marker-names ((ms Ts)) Omega
+    (all T
+      (lam ((x T))
+        (implies (yes (Prelude.isSome (Reader.indexOf x (Typing.markerNames ms))))
+          (and (yes (Reader.isAtom x))
+            (and (implies (yes (Reader.named x Reader.kwT)) false)
+              (implies (yes (Reader.named x Reader.kwUnit)) false)))))))
+  (definition no-sorts ((E Env)) Omega
+    (all T (lam ((x T)) (implies (yes (Typing.hasName x (Typing.envSorts E))) false))))
+  (theorem named-tx-atom
+    (internal ()
+      (forall ((cs (List T)) (kw T))
+        (equal
+          (Typing.namedTx ((lam ((cs (List T))) (node Bits (pair (lib b0 (lib bnil)) cs))) cs) kw)
+          (node Bits (pair (lib equal (node Bits (pair (lib bnil) cs)) kw) (nil T))))))
+    (by (with-rules (lambek unfold-rebuild map-id (folded (lib equal))) (reduce full)))
+    (normal full lambek unfold-rebuild map-id (folded (lib equal) Typing.namedTx)))
+  (theorem reader-named-atom
+    (internal ()
+      (forall ((cs (List T)) (kw T))
+        (equal
+          (Reader.named ((lam ((cs (List T))) (node Bits (pair (lib b0 (lib bnil)) cs))) cs) kw)
+          (node Bits (pair (lib equal (node Bits (pair (lib bnil) cs)) kw) (nil T))))))
+    (by (with-rules (lambek unfold-rebuild map-id (folded (lib equal))) (reduce full)))
+    (normal full lambek unfold-rebuild map-id (folded (lib equal) Reader.named)))
+  (theorem coh-atom
+    (internal ()
+      (forall
+        ((dv (List T))
+         (E
+           (Prod (List T) (Prod (List T) (Prod (List T) (Prod (List T) (Prod (List T) (List T)))))))
+         (ms (List T))
+         (cs (List T)))
+        (assuming (hAl (alias-coh dv E ms)) (hKw (alias-kw dv)) (hSorts (no-sorts E))
+          (hRead
+            ((lam ((v T)) (lib cond Omega (lib lab v) true false))
+             (Prelude.isSome
+               (Typing.readTy E
+                 ((lam ((cs (List T))) (node Bits (pair (lib b0 (lib bnil)) cs))) cs)))))
+          (hMark
+            ((lam ((v T)) (lib cond Omega (lib lab v) true false))
+             (Prelude.isSome
+               (Reader.indexOf
+                 (Datatype.expandAliases dv
+                   ((lam ((cs (List T))) (node Bits (pair (lib b0 (lib bnil)) cs))) cs))
+                 (Typing.markerNames ms)))))
+          (mT
+            (implies
+              ((lam ((v T)) (lib cond Omega (lib lab v) true false))
+               (Reader.named
+                 (Datatype.expandAliases dv
+                   ((lam ((cs (List T))) (node Bits (pair (lib b0 (lib bnil)) cs))) cs))
+                 Reader.kwT))
+              false))
+          (mU
+            (implies
+              ((lam ((v T)) (lib cond Omega (lib lab v) true false))
+               (Reader.named
+                 (Datatype.expandAliases dv
+                   ((lam ((cs (List T))) (node Bits (pair (lib b0 (lib bnil)) cs))) cs))
+                 Reader.kwUnit))
+              false))
+          (equal
+            (Prelude.get
+              (Typing.readTy E
+                ((lam ((cs (List T))) (node Bits (pair (lib b0 (lib bnil)) cs))) cs)))
+            (Typing.tyData
+              (node Bits
+                (pair (lib bnil)
+                  (lib children
+                    (Datatype.expandAliases dv
+                      ((lam ((cs (List T))) (node Bits (pair (lib b0 (lib bnil)) cs))) cs))))))))))
+    (by
+      (with-rules
+        (lambek unfold-rebuild map-id rt-atom named-tx-atom reader-named-atom
+          (folded (lib equal) Typing.lookupName Typing.hasName Reader.indexOf Typing.namedTx
+            Reader.named
+            Datatype.findAlias
+            Datatype.expandAliases
+            Typing.readTy
+            Typing.markerNames
+            typing-result
+            alias-coh
+            alias-kw
+            marker-names
+            no-sorts))
+        (obtain dT list-cases (Bit) ((lib equal (node Bits (pair (lib bnil) cs)) Reader.kwT))
+          (or-elim dT (zT sT)
+            (reduce-hypotheses full (zT)
+              (obtain dU list-cases (Bit)
+                ((lib equal (node Bits (pair (lib bnil) cs)) Reader.kwUnit))
+                (or-elim dU (zU sU)
+                  (reduce-hypotheses full (zU)
+                    (unfold-hypothesis hAl al1
+                      (all-elim al1 (node Bits (pair (lib bnil) cs)) al2
+                        (and-elim al2 (aA aB)
+                          (obtain sl some-test-label ()
+                            ((Typing.lookupName (node Bits (pair (lib bnil) cs)) (Typing.envAl E)))
+                            (or-elim sl (zl ol)
+                              (obtain dn list-cases (Bit)
+                                ((lib lab
+                                   (Typing.hasName (node Bits (pair (lib bnil) cs))
+                                     (Typing.envNoms E))))
+                                (or-elim dn (zn sn)
+                                  (obtain ds list-cases (Bit)
+                                    ((lib lab
+                                       (Typing.hasName (node Bits (pair (lib bnil) cs))
+                                         (Typing.envSorts E))))
+                                    (or-elim ds (zs ss)
+                                      (reduce-hypotheses full (zl zn zs)
+                                        (with-rules
+                                          (zT zU zl zn zs lambek unfold-rebuild map-id rt-atom
+                                            named-tx-atom
+                                            reader-named-atom
+                                            (folded (lib equal) Typing.lookupName Typing.hasName
+                                              Reader.indexOf
+                                              Typing.namedTx
+                                              Reader.named
+                                              Datatype.findAlias
+                                              Datatype.expandAliases
+                                              Typing.readTy
+                                              Typing.markerNames
+                                              typing-result
+                                              alias-coh
+                                              alias-kw
+                                              marker-names
+                                              no-sorts))
+                                          (absurd hRead full)))
+                                      (exists-elim ss (b5 t5)
+                                        (exists-elim t5 (bs5 c5)
+                                          (reduce-hypotheses full (c5)
+                                            (unfold-hypothesis hSorts so1
+                                              (all-elim so1 (node Bits (pair (lib bnil) cs)) so2
+                                                (imp-elim so2
+                                                  (with-rules
+                                                    (c5 lambek unfold-rebuild map-id rt-atom
+                                                      named-tx-atom
+                                                      reader-named-atom
+                                                      (folded (lib equal) Typing.lookupName
+                                                        Typing.hasName
+                                                        Reader.indexOf
+                                                        Typing.namedTx
+                                                        Reader.named
+                                                        Datatype.findAlias
+                                                        Datatype.expandAliases
+                                                        Typing.readTy
+                                                        Typing.markerNames
+                                                        typing-result
+                                                        alias-coh
+                                                        alias-kw
+                                                        marker-names
+                                                        no-sorts))
+                                                    (reduce full))
+                                                  f
+                                                  (absurd f full)))))))))
+                                  (exists-elim sn (b6 t6)
+                                    (exists-elim t6 (bs6 c6)
+                                      (reduce-hypotheses full (c6 zl)
+                                        (obtain sf some-test-label ()
+                                          ((Datatype.findAlias (node Bits (pair (lib bnil) cs)) dv))
+                                          (or-elim sf (zf of)
+                                            (obtain en ea-none () (dv cs) (hypothesis zf)
+                                              (reduce-hypotheses full (en)
+                                                (with-rules
+                                                  (en zT zU zl c6 lambek unfold-rebuild map-id
+                                                    rt-atom
+                                                    named-tx-atom
+                                                    reader-named-atom
+                                                    (folded (lib equal) Typing.lookupName
+                                                      Typing.hasName
+                                                      Reader.indexOf
+                                                      Typing.namedTx
+                                                      Reader.named
+                                                      Datatype.findAlias
+                                                      Datatype.expandAliases
+                                                      Typing.readTy
+                                                      Typing.markerNames
+                                                      typing-result
+                                                      alias-coh
+                                                      alias-kw
+                                                      marker-names
+                                                      no-sorts))
+                                                  (reduce full))))
+                                            (imp-elim aB
+                                              (with-rules
+                                                (of lambek unfold-rebuild map-id rt-atom
+                                                  named-tx-atom
+                                                  reader-named-atom
+                                                  (folded (lib equal) Typing.lookupName
+                                                    Typing.hasName
+                                                    Reader.indexOf
+                                                    Typing.namedTx
+                                                    Reader.named
+                                                    Datatype.findAlias
+                                                    Datatype.expandAliases
+                                                    Typing.readTy
+                                                    Typing.markerNames
+                                                    typing-result
+                                                    alias-coh
+                                                    alias-kw
+                                                    marker-names
+                                                    no-sorts))
+                                                (reduce full))
+                                              b1
+                                              (and-elim b1 (bl bm)
+                                                (with-rules
+                                                  (zl lambek unfold-rebuild map-id rt-atom
+                                                    named-tx-atom
+                                                    reader-named-atom
+                                                    (folded (lib equal) Typing.lookupName
+                                                      Typing.hasName
+                                                      Reader.indexOf
+                                                      Typing.namedTx
+                                                      Reader.named
+                                                      Datatype.findAlias
+                                                      Datatype.expandAliases
+                                                      Typing.readTy
+                                                      Typing.markerNames
+                                                      typing-result
+                                                      alias-coh
+                                                      alias-kw
+                                                      marker-names
+                                                      no-sorts))
+                                                  (absurd bl full)))))))))))
+                              (obtain sf some-test-label ()
+                                ((Datatype.findAlias (node Bits (pair (lib bnil) cs)) dv))
+                                (or-elim sf (zf of)
+                                  (imp-elim aA
+                                    (assume q
+                                      (with-rules
+                                        (zf lambek unfold-rebuild map-id rt-atom named-tx-atom
+                                          reader-named-atom
+                                          (folded (lib equal) Typing.lookupName Typing.hasName
+                                            Reader.indexOf
+                                            Typing.namedTx
+                                            Reader.named
+                                            Datatype.findAlias
+                                            Datatype.expandAliases
+                                            Typing.readTy
+                                            Typing.markerNames
+                                            typing-result
+                                            alias-coh
+                                            alias-kw
+                                            marker-names
+                                            no-sorts))
+                                        (absurd q full)))
+                                    a1
+                                    (imp-elim a1
+                                      (with-rules
+                                        (ol lambek unfold-rebuild map-id rt-atom named-tx-atom
+                                          reader-named-atom
+                                          (folded (lib equal) Typing.lookupName Typing.hasName
+                                            Reader.indexOf
+                                            Typing.namedTx
+                                            Reader.named
+                                            Datatype.findAlias
+                                            Datatype.expandAliases
+                                            Typing.readTy
+                                            Typing.markerNames
+                                            typing-result
+                                            alias-coh
+                                            alias-kw
+                                            marker-names
+                                            no-sorts))
+                                        (reduce full))
+                                      f
+                                      (absurd f full)))
+                                  (obtain es ea-some () (dv cs) (matches of full)
+                                    (reduce-hypotheses full (es)
+                                      (imp-elim aB
+                                        (with-rules
+                                          (of lambek unfold-rebuild map-id rt-atom named-tx-atom
+                                            reader-named-atom
+                                            (folded (lib equal) Typing.lookupName Typing.hasName
+                                              Reader.indexOf
+                                              Typing.namedTx
+                                              Reader.named
+                                              Datatype.findAlias
+                                              Datatype.expandAliases
+                                              Typing.readTy
+                                              Typing.markerNames
+                                              typing-result
+                                              alias-coh
+                                              alias-kw
+                                              marker-names
+                                              no-sorts))
+                                          (reduce full))
+                                        b1
+                                        (and-elim b1 (bl bm)
+                                          (imp-elim bm
+                                            (with-rules
+                                              (es lambek unfold-rebuild map-id rt-atom named-tx-atom
+                                                reader-named-atom
+                                                (folded (lib equal) Typing.lookupName Typing.hasName
+                                                  Reader.indexOf
+                                                  Typing.namedTx
+                                                  Reader.named
+                                                  Datatype.findAlias
+                                                  Datatype.expandAliases
+                                                  Typing.readTy
+                                                  Typing.markerNames
+                                                  typing-result
+                                                  alias-coh
+                                                  alias-kw
+                                                  marker-names
+                                                  no-sorts))
+                                              (matches hMark full))
+                                            eqn
+                                            (obtain eb eq-bits-sound () ((lib b0 (lib bnil)))
+                                              (all-elim eb
+                                                (lib lab
+                                                  (Typing.lookupName
+                                                    (node Bits (pair (lib bnil) cs))
+                                                    (Typing.envAl E)))
+                                                eb1
+                                                (imp-elim eb1
+                                                  (reduce-hypotheses full (ol)
+                                                    (with-rules
+                                                      (ol lambek unfold-rebuild map-id rt-atom
+                                                        named-tx-atom
+                                                        reader-named-atom
+                                                        (folded (lib equal) Typing.lookupName
+                                                          Typing.hasName
+                                                          Reader.indexOf
+                                                          Typing.namedTx
+                                                          Reader.named
+                                                          Datatype.findAlias
+                                                          Datatype.expandAliases
+                                                          Typing.readTy
+                                                          Typing.markerNames
+                                                          typing-result
+                                                          alias-coh
+                                                          alias-kw
+                                                          marker-names
+                                                          no-sorts))
+                                                      (reduce full)))
+                                                  labeq
+                                                  (reduce-hypotheses full (labeq)
+                                                    (obtain dl list-cases (T)
+                                                      ((lib children
+                                                         (Typing.lookupName
+                                                           (node Bits (pair (lib bnil) cs))
+                                                           (Typing.envAl E))))
+                                                      (or-elim dl (zc sc)
+                                                        (reduce-hypotheses full (zc)
+                                                          (reduce-hypothesis eqn eq2 full
+                                                            (zc es labeq lambek unfold-rebuild
+                                                              map-id
+                                                              rt-atom
+                                                              named-tx-atom
+                                                              reader-named-atom
+                                                              (folded (lib equal) Typing.lookupName
+                                                                Typing.hasName
+                                                                Reader.indexOf
+                                                                Typing.namedTx
+                                                                Reader.named
+                                                                Datatype.findAlias
+                                                                Datatype.expandAliases
+                                                                Typing.readTy
+                                                                Typing.markerNames
+                                                                typing-result
+                                                                alias-coh
+                                                                alias-kw
+                                                                marker-names
+                                                                no-sorts))
+                                                            (with-rules
+                                                              (zc es labeq zT zU lambek
+                                                                unfold-rebuild
+                                                                map-id
+                                                                rt-atom
+                                                                named-tx-atom
+                                                                reader-named-atom
+                                                                (folded (lib equal)
+                                                                  Typing.lookupName
+                                                                  Typing.hasName
+                                                                  Reader.indexOf
+                                                                  Typing.namedTx
+                                                                  Reader.named
+                                                                  Datatype.findAlias
+                                                                  Datatype.expandAliases
+                                                                  Typing.readTy
+                                                                  Typing.markerNames
+                                                                  typing-result
+                                                                  alias-coh
+                                                                  alias-kw
+                                                                  marker-names
+                                                                  no-sorts))
+                                                              (matches eq2 full))))
+                                                        (exists-elim sc (y7 t7)
+                                                          (exists-elim t7 (ys7 c7)
+                                                            (reduce-hypotheses full (c7)
+                                                              (reduce-hypothesis eqn eq2 full
+                                                                (c7 es labeq lambek unfold-rebuild
+                                                                  map-id
+                                                                  rt-atom
+                                                                  named-tx-atom
+                                                                  reader-named-atom
+                                                                  (folded (lib equal)
+                                                                    Typing.lookupName
+                                                                    Typing.hasName
+                                                                    Reader.indexOf
+                                                                    Typing.namedTx
+                                                                    Reader.named
+                                                                    Datatype.findAlias
+                                                                    Datatype.expandAliases
+                                                                    Typing.readTy
+                                                                    Typing.markerNames
+                                                                    typing-result
+                                                                    alias-coh
+                                                                    alias-kw
+                                                                    marker-names
+                                                                    no-sorts))
+                                                                (with-rules
+                                                                  (c7 es labeq zT zU lambek
+                                                                    unfold-rebuild
+                                                                    map-id
+                                                                    rt-atom
+                                                                    named-tx-atom
+                                                                    reader-named-atom
+                                                                    (folded (lib equal)
+                                                                      Typing.lookupName
+                                                                      Typing.hasName
+                                                                      Reader.indexOf
+                                                                      Typing.namedTx
+                                                                      Reader.named
+                                                                      Datatype.findAlias
+                                                                      Datatype.expandAliases
+                                                                      Typing.readTy
+                                                                      Typing.markerNames
+                                                                      typing-result
+                                                                      alias-coh
+                                                                      alias-kw
+                                                                      marker-names
+                                                                      no-sorts))
+                                                                  (matches eq2
+                                                                    full)))))))))))))))))))))))))
+                  (exists-elim sU (bU tU)
+                    (exists-elim tU (bsU cU)
+                      (reduce-hypotheses full (cU)
+                        (obtain sd equal-sound () ((node Bits (pair (lib bnil) cs)))
+                          (all-elim sd Reader.kwUnit sd1
+                            (imp-elim sd1
+                              (with-rules
+                                (cU lambek unfold-rebuild map-id rt-atom named-tx-atom
+                                  reader-named-atom
+                                  (folded (lib equal) Typing.lookupName Typing.hasName
+                                    Reader.indexOf
+                                    Typing.namedTx
+                                    Reader.named
+                                    Datatype.findAlias
+                                    Datatype.expandAliases
+                                    Typing.readTy
+                                    Typing.markerNames
+                                    typing-result
+                                    alias-coh
+                                    alias-kw
+                                    marker-names
+                                    no-sorts))
+                                (reduce full))
+                              same
+                              (obtain sf some-test-label ()
+                                ((Datatype.findAlias (node Bits (pair (lib bnil) cs)) dv))
+                                (or-elim sf (zf of)
+                                  (obtain en ea-none () (dv cs) (hypothesis zf)
+                                    (reduce-hypotheses full (en)
+                                      (imp-elim mU
+                                        (with-rules
+                                          (en cU lambek unfold-rebuild map-id rt-atom named-tx-atom
+                                            reader-named-atom
+                                            (folded (lib equal) Typing.lookupName Typing.hasName
+                                              Reader.indexOf
+                                              Typing.namedTx
+                                              Reader.named
+                                              Datatype.findAlias
+                                              Datatype.expandAliases
+                                              Typing.readTy
+                                              Typing.markerNames
+                                              typing-result
+                                              alias-coh
+                                              alias-kw
+                                              marker-names
+                                              no-sorts))
+                                          (reduce full))
+                                        f
+                                        (absurd f full))))
+                                  (reduce-hypothesis of of2 full
+                                    (same lambek unfold-rebuild map-id rt-atom named-tx-atom
+                                      reader-named-atom
+                                      (folded (lib equal) Typing.lookupName Typing.hasName
+                                        Reader.indexOf
+                                        Typing.namedTx
+                                        Reader.named
+                                        Datatype.findAlias
+                                        Datatype.expandAliases
+                                        Typing.readTy
+                                        Typing.markerNames
+                                        typing-result
+                                        alias-coh
+                                        alias-kw
+                                        marker-names
+                                        no-sorts))
+                                    (unfold-hypothesis hKw kw1
+                                      (and-elim kw1 (kT kU)
+                                        (imp-elim kU
+                                          (with-rules
+                                            (of2 lambek unfold-rebuild map-id rt-atom named-tx-atom
+                                              reader-named-atom
+                                              (folded (lib equal) Typing.lookupName Typing.hasName
+                                                Reader.indexOf
+                                                Typing.namedTx
+                                                Reader.named
+                                                Datatype.findAlias
+                                                Datatype.expandAliases
+                                                Typing.readTy
+                                                Typing.markerNames
+                                                typing-result
+                                                alias-coh
+                                                alias-kw
+                                                marker-names
+                                                no-sorts))
+                                            (reduce full))
+                                          f
+                                          (absurd f full))))))))))))))))
+            (exists-elim sT (bT tT)
+              (exists-elim tT (bsT cT)
+                (reduce-hypotheses full (cT)
+                  (obtain sd equal-sound () ((node Bits (pair (lib bnil) cs)))
+                    (all-elim sd Reader.kwT sd1
+                      (imp-elim sd1
+                        (with-rules
+                          (cT lambek unfold-rebuild map-id rt-atom named-tx-atom reader-named-atom
+                            (folded (lib equal) Typing.lookupName Typing.hasName Reader.indexOf
+                              Typing.namedTx
+                              Reader.named
+                              Datatype.findAlias
+                              Datatype.expandAliases
+                              Typing.readTy
+                              Typing.markerNames
+                              typing-result
+                              alias-coh
+                              alias-kw
+                              marker-names
+                              no-sorts))
+                          (reduce full))
+                        same
+                        (obtain sf some-test-label ()
+                          ((Datatype.findAlias (node Bits (pair (lib bnil) cs)) dv))
+                          (or-elim sf (zf of)
+                            (obtain en ea-none () (dv cs) (hypothesis zf)
+                              (reduce-hypotheses full (en)
+                                (imp-elim mT
+                                  (with-rules
+                                    (en cT lambek unfold-rebuild map-id rt-atom named-tx-atom
+                                      reader-named-atom
+                                      (folded (lib equal) Typing.lookupName Typing.hasName
+                                        Reader.indexOf
+                                        Typing.namedTx
+                                        Reader.named
+                                        Datatype.findAlias
+                                        Datatype.expandAliases
+                                        Typing.readTy
+                                        Typing.markerNames
+                                        typing-result
+                                        alias-coh
+                                        alias-kw
+                                        marker-names
+                                        no-sorts))
+                                    (reduce full))
+                                  f
+                                  (absurd f full))))
+                            (reduce-hypothesis of of2 full
+                              (same lambek unfold-rebuild map-id rt-atom named-tx-atom
+                                reader-named-atom
+                                (folded (lib equal) Typing.lookupName Typing.hasName Reader.indexOf
+                                  Typing.namedTx
+                                  Reader.named
+                                  Datatype.findAlias
+                                  Datatype.expandAliases
+                                  Typing.readTy
+                                  Typing.markerNames
+                                  typing-result
+                                  alias-coh
+                                  alias-kw
+                                  marker-names
+                                  no-sorts))
+                              (unfold-hypothesis hKw kw1
+                                (and-elim kw1 (kT kU)
+                                  (imp-elim kT
+                                    (with-rules
+                                      (of2 lambek unfold-rebuild map-id rt-atom named-tx-atom
+                                        reader-named-atom
+                                        (folded (lib equal) Typing.lookupName Typing.hasName
+                                          Reader.indexOf
+                                          Typing.namedTx
+                                          Reader.named
+                                          Datatype.findAlias
+                                          Datatype.expandAliases
+                                          Typing.readTy
+                                          Typing.markerNames
+                                          typing-result
+                                          alias-coh
+                                          alias-kw
+                                          marker-names
+                                          no-sorts))
+                                      (reduce full))
+                                    f
+                                    (absurd f full)))))))))))))))))
+    (normal full lambek unfold-rebuild map-id rt-atom named-tx-atom reader-named-atom
+      (folded (lib equal) Typing.lookupName Typing.hasName Reader.indexOf Typing.namedTx
+        Reader.named
+        Datatype.findAlias
+        Datatype.expandAliases
+        Typing.readTy
+        Typing.markerNames
+        typing-result
+        alias-coh
+        alias-kw
+        marker-names
+        no-sorts)))
+  (theorem coh-read
+    (internal ()
+      (forall
+        ((dv (List T))
+         (E
+           (Prod (List T) (Prod (List T) (Prod (List T) (Prod (List T) (Prod (List T) (List T)))))))
+         (ms (List T))
+         (F T))
+        (assuming (hAl (alias-coh dv E ms)) (hKw (alias-kw dv)) (hMs (marker-names ms))
+          (hSorts (no-sorts E))
+          (hRead
+            ((lam ((v T)) (lib cond Omega (lib lab v) true false))
+             (Prelude.isSome (Typing.readTy E F))))
+          (hMark
+            ((lam ((v T)) (lib cond Omega (lib lab v) true false))
+             (Prelude.isSome
+               (Reader.indexOf (Datatype.expandAliases dv F) (Typing.markerNames ms)))))
+          (equal (Prelude.get (Typing.readTy E F))
+            (Typing.tyData
+              (node Bits (pair (lib bnil) (lib children (Datatype.expandAliases dv F)))))))))
+    (by
+      (with-rules
+        (lambek unfold-rebuild map-id rt-atom named-tx-atom reader-named-atom
+          (folded (lib equal) Typing.lookupName Typing.hasName Reader.indexOf Typing.namedTx
+            Reader.named
+            Datatype.findAlias
+            Datatype.expandAliases
+            Typing.readTy
+            Typing.markerNames
+            typing-result
+            alias-coh
+            alias-kw
+            marker-names
+            no-sorts))
+        (obtain tn tree-node () (F)
+          (exists-elim tn (l e1)
+            (exists-elim e1 (cs e2)
+              (reduce-hypotheses full (e2)
+                (unfold-hypothesis hMs ms1
+                  (all-elim ms1 (Datatype.expandAliases dv (node Bits (pair l cs))) m1
+                    (imp-elim m1
+                      (with-rules
+                        (e2 lambek unfold-rebuild map-id rt-atom named-tx-atom reader-named-atom
+                          (folded (lib equal) Typing.lookupName Typing.hasName Reader.indexOf
+                            Typing.namedTx
+                            Reader.named
+                            Datatype.findAlias
+                            Datatype.expandAliases
+                            Typing.readTy
+                            Typing.markerNames
+                            typing-result
+                            alias-coh
+                            alias-kw
+                            marker-names
+                            no-sorts))
+                        (matches hMark full))
+                      m2
+                      (and-elim m2 (mA mR)
+                        (and-elim mR (mT mU)
+                          (obtain na ea-not-atom () (dv l cs) (matches mA full)
+                            (reduce-hypotheses full (na)
+                              (obtain ca coh-atom () (dv E ms cs) (hypothesis hAl) (hypothesis hKw)
+                                (hypothesis hSorts)
+                                (with-rules
+                                  (e2 na lambek unfold-rebuild map-id rt-atom named-tx-atom
+                                    reader-named-atom
+                                    (folded (lib equal) Typing.lookupName Typing.hasName
+                                      Reader.indexOf
+                                      Typing.namedTx
+                                      Reader.named
+                                      Datatype.findAlias
+                                      Datatype.expandAliases
+                                      Typing.readTy
+                                      Typing.markerNames
+                                      typing-result
+                                      alias-coh
+                                      alias-kw
+                                      marker-names
+                                      no-sorts))
+                                  (matches hRead full))
+                                (with-rules
+                                  (e2 na lambek unfold-rebuild map-id rt-atom named-tx-atom
+                                    reader-named-atom
+                                    (folded (lib equal) Typing.lookupName Typing.hasName
+                                      Reader.indexOf
+                                      Typing.namedTx
+                                      Reader.named
+                                      Datatype.findAlias
+                                      Datatype.expandAliases
+                                      Typing.readTy
+                                      Typing.markerNames
+                                      typing-result
+                                      alias-coh
+                                      alias-kw
+                                      marker-names
+                                      no-sorts))
+                                  (matches hMark full))
+                                (with-rules
+                                  (na lambek unfold-rebuild map-id rt-atom named-tx-atom
+                                    reader-named-atom
+                                    (folded (lib equal) Typing.lookupName Typing.hasName
+                                      Reader.indexOf
+                                      Typing.namedTx
+                                      Reader.named
+                                      Datatype.findAlias
+                                      Datatype.expandAliases
+                                      Typing.readTy
+                                      Typing.markerNames
+                                      typing-result
+                                      alias-coh
+                                      alias-kw
+                                      marker-names
+                                      no-sorts))
+                                  (matches mT full))
+                                (with-rules
+                                  (na lambek unfold-rebuild map-id rt-atom named-tx-atom
+                                    reader-named-atom
+                                    (folded (lib equal) Typing.lookupName Typing.hasName
+                                      Reader.indexOf
+                                      Typing.namedTx
+                                      Reader.named
+                                      Datatype.findAlias
+                                      Datatype.expandAliases
+                                      Typing.readTy
+                                      Typing.markerNames
+                                      typing-result
+                                      alias-coh
+                                      alias-kw
+                                      marker-names
+                                      no-sorts))
+                                  (matches mU full))
+                                (with-rules
+                                  (e2 na lambek unfold-rebuild map-id rt-atom named-tx-atom
+                                    reader-named-atom
+                                    (folded (lib equal) Typing.lookupName Typing.hasName
+                                      Reader.indexOf
+                                      Typing.namedTx
+                                      Reader.named
+                                      Datatype.findAlias
+                                      Datatype.expandAliases
+                                      Typing.readTy
+                                      Typing.markerNames
+                                      typing-result
+                                      alias-coh
+                                      alias-kw
+                                      marker-names
+                                      no-sorts))
+                                  (matches ca full))))))))))))))))
+    (normal full lambek unfold-rebuild map-id rt-atom named-tx-atom reader-named-atom
+      (folded (lib equal) Typing.lookupName Typing.hasName Reader.indexOf Typing.namedTx
+        Reader.named
+        Datatype.findAlias
+        Datatype.expandAliases
+        Typing.readTy
+        Typing.markerNames
+        typing-result
+        alias-coh
+        alias-kw
+        marker-names
+        no-sorts)))
+  (theorem raw-atom
+    (internal ()
+      (forall
+        ((E
+           (Prod (List T) (Prod (List T) (Prod (List T) (Prod (List T) (Prod (List T) (List T)))))))
+         (cs (List T)))
+        (equal
+          (fst
+            (typing-result E ((lam ((cs (List T))) (node Bits (pair (lib b0 (lib bnil)) cs))) cs)))
+          ((lam ((cs (List T))) (node Bits (pair (lib b0 (lib bnil)) cs))) cs))))
+    (by
+      (reduce full (unfold typing-result) (para-first (Arrow Unit (Prod T (Arrow (List T) T))))
+        (para-children-first (Arrow Unit (Prod T (Arrow (List T) T))))
+        (para-children-forced (Prod T (Arrow (List T) T)))
+        walk-head
+        lambek
+        unfold-rebuild
+        map-id
+        (folded Check.typeIn Check.checkNode Eval.evStep Eval.apStep Eval.next Reader.resolveAtom
+          Reader.resolveList
+          Typing.synAtom
+          Typing.synList
+          Datatype.expandCase
+          Datatype.expandCata
+          Datatype.expandExpr
+          Typing.synCase
+          Typing.synCata
+          Datatype.eraseCase
+          Datatype.eraseCata
+          Datatype.eraseExpr
+          Reader.expandNums
+          Reader.resolve
+          Reader.lookupAbbrev
+          Reader.indexOf
+          Reader.numeral
+          Typing.lookupName
+          Typing.hasName
+          srcForm
+          charsFixed
+          Typing.keywordTx
+          Typing.boundNames
+          Reader.primNames
+          Reader.reservedNames
+          Typing.memberOf
+          Typing.nameOk
+          Typing.then1
+          Typing.both2
+          Typing.when
+          Typing.sameTy
+          Typing.readTy
+          Typing.srForms)))
+    (normal full lambek unfold-rebuild map-id (folded typing-result)))
+  (theorem coh-at
+    (internal ()
+      (forall
+        ((dv (List T))
+         (E
+           (Prod (List T) (Prod (List T) (Prod (List T) (Prod (List T) (Prod (List T) (List T)))))))
+         (ms (List T))
+         (F T))
+        (assuming (hAl (alias-coh dv E ms)) (hKw (alias-kw dv)) (hMs (marker-names ms))
+          (hSorts (no-sorts E))
+          (hRead
+            ((lam ((v T)) (lib cond Omega (lib lab v) true false))
+             (Prelude.isSome (Typing.readTy E (fst (typing-result E F))))))
+          (hMark
+            ((lam ((v T)) (lib cond Omega (lib lab v) true false))
+             (Prelude.isSome
+               (Reader.indexOf (Datatype.expandAliases dv F) (Typing.markerNames ms)))))
+          (equal (Prelude.get (Typing.readTy E (fst (typing-result E F))))
+            (Typing.tyData
+              (node Bits (pair (lib bnil) (lib children (Datatype.expandAliases dv F)))))))))
+    (by
+      (with-rules
+        (raw-atom lambek unfold-rebuild map-id rt-atom named-tx-atom reader-named-atom
+          (folded (lib equal) Typing.lookupName Typing.hasName Reader.indexOf Typing.namedTx
+            Reader.named
+            Datatype.findAlias
+            Datatype.expandAliases
+            Typing.readTy
+            Typing.markerNames
+            typing-result
+            alias-coh
+            alias-kw
+            marker-names
+            no-sorts))
+        (obtain tn tree-node () (F)
+          (exists-elim tn (l e1)
+            (exists-elim e1 (cs e2)
+              (reduce-hypotheses full (e2)
+                (unfold-hypothesis hMs ms1
+                  (all-elim ms1 (Datatype.expandAliases dv (node Bits (pair l cs))) m1
+                    (imp-elim m1
+                      (with-rules
+                        (e2 lambek unfold-rebuild map-id rt-atom named-tx-atom reader-named-atom
+                          (folded (lib equal) Typing.lookupName Typing.hasName Reader.indexOf
+                            Typing.namedTx
+                            Reader.named
+                            Datatype.findAlias
+                            Datatype.expandAliases
+                            Typing.readTy
+                            Typing.markerNames
+                            typing-result
+                            alias-coh
+                            alias-kw
+                            marker-names
+                            no-sorts))
+                        (matches hMark full))
+                      m2
+                      (and-elim m2 (mA mR)
+                        (and-elim mR (mT mU)
+                          (obtain na ea-not-atom () (dv l cs) (matches mA full)
+                            (reduce-hypotheses full (na)
+                              (obtain ca coh-atom () (dv E ms cs) (hypothesis hAl) (hypothesis hKw)
+                                (hypothesis hSorts)
+                                (with-rules
+                                  (e2 na raw-atom lambek unfold-rebuild map-id rt-atom named-tx-atom
+                                    reader-named-atom
+                                    (folded (lib equal) Typing.lookupName Typing.hasName
+                                      Reader.indexOf
+                                      Typing.namedTx
+                                      Reader.named
+                                      Datatype.findAlias
+                                      Datatype.expandAliases
+                                      Typing.readTy
+                                      Typing.markerNames
+                                      typing-result
+                                      alias-coh
+                                      alias-kw
+                                      marker-names
+                                      no-sorts))
+                                  (matches hRead full))
+                                (with-rules
+                                  (e2 na lambek unfold-rebuild map-id rt-atom named-tx-atom
+                                    reader-named-atom
+                                    (folded (lib equal) Typing.lookupName Typing.hasName
+                                      Reader.indexOf
+                                      Typing.namedTx
+                                      Reader.named
+                                      Datatype.findAlias
+                                      Datatype.expandAliases
+                                      Typing.readTy
+                                      Typing.markerNames
+                                      typing-result
+                                      alias-coh
+                                      alias-kw
+                                      marker-names
+                                      no-sorts))
+                                  (matches hMark full))
+                                (with-rules
+                                  (na lambek unfold-rebuild map-id rt-atom named-tx-atom
+                                    reader-named-atom
+                                    (folded (lib equal) Typing.lookupName Typing.hasName
+                                      Reader.indexOf
+                                      Typing.namedTx
+                                      Reader.named
+                                      Datatype.findAlias
+                                      Datatype.expandAliases
+                                      Typing.readTy
+                                      Typing.markerNames
+                                      typing-result
+                                      alias-coh
+                                      alias-kw
+                                      marker-names
+                                      no-sorts))
+                                  (matches mT full))
+                                (with-rules
+                                  (na lambek unfold-rebuild map-id rt-atom named-tx-atom
+                                    reader-named-atom
+                                    (folded (lib equal) Typing.lookupName Typing.hasName
+                                      Reader.indexOf
+                                      Typing.namedTx
+                                      Reader.named
+                                      Datatype.findAlias
+                                      Datatype.expandAliases
+                                      Typing.readTy
+                                      Typing.markerNames
+                                      typing-result
+                                      alias-coh
+                                      alias-kw
+                                      marker-names
+                                      no-sorts))
+                                  (matches mU full))
+                                (with-rules
+                                  (e2 na raw-atom lambek unfold-rebuild map-id rt-atom named-tx-atom
+                                    reader-named-atom
+                                    (folded (lib equal) Typing.lookupName Typing.hasName
+                                      Reader.indexOf
+                                      Typing.namedTx
+                                      Reader.named
+                                      Datatype.findAlias
+                                      Datatype.expandAliases
+                                      Typing.readTy
+                                      Typing.markerNames
+                                      typing-result
+                                      alias-coh
+                                      alias-kw
+                                      marker-names
+                                      no-sorts))
+                                  (matches ca full))))))))))))))))
+    (normal full raw-atom lambek unfold-rebuild map-id rt-atom named-tx-atom reader-named-atom
+      (folded (lib equal) Typing.lookupName Typing.hasName Reader.indexOf Typing.namedTx
+        Reader.named
+        Datatype.findAlias
+        Datatype.expandAliases
+        Typing.readTy
+        Typing.markerNames
+        typing-result
+        alias-coh
+        alias-kw
+        marker-names
+        no-sorts))))

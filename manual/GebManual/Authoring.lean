@@ -2237,6 +2237,27 @@ the theorems of the structural recursions' documents cached and those of
 `datatype-lists.proofs.geb` and `datatype-sound.proofs.geb` proved again,
 proving the document took 201 minutes and wrote a 101.3-megabyte certificate,
 whose replay took 118 minutes, beside a run of the pre-push checklist.
+The `datatype-program-*` documents from
+`bootstrap/proofs/datatype-program-empty.proofs.geb` to
+`bootstrap/proofs/datatype-program-closed.proofs.geb` prove the developments
+of `programSoundGroups` in
+`GebTests/Prototypes/FreeTopos/DatatypeProgramSound.lean`, one document to a
+development, each importing its predecessor; the first imports
+`datatype-closed.proofs.geb`, `datatype-constructor-nest.proofs.geb` and the
+program documents `out`, `inv`, `kernel` and `plain`, whose developments the
+program's soundness continues from. `step-data` of
+`datatype-program-data-step.proofs.geb` is the step at a datatype's
+declaration, `program-forms` of `datatype-program-sound.proofs.geb` the
+soundness of a whole program given the passes' success, and `program-closed`
+of `datatype-program-closed.proofs.geb` that soundness as one formula without
+hypotheses. A hypothesis a step cites as a rule rewrites where its left side
+is in the form the step's reduction meets, so the documents state such a
+hypothesis in that form first, reducing it by the citing step's rules
+(`reduce-hypothesis`) where its form as stated differs. With no theorem
+taken from a cache, proving `datatype-program-closed.proofs.geb` and the
+documents it imports took 989 minutes, the first two and a half hours beside
+a run of the pre-push checklist, and wrote a 177.6-megabyte certificate, whose
+replay took 174 minutes.
 
 # The cache of a development
 %%%

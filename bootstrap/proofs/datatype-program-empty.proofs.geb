@@ -1,0 +1,29 @@
+; The datatype-program-empty development of the soundness of a whole program, from
+; programSoundGroups in GebTests/Prototypes/FreeTopos/DatatypeProgramSound.lean.
+(proofs 8 (program datatype-soundness) (import datatype-closed.proofs.geb)
+  (import datatype-constructor-nest.proofs.geb)
+  (import datatype-program-out.proofs.geb)
+  (import datatype-program-inv.proofs.geb)
+  (import datatype-program-kernel.proofs.geb)
+  (import datatype-program-plain.proofs.geb)
+  (theorem lt-zero-folded
+    (internal () (forall ((n Bits)) (equal (lib ltB n (lib bnil)) (lib bnil))))
+    (by (use lt-zero () (n)))
+    (normal full (folded (lib ltB))))
+  (theorem env-nil
+    (internal () (forall ((R (Prod (List T) (List T)))) (typed-env-related R (nil T) (nil T))))
+    (by
+      (with-rules (lambek unfold-rebuild map-id lt-zero-folded (folded typed-related (lib ltB)))
+        (unfold-formula (all-intro i (assume h (assume h2 (absurd h full)))))))
+    (normal full lambek unfold-rebuild map-id (folded typed-env-related)))
+  (theorem context-nil
+    (internal ()
+      (forall
+        ((E
+           (Prod (List T)
+             (Prod (List T) (Prod (List T) (Prod (List T) (Prod (List T) (List T))))))))
+        (context-named E (nil T))))
+    (by
+      (with-rules (lambek unfold-rebuild map-id (folded Typing.nameOk implName))
+        (unfold-formula (all-intro m (assume h (absurd h full))))))
+    (normal full lambek unfold-rebuild map-id (folded context-named))))

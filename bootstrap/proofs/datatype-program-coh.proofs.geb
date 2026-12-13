@@ -1,0 +1,415 @@
+; The datatype-program-coh development of the soundness of a whole program, from
+; programSoundGroups in GebTests/Prototypes/FreeTopos/DatatypeProgramSound.lean.
+(proofs 8 (program datatype-soundness) (import datatype-program-field.proofs.geb)
+  (theorem quote-back
+    (internal ()
+      (forall ((a T) (b T))
+        (assuming (h (equal (Eval.valQuote a) (Eval.valQuote b)))
+          (equal (Prelude.get (Eval.unquote (Eval.valQuote a)))
+            (Prelude.get (Eval.unquote (Eval.valQuote b)))))))
+    (by (with-rules (h lambek unfold-rebuild map-id (folded Eval.valQuote)) (reduce full)))
+    (normal full lambek unfold-rebuild map-id (folded Eval.valQuote)))
+  (theorem quote-inj
+    (internal ()
+      (forall ((a T) (b T)) (assuming (h (equal (Eval.valQuote a) (Eval.valQuote b))) (equal a b))))
+    (by
+      (with-rules (lambek unfold-rebuild map-id)
+        (obtain qb quote-back () (a b) (hypothesis h)
+          (reduce-hypothesis qb q2 full (lambek unfold-rebuild map-id) (matches q2 full)))))
+    (normal full lambek unfold-rebuild map-id))
+  (theorem rel-data-elim
+    (internal ()
+      (forall ((t T) (n T) (R (Prod (List T) (List T))))
+        (assuming (rel ((typed-related R (Typing.tyData n)) (Eval.valQuote t)))
+          ((lam ((a T)) (lib cond Omega (lib lab a) true false))
+           (Typing.memberOf (snd R) (node Bits (pair (lib b0 (lib bnil)) (lib children n))) t)))))
+    (by
+      (with-rules (lambek unfold-rebuild map-id (folded Eval.valQuote Typing.memberOf))
+        (reduce-hypothesis rel r2 full
+          (related-at-datatype lambek unfold-rebuild map-id (folded Eval.valQuote Typing.memberOf))
+          (exists-elim r2 (s r3)
+            (and-elim r3 (qe mb)
+              (obtain qi quote-inj () (t s)
+                (with-rules (lambek unfold-rebuild map-id) (matches qe full))
+                (with-rules (qi lambek unfold-rebuild map-id (folded Eval.valQuote Typing.memberOf))
+                  (matches mb full))))))))
+    (normal full lambek unfold-rebuild map-id (folded Eval.valQuote Typing.memberOf)))
+  (theorem coh-of-read
+    (internal ()
+      (forall
+        ((F T)
+         (E
+           (Prod (List T) (Prod (List T) (Prod (List T) (Prod (List T) (Prod (List T) (List T)))))))
+         (dv (List T))
+         (R (Prod (List T) (List T))))
+        (assuming (hAl (alias-coh dv E (snd R))) (hKw (alias-kw dv)) (hMs (marker-names (snd R)))
+          (hSorts (no-sorts E))
+          (hRead
+            (lib cond Omega (lib lab (Prelude.isSome (Typing.readTy E (fst (typing-result E F)))))
+              true
+              false))
+          ((lam ((F T))
+             (all T
+               (lam ((t T))
+                 (implies
+                   ((typed-related R (Prelude.get (Typing.readTy E (fst (typing-result E F)))))
+                    (Eval.valQuote t))
+                   ((lam ((a T)) (lib cond Omega (lib lab a) true false))
+                    (Typing.fieldOk (snd R) (Datatype.expandAliases dv F)
+                      (Typing.memberships (snd R) t))))))) F))))
+    (by
+      (with-rules
+        (lambek unfold-rebuild map-id
+          (folded (lib equal) Eval.valQuote Typing.memberships Reader.indexOf Typing.markerNames
+            Datatype.expandAliases
+            Typing.readTy
+            typing-result
+            typed-related
+            alias-coh
+            alias-kw
+            marker-names
+            no-sorts
+            Reader.isAtom
+            Reader.named
+            Prelude.get))
+        (reduced head
+          (all-intro t
+            (assume hRel
+              (obtain dM list-cases (Bit)
+                ((lib lab
+                   (Prelude.isSome
+                     (Reader.indexOf (Datatype.expandAliases dv F) (Typing.markerNames (snd R))))))
+                (or-elim dM (zM sM)
+                  (reduce-hypotheses full (zM)
+                    (with-rules
+                      (zM lambek unfold-rebuild map-id
+                        (folded (lib equal) Eval.valQuote Typing.memberships Reader.indexOf
+                          Typing.markerNames
+                          Datatype.expandAliases
+                          Typing.readTy
+                          typing-result
+                          typed-related
+                          alias-coh
+                          alias-kw
+                          marker-names
+                          no-sorts
+                          Reader.isAtom
+                          Reader.named))
+                      (reduce full)))
+                  (exists-elim sM (bM tM)
+                    (exists-elim tM (bsM cM)
+                      (reduce-hypotheses full (cM)
+                        (obtain ca coh-at () (dv E (snd R) F) (matches hAl full) (matches hKw full)
+                          (matches hMs full)
+                          (matches hSorts full)
+                          (matches hRead full)
+                          (with-rules
+                            (cM lambek unfold-rebuild map-id
+                              (folded (lib equal) Eval.valQuote Typing.memberships Reader.indexOf
+                                Typing.markerNames
+                                Datatype.expandAliases
+                                Typing.readTy
+                                typing-result
+                                typed-related
+                                alias-coh
+                                alias-kw
+                                marker-names
+                                no-sorts
+                                Reader.isAtom
+                                Reader.named))
+                            (reduce full))
+                          (reduce-hypotheses full (ca)
+                            (obtain rd rel-data-elim ()
+                              (t
+                                (node Bits
+                                  (pair (lib bnil) (lib children (Datatype.expandAliases dv F))))
+                                R)
+                              (with-rules
+                                (ca lambek unfold-rebuild map-id
+                                  (folded (lib equal) Eval.valQuote Typing.memberships
+                                    Reader.indexOf
+                                    Typing.markerNames
+                                    Datatype.expandAliases
+                                    Typing.readTy
+                                    typing-result
+                                    typed-related
+                                    alias-coh
+                                    alias-kw
+                                    marker-names
+                                    no-sorts
+                                    Reader.isAtom
+                                    Reader.named
+                                    Prelude.get))
+                                (matches hRel full))
+                              (unfold-hypothesis hMs m0
+                                (all-elim m0 (Datatype.expandAliases dv F) m1
+                                  (imp-elim m1
+                                    (with-rules
+                                      (cM lambek unfold-rebuild map-id
+                                        (folded (lib equal) Eval.valQuote Typing.memberships
+                                          Reader.indexOf
+                                          Typing.markerNames
+                                          Datatype.expandAliases
+                                          Typing.readTy
+                                          typing-result
+                                          typed-related
+                                          alias-coh
+                                          alias-kw
+                                          marker-names
+                                          no-sorts
+                                          Reader.isAtom
+                                          Reader.named))
+                                      (reduce full))
+                                    m2
+                                    (and-elim m2 (mAtom mRest)
+                                      (obtain an atom-node () ((Datatype.expandAliases dv F))
+                                        (matches mAtom full)
+                                        (reduce-hypotheses full (an)
+                                          (with-rules
+                                            (cM an lambek unfold-rebuild map-id
+                                              (folded (lib equal) Eval.valQuote Typing.memberships
+                                                Reader.indexOf
+                                                Typing.markerNames
+                                                Datatype.expandAliases
+                                                Typing.readTy
+                                                typing-result
+                                                typed-related
+                                                alias-coh
+                                                alias-kw
+                                                marker-names
+                                                no-sorts
+                                                Reader.isAtom
+                                                Reader.named))
+                                            (matches rd full)))))))))))))))))))))
+    (normal full lambek unfold-rebuild map-id
+      (folded (lib equal) Eval.valQuote Typing.memberships Reader.indexOf Typing.markerNames
+        Datatype.expandAliases
+        Typing.readTy
+        typing-result
+        typed-related
+        alias-coh
+        alias-kw
+        marker-names
+        no-sorts
+        Reader.isAtom
+        Reader.named
+        Prelude.get)))
+  (theorem fields-typed-read
+    (internal ()
+      (forall ((fs (List T)))
+        (all T
+          (lam ((x T))
+            (all T
+              (lam ((nf T))
+                (all
+                  (Prod (List T)
+                    (Prod (List T) (Prod (List T) (Prod (List T) (Prod (List T) (List T))))))
+                  (lam
+                    ((E
+                       (Prod (List T)
+                         (Prod (List T) (Prod (List T) (Prod (List T) (Prod (List T) (List T))))))))
+                    (all (List T)
+                      (lam ((cx (List T)))
+                        (implies
+                          (lib cond Omega
+                            (lib lab
+                              (Prelude.isSome
+                                (Typing.synIn E cx
+                                  ((lam ((bs (List T)) (body T))
+                                     (list-rec body (b r)
+                                       (node Bits
+                                         (pair (lib b1 (lib bnil))
+                                           (cons T
+                                             (node Bits
+                                               (pair (lib b0 (lib bnil))
+                                                 (lib children Reader.kwLam)))
+                                             (cons T
+                                               (node Bits
+                                                 (pair (lib b1 (lib bnil)) (cons T b (nil T))))
+                                               (cons T r (nil T))))))
+                                       bs))
+                                   ((lam ((nf T) (ts (List T)))
+                                      (snd
+                                        (list-rec
+                                          (pair (node Bits (pair (lib bnil) (nil T))) (nil T))
+                                          (y q)
+                                          (pair
+                                            ((kernel (lam ((u T) (v T)) (add u v))) (fst q)
+                                             (kernel 1))
+                                            (cons T
+                                              (node Bits
+                                                (pair (lib b1 (lib bnil))
+                                                  (cons T
+                                                    ((lam ((k T))
+                                                       (node Bits
+                                                         (pair (lib b0 (lib bnil))
+                                                           (cons T (kernel 37)
+                                                             (cons T (kernel 102)
+                                                               (Typing.decimalChars k))))))
+                                                     ((kernel (lam ((u T) (v T)) (sub u v)))
+                                                      ((kernel (lam ((u T) (v T)) (sub u v))) nf
+                                                       (kernel 1))
+                                                      (fst q)))
+                                                    (cons T y (nil T)))))
+                                              (snd q)))
+                                          ts))) nf fs)
+                                   x))))
+                            true
+                            false)
+                          (and
+                            (all-of
+                              (lam ((F T))
+                                (lib cond Omega
+                                  (lib lab
+                                    (Prelude.isSome (Typing.readTy E (fst (typing-result E F)))))
+                                  true
+                                  false))
+                              fs)
+                            (exists (List T)
+                              (lam ((c (List T)))
+                                (lib cond Omega (lib lab (Prelude.isSome (Typing.synIn E c x))) true
+                                  false)))))))))))))))
+    (by
+      (with-rules
+        ((unfold all-of) lambek unfold-rebuild map-id
+         (folded (lib equal) Typing.synIn Typing.readTy typing-result Typing.atomName
+           Typing.decimalChars))
+        (induction fs (F0 rest ih)
+          (all-intro x
+            (all-intro nf
+              (all-intro E
+                (all-intro cx
+                  (assume hs (and-intro (reduce full) (exists-intro cx (matches hs full))))))))
+          (holds ih (ihf)
+            (all-intro x
+              (all-intro nf
+                (all-intro E
+                  (all-intro cx
+                    (assume hs
+                      (obtain lo lam-typed-one ()
+                        (E cx
+                          ((lam ((k T))
+                             (node Bits
+                               (pair (lib b0 (lib bnil))
+                                 (cons T (kernel 37)
+                                   (cons T (kernel 102) (Typing.decimalChars k))))))
+                           ((kernel (lam ((u T) (v T)) (sub u v)))
+                            ((kernel (lam ((u T) (v T)) (sub u v))) nf (kernel 1))
+                            (fst
+                              ((lam ((nf T) (ts (List T)))
+                                 (list-rec (pair (node Bits (pair (lib bnil) (nil T))) (nil T))
+                                   (y q)
+                                   (pair ((kernel (lam ((u T) (v T)) (add u v))) (fst q) (kernel 1))
+                                     (cons T
+                                       (node Bits
+                                         (pair (lib b1 (lib bnil))
+                                           (cons T
+                                             ((lam ((k T))
+                                                (node Bits
+                                                  (pair (lib b0 (lib bnil))
+                                                    (cons T (kernel 37)
+                                                      (cons T (kernel 102)
+                                                        (Typing.decimalChars k))))))
+                                              ((kernel (lam ((u T) (v T)) (sub u v)))
+                                               ((kernel (lam ((u T) (v T)) (sub u v))) nf
+                                                (kernel 1))
+                                               (fst q)))
+                                             (cons T y (nil T)))))
+                                       (snd q)))
+                                   ts)) nf rest))))
+                          F0
+                          ((lam ((bs (List T)) (body T))
+                             (list-rec body (b r)
+                               (node Bits
+                                 (pair (lib b1 (lib bnil))
+                                   (cons T
+                                     (node Bits
+                                       (pair (lib b0 (lib bnil)) (lib children Reader.kwLam)))
+                                     (cons T
+                                       (node Bits (pair (lib b1 (lib bnil)) (cons T b (nil T))))
+                                       (cons T r (nil T))))))
+                               bs))
+                           ((lam ((nf T) (ts (List T)))
+                              (snd
+                                (list-rec (pair (node Bits (pair (lib bnil) (nil T))) (nil T)) (y q)
+                                  (pair ((kernel (lam ((u T) (v T)) (add u v))) (fst q) (kernel 1))
+                                    (cons T
+                                      (node Bits
+                                        (pair (lib b1 (lib bnil))
+                                          (cons T
+                                            ((lam ((k T))
+                                               (node Bits
+                                                 (pair (lib b0 (lib bnil))
+                                                   (cons T (kernel 37)
+                                                     (cons T (kernel 102)
+                                                       (Typing.decimalChars k))))))
+                                             ((kernel (lam ((u T) (v T)) (sub u v)))
+                                              ((kernel (lam ((u T) (v T)) (sub u v))) nf (kernel 1))
+                                              (fst q)))
+                                            (cons T y (nil T)))))
+                                      (snd q)))
+                                  ts))) nf rest)
+                           x))
+                        (matches hs full)
+                        (and-elim lo (l1 l2)
+                          (and-elim l2 (l3 l4)
+                            (all-elim ihf x j1
+                              (all-elim j1 nf j2
+                                (all-elim j2 E j3
+                                  (all-elim j3
+                                    (cons T
+                                      (Typing.abbr
+                                        (Typing.atomName
+                                          (fst
+                                            (typing-result E
+                                              ((lam ((k T))
+                                                 (node Bits
+                                                   (pair (lib b0 (lib bnil))
+                                                     (cons T (kernel 37)
+                                                       (cons T (kernel 102)
+                                                         (Typing.decimalChars k))))))
+                                               ((kernel (lam ((u T) (v T)) (sub u v)))
+                                                ((kernel (lam ((u T) (v T)) (sub u v))) nf
+                                                 (kernel 1))
+                                                (fst
+                                                  ((lam ((nf T) (ts (List T)))
+                                                     (list-rec
+                                                       (pair (node Bits (pair (lib bnil) (nil T)))
+                                                         (nil T))
+                                                       (y q)
+                                                       (pair
+                                                         ((kernel (lam ((u T) (v T)) (add u v)))
+                                                          (fst q)
+                                                          (kernel 1))
+                                                         (cons T
+                                                           (node Bits
+                                                             (pair (lib b1 (lib bnil))
+                                                               (cons T
+                                                                 ((lam ((k T))
+                                                                    (node Bits
+                                                                      (pair (lib b0 (lib bnil))
+                                                                        (cons T (kernel 37)
+                                                                          (cons T (kernel 102)
+                                                                            (Typing.decimalChars
+                                                                              k))))))
+                                                                  ((kernel
+                                                                     (lam ((u T) (v T)) (sub u v)))
+                                                                   ((kernel
+                                                                      (lam ((u T) (v T)) (sub u v)))
+                                                                    nf
+                                                                    (kernel 1))
+                                                                   (fst q)))
+                                                                 (cons T y (nil T)))))
+                                                           (snd q)))
+                                                       ts)) nf rest)))))))
+                                        (Prelude.get (Typing.readTy E (fst (typing-result E F0)))))
+                                      cx)
+                                    j4
+                                    (imp-elim j4 (matches l3 full) j5
+                                      (and-elim j5 (j6 j7)
+                                        (reduced full
+                                          (and-intro (and-intro (matches l1 full) (matches j6 full))
+                                            (matches j7 full)))))))))))))))))))))
+    (normal full lambek unfold-rebuild map-id
+      (folded (lib equal) Typing.synIn Typing.readTy typing-result Typing.atomName
+        Typing.decimalChars))))

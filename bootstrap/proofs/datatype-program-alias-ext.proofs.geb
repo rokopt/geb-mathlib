@@ -1,0 +1,599 @@
+; The datatype-program-alias-ext development of the soundness of a whole program, from
+; programSoundGroups in GebTests/Prototypes/FreeTopos/DatatypeProgramSound.lean.
+(proofs 8 (program datatype-soundness) (import datatype-program-alias-snoc.proofs.geb)
+  (theorem kw-t-reserved
+    (internal ()
+      ((lam ((v T)) (lib cond Omega (lib lab v) true false))
+       (Prelude.isSome (Reader.indexOf Reader.kwT Reader.reservedNames))))
+    (by (reduce full lambek unfold-rebuild map-id)))
+  (theorem kw-unit-reserved
+    (internal ()
+      ((lam ((v T)) (lib cond Omega (lib lab v) true false))
+       (Prelude.isSome (Reader.indexOf Reader.kwUnit Reader.reservedNames))))
+    (by (reduce full lambek unfold-rebuild map-id)))
+  (theorem la-abbr
+    (internal ()
+      (forall ((m T) (ty T) (x T) (r (List T)))
+        (equal (Typing.lookupName x (cons T (Typing.abbr m ty) r))
+          ((kernel (lam ((m T) (x T) (ty T) (r T)) (if (equal m x) (Prelude.some ty) r))) m x ty
+           (Typing.lookupName x r)))))
+    (by (with-rules (lambek unfold-rebuild map-id (folded (lib equal))) (reduce full)))
+    (normal full lambek unfold-rebuild map-id (folded (lib equal) Typing.lookupName)))
+  (theorem alias-extend
+    (internal ()
+      (forall
+        ((X T) (nm T) (ms (List T))
+         (E
+           (Prod (List T) (Prod (List T) (Prod (List T) (Prod (List T) (Prod (List T) (List T)))))))
+         (dv (List T)))
+        (assuming (hAl (alias-coh dv E ms)) (hKw (alias-kw dv)) (hMs (marker-names ms))
+          (hSorts (no-sorts E))
+          (hRead
+            ((lam ((v T)) (lib cond Omega (lib lab v) true false))
+             (Prelude.isSome (Typing.readTy E X))))
+          (hFresh
+            (implies
+              ((lam ((v T)) (lib cond Omega (lib lab v) true false))
+               (Prelude.isSome (Datatype.findAlias nm dv)))
+              false))
+          (hRes
+            (implies
+              ((lam ((v T)) (lib cond Omega (lib lab v) true false))
+               (Prelude.isSome (Reader.indexOf nm Reader.reservedNames)))
+              false))
+          (and
+            (alias-coh
+              ("(Seq.append Datatype.Decl)" dv
+                ("(Seq.single Datatype.Decl)" (Datatype.aliasD nm (Datatype.expandAliases dv X))))
+              (Typing.withAl E
+                (cons T (Typing.abbr nm (Prelude.get (Typing.readTy E X))) (Typing.envAl E)))
+              ms)
+            (alias-kw
+              ("(Seq.append Datatype.Decl)" dv
+                ("(Seq.single Datatype.Decl)"
+                  (Datatype.aliasD nm (Datatype.expandAliases dv X)))))))))
+    (by
+      (with-rules
+        (lambek unfold-rebuild map-id dsa-nil dsa-cons fa-nil fa-nl fa-b0 fa-b1c fa-al0 fa-al1
+          fa-al2
+          la-abbr
+          (folded (lib equal) "(Seq.append Datatype.Decl)" Datatype.findAlias Typing.lookupName
+            Reader.indexOf
+            Datatype.expandAliases
+            Typing.readTy
+            Typing.markerNames
+            Reader.reservedNames
+            typing-result
+            alias-coh
+            alias-kw
+            marker-names
+            no-sorts))
+        (and-intro
+          (unfold-formula
+            (all-intro x
+              (unfold-hypothesis hAl al1
+                (all-elim al1 x al2
+                  (and-elim al2 (aA aB)
+                    (obtain fsx fa-snoc () (dv)
+                      (all-elim fsx (Datatype.expandAliases dv X) f1x
+                        (all-elim f1x nm f2x
+                          (all-elim f2x x f3x
+                            (and-elim f3x (p1x p2x)
+                              (obtain dN list-cases (Bit) ((lib equal nm x))
+                                (or-elim dN (zN sN)
+                                  (reduce-hypotheses full (zN)
+                                    (obtain dF list-cases (Bit)
+                                      ((lib lab (Prelude.isSome (Datatype.findAlias x dv))))
+                                      (or-elim dF (zF sF)
+                                        (reduce-hypotheses full (zF)
+                                          (imp-elim p2x
+                                            (with-rules
+                                              (zF lambek unfold-rebuild map-id dsa-nil dsa-cons
+                                                fa-nil
+                                                fa-nl
+                                                fa-b0
+                                                fa-b1c
+                                                fa-al0
+                                                fa-al1
+                                                fa-al2
+                                                la-abbr
+                                                (folded (lib equal) "(Seq.append Datatype.Decl)"
+                                                  Datatype.findAlias
+                                                  Typing.lookupName
+                                                  Reader.indexOf
+                                                  Datatype.expandAliases
+                                                  Typing.readTy
+                                                  Typing.markerNames
+                                                  Reader.reservedNames
+                                                  typing-result
+                                                  alias-coh
+                                                  alias-kw
+                                                  marker-names
+                                                  no-sorts))
+                                              (assume k (absurd k full)))
+                                            q
+                                            (reduce-hypotheses full (q)
+                                              (with-rules
+                                                (q zN zF lambek unfold-rebuild map-id dsa-nil
+                                                  dsa-cons
+                                                  fa-nil
+                                                  fa-nl
+                                                  fa-b0
+                                                  fa-b1c
+                                                  fa-al0
+                                                  fa-al1
+                                                  fa-al2
+                                                  la-abbr
+                                                  (folded (lib equal) "(Seq.append Datatype.Decl)"
+                                                    Datatype.findAlias
+                                                    Typing.lookupName
+                                                    Reader.indexOf
+                                                    Datatype.expandAliases
+                                                    Typing.readTy
+                                                    Typing.markerNames
+                                                    Reader.reservedNames
+                                                    typing-result
+                                                    alias-coh
+                                                    alias-kw
+                                                    marker-names
+                                                    no-sorts))
+                                                (and-intro
+                                                  (assume g
+                                                    (imp-elim aA (assume k (absurd k full)) r
+                                                      (matches r full)))
+                                                  (assume g (absurd g full)))))))
+                                        (exists-elim sF (bF tF)
+                                          (exists-elim tF (bsF cF)
+                                            (reduce-hypotheses full (cF)
+                                              (imp-elim p1x
+                                                (with-rules
+                                                  (cF lambek unfold-rebuild map-id dsa-nil dsa-cons
+                                                    fa-nil
+                                                    fa-nl
+                                                    fa-b0
+                                                    fa-b1c
+                                                    fa-al0
+                                                    fa-al1
+                                                    fa-al2
+                                                    la-abbr
+                                                    (folded (lib equal) "(Seq.append Datatype.Decl)"
+                                                      Datatype.findAlias
+                                                      Typing.lookupName
+                                                      Reader.indexOf
+                                                      Datatype.expandAliases
+                                                      Typing.readTy
+                                                      Typing.markerNames
+                                                      Reader.reservedNames
+                                                      typing-result
+                                                      alias-coh
+                                                      alias-kw
+                                                      marker-names
+                                                      no-sorts))
+                                                  (reduce full))
+                                                q
+                                                (reduce-hypotheses full (q)
+                                                  (with-rules
+                                                    (q zN lambek unfold-rebuild map-id dsa-nil
+                                                      dsa-cons
+                                                      fa-nil
+                                                      fa-nl
+                                                      fa-b0
+                                                      fa-b1c
+                                                      fa-al0
+                                                      fa-al1
+                                                      fa-al2
+                                                      la-abbr
+                                                      (folded (lib equal)
+                                                        "(Seq.append Datatype.Decl)"
+                                                        Datatype.findAlias
+                                                        Typing.lookupName
+                                                        Reader.indexOf
+                                                        Datatype.expandAliases
+                                                        Typing.readTy
+                                                        Typing.markerNames
+                                                        Reader.reservedNames
+                                                        typing-result
+                                                        alias-coh
+                                                        alias-kw
+                                                        marker-names
+                                                        no-sorts))
+                                                    (and-intro (matches aA full)
+                                                      (matches aB full)))))))))))
+                                  (exists-elim sN (bN tN)
+                                    (exists-elim tN (bsN cN)
+                                      (reduce-hypotheses full (cN)
+                                        (imp-elim p2x
+                                          (assume s
+                                            (obtain es equal-sound () (nm)
+                                              (all-elim es x es1
+                                                (imp-elim es1
+                                                  (with-rules
+                                                    (cN lambek unfold-rebuild map-id dsa-nil
+                                                      dsa-cons
+                                                      fa-nil
+                                                      fa-nl
+                                                      fa-b0
+                                                      fa-b1c
+                                                      fa-al0
+                                                      fa-al1
+                                                      fa-al2
+                                                      la-abbr
+                                                      (folded (lib equal)
+                                                        "(Seq.append Datatype.Decl)"
+                                                        Datatype.findAlias
+                                                        Typing.lookupName
+                                                        Reader.indexOf
+                                                        Datatype.expandAliases
+                                                        Typing.readTy
+                                                        Typing.markerNames
+                                                        Reader.reservedNames
+                                                        typing-result
+                                                        alias-coh
+                                                        alias-kw
+                                                        marker-names
+                                                        no-sorts))
+                                                    (reduce full))
+                                                  same
+                                                  (reduce-hypotheses full (same)
+                                                    (with-rules
+                                                      (same lambek unfold-rebuild map-id dsa-nil
+                                                        dsa-cons
+                                                        fa-nil
+                                                        fa-nl
+                                                        fa-b0
+                                                        fa-b1c
+                                                        fa-al0
+                                                        fa-al1
+                                                        fa-al2
+                                                        la-abbr
+                                                        (folded (lib equal)
+                                                          "(Seq.append Datatype.Decl)"
+                                                          Datatype.findAlias
+                                                          Typing.lookupName
+                                                          Reader.indexOf
+                                                          Datatype.expandAliases
+                                                          Typing.readTy
+                                                          Typing.markerNames
+                                                          Reader.reservedNames
+                                                          typing-result
+                                                          alias-coh
+                                                          alias-kw
+                                                          marker-names
+                                                          no-sorts))
+                                                      (imp-elim hFresh (matches s full) f
+                                                        (hypothesis f))))))))
+                                          q
+                                          (reduce-hypotheses full (q)
+                                            (with-rules
+                                              (q cN lambek unfold-rebuild map-id dsa-nil dsa-cons
+                                                fa-nil
+                                                fa-nl
+                                                fa-b0
+                                                fa-b1c
+                                                fa-al0
+                                                fa-al1
+                                                fa-al2
+                                                la-abbr
+                                                (folded (lib equal) "(Seq.append Datatype.Decl)"
+                                                  Datatype.findAlias
+                                                  Typing.lookupName
+                                                  Reader.indexOf
+                                                  Datatype.expandAliases
+                                                  Typing.readTy
+                                                  Typing.markerNames
+                                                  Reader.reservedNames
+                                                  typing-result
+                                                  alias-coh
+                                                  alias-kw
+                                                  marker-names
+                                                  no-sorts))
+                                              (and-intro
+                                                (assume g
+                                                  (imp-elim g (reduce full) f (absurd f full)))
+                                                (assume g
+                                                  (and-intro (reduce full)
+                                                    (assume hm
+                                                      (obtain cr coh-read () (dv E ms X)
+                                                        (hypothesis hAl)
+                                                        (hypothesis hKw)
+                                                        (hypothesis hMs)
+                                                        (hypothesis hSorts)
+                                                        (hypothesis hRead)
+                                                        (matches hm full)
+                                                        (matches cr full))))))))))))))))))))))))
+          (unfold-formula
+            (unfold-hypothesis hKw kw1
+              (and-elim kw1 (kT kU)
+                (and-intro
+                  (obtain fsReader.kwT fa-snoc () (dv)
+                    (all-elim fsReader.kwT (Datatype.expandAliases dv X) f1Reader.kwT
+                      (all-elim f1Reader.kwT nm f2Reader.kwT
+                        (all-elim f2Reader.kwT Reader.kwT f3Reader.kwT
+                          (and-elim f3Reader.kwT (p1Reader.kwT p2Reader.kwT)
+                            (obtain dT list-cases (Bit) ((lib equal nm Reader.kwT))
+                              (or-elim dT (zT sT)
+                                (reduce-hypotheses full (zT)
+                                  (assume g
+                                    (imp-elim p2Reader.kwT
+                                      (with-rules
+                                        (lambek unfold-rebuild map-id dsa-nil dsa-cons fa-nil fa-nl
+                                          fa-b0
+                                          fa-b1c
+                                          fa-al0
+                                          fa-al1
+                                          fa-al2
+                                          la-abbr
+                                          (folded (lib equal) "(Seq.append Datatype.Decl)"
+                                            Datatype.findAlias
+                                            Typing.lookupName
+                                            Reader.indexOf
+                                            Datatype.expandAliases
+                                            Typing.readTy
+                                            Typing.markerNames
+                                            Reader.reservedNames
+                                            typing-result
+                                            alias-coh
+                                            alias-kw
+                                            marker-names
+                                            no-sorts))
+                                        (hypothesis kT))
+                                      q
+                                      (reduce-hypotheses full (q)
+                                        (reduce-hypothesis g g2 full
+                                          (q zT lambek unfold-rebuild map-id dsa-nil dsa-cons fa-nil
+                                            fa-nl
+                                            fa-b0
+                                            fa-b1c
+                                            fa-al0
+                                            fa-al1
+                                            fa-al2
+                                            la-abbr
+                                            (folded (lib equal) "(Seq.append Datatype.Decl)"
+                                              Datatype.findAlias
+                                              Typing.lookupName
+                                              Reader.indexOf
+                                              Datatype.expandAliases
+                                              Typing.readTy
+                                              Typing.markerNames
+                                              Reader.reservedNames
+                                              typing-result
+                                              alias-coh
+                                              alias-kw
+                                              marker-names
+                                              no-sorts))
+                                          (with-rules
+                                            (zT lambek unfold-rebuild map-id dsa-nil dsa-cons fa-nil
+                                              fa-nl
+                                              fa-b0
+                                              fa-b1c
+                                              fa-al0
+                                              fa-al1
+                                              fa-al2
+                                              la-abbr
+                                              (folded (lib equal) "(Seq.append Datatype.Decl)"
+                                                Datatype.findAlias
+                                                Typing.lookupName
+                                                Reader.indexOf
+                                                Datatype.expandAliases
+                                                Typing.readTy
+                                                Typing.markerNames
+                                                Reader.reservedNames
+                                                typing-result
+                                                alias-coh
+                                                alias-kw
+                                                marker-names
+                                                no-sorts))
+                                            (absurd g2 full)))))))
+                                (exists-elim sT (bT tT)
+                                  (exists-elim tT (bsT cT)
+                                    (reduce-hypotheses full (cT)
+                                      (assume g
+                                        (obtain es equal-sound () (nm)
+                                          (all-elim es Reader.kwT es1
+                                            (imp-elim es1
+                                              (with-rules
+                                                (cT lambek unfold-rebuild map-id dsa-nil dsa-cons
+                                                  fa-nil
+                                                  fa-nl
+                                                  fa-b0
+                                                  fa-b1c
+                                                  fa-al0
+                                                  fa-al1
+                                                  fa-al2
+                                                  la-abbr
+                                                  (folded (lib equal) "(Seq.append Datatype.Decl)"
+                                                    Datatype.findAlias
+                                                    Typing.lookupName
+                                                    Reader.indexOf
+                                                    Datatype.expandAliases
+                                                    Typing.readTy
+                                                    Typing.markerNames
+                                                    Reader.reservedNames
+                                                    typing-result
+                                                    alias-coh
+                                                    alias-kw
+                                                    marker-names
+                                                    no-sorts))
+                                                (reduce full))
+                                              same
+                                              (reduce-hypotheses full (same)
+                                                (obtain kr kw-t-reserved () ()
+                                                  (with-rules
+                                                    (same lambek unfold-rebuild map-id dsa-nil
+                                                      dsa-cons
+                                                      fa-nil
+                                                      fa-nl
+                                                      fa-b0
+                                                      fa-b1c
+                                                      fa-al0
+                                                      fa-al1
+                                                      fa-al2
+                                                      la-abbr
+                                                      (folded (lib equal)
+                                                        "(Seq.append Datatype.Decl)"
+                                                        Datatype.findAlias
+                                                        Typing.lookupName
+                                                        Reader.indexOf
+                                                        Datatype.expandAliases
+                                                        Typing.readTy
+                                                        Typing.markerNames
+                                                        Reader.reservedNames
+                                                        typing-result
+                                                        alias-coh
+                                                        alias-kw
+                                                        marker-names
+                                                        no-sorts))
+                                                    (imp-elim hRes (matches kr full) f
+                                                      (absurd f full)))))))))))))))))))
+                  (obtain fsReader.kwUnit fa-snoc () (dv)
+                    (all-elim fsReader.kwUnit (Datatype.expandAliases dv X) f1Reader.kwUnit
+                      (all-elim f1Reader.kwUnit nm f2Reader.kwUnit
+                        (all-elim f2Reader.kwUnit Reader.kwUnit f3Reader.kwUnit
+                          (and-elim f3Reader.kwUnit (p1Reader.kwUnit p2Reader.kwUnit)
+                            (obtain dU list-cases (Bit) ((lib equal nm Reader.kwUnit))
+                              (or-elim dU (zU sU)
+                                (reduce-hypotheses full (zU)
+                                  (assume g
+                                    (imp-elim p2Reader.kwUnit
+                                      (with-rules
+                                        (lambek unfold-rebuild map-id dsa-nil dsa-cons fa-nil fa-nl
+                                          fa-b0
+                                          fa-b1c
+                                          fa-al0
+                                          fa-al1
+                                          fa-al2
+                                          la-abbr
+                                          (folded (lib equal) "(Seq.append Datatype.Decl)"
+                                            Datatype.findAlias
+                                            Typing.lookupName
+                                            Reader.indexOf
+                                            Datatype.expandAliases
+                                            Typing.readTy
+                                            Typing.markerNames
+                                            Reader.reservedNames
+                                            typing-result
+                                            alias-coh
+                                            alias-kw
+                                            marker-names
+                                            no-sorts))
+                                        (hypothesis kU))
+                                      q
+                                      (reduce-hypotheses full (q)
+                                        (reduce-hypothesis g g2 full
+                                          (q zU lambek unfold-rebuild map-id dsa-nil dsa-cons fa-nil
+                                            fa-nl
+                                            fa-b0
+                                            fa-b1c
+                                            fa-al0
+                                            fa-al1
+                                            fa-al2
+                                            la-abbr
+                                            (folded (lib equal) "(Seq.append Datatype.Decl)"
+                                              Datatype.findAlias
+                                              Typing.lookupName
+                                              Reader.indexOf
+                                              Datatype.expandAliases
+                                              Typing.readTy
+                                              Typing.markerNames
+                                              Reader.reservedNames
+                                              typing-result
+                                              alias-coh
+                                              alias-kw
+                                              marker-names
+                                              no-sorts))
+                                          (with-rules
+                                            (zU lambek unfold-rebuild map-id dsa-nil dsa-cons fa-nil
+                                              fa-nl
+                                              fa-b0
+                                              fa-b1c
+                                              fa-al0
+                                              fa-al1
+                                              fa-al2
+                                              la-abbr
+                                              (folded (lib equal) "(Seq.append Datatype.Decl)"
+                                                Datatype.findAlias
+                                                Typing.lookupName
+                                                Reader.indexOf
+                                                Datatype.expandAliases
+                                                Typing.readTy
+                                                Typing.markerNames
+                                                Reader.reservedNames
+                                                typing-result
+                                                alias-coh
+                                                alias-kw
+                                                marker-names
+                                                no-sorts))
+                                            (absurd g2 full)))))))
+                                (exists-elim sU (bU tU)
+                                  (exists-elim tU (bsU cU)
+                                    (reduce-hypotheses full (cU)
+                                      (assume g
+                                        (obtain es equal-sound () (nm)
+                                          (all-elim es Reader.kwUnit es1
+                                            (imp-elim es1
+                                              (with-rules
+                                                (cU lambek unfold-rebuild map-id dsa-nil dsa-cons
+                                                  fa-nil
+                                                  fa-nl
+                                                  fa-b0
+                                                  fa-b1c
+                                                  fa-al0
+                                                  fa-al1
+                                                  fa-al2
+                                                  la-abbr
+                                                  (folded (lib equal) "(Seq.append Datatype.Decl)"
+                                                    Datatype.findAlias
+                                                    Typing.lookupName
+                                                    Reader.indexOf
+                                                    Datatype.expandAliases
+                                                    Typing.readTy
+                                                    Typing.markerNames
+                                                    Reader.reservedNames
+                                                    typing-result
+                                                    alias-coh
+                                                    alias-kw
+                                                    marker-names
+                                                    no-sorts))
+                                                (reduce full))
+                                              same
+                                              (reduce-hypotheses full (same)
+                                                (obtain kr kw-unit-reserved () ()
+                                                  (with-rules
+                                                    (same lambek unfold-rebuild map-id dsa-nil
+                                                      dsa-cons
+                                                      fa-nil
+                                                      fa-nl
+                                                      fa-b0
+                                                      fa-b1c
+                                                      fa-al0
+                                                      fa-al1
+                                                      fa-al2
+                                                      la-abbr
+                                                      (folded (lib equal)
+                                                        "(Seq.append Datatype.Decl)"
+                                                        Datatype.findAlias
+                                                        Typing.lookupName
+                                                        Reader.indexOf
+                                                        Datatype.expandAliases
+                                                        Typing.readTy
+                                                        Typing.markerNames
+                                                        Reader.reservedNames
+                                                        typing-result
+                                                        alias-coh
+                                                        alias-kw
+                                                        marker-names
+                                                        no-sorts))
+                                                    (imp-elim hRes (matches kr full) f
+                                                      (absurd f full))))))))))))))))))))))))))
+    (normal full lambek unfold-rebuild map-id
+      (folded (lib equal) "(Seq.append Datatype.Decl)" Datatype.findAlias Typing.lookupName
+        Reader.indexOf
+        Datatype.expandAliases
+        Typing.readTy
+        Typing.markerNames
+        Reader.reservedNames
+        typing-result
+        alias-coh
+        alias-kw
+        marker-names
+        no-sorts))))
