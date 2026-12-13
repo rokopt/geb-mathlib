@@ -86,8 +86,13 @@ assert (old / settings).read_bytes() != (new / settings).read_bytes()
 # gives mirrored the tag that reversed takes from it, and changes the version, the recognizer of
 # Settings.Order and the definitions that name a constructor, and so every definition referring
 # to a changed one; the upgrade adds the migration. A later revision of the library that changes a
-# definition the client uses adds that definition and those referring to it here.
+# definition the client uses adds that definition and those referring to it here. The client's
+# program holds every module of the library, so the library's modules that the previous revision
+# lacks are added, each with its submodules.
 before, after = identities(old), identities(new)
+def modules(library):
+    return {p.stem for p in library.glob('*.geb') if not p.name.endswith('.proofs.geb')}
+added = modules(upgraded / 'geb/library') - modules(previous / 'geb/library')
 assert before.keys() <= after.keys()
 assert {k for k in before if before[k] != after[k]} == {
     'Settings.mirrored', 'Settings.version', 'Settings.Order.member', 'Settings.named',
@@ -95,7 +100,7 @@ assert {k for k in before if before[k] != after[k]} == {
     'Settings.after', 'Settings.step', 'Settings.choose', 'Settings.apply'}
 assert before['Settings.mirrored'] == after['Settings.reversed']
 assert after.keys() - before.keys() == {'Settings.reversed'} | {
-    k for k in after if k.startswith('Upgrade.')}
+    k for k in after if k.startswith('Upgrade.') or k.split('.')[0].split('/')[0] in added}
 
 def interact(record, entry, *paths, status=0):
     run(kernel, 'interact', record / 'program.img', entry, *paths, status=status)
