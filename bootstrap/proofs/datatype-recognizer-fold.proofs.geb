@@ -398,7 +398,7 @@
                     (imp-elim h2 (reduce full o) f (hypothesis f))))))))))
     (normal full trees (folded Reader.indexOf)))
   ; The entry after the two innermost of an environment of at least three is its third.
-  (theorem third-entry
+  (theorem entry-at-two
     (internal ()
       (forall ((a T) (b T) (c T) (env Ts))
         (equal
@@ -801,7 +801,7 @@
                         trees
                         (folded Reader.indexOf))
                       (reduce full))
-                    (with-rules (trees lookups third-entry (folded Prelude.nth)) (reduce full))
+                    (with-rules (trees lookups entry-at-two (folded Prelude.nth)) (reduce full))
                     (obtain dr3 den-var-r ()
                       (R nums names tys
                         (cons T (Reader.nameOf Recognize.vN)
@@ -5039,7 +5039,7 @@
                                                                 (node Bits
                                                                   (pair (lib bnil) (nil T))))
                                                               (and-intro (matches eqw2 full)
-                                                                (obtain mf0 member-field ()
+                                                                (obtain mf0 marked-member-field ()
                                                                   (ms
                                                                     ((kernel
                                                                        (lam ((t T)) (child t 0))) m)

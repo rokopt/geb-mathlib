@@ -5444,7 +5444,7 @@
               (and-intro (obtain b bits-fn-ok () (ms cl y) (matches b full))
                 (matches ihf full)))))))
     (normal full trees (folded Typing.fieldOk Typing.memberships Reader.indexOf (lib equal))))
-  (theorem member-field
+  (theorem marked-member-field
     (internal ()
       (forall ((ms Ts) (dt T) (t T))
         (assuming (h (truth-of (Prelude.isSome (Reader.indexOf dt (Typing.markerNames ms)))))
@@ -5795,7 +5795,7 @@
                       (and-elim dd3 (dw gw)
                         (imp-elim gw (hypothesis bits-all) iffw
                           (and-elim iffw (wTo toW)
-                            (obtain mf member-field () (ms n (node Bits (pair lb cs)))
+                            (obtain mf marked-member-field () (ms n (node Bits (pair lb cs)))
                               (hypothesis ik)
                               (obtain d1 den-one () (ctx-args) (hypothesis plain-one)
                                 (obtain d0 den-zero () (ctx-args) (hypothesis plain-zero)
