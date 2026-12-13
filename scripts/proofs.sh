@@ -85,15 +85,17 @@ seed() {
   if [ -n "$from" ]; then cp "$from" "$own"; fi
 }
 
-# Prove, imports first, the documents of a root's development that have no cache, and begin the
+# Prove, imports first, the documents of a root's development that have no cache, each against
+# the manifest of the program the root names, as the root's development proves them, and begin the
 # root's cache where it has none.
 stages() {
-  local name
+  local name manifest
+  manifest=$("$runner" manifest "$dir/$1")
   seen=()
   for name in $(closure "$1"); do
     if seed "$name" && [ "$name" != "$1" ]; then
       echo "proofs: $1: proving $name" >&3
-      "$runner" prove --cache "$caches" "$dir/$name" "$tmp/$name.stage.cert"
+      "$runner" prove --cache "$caches" "$manifest" "$dir/$name" "$tmp/$name.stage.cert"
     fi
   done
 }

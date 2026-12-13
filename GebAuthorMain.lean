@@ -37,7 +37,8 @@ without discarding its decorations. A proof document is proved against the manif
 else against that of the program it names; with {lit}`--cache DIRECTORY`, {lit}`prove` and
 {lit}`check` resume its development from its cache in that directory, and {lit}`cache-path`
 prints the file of that cache, so that a cache another document left can be put there to resume
-from; {lit}`transport` writes the certificate of the present program that a certificate of
+from; {lit}`manifest` prints the manifest of the program a proof document names; {lit}`transport`
+writes the certificate of the present program that a certificate of
 another program gives. -/
 public def main (args : List String) : IO UInt32 := do
   try
@@ -74,6 +75,9 @@ public def main (args : List String) : IO UInt32 := do
       for d in ← GebHost.Authoring.development proofs m.profile do IO.println d.1
       return 0
     | ["check", file] => GebHost.Authoring.checkFile file caches
+    | ["manifest", proofs] =>
+      IO.println (← GebHost.Authoring.manifestOf proofs)
+      return 0
     | ["cache-path", proofs] =>
       let some dir := caches | throw <| IO.userError "cache-path: expected --cache DIRECTORY"
       IO.println (← GebHost.Authoring.cachePath dir proofs)
@@ -111,6 +115,7 @@ public def main (args : List String) : IO UInt32 := do
         geb-author replay [--cache DIRECTORY] [MANIFEST] PROOFS CERTIFICATE\n\
         geb-author transport [MANIFEST] PROOFS CERTIFICATE OUTPUT\n\
         geb-author check [--cache DIRECTORY] FILE\n\
+        geb-author manifest PROOFS\n\
         geb-author cache-path --cache DIRECTORY PROOFS\n\
         geb-author documents MANIFEST PROOFS\n\
         geb-author navigation MANIFEST < REQUEST.json\n\
