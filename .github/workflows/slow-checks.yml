@@ -35,7 +35,12 @@ jobs:
 
   # The roots of bootstrap/proofs/, the documents no other imports, each
   # proved on a runner of its own: side by side on one runner, they exceed
-  # the six hours a GitHub-hosted job may run.
+  # the six hours a GitHub-hosted job may run. A root whose development alone
+  # exceeds them is resumed from the proof caches of the runs before
+  # (scripts/proofs.sh --cache): the search stops short of the job's limit,
+  # and the caches of the documents it finished are saved for the next run.
+  # A cache's derivations are checked again or replayed with the root's
+  # certificate, so a cache adds no trust.
   roots:
     name: List the roots of bootstrap/proofs
     runs-on: ubuntu-latest
@@ -62,7 +67,20 @@ jobs:
           build: false
           test: false
           lint: false
-      - name: scripts/proofs.sh ${{ matrix.root }}
-        run: bash scripts/proofs.sh "$ROOT"
+      - name: Restore the proof caches of the runs before
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        with:
+          path: proof-caches/*.cache
+          key: proofs-${{ matrix.root }}-${{ github.run_id }}
+          restore-keys: proofs-${{ matrix.root }}-
+      - name: scripts/proofs.sh --cache proof-caches ${{ matrix.root }}
+        timeout-minutes: 310
+        run: bash scripts/proofs.sh --cache proof-caches "$ROOT"
         env:
           ROOT: ${{ matrix.root }}
+      - name: Save the proof caches for the next run
+        if: ${{ always() }}
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        with:
+          path: proof-caches/*.cache
+          key: proofs-${{ matrix.root }}-${{ github.run_id }}

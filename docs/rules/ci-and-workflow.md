@@ -436,7 +436,14 @@ and replays every development, each document that no other imports (a
 root) with those it imports, side by side, or the roots it names;
 `slow-checks.yml` runs it daily and on demand, one runner a root, since
 side by side on one runner the roots exceed the six hours a
-GitHub-hosted job may run. A change to `bootstrap/authoring.geb`, to a tactic it composes, or
+GitHub-hosted job may run. With `--cache DIRECTORY` the script proves
+first each document of a root's development that has no cache in the
+directory, imports before importers, its cache begun from the largest
+cache of the documents it imports (`geb-author cache-path` names the
+file), so that a run stopped partway keeps the documents it finished;
+`slow-checks.yml` keeps the directory between runs, which resumes a
+development longer than a job's limit over several runs. The root's
+certificate is replayed in every run, so a cache adds no trust. A change to `bootstrap/authoring.geb`, to a tactic it composes, or
 to a document or the program it is about, is followed by
 `scripts/proofs.sh`.
 
