@@ -2331,7 +2331,13 @@ names the two programs give their definitions: a definition of the
 program at the position of the present definition of its name, a
 connective at its position after the present definitions, and a
 definition that the present program does not declare at a position that
-names none. Each item's dependency set includes the definitions named by
+names none. The definitions a development of version `4` declares are
+read in the same way, by the names it declares them by, which a cache
+keeps beside its globals: in the statements and derivations of its items,
+and in their scripts and normal forms, which name such a definition by its
+position among those declared. A definition declared before the others
+thus leaves the theorems after it taken or checked rather than searched.
+Each item's dependency set includes the definitions named by
 its statement, its companion and the terms and the steps' rules in its
 derivations, including the statements of cited theorems, and closes those
 references under the bodies of definitions. Definitions are compared in

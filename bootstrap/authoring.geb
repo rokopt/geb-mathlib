@@ -2994,7 +2994,8 @@
   ; its statement, its script, the normal form its request keeps, the version of its document,
   ; the node of its companion's sides, whether it is proved, and the derivations of the theorem
   ; and of its companion, followed by their transitive definition dependencies. A cache holds
-  ; the development's version, its items and its globals; another version has no items.
+  ; the development's version, its items, its globals and the names of the definitions it
+  ; declares; another version has no items.
   (def noNode (node 0 (nil T)))
   (defn cacheItems ((v T) (cache T)) Ts
     (if (and (lt 1 (arity cache)) (and (eq (arity (child cache 0)) 0) (eq (child cache 0) v)))
@@ -3284,15 +3285,58 @@
                     (l4 (at cs 6) (transportDeriv f (at cs 7)) (transportDeriv f (at cs 8))
                       (if (isSome (at cs 9)) (some (node 0 (mapT f (children (get (at cs 9))))))
                         none)))))))))))
+  ; The definitions a development declares stand after the connectives, in the order it declares
+  ; them. The places of those a cache's development declared, by their names, are the node of one
+  ; index for each among the definitions the present development declares, and, where it declares
+  ; none of that name, the index past them, where a place names no constant.
+  (def connectiveCount (Seq.length LDefn (connectivesAll 0)))
+  (defn declaredPlaces ((oldDeclared Ts) (declared Ts)) T
+    (node 0 (mapT (lam ((n T)) (getD (Source.indexOf n declared) (length declared))) oldDeclared)))
+  ; The place of a constant of a cache's development: that of a definition the development
+  ; declared at the place of its name, and that of any other constant as {geb}`Authoring.placeOf`
+  ; gives it.
+  (defn placeIn ((n0 T) (places T) (count T) (declared T) (j T)) T
+    (let* ((c T (sub (sub j n0) (arity places))) (e T (sub c connectiveCount)))
+      (cond ((or (lt j (add n0 (arity places))) (lt c connectiveCount)) (placeOf n0 places count j))
+        ((lt e (arity declared)) (add (add n0 count) (add connectiveCount (child declared e))))
+        (else (placeOf n0 places count j)))))
+  ; A form, a theorem's script or normal form, with the names of the definitions a cache's
+  ; development declared at the positions of the same names among those the present development
+  ; declares ({geb}`Authoring.declaredRef`), and those it declares none of at the position past
+  ; them, which no form read names.
+  (defn transportRefs ((places T) (e T)) T
+    (para T
+      (lam ((nd T) (rs Ts))
+        (if (isDeclaredRef nd)
+          (node 3
+            (l2
+              (if (lt (label (child nd 0)) (arity places)) (child places (label (child nd 0)))
+                (arity places))
+              (child nd 1)))
+          (node (label nd) rs)))
+      e))
+  (defn transportForms ((places T) (it T)) T
+    (let cs Ts (children it)
+      (node 0
+        (append (take 2 cs)
+          (cons (transportRefs places (at cs 2))
+            (cons (transportRefs places (at cs 3)) (drop 4 cs)))))))
   ; The items of a cache as a development of the present program reads them: those of a cache
-  ; of the present program as they stand, and those of a cache of another program with the
-  ; definitions they name at their places in the present one.
+  ; of the present program and of the same globals as they stand, and the others with the
+  ; definitions they name at their places in the present development: the program's by the
+  ; names of the program's definitions, and those the development declares by the names it
+  ; declares them by, which a cache keeps beside its globals. A cache that keeps no such names
+  ; places the definitions its development declared as it places the connectives, and leaves
+  ; the names in its items' forms as they stand.
   ; Equal nameless globals do not suffice when the program's names have changed.
   ; The last field is a reuse decision for this run alone; it is never saved in the cache.
-  (defn itemsFor ((G Globals) (v T) (cache T) (oldNames Ts) (names Ts) (same T)) Ts
+  (defn itemsFor ((G Globals) (v T) (cache T) (oldNames Ts) (names Ts) (same T) (declared Ts)) Ts
     (let*
       ((items Ts (cacheItems v cache))
-       (f (Arrow T T) (placeOf (Seq.length LDefn lib) (placesOf oldNames names) (length names)))
+       (oldDeclared Ts (if (lt 3 (arity cache)) (children (child cache 3)) (nil T)))
+       (dplaces T (declaredPlaces oldDeclared declared))
+       (f (Arrow T T)
+         (placeIn (Seq.length LDefn lib) (placesOf oldNames names) (length names) dplaces))
        (before T (child cache 2))
        (stable T (if (and same (equal before (rep G))) noNode (unchangedDefs f before G)))
        (signature T
@@ -3300,7 +3344,10 @@
            (equal (child before 2) (child (rep G) 2)))))
       (mapT
         (lam ((it T))
-          (let moved T (if same it (transportItem f it))
+          (let moved T
+            (cond ((and same (equal before (rep G))) it)
+              ((isEmpty oldDeclared) (transportItem f it))
+              (else (transportForms dplaces (transportItem f it))))
             (node 0
               (append (take 10 (children moved))
                 (single
@@ -3520,8 +3567,8 @@
             ((G Globals (declaredGlobals (globalsFor v ds) dd))
              (o T (add (Seq.length LDefn lib) (Seq.length LDefn ds)))
              (rs NRs (rulesOf v o))
-             (old Ts (itemsFor G v cache oldNames names same))
-             (dn Ts (declaredNames dd)))
+             (dn Ts (declaredNames dd))
+             (old Ts (itemsFor G v cache oldNames names same dn)))
             (case
               ((foldr Request (Arrow Progress Progress)
                  (lam ((q Request) (k (Arrow Progress Progress)) (st Progress))
@@ -3531,14 +3578,14 @@
               ((stuck why name fs items uses)
                (node 0
                  (l3 (node 2 (append (children fs) (single (failed why name (nil T)))))
-                   (node 0 (l3 v items (rep G)))
+                   (node 0 (l4 v items (rep G) (node 0 dn)))
                    uses)))
               ((proving a el fs aligned items uses)
                (node 0
                  (l3
                    (if (isEmpty (children fs)) (some (withReady v (rep (certified v dd a))))
                      (node 2 (children fs)))
-                   (node 0 (l3 v items (rep G)))
+                   (node 0 (l4 v items (rep G) (node 0 dn)))
                    uses))))))))))
   ; The sources of a development are the children of a node, each the node of a document's
   ; characters. A development is resumed from a cache and the compiled program the cache is of,

@@ -9,7 +9,7 @@
 # derivation unfolds a definition defined otherwise, or that is not proved, is run. The
 # certificate is that of a development proved without a cache, and a certificate of the program
 # before a change is transported to the program after it where it still replays. A development
-# of version 4 is resumed from a cache of the definitions it declares. A stage
+# of version 4 is resumed from a cache of the definitions it declares, read by their names. A stage
 # (`prove --stage`) takes the items with unchanged dependencies at any position unchecked.
 set -euo pipefail
 cd "$(dirname "$0")/../.."
@@ -270,6 +270,13 @@ with tempfile.TemporaryDirectory(prefix='geb-proof-cache-test-') as directory:
     more = DEFS.replace('  (theorem plus-zero',
                         '  (definition one () Nat (succ zero))\n  (theorem plus-zero')
     assert more != DEFS and prove_defined(more) == (2, 0, 0, 0)
+    assert prove_defined(more) == (2, 0, 0, 0)
+    # A definition declared before the others moves them: the items are read with the
+    # definitions they name at the places of their names, and taken.
+    moved_first = more.replace('  (definition plus',
+                               '  (definition two () Nat (succ (succ zero)))\n  (definition plus')
+    assert moved_first != more and prove_defined(moved_first) == (2, 0, 0, 0)
+    assert prove_defined(moved_first) == (2, 0, 0, 0)
     assert prove_defined(more) == (2, 0, 0, 0)
     otherwise = more.replace(') n) m))', ') n) ((lam ((a Nat)) a) m)))')
     assert otherwise != more
