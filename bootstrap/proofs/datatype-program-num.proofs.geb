@@ -1,0 +1,128 @@
+; The datatype-program-num development of the soundness of a whole program, from
+; programSoundGroups in GebTests/Prototypes/FreeTopos/DatatypeProgramSound.lean.
+(proofs 8 (program datatype-soundness) (import datatype-program-user.proofs.geb)
+  (theorem num-of-kws
+    (internal ()
+      (forall ((nums (List T)))
+        (assuming (hk (keywords-coherent nums))
+          (hd
+            (all T
+              (lam ((t T))
+                (equal (Reader.numeral (Typing.decimalChars t))
+                  (Prelude.some (node Bits (pair (lib lab t) (nil T))))))))
+          (hf
+            (all (List T)
+              (lam ((ns (List T)))
+                (all T
+                  (lam ((t T))
+                    (lib cond Omega
+                      (lib lab
+                        (charsFixed (lam ((x T)) (Reader.expandNums ns x)) (Typing.decimalChars t)))
+                      true
+                      false))))))
+          (all T
+            (lam ((n T))
+              (and
+                (implies
+                  (lib cond Omega
+                    (lib lab
+                      (Prelude.isSome
+                        (Reader.lookupAbbrev
+                          (node Bits (pair (lib bnil) (lib children (Recognize.num n))))
+                          nums)))
+                    true
+                    false)
+                  false)
+                (and
+                  (equal (Reader.numeral (Typing.decimalChars n))
+                    (Prelude.some (node Bits (pair (lib lab n) (nil T)))))
+                  (lib cond Omega
+                    (lib lab
+                      (charsFixed (lam ((c T)) (Reader.expandNums nums c)) (Typing.decimalChars n)))
+                    true
+                    false))))))))
+    (by
+      (with-rules
+        (lambek unfold-rebuild map-id index-of-nil
+          (folded (lib equal) Reader.indexOf Reader.lookupAbbrev Reader.reservedNames
+            Reader.primNames
+            implName
+            Reader.numeral
+            Typing.decimalChars
+            Reader.expandNums
+            charsFixed))
+        (all-intro n
+          (and-intro
+            (assume iAb
+              (unfold-hypothesis hk k1
+                (all-elim k1 (node Bits (pair (lib bnil) (lib children (Recognize.num n)))) k2
+                  (imp-elim k2 (matches iAb full) k3
+                    (imp-elim k3
+                      (all-elim hd n d1
+                        (reduce-hypotheses full (d1)
+                          (obtain dR list-cases (Bit)
+                            ((lib lab
+                               (Prelude.isSome
+                                 (Reader.indexOf
+                                   (node Bits (pair (lib bnil) (lib children (Recognize.num n))))
+                                   Reader.reservedNames))))
+                            (or-elim dR (zR sR)
+                              (reduce-hypotheses full (zR)
+                                (obtain dI list-cases (Bit)
+                                  ((lib lab
+                                     (implName
+                                       (node Bits
+                                         (pair (lib bnil) (lib children (Recognize.num n)))))))
+                                  (or-elim dI (zI sI)
+                                    (reduce-hypotheses full (zI)
+                                      (with-rules
+                                        (d1 zR zI lambek unfold-rebuild map-id index-of-nil
+                                          (folded (lib equal) Reader.indexOf Reader.lookupAbbrev
+                                            Reader.reservedNames
+                                            Reader.primNames
+                                            implName
+                                            Reader.numeral
+                                            Typing.decimalChars
+                                            Reader.expandNums
+                                            charsFixed))
+                                        (reduce full)))
+                                    (exists-elim sI (bI tI)
+                                      (exists-elim tI (bsI cI)
+                                        (reduce-hypotheses full (cI)
+                                          (with-rules
+                                            (d1 zR cI lambek unfold-rebuild map-id index-of-nil
+                                              (folded (lib equal) Reader.indexOf Reader.lookupAbbrev
+                                                Reader.reservedNames
+                                                Reader.primNames
+                                                implName
+                                                Reader.numeral
+                                                Typing.decimalChars
+                                                Reader.expandNums
+                                                charsFixed))
+                                            (reduce full))))))))
+                              (exists-elim sR (bR tR)
+                                (exists-elim tR (bsR cR)
+                                  (reduce-hypotheses full (cR)
+                                    (with-rules
+                                      (d1 cR lambek unfold-rebuild map-id index-of-nil
+                                        (folded (lib equal) Reader.indexOf Reader.lookupAbbrev
+                                          Reader.reservedNames
+                                          Reader.primNames
+                                          implName
+                                          Reader.numeral
+                                          Typing.decimalChars
+                                          Reader.expandNums
+                                          charsFixed))
+                                      (reduce full)))))))))
+                      ff
+                      (absurd ff full))))))
+            (and-intro (all-elim hd n d1 (matches d1 full))
+              (all-elim hf nums f1 (all-elim f1 n f2 (matches f2 full))))))))
+    (normal full lambek unfold-rebuild map-id index-of-nil
+      (folded (lib equal) Reader.indexOf Reader.lookupAbbrev Reader.reservedNames Reader.primNames
+        implName
+        Reader.numeral
+        Typing.decimalChars
+        Reader.expandNums
+        charsFixed
+        keywords-coherent))))

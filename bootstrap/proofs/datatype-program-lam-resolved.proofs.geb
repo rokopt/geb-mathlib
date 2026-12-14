@@ -1,0 +1,121 @@
+; The datatype-program-lam-resolved development of the soundness of a whole program, from
+; programSoundGroups in GebTests/Prototypes/FreeTopos/DatatypeProgramSound.lean.
+(proofs 8 (program datatype-soundness) (import datatype-program-read-some.proofs.geb)
+  (theorem lam-binders-read
+    (internal ()
+      (forall ((b T) (e T) (sc (List T)) (tys (List T)) (names (List T)) (nums (List T)))
+        (assuming
+          (hA
+            (implies
+              (lib cond Omega
+                (lib lab (Prelude.isSome (Reader.lookupAbbrev (Reader.nameOf Recognize.rLam) nums)))
+                true
+                false)
+              false))
+          (hR
+            (lib cond Omega
+              (lib lab
+                (Prelude.isSome
+                  (Reader.resolve tys names
+                    (Reader.expandNums nums (Recognize.s3 Recognize.rLam b e))
+                    sc)))
+              true
+              false))
+          (lib cond Omega
+            (lib lab
+              (Prelude.isSome (Reader.readBinders tys (Reader.binders (Reader.expandNums nums b)))))
+            true
+            false))))
+    (by
+      (with-rules
+        (number-leaf nums-list nums-atom resolve-atom walk-head walk-tail lambek unfold-rebuild
+          map-id
+          (folded Reader.resolve Reader.expandNums Reader.lookupAbbrev Reader.indexOf
+            Typing.decimalChars
+            Reader.readBinders
+            Reader.binders
+            Reader.node2))
+        (obtain ep absent-test () ((Reader.lookupAbbrev (Reader.nameOf Recognize.rLam) nums))
+          (matches hA head)
+          (reduce-hypotheses full (ep)
+            (obtain cb some-test-label ()
+              ((Reader.readBinders tys (Reader.binders (Reader.expandNums nums b))))
+              (or-elim cb (zb ob)
+                (reduce-hypothesis zb bz full () (absurd hR full ep bz resolve-lam-form))
+                (reduce-hypothesis ob bo full () (reduce full bo))))))))
+    (normal full lambek unfold-rebuild map-id
+      (folded Reader.resolve Reader.expandNums Reader.lookupAbbrev Reader.indexOf
+        Typing.decimalChars
+        Reader.numeral
+        Eval.evStep
+        Eval.apStep
+        Eval.next)))
+  (theorem binder-type-read
+    (internal ()
+      (forall ((cs (List T)) (F T) (nums (List T)) (tys (List T)))
+        (assuming
+          (hA
+            (implies
+              (lib cond Omega
+                (lib lab
+                  (Prelude.isSome
+                    (Reader.lookupAbbrev (Reader.nameOf (node Bits (pair (lib b0 (lib bnil)) cs)))
+                      nums)))
+                true
+                false)
+              false))
+          (hF
+            (lib cond Omega (lib lab (charsFixed (lam ((x T)) (Reader.expandNums nums x)) cs)) true
+              false))
+          (hB
+            (lib cond Omega
+              (lib lab
+                (Prelude.isSome
+                  (Reader.readBinders tys
+                    (Reader.binders
+                      (Reader.expandNums nums
+                        (node Bits
+                          (pair (lib b1 (lib bnil))
+                            (cons T
+                              (node Bits
+                                (pair (lib b1 (lib bnil))
+                                  (cons T (node Bits (pair (lib b0 (lib bnil)) cs))
+                                    (cons T F (nil T)))))
+                              (nil T)))))))))
+              true
+              false))
+          (lib cond Omega
+            (lib lab (Prelude.isSome (Reader.readType tys (Reader.expandNums nums F))))
+            true
+            false))))
+    (by
+      (with-rules
+        (lambek unfold-rebuild map-id
+          (folded Reader.resolve Reader.expandNums Reader.lookupAbbrev Reader.indexOf
+            Typing.decimalChars
+            Reader.readType))
+        (obtain ep absent-test ()
+          ((Reader.lookupAbbrev (Reader.nameOf (node Bits (pair (lib b0 (lib bnil)) cs))) nums))
+          (matches hA head)
+          (obtain cf chars-fixed () (nums cs)
+            (imp-elim cf (matches hF full) cf2
+              (reduce-hypotheses full (ep cf2)
+                (obtain ct some-test-label () ((Reader.readType tys (Reader.expandNums nums F)))
+                  (or-elim ct (zt ot)
+                    (reduce-hypothesis zt tz full ()
+                      (reduce-hypothesis hB hb2 full
+                        (ep cf2 tz nums-list nums-atom walk-head walk-tail lambek unfold-rebuild
+                          map-id
+                          (folded Reader.resolve Reader.expandNums Reader.lookupAbbrev
+                            Reader.indexOf
+                            Typing.decimalChars
+                            Reader.readType))
+                        (absurd hb2 full)))
+                    (reduce-hypothesis ot to full () (reduce full to))))))))))
+    (normal full lambek unfold-rebuild map-id
+      (folded Reader.resolve Reader.expandNums Reader.lookupAbbrev Reader.indexOf
+        Typing.decimalChars
+        Reader.numeral
+        Eval.evStep
+        Eval.apStep
+        Eval.next))))

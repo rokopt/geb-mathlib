@@ -1,0 +1,141 @@
+; The datatype-program-var-rest development of the soundness of a whole program, from
+; programSoundGroups in GebTests/Prototypes/FreeTopos/DatatypeProgramSound.lean.
+(proofs 8 (program datatype-soundness) (import datatype-program-var-read.proofs.geb)
+  (theorem rest-binder-read
+    (internal ()
+      (forall
+        ((nums (List T)) (names (List T)) (tys (List T)) (sc (List T)) (cs (List T)) (F T) (b T))
+        (assuming
+          (h0
+            ((lam ((a T))
+               (implies
+                 (lib cond Omega
+                   (lib lab (Prelude.isSome (Reader.lookupAbbrev (Reader.nameOf a) nums)))
+                   true
+                   false)
+                 false)) Recognize.rLam))
+          (h1
+            ((lam ((a T))
+               (implies
+                 (lib cond Omega
+                   (lib lab (Prelude.isSome (Reader.lookupAbbrev (Reader.nameOf a) nums)))
+                   true
+                   false)
+                 false)) (node Bits (pair (lib b0 (lib bnil)) cs))))
+          (h2
+            ((lam ((a T)) (lib cond Omega (lib lab a) true false))
+             (charsFixed (lam ((t T)) (Reader.expandNums nums t)) cs)))
+          (h3
+            ((lam ((a T)) (implies ((lam ((a T)) (lib cond Omega (lib lab a) true false)) a) false))
+             (Typing.namedTx (node Bits (pair (lib b0 (lib bnil)) cs)) Typing.kwRep)))
+          (h4
+            ((lam ((a T)) (implies ((lam ((a T)) (lib cond Omega (lib lab a) true false)) a) false))
+             (Typing.namedTx (node Bits (pair (lib b0 (lib bnil)) cs)) Typing.kwDecode)))
+          (h5
+            ((lam ((a T)) (implies ((lam ((a T)) (lib cond Omega (lib lab a) true false)) a) false))
+             (Typing.namedTx (node Bits (pair (lib b0 (lib bnil)) cs)) Typing.kwDatum)))
+          (h6
+            ((lam ((a T)) (lib cond Omega (lib lab a) true false))
+             (Prelude.isSome
+               (Reader.resolve tys names
+                 (Reader.expandNums nums
+                   (Datatype.eraseExpr
+                     (node Bits
+                       (pair (lib b1 (lib bnil))
+                         (cons T (node Bits (pair (lib b0 (lib bnil)) (lib children Reader.kwLam)))
+                           (cons T
+                             (node Bits
+                               (pair (lib b1 (lib bnil))
+                                 (cons T
+                                   (node Bits
+                                     (pair (lib b1 (lib bnil))
+                                       (cons T (node Bits (pair (lib b0 (lib bnil)) cs))
+                                         (cons T F (nil T)))))
+                                   (nil T))))
+                             (cons T b (nil T))))))))
+                 sc))))
+          ((lam ((F T))
+             (exists T
+               (lam ((A T))
+                 (equal (Reader.readType tys (Reader.expandNums nums (Datatype.eraseExpr F)))
+                   (Prelude.some A))))) F))))
+    (by
+      (with-rules
+        (lambek unfold-rebuild map-id
+          (folded (lib equal) Reader.resolve Reader.expandNums Datatype.eraseExpr Reader.readType
+            Reader.readBinders
+            Reader.binders
+            Reader.lookupAbbrev
+            charsFixed
+            Reader.nameOf
+            Recognize.s3
+            Prelude.get))
+        (obtain el erase-lam () (cs F b) (matches h3 full) (matches h4 full) (matches h5 full)
+          (reduce-hypothesis el el2 full
+            (lambek unfold-rebuild map-id
+              (folded (lib equal) Reader.resolve Reader.expandNums Datatype.eraseExpr
+                Reader.readType
+                Reader.readBinders
+                Reader.binders
+                Reader.lookupAbbrev
+                charsFixed
+                Reader.nameOf
+                Recognize.s3
+                Prelude.get))
+            (obtain lb lam-binders-read ()
+              ((node Bits
+                 (pair (lib b1 (lib bnil))
+                   (cons T
+                     (node Bits
+                       (pair (lib b1 (lib bnil))
+                         (cons T (node Bits (pair (lib b0 (lib bnil)) cs))
+                           (cons T (Datatype.eraseExpr F) (nil T)))))
+                     (nil T)))) (Datatype.eraseExpr b) sc tys names nums)
+              (matches h0 full)
+              (with-rules
+                (el2 lambek unfold-rebuild map-id
+                  (folded (lib equal) Reader.resolve Reader.expandNums Datatype.eraseExpr
+                    Reader.readType
+                    Reader.readBinders
+                    Reader.binders
+                    Reader.lookupAbbrev
+                    charsFixed
+                    Reader.nameOf
+                    Recognize.s3
+                    Prelude.get))
+                (matches h6 full))
+              (obtain bt binder-type-read () (cs (Datatype.eraseExpr F) nums tys) (matches h1 full)
+                (matches h2 full)
+                (matches lb full)
+                (obtain rs read-type-some () ((Reader.expandNums nums (Datatype.eraseExpr F)) tys)
+                  (matches bt full)
+                  (reduced head
+                    (exists-intro
+                      (Prelude.get
+                        (Reader.readType tys (Reader.expandNums nums (Datatype.eraseExpr F))))
+                      (matches rs full))))))))))
+    (normal full lambek unfold-rebuild map-id
+      (folded (lib equal) Reader.resolve Reader.expandNums Datatype.eraseExpr Reader.readType
+        Reader.readBinders
+        Reader.binders
+        Reader.lookupAbbrev
+        charsFixed
+        Reader.nameOf
+        Recognize.s3
+        Prelude.get)))
+  (theorem rest-excluded
+    (internal ()
+      (lib cond Omega
+        (lib lab
+          (Prelude.or
+            (Prelude.isSome
+              (Reader.indexOf (node Bits (pair (lib bnil) (lib children Datatype.aRest)))
+                Reader.reservedNames))
+            (Prelude.or (implName (node Bits (pair (lib bnil) (lib children Datatype.aRest))))
+              (Prelude.isSome
+                (Reader.numeral
+                  (lib children (node Bits (pair (lib bnil) (lib children Datatype.aRest)))))))))
+        true
+        false))
+    (by (reduce full))
+    (normal full lambek unfold-rebuild map-id)))

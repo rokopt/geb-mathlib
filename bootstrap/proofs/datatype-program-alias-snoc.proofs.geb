@@ -1,0 +1,650 @@
+; The datatype-program-alias-snoc development of the soundness of a whole program, from
+; programSoundGroups in GebTests/Prototypes/FreeTopos/DatatypeProgramSound.lean.
+(proofs 8 (program datatype-soundness) (import datatype-program-alias.proofs.geb)
+  (abbreviation Ts (List T))
+  (abbreviation yes (lam ((v T)) (lib cond Omega (lib lab v) true false)))
+  (theorem dsa-nil
+    (internal () (forall ((ys (List T))) (equal ("(Seq.append Datatype.Decl)" (nil T) ys) ys)))
+    (by (with-rules (lambek unfold-rebuild map-id) (reduce full)))
+    (normal full lambek unfold-rebuild map-id (folded "(Seq.append Datatype.Decl)")))
+  (theorem dsa-cons
+    (internal ()
+      (forall ((x T) (ys (List T)) (xs (List T)))
+        (equal ("(Seq.append Datatype.Decl)" (cons T x xs) ys)
+          (cons T x ("(Seq.append Datatype.Decl)" xs ys)))))
+    (by (with-rules (lambek unfold-rebuild map-id) (reduce full)))
+    (normal full lambek unfold-rebuild map-id (folded "(Seq.append Datatype.Decl)")))
+  (theorem fa-nil (internal () (forall ((n T)) (equal (Datatype.findAlias n (nil T)) Prelude.none)))
+    (by (with-rules (lambek unfold-rebuild map-id (folded (lib equal))) (reduce full)))
+    (normal full lambek unfold-rebuild map-id (folded (lib equal) Datatype.findAlias)))
+  (theorem fa-nl
+    (internal ()
+      (forall ((cs (List T)) (n T) (r (List T)))
+        (equal (Datatype.findAlias n (cons T (node Bits (pair (nil Bit) cs)) r))
+          (Datatype.findAlias n r))))
+    (by (with-rules (lambek unfold-rebuild map-id (folded (lib equal))) (reduce full)))
+    (normal full lambek unfold-rebuild map-id (folded (lib equal) Datatype.findAlias)))
+  (theorem fa-b0
+    (internal ()
+      (forall ((bs Bits) (cs (List T)) (n T) (r (List T)))
+        (equal
+          (Datatype.findAlias n (cons T (node Bits (pair (cons Bit (inl Unit Unit unit) bs) cs)) r))
+          (Datatype.findAlias n r))))
+    (by (with-rules (lambek unfold-rebuild map-id (folded (lib equal))) (reduce full)))
+    (normal full lambek unfold-rebuild map-id (folded (lib equal) Datatype.findAlias)))
+  (theorem fa-b1c
+    (internal ()
+      (forall ((b Bit) (bs Bits) (cs (List T)) (n T) (r (List T)))
+        (equal
+          (Datatype.findAlias n
+            (cons T (node Bits (pair (cons Bit (inr Unit Unit unit) (cons Bit b bs)) cs)) r))
+          (Datatype.findAlias n r))))
+    (by (with-rules (lambek unfold-rebuild map-id (folded (lib equal))) (reduce full)))
+    (normal full lambek unfold-rebuild map-id (folded (lib equal) Datatype.findAlias)))
+  (theorem fa-al0
+    (internal ()
+      (forall ((n T) (r (List T)))
+        (equal
+          (Datatype.findAlias n
+            (cons T (node Bits (pair (cons Bit (inr Unit Unit unit) (nil Bit)) (nil T))) r))
+          ((kernel (lam ((m T) (n T) (a T) (r T)) (if (equal m n) (Prelude.some a) r)))
+           (node Bits (pair (nil Bit) (nil T)))
+           n
+           (node Bits (pair (nil Bit) (nil T)))
+           (Datatype.findAlias n r)))))
+    (by (with-rules (lambek unfold-rebuild map-id (folded (lib equal))) (reduce full)))
+    (normal full lambek unfold-rebuild map-id (folded (lib equal) Datatype.findAlias)))
+  (theorem fa-al1
+    (internal ()
+      (forall ((m T) (n T) (r (List T)))
+        (equal
+          (Datatype.findAlias n
+            (cons T (node Bits (pair (cons Bit (inr Unit Unit unit) (nil Bit)) (cons T m (nil T))))
+              r))
+          ((kernel (lam ((m T) (n T) (a T) (r T)) (if (equal m n) (Prelude.some a) r))) m n
+           (node Bits (pair (nil Bit) (nil T)))
+           (Datatype.findAlias n r)))))
+    (by (with-rules (lambek unfold-rebuild map-id (folded (lib equal))) (reduce full)))
+    (normal full lambek unfold-rebuild map-id (folded (lib equal) Datatype.findAlias)))
+  (theorem fa-al2
+    (internal ()
+      (forall ((m T) (a T) (cs (List T)) (n T) (r (List T)))
+        (equal
+          (Datatype.findAlias n
+            (cons T
+              (node Bits (pair (cons Bit (inr Unit Unit unit) (nil Bit)) (cons T m (cons T a cs))))
+              r))
+          ((kernel (lam ((m T) (n T) (a T) (r T)) (if (equal m n) (Prelude.some a) r))) m n a
+           (Datatype.findAlias n r)))))
+    (by (with-rules (lambek unfold-rebuild map-id (folded (lib equal))) (reduce full)))
+    (normal full lambek unfold-rebuild map-id (folded (lib equal) Datatype.findAlias)))
+  (theorem fa-snoc
+    (internal ()
+      (forall ((dv (List T)))
+        (all T
+          (lam ((a T))
+            (all T
+              (lam ((m T))
+                (all T
+                  (lam ((n T))
+                    (and
+                      (implies
+                        ((lam ((v T)) (lib cond Omega (lib lab v) true false))
+                         (Prelude.isSome (Datatype.findAlias n dv)))
+                        (equal
+                          (Datatype.findAlias n
+                            ("(Seq.append Datatype.Decl)" dv
+                              ("(Seq.single Datatype.Decl)" (Datatype.aliasD m a))))
+                          (Datatype.findAlias n dv)))
+                      (implies
+                        (implies
+                          ((lam ((v T)) (lib cond Omega (lib lab v) true false))
+                           (Prelude.isSome (Datatype.findAlias n dv)))
+                          false)
+                        (equal
+                          (Datatype.findAlias n
+                            ("(Seq.append Datatype.Decl)" dv
+                              ("(Seq.single Datatype.Decl)" (Datatype.aliasD m a))))
+                          (Datatype.findAlias n
+                            ("(Seq.single Datatype.Decl)" (Datatype.aliasD m a))))))))))))))
+    (by
+      (with-rules
+        (lambek unfold-rebuild map-id dsa-nil dsa-cons fa-nil fa-nl fa-b0 fa-b1c fa-al0 fa-al1
+          fa-al2
+          (folded (lib equal) "(Seq.append Datatype.Decl)" Datatype.findAlias))
+        (induction dv (d r ih)
+          (all-intro a
+            (all-intro m
+              (all-intro n (and-intro (assume g (absurd g full)) (assume g (reduce full))))))
+          (holds ih (ihf)
+            (all-intro a
+              (all-intro m
+                (all-intro n
+                  (all-elim ihf a i1
+                    (all-elim i1 m i2
+                      (all-elim i2 n i3
+                        (and-elim i3 (p1 p2)
+                          (obtain tn tree-node () (d)
+                            (exists-elim tn (l e1)
+                              (exists-elim e1 (cs e2)
+                                (reduce-hypotheses full (e2)
+                                  (obtain kL list-cases (Bit) (l)
+                                    (or-elim kL (uL vL)
+                                      (reduce-hypotheses full (uL)
+                                        (with-rules
+                                          (e2 uL lambek unfold-rebuild map-id dsa-nil dsa-cons
+                                            fa-nil
+                                            fa-nl
+                                            fa-b0
+                                            fa-b1c
+                                            fa-al0
+                                            fa-al1
+                                            fa-al2
+                                            (folded (lib equal) "(Seq.append Datatype.Decl)"
+                                              Datatype.findAlias))
+                                          (and-intro
+                                            (assume g
+                                              (imp-elim p1 (matches g full) q (matches q full)))
+                                            (assume g
+                                              (imp-elim p2 (matches g full) q (matches q full))))))
+                                      (exists-elim vL (hL wL)
+                                        (exists-elim wL (tL yL)
+                                          (reduce-hypotheses full (yL)
+                                            (obtain bc bit-cases () (hL)
+                                              (or-elim bc (q0 q1)
+                                                (reduce-hypotheses full (q0)
+                                                  (with-rules
+                                                    (e2 yL q0 lambek unfold-rebuild map-id dsa-nil
+                                                      dsa-cons
+                                                      fa-nil
+                                                      fa-nl
+                                                      fa-b0
+                                                      fa-b1c
+                                                      fa-al0
+                                                      fa-al1
+                                                      fa-al2
+                                                      (folded (lib equal)
+                                                        "(Seq.append Datatype.Decl)"
+                                                        Datatype.findAlias))
+                                                    (and-intro
+                                                      (assume g
+                                                        (imp-elim p1 (matches g full) q
+                                                          (matches q full)))
+                                                      (assume g
+                                                        (imp-elim p2 (matches g full) q
+                                                          (matches q full))))))
+                                                (reduce-hypotheses full (q1)
+                                                  (obtain kM list-cases (Bit) (tL)
+                                                    (or-elim kM (uM vM)
+                                                      (reduce-hypotheses full (uM)
+                                                        (obtain kC list-cases (T) (cs)
+                                                          (or-elim kC (uC vC)
+                                                            (reduce-hypotheses full (uC)
+                                                              (obtain dE0 list-cases (Bit)
+                                                                ((lib equal
+                                                                   (node Bits
+                                                                     (pair (nil Bit) (nil T)))
+                                                                   n))
+                                                                (or-elim dE0 (zE0 sE0)
+                                                                  (reduce-hypotheses full (zE0)
+                                                                    (with-rules
+                                                                      (e2 yL q1 uM uC zE0 lambek
+                                                                        unfold-rebuild
+                                                                        map-id
+                                                                        dsa-nil
+                                                                        dsa-cons
+                                                                        fa-nil
+                                                                        fa-nl
+                                                                        fa-b0
+                                                                        fa-b1c
+                                                                        fa-al0
+                                                                        fa-al1
+                                                                        fa-al2
+                                                                        (folded (lib equal)
+                                                                          "(Seq.append Datatype.Decl)"
+                                                                          Datatype.findAlias))
+                                                                      (and-intro
+                                                                        (assume g
+                                                                          (imp-elim p1
+                                                                            (matches g full)
+                                                                            q
+                                                                            (matches q full)))
+                                                                        (assume g
+                                                                          (imp-elim p2
+                                                                            (matches g full)
+                                                                            q
+                                                                            (matches q full))))))
+                                                                  (exists-elim sE0 (bbE0 tE0)
+                                                                    (exists-elim tE0 (bsE0 cE0)
+                                                                      (reduce-hypotheses full (cE0)
+                                                                        (with-rules
+                                                                          (e2 yL q1 uM uC cE0 lambek
+                                                                            unfold-rebuild
+                                                                            map-id
+                                                                            dsa-nil
+                                                                            dsa-cons
+                                                                            fa-nil
+                                                                            fa-nl
+                                                                            fa-b0
+                                                                            fa-b1c
+                                                                            fa-al0
+                                                                            fa-al1
+                                                                            fa-al2
+                                                                            (folded (lib equal)
+                                                                              "(Seq.append Datatype.Decl)"
+                                                                              Datatype.findAlias))
+                                                                          (and-intro
+                                                                            (assume g (reduce full))
+                                                                            (assume g
+                                                                              (imp-elim g
+                                                                                (reduce full)
+                                                                                f
+                                                                                (absurd f
+                                                                                  full)))))))))))
+                                                            (exists-elim vC (hC wC)
+                                                              (exists-elim wC (tC yC)
+                                                                (reduce-hypotheses full (yC)
+                                                                  (obtain kD list-cases (T) (tC)
+                                                                    (or-elim kD (uD vD)
+                                                                      (reduce-hypotheses full (uD)
+                                                                        (obtain dE1 list-cases (Bit)
+                                                                          ((lib equal hC n))
+                                                                          (or-elim dE1 (zE1 sE1)
+                                                                            (reduce-hypotheses full
+                                                                              (zE1)
+                                                                              (with-rules
+                                                                                (e2 yL q1 uM yC uD
+                                                                                  zE1
+                                                                                  lambek
+                                                                                  unfold-rebuild
+                                                                                  map-id
+                                                                                  dsa-nil
+                                                                                  dsa-cons
+                                                                                  fa-nil
+                                                                                  fa-nl
+                                                                                  fa-b0
+                                                                                  fa-b1c
+                                                                                  fa-al0
+                                                                                  fa-al1
+                                                                                  fa-al2
+                                                                                  (folded
+                                                                                    (lib equal)
+                                                                                    "(Seq.append Datatype.Decl)"
+                                                                                    Datatype.findAlias))
+                                                                                (and-intro
+                                                                                  (assume g
+                                                                                    (imp-elim p1
+                                                                                      (matches g
+                                                                                        full)
+                                                                                      q
+                                                                                      (matches q
+                                                                                        full)))
+                                                                                  (assume g
+                                                                                    (imp-elim p2
+                                                                                      (matches g
+                                                                                        full)
+                                                                                      q
+                                                                                      (matches q
+                                                                                        full))))))
+                                                                            (exists-elim sE1
+                                                                              (bbE1 tE1)
+                                                                              (exists-elim tE1
+                                                                                (bsE1 cE1)
+                                                                                (reduce-hypotheses
+                                                                                  full
+                                                                                  (cE1)
+                                                                                  (with-rules
+                                                                                    (e2 yL q1 uM yC
+                                                                                      uD
+                                                                                      cE1
+                                                                                      lambek
+                                                                                      unfold-rebuild
+                                                                                      map-id
+                                                                                      dsa-nil
+                                                                                      dsa-cons
+                                                                                      fa-nil
+                                                                                      fa-nl
+                                                                                      fa-b0
+                                                                                      fa-b1c
+                                                                                      fa-al0
+                                                                                      fa-al1
+                                                                                      fa-al2
+                                                                                      (folded
+                                                                                        (lib equal)
+                                                                                        "(Seq.append Datatype.Decl)"
+                                                                                        Datatype.findAlias))
+                                                                                    (and-intro
+                                                                                      (assume g
+                                                                                        (reduce
+                                                                                          full))
+                                                                                      (assume g
+                                                                                        (imp-elim g
+                                                                                          (reduce
+                                                                                            full)
+                                                                                          f
+                                                                                          (absurd f
+                                                                                            full)))))))))))
+                                                                      (exists-elim vD (hD wD)
+                                                                        (exists-elim wD (tD yD)
+                                                                          (reduce-hypotheses full
+                                                                            (yD)
+                                                                            (obtain dE2 list-cases
+                                                                              (Bit)
+                                                                              ((lib equal hC n))
+                                                                              (or-elim dE2 (zE2 sE2)
+                                                                                (reduce-hypotheses
+                                                                                  full
+                                                                                  (zE2)
+                                                                                  (with-rules
+                                                                                    (e2 yL q1 uM yC
+                                                                                      yD
+                                                                                      zE2
+                                                                                      lambek
+                                                                                      unfold-rebuild
+                                                                                      map-id
+                                                                                      dsa-nil
+                                                                                      dsa-cons
+                                                                                      fa-nil
+                                                                                      fa-nl
+                                                                                      fa-b0
+                                                                                      fa-b1c
+                                                                                      fa-al0
+                                                                                      fa-al1
+                                                                                      fa-al2
+                                                                                      (folded
+                                                                                        (lib equal)
+                                                                                        "(Seq.append Datatype.Decl)"
+                                                                                        Datatype.findAlias))
+                                                                                    (and-intro
+                                                                                      (assume g
+                                                                                        (imp-elim p1
+                                                                                          (matches g
+                                                                                            full)
+                                                                                          q
+                                                                                          (matches q
+                                                                                            full)))
+                                                                                      (assume g
+                                                                                        (imp-elim p2
+                                                                                          (matches g
+                                                                                            full)
+                                                                                          q
+                                                                                          (matches q
+                                                                                            full))))))
+                                                                                (exists-elim sE2
+                                                                                  (bbE2 tE2)
+                                                                                  (exists-elim tE2
+                                                                                    (bsE2 cE2)
+                                                                                    (reduce-hypotheses
+                                                                                      full
+                                                                                      (cE2)
+                                                                                      (with-rules
+                                                                                        (e2 yL q1 uM
+                                                                                          yC
+                                                                                          yD
+                                                                                          cE2
+                                                                                          lambek
+                                                                                          unfold-rebuild
+                                                                                          map-id
+                                                                                          dsa-nil
+                                                                                          dsa-cons
+                                                                                          fa-nil
+                                                                                          fa-nl
+                                                                                          fa-b0
+                                                                                          fa-b1c
+                                                                                          fa-al0
+                                                                                          fa-al1
+                                                                                          fa-al2
+                                                                                          (folded
+                                                                                            (lib
+                                                                                              equal)
+                                                                                            "(Seq.append Datatype.Decl)"
+                                                                                            Datatype.findAlias))
+                                                                                        (and-intro
+                                                                                          (assume g
+                                                                                            (reduce
+                                                                                              full))
+                                                                                          (assume g
+                                                                                            (imp-elim
+                                                                                              g
+                                                                                              (reduce
+                                                                                                full)
+                                                                                              f
+                                                                                              (absurd
+                                                                                                f
+                                                                                                full)))))))))))))))))))))
+                                                      (exists-elim vM (hM wM)
+                                                        (exists-elim wM (tM yM)
+                                                          (reduce-hypotheses full (yM)
+                                                            (with-rules
+                                                              (e2 yL q1 yM lambek unfold-rebuild
+                                                                map-id
+                                                                dsa-nil
+                                                                dsa-cons
+                                                                fa-nil
+                                                                fa-nl
+                                                                fa-b0
+                                                                fa-b1c
+                                                                fa-al0
+                                                                fa-al1
+                                                                fa-al2
+                                                                (folded (lib equal)
+                                                                  "(Seq.append Datatype.Decl)"
+                                                                  Datatype.findAlias))
+                                                              (and-intro
+                                                                (assume g
+                                                                  (imp-elim p1 (matches g full) q
+                                                                    (matches q full)))
+                                                                (assume g
+                                                                  (imp-elim p2 (matches g full) q
+                                                                    (matches q
+                                                                      full)))))))))))))))))))))))))))))))))
+    (normal full lambek unfold-rebuild map-id
+      (folded (lib equal) "(Seq.append Datatype.Decl)" Datatype.findAlias)))
+  (theorem eq-symm
+    (internal ()
+      (forall ((a T) (b T))
+        (assuming (h (lib cond Omega (lib equal a b) true false))
+          (lib cond Omega (lib equal b a) true false))))
+    (by
+      (obtain s equal-sound () (a)
+        (all-elim s b s1
+          (imp-elim s1 (hypothesis h) same
+            (obtain r equal-reflexive () (b)
+              (reduce-hypotheses full (same) (matches r full same)))))))
+    (normal full lambek unfold-rebuild map-id))
+  (definition alias-tys ((dv Ts) (tys Ts)) Omega
+    (all T
+      (lam ((n T))
+        (implies (yes (Prelude.isSome (Datatype.findAlias n dv)))
+          (yes (Prelude.isSome (Reader.lookupAbbrev n tys)))))))
+  (theorem alias-tys-extend
+    (internal ()
+      (forall ((ty T) (a T) (nm T) (tys (List T)) (dv (List T)))
+        (implies (alias-tys dv tys)
+          (alias-tys
+            ("(Seq.append Datatype.Decl)" dv ("(Seq.single Datatype.Decl)" (Datatype.aliasD nm a)))
+            (cons T (Reader.node2 (node Bits (pair (lib bnil) (nil T))) nm ty) tys)))))
+    (by
+      (with-rules
+        (lambek unfold-rebuild map-id lookup-abbrev-nil lookup-abbrev-cons dsa-nil dsa-cons fa-nil
+          fa-nl
+          fa-b0
+          fa-b1c
+          fa-al0
+          fa-al1
+          fa-al2
+          (folded (lib equal) "(Seq.append Datatype.Decl)" Datatype.findAlias Reader.lookupAbbrev))
+        (assume h
+          (unfold-formula
+            (all-intro n
+              (assume g
+                (obtain fs fa-snoc () (dv)
+                  (all-elim fs a f1
+                    (all-elim f1 nm f2
+                      (all-elim f2 n f3
+                        (and-elim f3 (p1 p2)
+                          (obtain dN list-cases (Bit) ((lib equal n nm))
+                            (or-elim dN (zN sN)
+                              (reduce-hypotheses full (zN)
+                                (obtain dF list-cases (Bit)
+                                  ((lib lab (Prelude.isSome (Datatype.findAlias n dv))))
+                                  (or-elim dF (zF sF)
+                                    (reduce-hypotheses full (zF)
+                                      (obtain dQ list-cases (Bit) ((lib equal nm n))
+                                        (or-elim dQ (zQ sQ)
+                                          (reduce-hypotheses full (zQ)
+                                            (imp-elim p2
+                                              (assume k
+                                                (with-rules
+                                                  (zF lambek unfold-rebuild map-id lookup-abbrev-nil
+                                                    lookup-abbrev-cons
+                                                    dsa-nil
+                                                    dsa-cons
+                                                    fa-nil
+                                                    fa-nl
+                                                    fa-b0
+                                                    fa-b1c
+                                                    fa-al0
+                                                    fa-al1
+                                                    fa-al2
+                                                    (folded (lib equal) "(Seq.append Datatype.Decl)"
+                                                      Datatype.findAlias
+                                                      Reader.lookupAbbrev))
+                                                  (absurd k full)))
+                                              q
+                                              (reduce-hypotheses full (q)
+                                                (reduce-hypothesis g g2 full
+                                                  (q zN zQ lambek unfold-rebuild map-id
+                                                    lookup-abbrev-nil
+                                                    lookup-abbrev-cons
+                                                    dsa-nil
+                                                    dsa-cons
+                                                    fa-nil
+                                                    fa-nl
+                                                    fa-b0
+                                                    fa-b1c
+                                                    fa-al0
+                                                    fa-al1
+                                                    fa-al2
+                                                    (folded (lib equal) "(Seq.append Datatype.Decl)"
+                                                      Datatype.findAlias
+                                                      Reader.lookupAbbrev))
+                                                  (with-rules
+                                                    (zN zQ lambek unfold-rebuild map-id
+                                                      lookup-abbrev-nil
+                                                      lookup-abbrev-cons
+                                                      dsa-nil
+                                                      dsa-cons
+                                                      fa-nil
+                                                      fa-nl
+                                                      fa-b0
+                                                      fa-b1c
+                                                      fa-al0
+                                                      fa-al1
+                                                      fa-al2
+                                                      (folded (lib equal)
+                                                        "(Seq.append Datatype.Decl)"
+                                                        Datatype.findAlias
+                                                        Reader.lookupAbbrev))
+                                                    (absurd g2 full))))))
+                                          (exists-elim sQ (bQ tQ)
+                                            (exists-elim tQ (bsQ cQ)
+                                              (reduce-hypotheses full (cQ)
+                                                (obtain sy eq-symm () (nm n)
+                                                  (with-rules
+                                                    (cQ lambek unfold-rebuild map-id
+                                                      lookup-abbrev-nil
+                                                      lookup-abbrev-cons
+                                                      dsa-nil
+                                                      dsa-cons
+                                                      fa-nil
+                                                      fa-nl
+                                                      fa-b0
+                                                      fa-b1c
+                                                      fa-al0
+                                                      fa-al1
+                                                      fa-al2
+                                                      (folded (lib equal)
+                                                        "(Seq.append Datatype.Decl)"
+                                                        Datatype.findAlias
+                                                        Reader.lookupAbbrev))
+                                                    (reduce full))
+                                                  (with-rules
+                                                    (zN lambek unfold-rebuild map-id
+                                                      lookup-abbrev-nil
+                                                      lookup-abbrev-cons
+                                                      dsa-nil
+                                                      dsa-cons
+                                                      fa-nil
+                                                      fa-nl
+                                                      fa-b0
+                                                      fa-b1c
+                                                      fa-al0
+                                                      fa-al1
+                                                      fa-al2
+                                                      (folded (lib equal)
+                                                        "(Seq.append Datatype.Decl)"
+                                                        Datatype.findAlias
+                                                        Reader.lookupAbbrev))
+                                                    (absurd sy full)))))))))
+                                    (exists-elim sF (bF tF)
+                                      (exists-elim tF (bsF cF)
+                                        (reduce-hypotheses full (cF)
+                                          (unfold-hypothesis h h1
+                                            (all-elim h1 n h2
+                                              (imp-elim h2
+                                                (with-rules
+                                                  (cF lambek unfold-rebuild map-id lookup-abbrev-nil
+                                                    lookup-abbrev-cons
+                                                    dsa-nil
+                                                    dsa-cons
+                                                    fa-nil
+                                                    fa-nl
+                                                    fa-b0
+                                                    fa-b1c
+                                                    fa-al0
+                                                    fa-al1
+                                                    fa-al2
+                                                    (folded (lib equal) "(Seq.append Datatype.Decl)"
+                                                      Datatype.findAlias
+                                                      Reader.lookupAbbrev))
+                                                  (reduce full))
+                                                h3
+                                                (with-rules
+                                                  (zN lambek unfold-rebuild map-id lookup-abbrev-nil
+                                                    lookup-abbrev-cons
+                                                    dsa-nil
+                                                    dsa-cons
+                                                    fa-nil
+                                                    fa-nl
+                                                    fa-b0
+                                                    fa-b1c
+                                                    fa-al0
+                                                    fa-al1
+                                                    fa-al2
+                                                    (folded (lib equal) "(Seq.append Datatype.Decl)"
+                                                      Datatype.findAlias
+                                                      Reader.lookupAbbrev))
+                                                  (matches h3 full)))))))))))
+                              (exists-elim sN (bN tN)
+                                (exists-elim tN (bsN cN)
+                                  (reduce-hypotheses full (cN)
+                                    (with-rules
+                                      (cN lambek unfold-rebuild map-id lookup-abbrev-nil
+                                        lookup-abbrev-cons
+                                        dsa-nil
+                                        dsa-cons
+                                        fa-nil
+                                        fa-nl
+                                        fa-b0
+                                        fa-b1c
+                                        fa-al0
+                                        fa-al1
+                                        fa-al2
+                                        (folded (lib equal) "(Seq.append Datatype.Decl)"
+                                          Datatype.findAlias
+                                          Reader.lookupAbbrev))
+                                      (reduce full))))))))))))))))))
+    (normal full lambek unfold-rebuild map-id
+      (folded (lib equal) "(Seq.append Datatype.Decl)" Datatype.findAlias Reader.lookupAbbrev
+        alias-tys))))

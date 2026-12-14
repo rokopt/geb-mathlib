@@ -1,0 +1,535 @@
+; The datatype-program-let development of the soundness of a whole program, from
+; programSoundGroups in GebTests/Prototypes/FreeTopos/DatatypeProgramSound.lean.
+(proofs 8 (program datatype-soundness) (import datatype-program-nums-inv.proofs.geb)
+  (abbreviation Ts (List T))
+  (abbreviation Env (Prod Ts (Prod Ts (Prod Ts (Prod Ts (Prod Ts Ts))))))
+  (abbreviation txa "(Seq.append Typing.Tx)")
+  (abbreviation n1 (cons Bit (inl Unit Unit unit) (nil Bit)))
+  (abbreviation n2 (cons Bit (inr Unit Unit unit) (nil Bit)))
+  (definition passes-all ((es Ts)) Omega
+    (all Ts
+      (lam ((dv Ts))
+        (all Env
+          (lam ((E Env))
+            (all T
+              (lam ((rej T))
+                (all Ts
+                  (lam ((tys Ts))
+                    (all Ts
+                      (lam ((nums Ts))
+                        (all Ts
+                          (lam ((names Ts))
+                            (all Ts
+                              (lam ((terms Ts))
+                                (all Ts
+                                  (lam ((ms Ts))
+                                    (all Ts
+                                      (lam ((fs Ts))
+                                        (program-passes es dv E rej tys nums names terms ms
+                                          fs))))))))))))))))))))
+  (theorem expanded-r (internal () (expanded-sound-at Datatype.aR))
+    (by
+      (obtain s every-tree-sound-closed () (Datatype.aR)
+        (obtain e expansion-sound () (Datatype.aR (nil T)) (hypothesis s) (reduce full)
+          (with-rules (lambek unfold-rebuild map-id (folded expanded-sound-at)) (matches e full)))))
+    (normal full lambek unfold-rebuild map-id
+      (folded (lib equal) Datatype.expandTyped xp-run xp-step-at plain-step typed-forms
+        marker-partition
+        Datatype.kernelForms
+        Recognize.markers
+        opt-fold
+        rec-map
+        refs
+        flat
+        reader-run
+        plain-run
+        Typing.checkAll
+        Typing.checkStep
+        Reader.progStep
+        Datatype.markersFirst
+        Check.checkProgram
+        Check.typeIn
+        kc-run
+        Typing.lookupName
+        Typing.hasName
+        Reader.indexOf
+        Reader.lookupAbbrev
+        Datatype.findAlias
+        Recognize.occurs
+        occ-in
+        all-of
+        txa
+        Recognize.recognizersAt
+        Datatype.eraseForm
+        Datatype.eraseExpr
+        Typing.synIn
+        Reader.resolve
+        Reader.expandNums
+        Reader.isFresh
+        Reader.isAtom
+        Prelude.append
+        Prelude.single
+        Prelude.length
+        Prelude.nth
+        converges
+        level-at
+        typed-related
+        implName
+        Reader.reservedNames
+        Reader.primNames
+        typed-globals-related
+        numerals-coherent
+        names-coherent
+        keywords-coherent
+        recognizers-related
+        forms-recognized
+        no-sorts
+        alias-coh
+        alias-kw
+        alias-tys
+        marker-pred
+        occ-pred
+        used-pred
+        user-pred
+        static-ok
+        Reader.nameOf
+        Typing.recognizerName
+        program-passes
+        passes-all
+        Datatype.namedTx
+        Datatype.isListTx
+        Datatype.xpStep
+        Datatype.genericStep
+        srcForm
+        Datatype.expandExpr
+        expanded-sound-at
+        typing-sound-at)))
+  (abbreviation ln1 (lib b0 (lib bnil)))
+  (abbreviation ln2 (lib b1 (lib bnil)))
+  (abbreviation first-of (kernel (lam ((e T)) (child e 0))))
+  (abbreviation kept
+    (folded (lib equal) Check.typeIn Check.checkNode Eval.evStep Eval.apStep Eval.next
+      Reader.resolveAtom
+      Reader.resolveList
+      Typing.synAtom
+      Typing.synList
+      Datatype.expandCase
+      Datatype.expandCata
+      Datatype.expandExpr
+      Typing.synCase
+      Typing.synCata
+      Typing.synIn
+      Datatype.eraseCase
+      Datatype.eraseCata
+      Datatype.eraseExpr
+      Reader.expandNums
+      Reader.resolve
+      Reader.lookupAbbrev
+      Reader.indexOf
+      Reader.numeral
+      Typing.lookupName
+      Typing.hasName
+      srcForm
+      charsFixed
+      Typing.keywordTx
+      Typing.boundNames
+      Reader.primNames
+      Reader.reservedNames
+      Typing.memberOf
+      Typing.nameOk
+      "(Option.allJust Typing.Tx)"
+      Datatype.curried
+      Reader.readDatum
+      Reader.readType
+      Typing.readTy
+      Eval.listOf))
+  (abbreviation tree-rules lambek unfold-rebuild map-id kept)
+  (abbreviation let-keyword (node Bits (pair ln1 (lib children Reader.kwLet))))
+  (abbreviation let-node
+    (node Bits (pair ln2 (cons T let-keyword (cons T a (cons T b (cons T c (cons T d (nil T)))))))))
+  (abbreviation the-scope (list-rec (nil T) (p r) (cons T (expName nums (first-of p)) r) cx))
+  (abbreviation a-form a)
+  (abbreviation b-form b)
+  (abbreviation c-form c)
+  (abbreviation c-type (Typing.synIn E cx c-form))
+  (abbreviation c-resolution
+    (Reader.resolve tys names (Reader.expandNums nums (Datatype.eraseExpr c-form)) the-scope))
+  (abbreviation c-kernel-type (Check.typeIn gt kc (Prelude.get c-resolution)))
+  (abbreviation d-form d)
+  (abbreviation binding-name (Typing.atomName (fst (typing-result E a-form))))
+  (abbreviation binding-annotation (Typing.readTy E (fst (typing-result E b-form))))
+  (abbreviation binding-kernel-annotation
+    (Reader.readType tys (Reader.expandNums nums (Datatype.eraseExpr b-form))))
+  (abbreviation binding-entry (Typing.abbr binding-name (Prelude.get binding-annotation)))
+  (abbreviation body-context (cons T binding-entry cx))
+  (abbreviation body-kernel-context (cons T (Prelude.get binding-kernel-annotation) kc))
+  (abbreviation body-scope (cons T (expName nums binding-name) the-scope))
+  (abbreviation body-type-option (Typing.synIn E body-context d-form))
+  (abbreviation body-term-option
+    (Reader.resolve tys names (Reader.expandNums nums (Datatype.eraseExpr d-form)) body-scope))
+  (abbreviation body-check-option
+    (Check.typeIn gt body-kernel-context (Prelude.get body-term-option)))
+  (abbreviation let-rules expand-let curried-let erase-let nums-keyword-let resolve-let type-let
+    collect-cons
+    collect-empty
+    nums-list
+    binder-atom-label
+    binder-atom-form
+    walk-head
+    type-in-fold
+    check-fold-node
+    check-first
+    check-node-app
+    check-node-lam
+    tree-rules)
+  (abbreviation let-after-expanded-d unabbr)
+  (abbreviation let-after-binding-annotation-present sh345 let-after-expanded-d)
+  (abbreviation let-after-annotation-type rw346 let-after-binding-annotation-present)
+  (abbreviation let-after-c-type-present sh351 let-after-annotation-type)
+  (abbreviation let-after-inferred-c rw352 let-after-c-type-present)
+  (abbreviation let-after-node-a rw353 let-after-inferred-c)
+  (abbreviation let-after-is-atom rw363 dh362 let-after-node-a)
+  (abbreviation let-after-scoped rw364 let-after-is-atom)
+  (abbreviation let-after-body-type-option-present sh387 dh382 dh373 let-after-scoped)
+  (abbreviation let-after-inferred-d rw388 let-after-body-type-option-present)
+  (abbreviation let-after-binding-kernel-annotation-present sh402 dh397 let-after-inferred-d)
+  (abbreviation let-after-annotation-kernel rw403 let-after-binding-kernel-annotation-present)
+  (abbreviation let-after-body-term-option-present sh408 let-after-annotation-kernel)
+  (abbreviation let-after-resolved-d rw409 let-after-body-term-option-present)
+  (abbreviation let-after-c-resolution-present sh414 let-after-resolved-d)
+  (abbreviation let-after-resolved-c rw415 let-after-c-resolution-present)
+  (abbreviation let-after-body-check-option-present sh429 dh424 let-after-resolved-c)
+  (abbreviation let-after-c-kernel-type-present sh434 let-after-body-check-option-present)
+  (abbreviation let-proof-use-d
+    (obtain s-d expanded-instance ()
+      (d gt body-kernel-context E body-context tys nums names (cons T w env) R)
+      (hypothesis sound-d)
+      (hypothesis hG)
+      (hypothesis more-values)
+      (hypothesis hN)
+      (hypothesis hD)
+      (matches source-d full let-after-c-kernel-type-present)
+      (reduce full let-after-c-kernel-type-present)
+      (reduce full let-after-c-kernel-type-present)
+      (reduce full let-after-c-kernel-type-present)
+      (hypothesis hW)
+      (hypothesis hM)
+      (hypothesis hR)
+      (hypothesis more-names)
+      (matches s-d full let-after-c-kernel-type-present)))
+  (abbreviation let-proof-evaluate-binding
+    (obtain let-value let-converges ()
+      (R env (Prelude.get binding-kernel-annotation) (Prelude.get body-term-option)
+        (Prelude.get c-resolution)
+        (Prelude.get binding-annotation)
+        (Prelude.get body-type-option))
+      (matches s-c full ann-type-rewrite let-after-c-kernel-type-present)
+      (all-intro w
+        (assume rw
+          (obtain more-values typed-env-cons () (R cx env binding-entry w) (hypothesis hE)
+            (matches rw full let-after-c-kernel-type-present)
+            let-proof-use-d)))
+      (matches let-value full let-after-c-kernel-type-present)))
+  (abbreviation let-proof-use-c
+    (obtain s-c expanded-instance () (c gt kc E cx tys nums names env R) (hypothesis sound-c)
+      (hypothesis hG)
+      (hypothesis hE)
+      (hypothesis hN)
+      (hypothesis hD)
+      (matches source-c full let-after-c-kernel-type-present)
+      (reduce full let-after-c-kernel-type-present)
+      (reduce full let-after-c-kernel-type-present)
+      (reduce full let-after-c-kernel-type-present)
+      (hypothesis hW)
+      (hypothesis hM)
+      (hypothesis hR)
+      (hypothesis hB)
+      let-proof-evaluate-binding))
+  (abbreviation let-proof-check-c
+    (obtain sc430 some-test-label () (c-kernel-type)
+      (or-elim sc430 (sz431 so432)
+        (reduce-hypothesis sz431 sf433 full (let-after-body-check-option-present)
+          (absurd hC full sf433 let-after-body-check-option-present))
+        (reduce-hypothesis so432 sh434 full (let-after-body-check-option-present)
+          (obtain more-names named-context-cons ()
+            (E cx binding-name (Prelude.get binding-annotation))
+            (hypothesis hB)
+            (reduce full let-after-c-kernel-type-present)
+            let-proof-use-c)))))
+  (abbreviation let-proof-body-check
+    (obtain sc425 some-test-label () (body-check-option)
+      (or-elim sc425 (sz426 so427)
+        (reduce-hypothesis sz426 sf428 full (dh424 let-after-resolved-c)
+          (absurd hC full sf428 dh424 let-after-resolved-c))
+        (reduce-hypothesis so427 sh429 full (dh424 let-after-resolved-c) let-proof-check-c))))
+  (abbreviation let-proof-resolve-c
+    (obtain sc410 some-test-label () (c-resolution)
+      (or-elim sc410 (sz411 so412)
+        (reduce-hypothesis sz411 sf413 full (let-after-resolved-d)
+          (absurd hK full sf413 let-after-resolved-d))
+        (reduce-hypothesis so412 sh414 full (let-after-resolved-d)
+          (obtain has-resolved-c name-tree () ((Prelude.get c-resolution))
+            (exists-elim has-resolved-c (resolved-c names-resolved-c)
+              (reduce-hypothesis names-resolved-c rw415 full (let-after-c-resolution-present)
+                (obtain dc416 list-cases (Bit)
+                  ((lib lab (Check.isTy (Prelude.get binding-kernel-annotation))))
+                  (or-elim dc416 (dz417 du418)
+                    (reduce-hypothesis dz417 df423 full (let-after-resolved-c)
+                      (absurd hC full df423 let-after-resolved-c))
+                    (exists-elim du418 (db419 dv420)
+                      (exists-elim dv420 (ds421 dt422)
+                        (reduce-hypothesis dt422 dh424 full (let-after-resolved-c)
+                          let-proof-body-check))))))))))))
+  (abbreviation let-proof-body-term
+    (obtain sc404 some-test-label () (body-term-option)
+      (or-elim sc404 (sz405 so406)
+        (reduce-hypothesis sz405 sf407 full (let-after-annotation-kernel)
+          (absurd hK full sf407 let-after-annotation-kernel))
+        (reduce-hypothesis so406 sh408 full (let-after-annotation-kernel)
+          (obtain has-resolved-d name-tree () ((Prelude.get body-term-option))
+            (exists-elim has-resolved-d (resolved-d names-resolved-d)
+              (reduce-hypothesis names-resolved-d rw409 full (let-after-body-term-option-present)
+                let-proof-resolve-c)))))))
+  (abbreviation let-proof-binding-kernel-annotation
+    (obtain sc398 some-test-label () (binding-kernel-annotation)
+      (or-elim sc398 (sz399 so400)
+        (reduce-hypothesis sz399 sf401 full (dh397 let-after-inferred-d)
+          (absurd hK full sf401 dh397 let-after-inferred-d))
+        (reduce-hypothesis so400 sh402 full (dh397 let-after-inferred-d)
+          (obtain has-annotation-kernel name-tree () ((Prelude.get binding-kernel-annotation))
+            (exists-elim has-annotation-kernel (annotation-kernel names-annotation-kernel)
+              (reduce-hypothesis names-annotation-kernel rw403 full
+                (let-after-binding-kernel-annotation-present)
+                let-proof-body-term)))))))
+  (abbreviation let-proof-body-type
+    (obtain sc383 some-test-label () (body-type-option)
+      (or-elim sc383 (sz384 so385)
+        (reduce-hypothesis sz384 sf386 full (dh382 dh373 let-after-scoped)
+          (absurd hT full sf386 dh382 dh373 let-after-scoped))
+        (reduce-hypothesis so385 sh387 full (dh382 dh373 let-after-scoped)
+          (obtain has-inferred-d name-tree () ((Prelude.get body-type-option))
+            (exists-elim has-inferred-d (inferred-d names-inferred-d)
+              (reduce-hypothesis names-inferred-d rw388 full (let-after-body-type-option-present)
+                (obtain dc389 list-cases (Bit)
+                  ((lib lab (Reader.isAtom (Reader.expandNums nums (Datatype.eraseExpr a-form)))))
+                  (or-elim dc389 (dz390 du391)
+                    (reduce-hypothesis dz390 df396 full (let-after-inferred-d)
+                      (absurd hK full df396 let-after-inferred-d))
+                    (exists-elim du391 (db392 dv393)
+                      (exists-elim dv393 (ds394 dt395)
+                        (reduce-hypothesis dt395 dh397 full (let-after-inferred-d)
+                          let-proof-binding-kernel-annotation))))))))))))
+  (abbreviation let-proof-binder-syntax
+    (obtain syntax tree-node () (a-form)
+      (exists-elim syntax (al has-kids)
+        (exists-elim has-kids (chars node-a)
+          (reduce-hypothesis node-a rw353 full (let-after-inferred-c)
+            (obtain dc354 list-cases (Bit) ((lib eqB al ln1))
+              (or-elim dc354 (dz355 du356)
+                (reduce-hypothesis dz355 df361 full (let-after-node-a)
+                  (absurd hT full df361 let-after-node-a))
+                (exists-elim du356 (db357 dv358)
+                  (exists-elim dv358 (ds359 dt360)
+                    (reduce-hypothesis dt360 dh362 full (let-after-node-a)
+                      (obtain tag-sound eq-bits-sound () (ln1)
+                        (all-elim tag-sound al at-tag
+                          (imp-elim at-tag (reduce full dh362 let-after-node-a) is-atom
+                            (reduce-hypothesis is-atom rw363 full (dh362 let-after-node-a)
+                              (obtain scoped binder-scope () (nums chars)
+                                (matches source-a full let-after-is-atom)
+                                (reduce-hypothesis scoped rw364 full (let-after-is-atom)
+                                  (obtain dc365 list-cases (Bit)
+                                    ((lib lab (Typing.nameOk E binding-name)))
+                                    (or-elim dc365 (dz366 du367)
+                                      (reduce-hypothesis dz366 df372 full (let-after-scoped)
+                                        (absurd hT full df372 let-after-scoped))
+                                      (exists-elim du367 (db368 dv369)
+                                        (exists-elim dv369 (ds370 dt371)
+                                          (reduce-hypothesis dt371 dh373 full (let-after-scoped)
+                                            (obtain dc374 list-cases (Bit)
+                                              ((lib equal (Prelude.get binding-annotation)
+                                                 (Prelude.get c-type)))
+                                              (or-elim dc374 (dz375 du376)
+                                                (reduce-hypothesis dz375 df381 full
+                                                  (dh373 let-after-scoped)
+                                                  (absurd hT full df381 dh373 let-after-scoped))
+                                                (exists-elim du376 (db377 dv378)
+                                                  (exists-elim dv378 (ds379 dt380)
+                                                    (reduce-hypothesis dt380 dh382 full
+                                                      (dh373 let-after-scoped)
+                                                      (obtain lemma-ann-type equal-sound ()
+                                                        ((Prelude.get binding-annotation))
+                                                        (all-elim lemma-ann-type
+                                                          (Prelude.get c-type)
+                                                          if-ann-type
+                                                          (imp-elim if-ann-type
+                                                            (reduce full dh382 dh373
+                                                              let-after-scoped)
+                                                            ann-type
+                                                            (reduce-hypothesis ann-type
+                                                              ann-type-rewrite
+                                                              full
+                                                              (dh382 dh373 let-after-scoped)
+                                                              let-proof-body-type))))))))))))))))))))))))))))))
+  (abbreviation let-proof-type-c
+    (obtain sc347 some-test-label () (c-type)
+      (or-elim sc347 (sz348 so349)
+        (reduce-hypothesis sz348 sf350 full (let-after-annotation-type)
+          (absurd hT full sf350 let-after-annotation-type))
+        (reduce-hypothesis so349 sh351 full (let-after-annotation-type)
+          (obtain has-inferred-c name-tree () ((Prelude.get c-type))
+            (exists-elim has-inferred-c (inferred-c names-inferred-c)
+              (reduce-hypothesis names-inferred-c rw352 full (let-after-c-type-present)
+                let-proof-binder-syntax)))))))
+  (abbreviation let-proof-binding-annotation
+    (obtain sc341 some-test-label () (binding-annotation)
+      (or-elim sc341 (sz342 so343)
+        (reduce-hypothesis sz342 sf344 full (let-after-expanded-d)
+          (absurd hT full sf344 let-after-expanded-d))
+        (reduce-hypothesis so343 sh345 full (let-after-expanded-d)
+          (obtain has-annotation-type name-tree () ((Prelude.get binding-annotation))
+            (exists-elim has-annotation-type (annotation-type names-annotation-type)
+              (reduce-hypothesis names-annotation-type rw346 full
+                (let-after-binding-annotation-present)
+                let-proof-type-c)))))))
+  (abbreviation let-proof-source-arguments
+    (obtain sources-0 source-list-tail ()
+      ((lam ((t T)) (Reader.expandNums nums t)) let-keyword
+       (cons T a-form (cons T b-form (cons T c-form (cons T d-form (nil T))))))
+      (matches hS full let-after-expanded-d)
+      (obtain source-a source-list-head ()
+        ((lam ((t T)) (Reader.expandNums nums t)) a-form
+         (cons T b-form (cons T c-form (cons T d-form (nil T)))))
+        (hypothesis sources-0)
+        (obtain sources-1 source-list-tail ()
+          ((lam ((t T)) (Reader.expandNums nums t)) a-form
+           (cons T b-form (cons T c-form (cons T d-form (nil T)))))
+          (hypothesis sources-0)
+          (obtain source-b source-list-head ()
+            ((lam ((t T)) (Reader.expandNums nums t)) b-form
+             (cons T c-form (cons T d-form (nil T))))
+            (hypothesis sources-1)
+            (obtain sources-2 source-list-tail ()
+              ((lam ((t T)) (Reader.expandNums nums t)) b-form
+               (cons T c-form (cons T d-form (nil T))))
+              (hypothesis sources-1)
+              (obtain source-c source-list-head ()
+                ((lam ((t T)) (Reader.expandNums nums t)) c-form (cons T d-form (nil T)))
+                (hypothesis sources-2)
+                (obtain sources-3 source-list-tail ()
+                  ((lam ((t T)) (Reader.expandNums nums t)) c-form (cons T d-form (nil T)))
+                  (hypothesis sources-2)
+                  (obtain source-d source-list-head ()
+                    ((lam ((t T)) (Reader.expandNums nums t)) d-form (nil T))
+                    (hypothesis sources-3)
+                    let-proof-binding-annotation)))))))))
+  (abbreviation let-proof-keyword
+    (obtain plain reserved-unabbreviated () (nums Reader.kwLet) (hypothesis hW)
+      (use reserved-let () ())
+      (reduce-hypothesis plain unabbr full () let-proof-source-arguments)))
+  (theorem let-expanded
+    (internal ()
+      (forall ((a T) (b T) (c T) (d T))
+        (assuming (sound-c (expanded-sound-at c)) (sound-d (expanded-sound-at d))
+          (expanded-sound-at
+            (node Bits
+              (pair n2
+                (cons T (node Bits (pair n1 (lib children Reader.kwLet)))
+                  (cons T a (cons T b (cons T c (cons T d (nil T))))))))))))
+    (by
+      (with-rules (let-rules)
+        (unfold-formula
+          (all-intro gt
+            (all-intro kc
+              (all-intro E
+                (all-intro cx
+                  (all-intro tys
+                    (all-intro nums
+                      (all-intro names
+                        (all-intro env
+                          (all-intro R
+                            (assume hG
+                              (assume hE
+                                (assume hN
+                                  (assume hD
+                                    (assume hS
+                                      (assume hT
+                                        (assume hK
+                                          (assume hC
+                                            (assume hW
+                                              (assume hM
+                                                (assume hR
+                                                  (assume hB
+                                                    let-proof-keyword))))))))))))))))))))))))
+    (normal full lambek unfold-rebuild map-id
+      (folded (lib equal) Datatype.expandTyped xp-run xp-step-at plain-step typed-forms
+        marker-partition
+        Datatype.kernelForms
+        Recognize.markers
+        opt-fold
+        rec-map
+        refs
+        flat
+        reader-run
+        plain-run
+        Typing.checkAll
+        Typing.checkStep
+        Reader.progStep
+        Datatype.markersFirst
+        Check.checkProgram
+        Check.typeIn
+        kc-run
+        Typing.lookupName
+        Typing.hasName
+        Reader.indexOf
+        Reader.lookupAbbrev
+        Datatype.findAlias
+        Recognize.occurs
+        occ-in
+        all-of
+        txa
+        Recognize.recognizersAt
+        Datatype.eraseForm
+        Datatype.eraseExpr
+        Typing.synIn
+        Reader.resolve
+        Reader.expandNums
+        Reader.isFresh
+        Reader.isAtom
+        Prelude.append
+        Prelude.single
+        Prelude.length
+        Prelude.nth
+        converges
+        level-at
+        typed-related
+        implName
+        Reader.reservedNames
+        Reader.primNames
+        typed-globals-related
+        numerals-coherent
+        names-coherent
+        keywords-coherent
+        recognizers-related
+        forms-recognized
+        no-sorts
+        alias-coh
+        alias-kw
+        alias-tys
+        marker-pred
+        occ-pred
+        used-pred
+        user-pred
+        static-ok
+        Reader.nameOf
+        Typing.recognizerName
+        program-passes
+        passes-all
+        Datatype.namedTx
+        Datatype.isListTx
+        Datatype.xpStep
+        Datatype.genericStep
+        srcForm
+        Datatype.expandExpr
+        expanded-sound-at
+        typing-sound-at))))

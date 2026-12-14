@@ -1,0 +1,374 @@
+; The datatype-program-data development of the soundness of a whole program, from
+; programSoundGroups in GebTests/Prototypes/FreeTopos/DatatypeProgramSound.lean.
+(proofs 8 (program datatype-soundness) (import datatype-program-generic.proofs.geb)
+  (abbreviation Ts (List T))
+  (abbreviation txa "(Seq.append Typing.Tx)")
+  (abbreviation rev-tx "(Seq.reverse Typing.Tx)")
+  (abbreviation append-tx "(Seq.append Typing.Tx)")
+  (theorem xp-data-decl
+    (internal ()
+      (forall ((xs (List T)) (out (List T)) (dv (List T)))
+        (assuming
+          (hd
+            (lib cond Omega
+              (lib lab
+                (Datatype.namedTx (Datatype.nthTx xs (node Bits (pair (lib bnil) (nil T))))
+                  Datatype.kwData))
+              true
+              false))
+          (ok
+            (lib cond Omega
+              (lib lab
+                (fst
+                  (Datatype.xpStep
+                    (pair (node Bits (pair (lib b0 (lib bnil)) (nil T))) (pair dv out))
+                    (node Bits (pair (lib b1 (lib bnil)) xs)))))
+              true
+              false))
+          (and
+            (lib cond Omega
+              (lib lab (fst (Datatype.dataDecl (node Bits (pair (lib b1 (lib bnil)) xs)))))
+              true
+              false)
+            (equal
+              (Datatype.xpStep (pair (node Bits (pair (lib b0 (lib bnil)) (nil T))) (pair dv out))
+                (node Bits (pair (lib b1 (lib bnil)) xs)))
+              (pair (node Bits (pair (lib b0 (lib bnil)) (nil T)))
+                (pair
+                  ("(Seq.append Datatype.Decl)" dv
+                    (fst (snd (Datatype.dataDecl (node Bits (pair (lib b1 (lib bnil)) xs))))))
+                  ("(Seq.append Typing.Tx)"
+                    ("(Seq.reverse Typing.Tx)"
+                      ("(Seq.append Typing.Tx)"
+                        (cons T
+                          (Typing.tData
+                            (Datatype.nthTx xs (node Bits (pair (lib b0 (lib bnil)) (nil T)))))
+                          ("(Seq.tail Typing.Tx)"
+                            (snd
+                              (snd (Datatype.dataDecl (node Bits (pair (lib b1 (lib bnil)) xs)))))))
+                        ("(Seq.single Typing.Tx)"
+                          (Datatype.marker dv
+                            (Datatype.nthTx xs (node Bits (pair (lib b0 (lib bnil)) (nil T))))
+                            (fst
+                              (snd
+                                (Datatype.dataDecl (node Bits (pair (lib b1 (lib bnil)) xs)))))))))
+                    out))))))))
+    (by
+      (with-rules
+        (lambek unfold-rebuild map-id
+          (folded Datatype.dataDecl Datatype.marker Datatype.expandExpr Datatype.expandAliases
+            Datatype.namedTx
+            Datatype.curry
+            Datatype.bindersTx
+            Datatype.sLet
+            "(Seq.append Typing.Tx)"
+            Datatype.elems
+            Datatype.nthTx
+            Datatype.isListTx
+            "(Seq.length Typing.Tx)"
+            "(Seq.reverse Typing.Tx)"
+            "(Seq.tail Typing.Tx)"
+            "(Seq.append Typing.Tx)"
+            "(Seq.single Typing.Tx)"
+            "(Seq.append Datatype.Decl)"
+            adj-out
+            xp-run
+            xp-step-at
+            Datatype.xpStep))
+        (obtain da list-cases (Bit)
+          ((lib lab
+             (Datatype.namedTx (Datatype.nthTx xs (node Bits (pair (lib bnil) (nil T))))
+               Datatype.kwData)))
+          (or-elim da (za sa)
+            (reduce-hypotheses full (za)
+              (with-rules
+                (za lambek unfold-rebuild map-id
+                  (folded Datatype.dataDecl Datatype.marker Datatype.expandExpr
+                    Datatype.expandAliases
+                    Datatype.namedTx
+                    Datatype.curry
+                    Datatype.bindersTx
+                    Datatype.sLet
+                    "(Seq.append Typing.Tx)"
+                    Datatype.elems
+                    Datatype.nthTx
+                    Datatype.isListTx
+                    "(Seq.length Typing.Tx)"
+                    "(Seq.reverse Typing.Tx)"
+                    "(Seq.tail Typing.Tx)"
+                    "(Seq.append Typing.Tx)"
+                    "(Seq.single Typing.Tx)"
+                    "(Seq.append Datatype.Decl)"
+                    adj-out
+                    xp-run
+                    xp-step-at
+                    Datatype.xpStep))
+                (absurd hd full)))
+            (exists-elim sa (ba ta)
+              (exists-elim ta (bsa ca)
+                (reduce-hypotheses full (ca)
+                  (obtain db list-cases (Bit)
+                    ((lib lab (fst (Datatype.dataDecl (node Bits (pair (lib b1 (lib bnil)) xs))))))
+                    (or-elim db (zb sb)
+                      (reduce-hypotheses full (zb)
+                        (reduce-hypothesis ok ok3 full
+                          (ca zb lambek unfold-rebuild map-id
+                            (folded Datatype.dataDecl Datatype.marker Datatype.expandExpr
+                              Datatype.expandAliases
+                              Datatype.namedTx
+                              Datatype.curry
+                              Datatype.bindersTx
+                              Datatype.sLet
+                              "(Seq.append Typing.Tx)"
+                              Datatype.nthTx
+                              "(Seq.length Typing.Tx)"
+                              "(Seq.reverse Typing.Tx)"
+                              "(Seq.tail Typing.Tx)"
+                              "(Seq.append Typing.Tx)"
+                              "(Seq.single Typing.Tx)"
+                              "(Seq.append Datatype.Decl)"
+                              adj-out
+                              xp-run
+                              xp-step-at))
+                          (absurd ok3 full)))
+                      (exists-elim sb (bb tb)
+                        (exists-elim tb (bsb cb)
+                          (reduce-hypotheses full (cb)
+                            (with-rules
+                              (ca cb lambek unfold-rebuild map-id
+                                (folded Datatype.dataDecl Datatype.marker Datatype.expandExpr
+                                  Datatype.expandAliases
+                                  Datatype.namedTx
+                                  Datatype.curry
+                                  Datatype.bindersTx
+                                  Datatype.sLet
+                                  "(Seq.append Typing.Tx)"
+                                  Datatype.nthTx
+                                  "(Seq.length Typing.Tx)"
+                                  "(Seq.reverse Typing.Tx)"
+                                  "(Seq.tail Typing.Tx)"
+                                  "(Seq.append Typing.Tx)"
+                                  "(Seq.single Typing.Tx)"
+                                  "(Seq.append Datatype.Decl)"
+                                  adj-out
+                                  xp-run
+                                  xp-step-at))
+                              (and-intro (reduce full) (reduce full)))))))))))))))
+    (normal full lambek unfold-rebuild map-id
+      (folded Datatype.dataDecl Datatype.marker Datatype.expandExpr Datatype.expandAliases
+        Datatype.namedTx
+        Datatype.curry
+        Datatype.bindersTx
+        Datatype.sLet
+        "(Seq.append Typing.Tx)"
+        Datatype.elems
+        Datatype.nthTx
+        Datatype.isListTx
+        "(Seq.length Typing.Tx)"
+        "(Seq.reverse Typing.Tx)"
+        "(Seq.tail Typing.Tx)"
+        "(Seq.append Typing.Tx)"
+        "(Seq.single Typing.Tx)"
+        "(Seq.append Datatype.Decl)"
+        adj-out
+        xp-run
+        xp-step-at
+        Datatype.xpStep)))
+  (theorem check-data
+    (internal ()
+      (forall
+        ((d T) (r T)
+         (E
+           (Prod (List T)
+             (Prod (List T) (Prod (List T) (Prod (List T) (Prod (List T) (List T))))))))
+        (assuming (hr (implies (lib cond Omega (lib lab (Prelude.isSome r)) true false) false))
+          (equal (Typing.checkStep (pair E r) (Typing.tData d))
+            (pair
+              (Typing.withNoms E
+                ("(Seq.append Typing.Name)" (Typing.envNoms E)
+                  ("(Seq.single Typing.Name)" (Typing.atomName d))))
+              "(Option.nothing Typing.Name)")))))
+    (by
+      (with-rules
+        (lambek unfold-rebuild map-id
+          (folded Typing.checkRun Typing.synIn Typing.readTy Reader.numeral Typing.atomName
+            "(Seq.append Typing.Name)"
+            "(Seq.single Typing.Name)"))
+        (obtain dr list-cases (Bit) ((lib lab (Prelude.isSome r)))
+          (or-elim dr (zr sr)
+            (reduce-hypotheses full (zr)
+              (with-rules
+                (zr lambek unfold-rebuild map-id
+                  (folded Typing.checkRun Typing.synIn Typing.readTy Reader.numeral Typing.atomName
+                    "(Seq.append Typing.Name)"
+                    "(Seq.single Typing.Name)"))
+                (reduce full)))
+            (exists-elim sr (br tr)
+              (exists-elim tr (bsr cr)
+                (reduce-hypotheses full (cr)
+                  (with-rules
+                    (cr lambek unfold-rebuild map-id
+                      (folded Typing.checkRun Typing.synIn Typing.readTy Reader.numeral
+                        Typing.atomName
+                        "(Seq.append Typing.Name)"
+                        "(Seq.single Typing.Name)"))
+                    (imp-elim hr (reduce full) ff (absurd ff full))))))))))
+    (normal full lambek unfold-rebuild map-id (folded Typing.checkStep Typing.atomName)))
+  (theorem rev-rev
+    (internal ()
+      (forall ((xs (List T)))
+        (all (List T)
+          (lam ((ys (List T)))
+            (all (List T)
+              (lam ((zs (List T)))
+                (equal (rev-run (rev-run xs ys) zs)
+                  (rev-run ys ("(Seq.append Typing.Tx)" xs zs)))))))))
+    (by
+      (with-rules (lambek unfold-rebuild map-id (unfold rev-run))
+        (induction xs (x rest ih) (all-intro ys (all-intro zs (reduce full)))
+          (holds ih (ihf)
+            (all-intro ys
+              (all-intro zs
+                (all-elim ihf (cons T x ys) i1
+                  (all-elim i1 zs i2 (reduce-hypotheses full (i2) (reduce full i2))))))))))
+    (normal full lambek unfold-rebuild map-id (folded "(Seq.append Typing.Tx)" rev-run)))
+  (theorem typed-forms-app
+    (internal ()
+      (forall ((ws Ts) (dv Ts) (es Ts))
+        (and
+          (equal
+            (lib lab
+              (fst
+                (xp-run es
+                  (pair (node Bits (pair (lib b0 (lib bnil)) (nil T))) (pair dv (rev-tx ws))))))
+            (lib lab
+              (fst
+                (xp-run es
+                  (pair (node Bits (pair (lib b0 (lib bnil)) (nil T))) (pair dv (nil T)))))))
+          (implies
+            (lib cond Omega
+              (lib lab
+                (fst
+                  (xp-run es
+                    (pair (node Bits (pair (lib b0 (lib bnil)) (nil T))) (pair dv (nil T))))))
+              true
+              false)
+            (equal
+              (rev-tx
+                (snd
+                  (snd
+                    (xp-run es
+                      (pair (node Bits (pair (lib b0 (lib bnil)) (nil T)))
+                        (pair dv (rev-tx ws)))))))
+              (append-tx ws (typed-forms es dv)))))))
+    (by
+      (with-rules
+        (lambek unfold-rebuild map-id
+          (folded Datatype.dataDecl Datatype.marker Datatype.expandExpr Datatype.expandAliases
+            Datatype.namedTx
+            Datatype.curry
+            Datatype.bindersTx
+            Datatype.sLet
+            txa
+            Datatype.elems
+            Datatype.nthTx
+            Datatype.isListTx
+            "(Seq.length Typing.Tx)"
+            "(Seq.reverse Typing.Tx)"
+            "(Seq.tail Typing.Tx)"
+            "(Seq.append Typing.Tx)"
+            "(Seq.single Typing.Tx)"
+            "(Seq.append Datatype.Decl)"
+            adj-out
+            xp-run
+            xp-step-at
+            Datatype.xpStep))
+        (obtain xo xp-run-out () (es dv (rev-tx ws))
+          (and-elim xo (x1 x2)
+            (and-intro (matches x1 full)
+              (assume y
+                (imp-elim x2 (matches y full) x3
+                  (obtain ra rev-run-append ()
+                    ((snd
+                       (snd
+                         (xp-run es
+                           (pair (node Bits (pair (lib b0 (lib bnil)) (nil T)))
+                             (pair dv (nil T)))))))
+                    (all-elim ra (rev-tx ws) ra1
+                      (all-elim ra1 (nil T) ra2
+                        (obtain rr rev-rev () (ws)
+                          (all-elim rr (nil T) rr1
+                            (all-elim rr1
+                              (rev-run
+                                (snd
+                                  (snd
+                                    (xp-run es
+                                      (pair (node Bits (pair (lib b0 (lib bnil)) (nil T)))
+                                        (pair dv (nil T))))))
+                                (nil T))
+                              rr2
+                              (with-rules
+                                (lambek unfold-rebuild map-id (unfold rev-run) (unfold typed-forms)
+                                  (folded Datatype.dataDecl Datatype.marker Datatype.expandExpr
+                                    Datatype.expandAliases
+                                    Datatype.namedTx
+                                    Datatype.curry
+                                    Datatype.bindersTx
+                                    Datatype.sLet
+                                    txa
+                                    Datatype.elems
+                                    Datatype.nthTx
+                                    Datatype.isListTx
+                                    "(Seq.length Typing.Tx)"
+                                    "(Seq.tail Typing.Tx)"
+                                    "(Seq.single Typing.Tx)"
+                                    "(Seq.append Datatype.Decl)"
+                                    adj-out
+                                    xp-run
+                                    xp-step-at
+                                    Datatype.xpStep))
+                                (reduce-hypotheses full (x3 ra2 rr2)
+                                  (with-rules
+                                    (x3 ra2 rr2 lambek unfold-rebuild map-id (unfold rev-run)
+                                      (unfold typed-forms)
+                                      (folded Datatype.dataDecl Datatype.marker Datatype.expandExpr
+                                        Datatype.expandAliases
+                                        Datatype.namedTx
+                                        Datatype.curry
+                                        Datatype.bindersTx
+                                        Datatype.sLet
+                                        txa
+                                        Datatype.elems
+                                        Datatype.nthTx
+                                        Datatype.isListTx
+                                        "(Seq.length Typing.Tx)"
+                                        "(Seq.tail Typing.Tx)"
+                                        "(Seq.single Typing.Tx)"
+                                        "(Seq.append Datatype.Decl)"
+                                        adj-out
+                                        xp-run
+                                        xp-step-at
+                                        Datatype.xpStep))
+                                    (reduce full)))))))))))))))))
+    (normal full lambek unfold-rebuild map-id
+      (folded Datatype.dataDecl Datatype.marker Datatype.expandExpr Datatype.expandAliases
+        Datatype.namedTx
+        Datatype.curry
+        Datatype.bindersTx
+        Datatype.sLet
+        txa
+        Datatype.elems
+        Datatype.nthTx
+        Datatype.isListTx
+        "(Seq.length Typing.Tx)"
+        "(Seq.reverse Typing.Tx)"
+        "(Seq.tail Typing.Tx)"
+        "(Seq.append Typing.Tx)"
+        "(Seq.single Typing.Tx)"
+        "(Seq.append Datatype.Decl)"
+        adj-out
+        xp-run
+        xp-step-at
+        Datatype.xpStep
+        typed-forms
+        rev-run))))

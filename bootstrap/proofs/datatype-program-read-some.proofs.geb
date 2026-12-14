@@ -1,0 +1,1610 @@
+; The datatype-program-read-some development of the soundness of a whole program, from
+; programSoundGroups in GebTests/Prototypes/FreeTopos/DatatypeProgramSound.lean.
+(proofs 8 (program datatype-soundness) (import datatype-program-coh-fields.proofs.geb)
+  (abbreviation Ts (List T))
+  (theorem lookup-abbrev-some
+    (internal ()
+      (forall ((xs Ts))
+        (all T
+          (lam ((x T))
+            (implies
+              (lib cond Omega (lib lab (Prelude.isSome (Reader.lookupAbbrev x xs))) true false)
+              (equal (Reader.lookupAbbrev x xs)
+                (Prelude.some (Prelude.get (Reader.lookupAbbrev x xs)))))))))
+    (by
+      (with-rules (lambek unfold-rebuild map-id (folded (lib equal)))
+        (induction xs (p rest ih) (all-intro x (assume a (absurd a full)))
+          (holds ih (ihf)
+            (all-intro x
+              (assume a
+                (obtain de list-cases (Bit) ((lib equal x ((kernel (lam ((t T)) (child t 0))) p)))
+                  (or-elim de (ze se)
+                    (reduce-hypotheses full (ze)
+                      (with-rules (ze lambek unfold-rebuild map-id (folded (lib equal)))
+                        (all-elim ihf x i1 (imp-elim i1 (matches a full) i2 (matches i2 full)))))
+                    (exists-elim se (be te)
+                      (exists-elim te (bse ce)
+                        (reduce-hypotheses full (ce)
+                          (with-rules (ce lambek unfold-rebuild map-id (folded (lib equal)))
+                            (reduce full)))))))))))))
+    (normal full lambek unfold-rebuild map-id (folded (lib equal) Reader.lookupAbbrev)))
+  (theorem some2-whole
+    (internal ()
+      (forall ((l T) (a T) (b T))
+        (implies (lib cond Omega (lib lab (Prelude.isSome (Reader.some2 l a b))) true false)
+          (equal (Reader.some2 l a b) (Prelude.some (Prelude.get (Reader.some2 l a b)))))))
+    (by
+      (with-rules
+        (lambek unfold-rebuild map-id
+          (folded (lib equal) Reader.isAtom Reader.isList Reader.named Reader.nameOf Reader.both
+            Prelude.at
+            Reader.lookupAbbrev))
+        (obtain d list-cases (Bit) ((lib lab (Reader.both a b)))
+          (or-elim d (z s)
+            (with-rules
+              (z lambek unfold-rebuild map-id
+                (folded (lib equal) Reader.isAtom Reader.isList Reader.named Reader.nameOf
+                  Reader.both
+                  Prelude.at
+                  Reader.lookupAbbrev))
+              (assume g (absurd g full)))
+            (exists-elim s (b0 t0)
+              (exists-elim t0 (b1 q)
+                (with-rules
+                  (q lambek unfold-rebuild map-id
+                    (folded (lib equal) Reader.isAtom Reader.isList Reader.named Reader.nameOf
+                      Reader.both
+                      Prelude.at
+                      Reader.lookupAbbrev))
+                  (assume g (reduce full)))))))))
+    (normal full lambek unfold-rebuild map-id
+      (folded (lib equal) Reader.isAtom Reader.isList Reader.named Reader.nameOf Reader.some2
+        Reader.both
+        Prelude.at
+        Reader.lookupAbbrev)))
+  (theorem rt-body-whole
+    (internal ()
+      (forall ((tys (List T)) (raw T) (vs (List T)))
+        (implies
+          (lib cond Omega
+            (lib lab
+              (Prelude.isSome
+                ((lam ((tys (List T)) (raw T) (vs (List T)))
+                   (lib cond T (lib lab (Reader.isAtom raw))
+                     (lib cond T
+                       (lib lab
+                         ((kernel (lam ((u T) (v T)) (equal u v))) (Reader.nameOf raw) Reader.kwT))
+                       (Prelude.some (kernel 0))
+                       (lib cond T
+                         (lib lab
+                           ((kernel (lam ((u T) (v T)) (equal u v))) (Reader.nameOf raw)
+                            Reader.kwUnit))
+                         (Prelude.some (kernel 1))
+                         (Reader.lookupAbbrev (Reader.nameOf raw) tys)))
+                     (lib cond T (lib lab (Reader.isList raw))
+                       (lib cond T
+                         (lib lab
+                           (Reader.named (Prelude.at (lib children raw) (kernel 0)) Reader.kwProd))
+                         (lib cond T
+                           (lib lab
+                             ((kernel (lam ((u T) (v T)) (eq u v)))
+                              ((kernel (lam ((t T)) (arity t))) raw)
+                              (kernel 3)))
+                           (Reader.some2 (kernel 2) (Prelude.at vs (kernel 1))
+                             (Prelude.at vs (kernel 2)))
+                           Prelude.none)
+                         (lib cond T
+                           (lib lab
+                             (Reader.named (Prelude.at (lib children raw) (kernel 0))
+                               Reader.kwArrow))
+                           (lib cond T
+                             (lib lab
+                               ((kernel (lam ((u T) (v T)) (eq u v)))
+                                ((kernel (lam ((t T)) (arity t))) raw)
+                                (kernel 3)))
+                             (Reader.some2 (kernel 3) (Prelude.at vs (kernel 1))
+                               (Prelude.at vs (kernel 2)))
+                             Prelude.none)
+                           (lib cond T
+                             (lib lab
+                               (Reader.named (Prelude.at (lib children raw) (kernel 0))
+                                 Reader.kwList))
+                             (lib cond T
+                               (lib lab
+                                 ((kernel (lam ((u T) (v T)) (eq u v)))
+                                  ((kernel (lam ((t T)) (arity t))) raw)
+                                  (kernel 2)))
+                               (lib cond T (lib lab (Prelude.isSome (Prelude.at vs (kernel 1))))
+                                 (Prelude.some
+                                   (node Bits
+                                     (pair (lib lab (kernel 4))
+                                       (cons T (Prelude.get (Prelude.at vs (kernel 1))) (nil T)))))
+                                 Prelude.none)
+                               Prelude.none)
+                             Prelude.none)))
+                       Prelude.none))) tys raw vs)))
+            true
+            false)
+          (equal
+            ((lam ((tys (List T)) (raw T) (vs (List T)))
+               (lib cond T (lib lab (Reader.isAtom raw))
+                 (lib cond T
+                   (lib lab
+                     ((kernel (lam ((u T) (v T)) (equal u v))) (Reader.nameOf raw) Reader.kwT))
+                   (Prelude.some (kernel 0))
+                   (lib cond T
+                     (lib lab
+                       ((kernel (lam ((u T) (v T)) (equal u v))) (Reader.nameOf raw) Reader.kwUnit))
+                     (Prelude.some (kernel 1))
+                     (Reader.lookupAbbrev (Reader.nameOf raw) tys)))
+                 (lib cond T (lib lab (Reader.isList raw))
+                   (lib cond T
+                     (lib lab
+                       (Reader.named (Prelude.at (lib children raw) (kernel 0)) Reader.kwProd))
+                     (lib cond T
+                       (lib lab
+                         ((kernel (lam ((u T) (v T)) (eq u v)))
+                          ((kernel (lam ((t T)) (arity t))) raw)
+                          (kernel 3)))
+                       (Reader.some2 (kernel 2) (Prelude.at vs (kernel 1))
+                         (Prelude.at vs (kernel 2)))
+                       Prelude.none)
+                     (lib cond T
+                       (lib lab
+                         (Reader.named (Prelude.at (lib children raw) (kernel 0)) Reader.kwArrow))
+                       (lib cond T
+                         (lib lab
+                           ((kernel (lam ((u T) (v T)) (eq u v)))
+                            ((kernel (lam ((t T)) (arity t))) raw)
+                            (kernel 3)))
+                         (Reader.some2 (kernel 3) (Prelude.at vs (kernel 1))
+                           (Prelude.at vs (kernel 2)))
+                         Prelude.none)
+                       (lib cond T
+                         (lib lab
+                           (Reader.named (Prelude.at (lib children raw) (kernel 0)) Reader.kwList))
+                         (lib cond T
+                           (lib lab
+                             ((kernel (lam ((u T) (v T)) (eq u v)))
+                              ((kernel (lam ((t T)) (arity t))) raw)
+                              (kernel 2)))
+                           (lib cond T (lib lab (Prelude.isSome (Prelude.at vs (kernel 1))))
+                             (Prelude.some
+                               (node Bits
+                                 (pair (lib lab (kernel 4))
+                                   (cons T (Prelude.get (Prelude.at vs (kernel 1))) (nil T)))))
+                             Prelude.none)
+                           Prelude.none)
+                         Prelude.none)))
+                   Prelude.none))) tys raw vs)
+            (Prelude.some
+              (Prelude.get
+                ((lam ((tys (List T)) (raw T) (vs (List T)))
+                   (lib cond T (lib lab (Reader.isAtom raw))
+                     (lib cond T
+                       (lib lab
+                         ((kernel (lam ((u T) (v T)) (equal u v))) (Reader.nameOf raw) Reader.kwT))
+                       (Prelude.some (kernel 0))
+                       (lib cond T
+                         (lib lab
+                           ((kernel (lam ((u T) (v T)) (equal u v))) (Reader.nameOf raw)
+                            Reader.kwUnit))
+                         (Prelude.some (kernel 1))
+                         (Reader.lookupAbbrev (Reader.nameOf raw) tys)))
+                     (lib cond T (lib lab (Reader.isList raw))
+                       (lib cond T
+                         (lib lab
+                           (Reader.named (Prelude.at (lib children raw) (kernel 0)) Reader.kwProd))
+                         (lib cond T
+                           (lib lab
+                             ((kernel (lam ((u T) (v T)) (eq u v)))
+                              ((kernel (lam ((t T)) (arity t))) raw)
+                              (kernel 3)))
+                           (Reader.some2 (kernel 2) (Prelude.at vs (kernel 1))
+                             (Prelude.at vs (kernel 2)))
+                           Prelude.none)
+                         (lib cond T
+                           (lib lab
+                             (Reader.named (Prelude.at (lib children raw) (kernel 0))
+                               Reader.kwArrow))
+                           (lib cond T
+                             (lib lab
+                               ((kernel (lam ((u T) (v T)) (eq u v)))
+                                ((kernel (lam ((t T)) (arity t))) raw)
+                                (kernel 3)))
+                             (Reader.some2 (kernel 3) (Prelude.at vs (kernel 1))
+                               (Prelude.at vs (kernel 2)))
+                             Prelude.none)
+                           (lib cond T
+                             (lib lab
+                               (Reader.named (Prelude.at (lib children raw) (kernel 0))
+                                 Reader.kwList))
+                             (lib cond T
+                               (lib lab
+                                 ((kernel (lam ((u T) (v T)) (eq u v)))
+                                  ((kernel (lam ((t T)) (arity t))) raw)
+                                  (kernel 2)))
+                               (lib cond T (lib lab (Prelude.isSome (Prelude.at vs (kernel 1))))
+                                 (Prelude.some
+                                   (node Bits
+                                     (pair (lib lab (kernel 4))
+                                       (cons T (Prelude.get (Prelude.at vs (kernel 1))) (nil T)))))
+                                 Prelude.none)
+                               Prelude.none)
+                             Prelude.none)))
+                       Prelude.none))) tys raw vs)))))))
+    (by
+      (obtain d1 list-cases (Bit) ((lib lab (Reader.isAtom raw)))
+        (or-elim d1 (z1 s1)
+          (obtain d2 list-cases (Bit) ((lib lab (Reader.isList raw)))
+            (or-elim d2 (z2 s2)
+              (with-rules
+                (z2 z1 lambek unfold-rebuild map-id
+                  (folded (lib equal) Reader.isAtom Reader.isList Reader.named Reader.nameOf
+                    Reader.some2
+                    Reader.both
+                    Prelude.at
+                    Reader.lookupAbbrev))
+                (assume g (absurd g full)))
+              (exists-elim s2 (b2 t2)
+                (exists-elim t2 (c2 q2)
+                  (obtain d3 list-cases (Bit)
+                    ((lib lab
+                       (Reader.named (Prelude.at (lib children raw) (kernel 0)) Reader.kwProd)))
+                    (or-elim d3 (z3 s3)
+                      (obtain d4 list-cases (Bit)
+                        ((lib lab
+                           (Reader.named (Prelude.at (lib children raw) (kernel 0))
+                             Reader.kwArrow)))
+                        (or-elim d4 (z4 s4)
+                          (obtain d5 list-cases (Bit)
+                            ((lib lab
+                               (Reader.named (Prelude.at (lib children raw) (kernel 0))
+                                 Reader.kwList)))
+                            (or-elim d5 (z5 s5)
+                              (with-rules
+                                (z5 z4 z3 q2 z1 lambek unfold-rebuild map-id
+                                  (folded (lib equal) Reader.isAtom Reader.isList Reader.named
+                                    Reader.nameOf
+                                    Reader.some2
+                                    Reader.both
+                                    Prelude.at
+                                    Reader.lookupAbbrev))
+                                (assume g (absurd g full)))
+                              (exists-elim s5 (b5 t5)
+                                (exists-elim t5 (c5 q5)
+                                  (obtain d6 list-cases (Bit)
+                                    ((lib lab
+                                       ((kernel (lam ((u T) (v T)) (eq u v)))
+                                        ((kernel (lam ((t T)) (arity t))) raw)
+                                        (kernel 2))))
+                                    (or-elim d6 (z6 s6)
+                                      (with-rules
+                                        (z6 q5 z4 z3 q2 z1 lambek unfold-rebuild map-id
+                                          (folded (lib equal) Reader.isAtom Reader.isList
+                                            Reader.named
+                                            Reader.nameOf
+                                            Reader.some2
+                                            Reader.both
+                                            Prelude.at
+                                            Reader.lookupAbbrev))
+                                        (assume g (absurd g full)))
+                                      (exists-elim s6 (b6 t6)
+                                        (exists-elim t6 (c6 q6)
+                                          (obtain d7 list-cases (Bit)
+                                            ((lib lab (Prelude.isSome (Prelude.at vs (kernel 1)))))
+                                            (or-elim d7 (z7 s7)
+                                              (with-rules
+                                                (z7 q6 q5 z4 z3 q2 z1 lambek unfold-rebuild map-id
+                                                  (folded (lib equal) Reader.isAtom Reader.isList
+                                                    Reader.named
+                                                    Reader.nameOf
+                                                    Reader.some2
+                                                    Reader.both
+                                                    Prelude.at
+                                                    Reader.lookupAbbrev))
+                                                (assume g (absurd g full)))
+                                              (exists-elim s7 (b7 t7)
+                                                (exists-elim t7 (c7 q7)
+                                                  (with-rules
+                                                    (q7 q6 q5 z4 z3 q2 z1 lambek unfold-rebuild
+                                                      map-id
+                                                      (folded (lib equal) Reader.isAtom
+                                                        Reader.isList
+                                                        Reader.named
+                                                        Reader.nameOf
+                                                        Reader.some2
+                                                        Reader.both
+                                                        Prelude.at
+                                                        Reader.lookupAbbrev))
+                                                    (assume g (reduce full)))))))))))))))
+                          (exists-elim s4 (b4 t4)
+                            (exists-elim t4 (c4 q4)
+                              (obtain d8 list-cases (Bit)
+                                ((lib lab
+                                   ((kernel (lam ((u T) (v T)) (eq u v)))
+                                    ((kernel (lam ((t T)) (arity t))) raw)
+                                    (kernel 3))))
+                                (or-elim d8 (z8 s8)
+                                  (with-rules
+                                    (z8 q4 z3 q2 z1 lambek unfold-rebuild map-id
+                                      (folded (lib equal) Reader.isAtom Reader.isList Reader.named
+                                        Reader.nameOf
+                                        Reader.some2
+                                        Reader.both
+                                        Prelude.at
+                                        Reader.lookupAbbrev))
+                                    (assume g (absurd g full)))
+                                  (exists-elim s8 (b8 t8)
+                                    (exists-elim t8 (c8 q8)
+                                      (with-rules
+                                        (q8 q4 z3 q2 z1 lambek unfold-rebuild map-id
+                                          (folded (lib equal) Reader.isAtom Reader.isList
+                                            Reader.named
+                                            Reader.nameOf
+                                            Reader.some2
+                                            Reader.both
+                                            Prelude.at
+                                            Reader.lookupAbbrev))
+                                        (obtain sw some2-whole ()
+                                          ((kernel 3) (Prelude.at vs (kernel 1))
+                                           (Prelude.at vs (kernel 2)))
+                                          (matches sw full)))))))))))
+                      (exists-elim s3 (b3 t3)
+                        (exists-elim t3 (c3 q3)
+                          (obtain d9 list-cases (Bit)
+                            ((lib lab
+                               ((kernel (lam ((u T) (v T)) (eq u v)))
+                                ((kernel (lam ((t T)) (arity t))) raw)
+                                (kernel 3))))
+                            (or-elim d9 (z9 s9)
+                              (with-rules
+                                (z9 q3 q2 z1 lambek unfold-rebuild map-id
+                                  (folded (lib equal) Reader.isAtom Reader.isList Reader.named
+                                    Reader.nameOf
+                                    Reader.some2
+                                    Reader.both
+                                    Prelude.at
+                                    Reader.lookupAbbrev))
+                                (assume g (absurd g full)))
+                              (exists-elim s9 (b9 t9)
+                                (exists-elim t9 (c9 q9)
+                                  (with-rules
+                                    (q9 q3 q2 z1 lambek unfold-rebuild map-id
+                                      (folded (lib equal) Reader.isAtom Reader.isList Reader.named
+                                        Reader.nameOf
+                                        Reader.some2
+                                        Reader.both
+                                        Prelude.at
+                                        Reader.lookupAbbrev))
+                                    (obtain sw some2-whole ()
+                                      ((kernel 2) (Prelude.at vs (kernel 1))
+                                       (Prelude.at vs (kernel 2)))
+                                      (matches sw full)))))))))))))))
+          (exists-elim s1 (b1 t1)
+            (exists-elim t1 (c1 q1)
+              (obtain d10 list-cases (Bit)
+                ((lib lab
+                   ((kernel (lam ((u T) (v T)) (equal u v))) (Reader.nameOf raw) Reader.kwT)))
+                (or-elim d10 (z10 s10)
+                  (obtain d11 list-cases (Bit)
+                    ((lib lab
+                       ((kernel (lam ((u T) (v T)) (equal u v))) (Reader.nameOf raw)
+                        Reader.kwUnit)))
+                    (or-elim d11 (z11 s11)
+                      (with-rules
+                        (z11 z10 q1 lambek unfold-rebuild map-id
+                          (folded (lib equal) Reader.isAtom Reader.isList Reader.named Reader.nameOf
+                            Reader.some2
+                            Reader.both
+                            Prelude.at
+                            Reader.lookupAbbrev))
+                        (obtain la lookup-abbrev-some () (tys)
+                          (all-elim la (Reader.nameOf raw) l2 (matches l2 full))))
+                      (exists-elim s11 (b11 t11)
+                        (exists-elim t11 (c11 q11)
+                          (with-rules
+                            (q11 z10 q1 lambek unfold-rebuild map-id
+                              (folded (lib equal) Reader.isAtom Reader.isList Reader.named
+                                Reader.nameOf
+                                Reader.some2
+                                Reader.both
+                                Prelude.at
+                                Reader.lookupAbbrev))
+                            (assume g (reduce full)))))))
+                  (exists-elim s10 (b10 t10)
+                    (exists-elim t10 (c10 q10)
+                      (with-rules
+                        (q10 q1 lambek unfold-rebuild map-id
+                          (folded (lib equal) Reader.isAtom Reader.isList Reader.named Reader.nameOf
+                            Reader.some2
+                            Reader.both
+                            Prelude.at
+                            Reader.lookupAbbrev))
+                        (assume g (reduce full))))))))))))
+    (normal full lambek unfold-rebuild map-id
+      (folded (lib equal) Reader.isAtom Reader.isList Reader.named Reader.nameOf Reader.some2
+        Reader.both
+        Prelude.at
+        Reader.lookupAbbrev)))
+  (theorem read-type-some
+    (internal ()
+      (forall ((e T) (tys (List T)))
+        (assuming (h (lib cond Omega (lib lab (Prelude.isSome (Reader.readType tys e))) true false))
+          (equal (Reader.readType tys e) (Prelude.some (Prelude.get (Reader.readType tys e)))))))
+    (by
+      (with-rules
+        (lambek unfold-rebuild map-id
+          (folded (lib equal) Reader.isAtom Reader.isList Reader.named Reader.nameOf Reader.some2
+            Reader.both
+            Prelude.at
+            Reader.lookupAbbrev
+            Reader.rtTrees
+            Reader.rtValues))
+        (obtain tn tree-node () (e)
+          (exists-elim tn (l e1)
+            (exists-elim e1 (cs e2)
+              (with-rules
+                (e2 lambek unfold-rebuild map-id
+                  (folded (lib equal) Reader.isAtom Reader.isList Reader.named Reader.nameOf
+                    Reader.some2
+                    Reader.both
+                    Prelude.at
+                    Reader.lookupAbbrev
+                    Reader.rtTrees
+                    Reader.rtValues))
+                (obtain rb rt-body-whole ()
+                  (tys
+                    (node Bits
+                      (pair l
+                        (Reader.rtTrees
+                          ((list-rec
+                             (lam ((_4 (Arrow T (Arrow (List (Prod T T)) (Prod T T)))))
+                               (nil (Prod T T)))
+                             (_4 _5)
+                             (lam ((_6 (Arrow T (Arrow (List (Prod T T)) (Prod T T)))))
+                               (cons (Prod T T) (_4 _6) (_5 _6)))
+                             (list-rec
+                               (nil
+                                 (Arrow (Arrow T (Arrow (List (Prod T T)) (Prod T T))) (Prod T T)))
+                               (_4 _5)
+                               (cons
+                                 (Arrow (Arrow T (Arrow (List (Prod T T)) (Prod T T))) (Prod T T))
+                                 (rose-rec
+                                   (Arrow (Arrow T (Arrow (List (Prod T T)) (Prod T T))) (Prod T T))
+                                   (_6)
+                                   (lam ((_7 (Arrow T (Arrow (List (Prod T T)) (Prod T T)))))
+                                     (_7 (node Bits (pair (fst _6) (nil T)))
+                                       ((list-rec
+                                          (lam ((_8 (Arrow T (Arrow (List (Prod T T)) (Prod T T)))))
+                                            (nil (Prod T T)))
+                                          (_8 _9)
+                                          (lam
+                                            ((_10 (Arrow T (Arrow (List (Prod T T)) (Prod T T)))))
+                                            (cons (Prod T T) (_8 _10) (_9 _10)))
+                                          (snd _6)) _7)))
+                                   _4)
+                                 _5)
+                               cs))
+                           (lam ((_4 T))
+                             (lam ((_5 (List (Prod T T))))
+                               (pair
+                                 (node Bits
+                                   (pair (rose-rec Bits (_6) (fst _6) _4) (Reader.rtTrees _5)))
+                                 ((list-rec (lam ((_6 T)) (lam ((_7 T)) _7)) (_6 _7)
+                                    (lam ((_8 T)) (lam ((_9 T)) _8))
+                                    (rose-rec Bits (_6) (fst _6)
+                                      (Reader.isAtom
+                                        (node Bits
+                                          (pair (rose-rec Bits (_6) (fst _6) _4)
+                                            (Reader.rtTrees _5))))))
+                                  ((list-rec (lam ((_6 T)) (lam ((_7 T)) _7)) (_6 _7)
+                                     (lam ((_8 T)) (lam ((_9 T)) _8))
+                                     (lib equal
+                                       (Reader.nameOf
+                                         (node Bits
+                                           (pair (rose-rec Bits (_6) (fst _6) _4)
+                                             (Reader.rtTrees _5))))
+                                       (node Bits
+                                         (pair (nil Bit)
+                                           (cons T
+                                             (node Bits
+                                               (pair
+                                                 (cons Bit (inr Unit Unit unit)
+                                                   (cons Bit (inl Unit Unit unit)
+                                                     (cons Bit (inr Unit Unit unit)
+                                                       (cons Bit (inl Unit Unit unit)
+                                                         (cons Bit (inr Unit Unit unit)
+                                                           (cons Bit (inl Unit Unit unit)
+                                                             (nil Bit)))))))
+                                                 (nil T)))
+                                             (nil T))))))
+                                   (node Bits
+                                     (pair (cons Bit (inl Unit Unit unit) (nil Bit))
+                                       (cons T (node Bits (pair (nil Bit) (nil T))) (nil T))))
+                                   ((list-rec (lam ((_6 T)) (lam ((_7 T)) _7)) (_6 _7)
+                                      (lam ((_8 T)) (lam ((_9 T)) _8))
+                                      (lib equal
+                                        (Reader.nameOf
+                                          (node Bits
+                                            (pair (rose-rec Bits (_6) (fst _6) _4)
+                                              (Reader.rtTrees _5))))
+                                        (node Bits
+                                          (pair (nil Bit)
+                                            (cons T
+                                              (node Bits
+                                                (pair
+                                                  (cons Bit (inl Unit Unit unit)
+                                                    (cons Bit (inr Unit Unit unit)
+                                                      (cons Bit (inr Unit Unit unit)
+                                                        (cons Bit (inl Unit Unit unit)
+                                                          (cons Bit (inr Unit Unit unit)
+                                                            (cons Bit (inl Unit Unit unit)
+                                                              (nil Bit)))))))
+                                                  (nil T)))
+                                              (cons T
+                                                (node Bits
+                                                  (pair
+                                                    (cons Bit (inr Unit Unit unit)
+                                                      (cons Bit (inr Unit Unit unit)
+                                                        (cons Bit (inr Unit Unit unit)
+                                                          (cons Bit (inr Unit Unit unit)
+                                                            (cons Bit (inl Unit Unit unit)
+                                                              (cons Bit (inr Unit Unit unit)
+                                                                (nil Bit)))))))
+                                                    (nil T)))
+                                                (cons T
+                                                  (node Bits
+                                                    (pair
+                                                      (cons Bit (inl Unit Unit unit)
+                                                        (cons Bit (inr Unit Unit unit)
+                                                          (cons Bit (inl Unit Unit unit)
+                                                            (cons Bit (inr Unit Unit unit)
+                                                              (cons Bit (inl Unit Unit unit)
+                                                                (cons Bit (inr Unit Unit unit)
+                                                                  (nil Bit)))))))
+                                                      (nil T)))
+                                                  (cons T
+                                                    (node Bits
+                                                      (pair
+                                                        (cons Bit (inr Unit Unit unit)
+                                                          (cons Bit (inl Unit Unit unit)
+                                                            (cons Bit (inr Unit Unit unit)
+                                                              (cons Bit (inl Unit Unit unit)
+                                                                (cons Bit (inr Unit Unit unit)
+                                                                  (cons Bit (inr Unit Unit unit)
+                                                                    (nil Bit)))))))
+                                                        (nil T)))
+                                                    (nil T)))))))))
+                                    (node Bits
+                                      (pair (cons Bit (inl Unit Unit unit) (nil Bit))
+                                        (cons T
+                                          (node Bits
+                                            (pair (cons Bit (inl Unit Unit unit) (nil Bit))
+                                              (nil T)))
+                                          (nil T))))
+                                    (Reader.lookupAbbrev
+                                      (Reader.nameOf
+                                        (node Bits
+                                          (pair (rose-rec Bits (_6) (fst _6) _4)
+                                            (Reader.rtTrees _5))))
+                                      tys)))
+                                  ((list-rec (lam ((_6 T)) (lam ((_7 T)) _7)) (_6 _7)
+                                     (lam ((_8 T)) (lam ((_9 T)) _8))
+                                     (rose-rec Bits (_6) (fst _6)
+                                       (Reader.isList
+                                         (node Bits
+                                           (pair (rose-rec Bits (_6) (fst _6) _4)
+                                             (Reader.rtTrees _5))))))
+                                   ((list-rec (lam ((_6 T)) (lam ((_7 T)) _7)) (_6 _7)
+                                      (lam ((_8 T)) (lam ((_9 T)) _8))
+                                      (rose-rec Bits (_6) (fst _6)
+                                        (Reader.named
+                                          (Prelude.at (Reader.rtTrees _5)
+                                            (node Bits (pair (nil Bit) (nil T))))
+                                          (node Bits
+                                            (pair (nil Bit)
+                                              (cons T
+                                                (node Bits
+                                                  (pair
+                                                    (cons Bit (inr Unit Unit unit)
+                                                      (cons Bit (inl Unit Unit unit)
+                                                        (cons Bit (inl Unit Unit unit)
+                                                          (cons Bit (inl Unit Unit unit)
+                                                            (cons Bit (inr Unit Unit unit)
+                                                              (cons Bit (inl Unit Unit unit)
+                                                                (nil Bit)))))))
+                                                    (nil T)))
+                                                (cons T
+                                                  (node Bits
+                                                    (pair
+                                                      (cons Bit (inr Unit Unit unit)
+                                                        (cons Bit (inr Unit Unit unit)
+                                                          (cons Bit (inl Unit Unit unit)
+                                                            (cons Bit (inl Unit Unit unit)
+                                                              (cons Bit (inr Unit Unit unit)
+                                                                (cons Bit (inr Unit Unit unit)
+                                                                  (nil Bit)))))))
+                                                      (nil T)))
+                                                  (cons T
+                                                    (node Bits
+                                                      (pair
+                                                        (cons Bit (inl Unit Unit unit)
+                                                          (cons Bit (inl Unit Unit unit)
+                                                            (cons Bit (inl Unit Unit unit)
+                                                              (cons Bit (inl Unit Unit unit)
+                                                                (cons Bit (inr Unit Unit unit)
+                                                                  (cons Bit (inr Unit Unit unit)
+                                                                    (nil Bit)))))))
+                                                        (nil T)))
+                                                    (cons T
+                                                      (node Bits
+                                                        (pair
+                                                          (cons Bit (inr Unit Unit unit)
+                                                            (cons Bit (inl Unit Unit unit)
+                                                              (cons Bit (inr Unit Unit unit)
+                                                                (cons Bit (inl Unit Unit unit)
+                                                                  (cons Bit (inl Unit Unit unit)
+                                                                    (cons Bit (inr Unit Unit unit)
+                                                                      (nil Bit)))))))
+                                                          (nil T)))
+                                                      (nil T))))))))))
+                                    ((list-rec (lam ((_6 T)) (lam ((_7 T)) _7)) (_6 _7)
+                                       (lam ((_8 T)) (lam ((_9 T)) _8))
+                                       (snd
+                                         ((list-rec
+                                            (lam
+                                              ((_6
+                                                 (Prod (Arrow Unit Bits)
+                                                   (Arrow Bit (Arrow Bits Bits)))))
+                                              (pair (nil Bit) ((fst _6) unit)))
+                                            (_6 _7)
+                                            (lam
+                                              ((_8
+                                                 (Prod (Arrow Unit Bits)
+                                                   (Arrow Bit (Arrow Bits Bits)))))
+                                              (pair (cons Bit _6 (fst (_7 _8)))
+                                                ((snd _8) _6 (fst (_7 _8)))))
+                                            (list-rec (nil Bit) (_6 _7)
+                                              (snd
+                                                (list-rec
+                                                  (pair (nil Bit)
+                                                    (cons Bit (inl Unit Unit unit) (nil Bit)))
+                                                  (_8 _9)
+                                                  (pair (cons Bit _8 (fst _9))
+                                                    ((case Unit Unit Bits
+                                                       (pair
+                                                         (lam ((_10 Unit))
+                                                           (cons Bit (inr Unit Unit unit) (fst _9)))
+                                                         (lam ((_10 Unit))
+                                                           (cons Bit (inl Unit Unit unit)
+                                                             (snd _9))))) _8))
+                                                  _7))
+                                              (Reader.rtTrees _5)))
+                                          (pair (lam ((_6 Unit)) (nil Bit))
+                                            (lam ((_6 Bit))
+                                              (lam ((_7 Bits))
+                                                ((case Unit Unit Bits
+                                                   (pair
+                                                     (lam ((_8 Unit))
+                                                       (snd
+                                                         ((list-rec
+                                                            (lam
+                                                              ((_9
+                                                                 (Prod (Arrow Unit Bits)
+                                                                   (Arrow Bit (Arrow Bits Bits)))))
+                                                              (pair (nil Bit) ((fst _9) unit)))
+                                                            (_9 _10)
+                                                            (lam
+                                                              ((_11
+                                                                 (Prod (Arrow Unit Bits)
+                                                                   (Arrow Bit (Arrow Bits Bits)))))
+                                                              (pair (cons Bit _9 (fst (_10 _11)))
+                                                                ((snd _11) _9 (fst (_10 _11)))))
+                                                            _7)
+                                                          (pair (lam ((_9 Unit)) (nil Bit))
+                                                            (lam ((_9 Bit))
+                                                              (lam ((_10 Bits))
+                                                                ((case Unit Unit Bits
+                                                                   (pair
+                                                                     (lam ((_11 Unit))
+                                                                       (list-rec
+                                                                         (cons Bit
+                                                                           (inl Unit Unit unit)
+                                                                           (nil Bit))
+                                                                         (_12 _13)
+                                                                         (nil Bit)
+                                                                         _10))
+                                                                     (lam ((_11 Unit)) (nil Bit))))
+                                                                 _9)))))))
+                                                     (lam ((_8 Unit)) (nil Bit)))) _6)))))))
+                                     (Reader.some2
+                                       (node Bits
+                                         (pair (cons Bit (inr Unit Unit unit) (nil Bit)) (nil T)))
+                                       (Prelude.at (Reader.rtValues _5)
+                                         (node Bits
+                                           (pair (cons Bit (inl Unit Unit unit) (nil Bit))
+                                             (nil T))))
+                                       (Prelude.at (Reader.rtValues _5)
+                                         (node Bits
+                                           (pair (cons Bit (inr Unit Unit unit) (nil Bit))
+                                             (nil T)))))
+                                     (node Bits (pair (nil Bit) (nil T))))
+                                    ((list-rec (lam ((_6 T)) (lam ((_7 T)) _7)) (_6 _7)
+                                       (lam ((_8 T)) (lam ((_9 T)) _8))
+                                       (rose-rec Bits (_6) (fst _6)
+                                         (Reader.named
+                                           (Prelude.at (Reader.rtTrees _5)
+                                             (node Bits (pair (nil Bit) (nil T))))
+                                           (node Bits
+                                             (pair (nil Bit)
+                                               (cons T
+                                                 (node Bits
+                                                   (pair
+                                                     (cons Bit (inl Unit Unit unit)
+                                                       (cons Bit (inr Unit Unit unit)
+                                                         (cons Bit (inl Unit Unit unit)
+                                                           (cons Bit (inl Unit Unit unit)
+                                                             (cons Bit (inl Unit Unit unit)
+                                                               (cons Bit (inl Unit Unit unit)
+                                                                 (nil Bit)))))))
+                                                     (nil T)))
+                                                 (cons T
+                                                   (node Bits
+                                                     (pair
+                                                       (cons Bit (inr Unit Unit unit)
+                                                         (cons Bit (inr Unit Unit unit)
+                                                           (cons Bit (inl Unit Unit unit)
+                                                             (cons Bit (inl Unit Unit unit)
+                                                               (cons Bit (inr Unit Unit unit)
+                                                                 (cons Bit (inr Unit Unit unit)
+                                                                   (nil Bit)))))))
+                                                       (nil T)))
+                                                   (cons T
+                                                     (node Bits
+                                                       (pair
+                                                         (cons Bit (inr Unit Unit unit)
+                                                           (cons Bit (inr Unit Unit unit)
+                                                             (cons Bit (inl Unit Unit unit)
+                                                               (cons Bit (inl Unit Unit unit)
+                                                                 (cons Bit (inr Unit Unit unit)
+                                                                   (cons Bit (inr Unit Unit unit)
+                                                                     (nil Bit)))))))
+                                                         (nil T)))
+                                                     (cons T
+                                                       (node Bits
+                                                         (pair
+                                                           (cons Bit (inl Unit Unit unit)
+                                                             (cons Bit (inl Unit Unit unit)
+                                                               (cons Bit (inl Unit Unit unit)
+                                                                 (cons Bit (inl Unit Unit unit)
+                                                                   (cons Bit (inr Unit Unit unit)
+                                                                     (cons Bit (inr Unit Unit unit)
+                                                                       (nil Bit)))))))
+                                                           (nil T)))
+                                                       (cons T
+                                                         (node Bits
+                                                           (pair
+                                                             (cons Bit (inl Unit Unit unit)
+                                                               (cons Bit (inl Unit Unit unit)
+                                                                 (cons Bit (inl Unit Unit unit)
+                                                                   (cons Bit (inr Unit Unit unit)
+                                                                     (cons Bit (inr Unit Unit unit)
+                                                                       (cons Bit
+                                                                         (inr Unit Unit unit)
+                                                                         (nil Bit)))))))
+                                                             (nil T)))
+                                                         (nil T)))))))))))
+                                     ((list-rec (lam ((_6 T)) (lam ((_7 T)) _7)) (_6 _7)
+                                        (lam ((_8 T)) (lam ((_9 T)) _8))
+                                        (snd
+                                          ((list-rec
+                                             (lam
+                                               ((_6
+                                                  (Prod (Arrow Unit Bits)
+                                                    (Arrow Bit (Arrow Bits Bits)))))
+                                               (pair (nil Bit) ((fst _6) unit)))
+                                             (_6 _7)
+                                             (lam
+                                               ((_8
+                                                  (Prod (Arrow Unit Bits)
+                                                    (Arrow Bit (Arrow Bits Bits)))))
+                                               (pair (cons Bit _6 (fst (_7 _8)))
+                                                 ((snd _8) _6 (fst (_7 _8)))))
+                                             (list-rec (nil Bit) (_6 _7)
+                                               (snd
+                                                 (list-rec
+                                                   (pair (nil Bit)
+                                                     (cons Bit (inl Unit Unit unit) (nil Bit)))
+                                                   (_8 _9)
+                                                   (pair (cons Bit _8 (fst _9))
+                                                     ((case Unit Unit Bits
+                                                        (pair
+                                                          (lam ((_10 Unit))
+                                                            (cons Bit (inr Unit Unit unit)
+                                                              (fst _9)))
+                                                          (lam ((_10 Unit))
+                                                            (cons Bit (inl Unit Unit unit)
+                                                              (snd _9))))) _8))
+                                                   _7))
+                                               (Reader.rtTrees _5)))
+                                           (pair (lam ((_6 Unit)) (nil Bit))
+                                             (lam ((_6 Bit))
+                                               (lam ((_7 Bits))
+                                                 ((case Unit Unit Bits
+                                                    (pair
+                                                      (lam ((_8 Unit))
+                                                        (snd
+                                                          ((list-rec
+                                                             (lam
+                                                               ((_9
+                                                                  (Prod (Arrow Unit Bits)
+                                                                    (Arrow Bit (Arrow Bits Bits)))))
+                                                               (pair (nil Bit) ((fst _9) unit)))
+                                                             (_9 _10)
+                                                             (lam
+                                                               ((_11
+                                                                  (Prod (Arrow Unit Bits)
+                                                                    (Arrow Bit (Arrow Bits Bits)))))
+                                                               (pair (cons Bit _9 (fst (_10 _11)))
+                                                                 ((snd _11) _9 (fst (_10 _11)))))
+                                                             _7)
+                                                           (pair (lam ((_9 Unit)) (nil Bit))
+                                                             (lam ((_9 Bit))
+                                                               (lam ((_10 Bits))
+                                                                 ((case Unit Unit Bits
+                                                                    (pair
+                                                                      (lam ((_11 Unit))
+                                                                        (list-rec
+                                                                          (cons Bit
+                                                                            (inl Unit Unit unit)
+                                                                            (nil Bit))
+                                                                          (_12 _13)
+                                                                          (nil Bit)
+                                                                          _10))
+                                                                      (lam ((_11 Unit)) (nil Bit))))
+                                                                  _9)))))))
+                                                      (lam ((_8 Unit)) (nil Bit)))) _6)))))))
+                                      (Reader.some2
+                                        (node Bits
+                                          (pair
+                                            (cons Bit (inl Unit Unit unit)
+                                              (cons Bit (inl Unit Unit unit) (nil Bit)))
+                                            (nil T)))
+                                        (Prelude.at (Reader.rtValues _5)
+                                          (node Bits
+                                            (pair (cons Bit (inl Unit Unit unit) (nil Bit))
+                                              (nil T))))
+                                        (Prelude.at (Reader.rtValues _5)
+                                          (node Bits
+                                            (pair (cons Bit (inr Unit Unit unit) (nil Bit))
+                                              (nil T)))))
+                                      (node Bits (pair (nil Bit) (nil T))))
+                                     ((list-rec (lam ((_6 T)) (lam ((_7 T)) _7)) (_6 _7)
+                                        (lam ((_8 T)) (lam ((_9 T)) _8))
+                                        (rose-rec Bits (_6) (fst _6)
+                                          (Reader.named
+                                            (Prelude.at (Reader.rtTrees _5)
+                                              (node Bits (pair (nil Bit) (nil T))))
+                                            (node Bits
+                                              (pair (nil Bit)
+                                                (cons T
+                                                  (node Bits
+                                                    (pair
+                                                      (cons Bit (inr Unit Unit unit)
+                                                        (cons Bit (inl Unit Unit unit)
+                                                          (cons Bit (inr Unit Unit unit)
+                                                            (cons Bit (inr Unit Unit unit)
+                                                              (cons Bit (inl Unit Unit unit)
+                                                                (cons Bit (inl Unit Unit unit)
+                                                                  (nil Bit)))))))
+                                                      (nil T)))
+                                                  (cons T
+                                                    (node Bits
+                                                      (pair
+                                                        (cons Bit (inl Unit Unit unit)
+                                                          (cons Bit (inr Unit Unit unit)
+                                                            (cons Bit (inl Unit Unit unit)
+                                                              (cons Bit (inr Unit Unit unit)
+                                                                (cons Bit (inl Unit Unit unit)
+                                                                  (cons Bit (inr Unit Unit unit)
+                                                                    (nil Bit)))))))
+                                                        (nil T)))
+                                                    (cons T
+                                                      (node Bits
+                                                        (pair
+                                                          (cons Bit (inl Unit Unit unit)
+                                                            (cons Bit (inl Unit Unit unit)
+                                                              (cons Bit (inr Unit Unit unit)
+                                                                (cons Bit (inl Unit Unit unit)
+                                                                  (cons Bit (inr Unit Unit unit)
+                                                                    (cons Bit (inr Unit Unit unit)
+                                                                      (nil Bit)))))))
+                                                          (nil T)))
+                                                      (cons T
+                                                        (node Bits
+                                                          (pair
+                                                            (cons Bit (inr Unit Unit unit)
+                                                              (cons Bit (inl Unit Unit unit)
+                                                                (cons Bit (inr Unit Unit unit)
+                                                                  (cons Bit (inl Unit Unit unit)
+                                                                    (cons Bit (inr Unit Unit unit)
+                                                                      (cons Bit (inr Unit Unit unit)
+                                                                        (nil Bit)))))))
+                                                            (nil T)))
+                                                        (nil T))))))))))
+                                      ((list-rec (lam ((_6 T)) (lam ((_7 T)) _7)) (_6 _7)
+                                         (lam ((_8 T)) (lam ((_9 T)) _8))
+                                         (snd
+                                           ((list-rec
+                                              (lam
+                                                ((_6
+                                                   (Prod (Arrow Unit Bits)
+                                                     (Arrow Bit (Arrow Bits Bits)))))
+                                                (pair (nil Bit) ((fst _6) unit)))
+                                              (_6 _7)
+                                              (lam
+                                                ((_8
+                                                   (Prod (Arrow Unit Bits)
+                                                     (Arrow Bit (Arrow Bits Bits)))))
+                                                (pair (cons Bit _6 (fst (_7 _8)))
+                                                  ((snd _8) _6 (fst (_7 _8)))))
+                                              (list-rec (nil Bit) (_6 _7)
+                                                (snd
+                                                  (list-rec
+                                                    (pair (nil Bit)
+                                                      (cons Bit (inl Unit Unit unit) (nil Bit)))
+                                                    (_8 _9)
+                                                    (pair (cons Bit _8 (fst _9))
+                                                      ((case Unit Unit Bits
+                                                         (pair
+                                                           (lam ((_10 Unit))
+                                                             (cons Bit (inr Unit Unit unit)
+                                                               (fst _9)))
+                                                           (lam ((_10 Unit))
+                                                             (cons Bit (inl Unit Unit unit)
+                                                               (snd _9))))) _8))
+                                                    _7))
+                                                (Reader.rtTrees _5)))
+                                            (pair (lam ((_6 Unit)) (nil Bit))
+                                              (lam ((_6 Bit))
+                                                (lam ((_7 Bits))
+                                                  ((case Unit Unit Bits
+                                                     (pair (lam ((_8 Unit)) (nil Bit))
+                                                       (lam ((_8 Unit))
+                                                         (list-rec
+                                                           (cons Bit (inl Unit Unit unit) (nil Bit))
+                                                           (_9 _10)
+                                                           (nil Bit)
+                                                           _7)))) _6)))))))
+                                       ((list-rec (lam ((_6 T)) (lam ((_7 T)) _7)) (_6 _7)
+                                          (lam ((_8 T)) (lam ((_9 T)) _8))
+                                          (snd
+                                            ((list-rec
+                                               (lam
+                                                 ((_6
+                                                    (Prod (Arrow Unit Bits)
+                                                      (Arrow Bit (Arrow Bits Bits)))))
+                                                 (pair (nil Bit) ((fst _6) unit)))
+                                               (_6 _7)
+                                               (lam
+                                                 ((_8
+                                                    (Prod (Arrow Unit Bits)
+                                                      (Arrow Bit (Arrow Bits Bits)))))
+                                                 (pair (cons Bit _6 (fst (_7 _8)))
+                                                   ((snd _8) _6 (fst (_7 _8)))))
+                                               (rose-rec Bits (_6) (fst _6)
+                                                 (Prelude.at (Reader.rtValues _5)
+                                                   (node Bits
+                                                     (pair (cons Bit (inl Unit Unit unit) (nil Bit))
+                                                       (nil T))))))
+                                             (pair (lam ((_6 Unit)) (nil Bit))
+                                               (lam ((_6 Bit))
+                                                 (lam ((_7 Bits))
+                                                   ((case Unit Unit Bits
+                                                      (pair
+                                                        (lam ((_8 Unit))
+                                                          (list-rec
+                                                            (cons Bit (inl Unit Unit unit)
+                                                              (nil Bit))
+                                                            (_9 _10)
+                                                            (nil Bit)
+                                                            _7))
+                                                        (lam ((_8 Unit)) (nil Bit)))) _6)))))))
+                                        (node Bits
+                                          (pair (cons Bit (inl Unit Unit unit) (nil Bit))
+                                            (cons T
+                                              (node Bits
+                                                (pair
+                                                  (cons Bit (inr Unit Unit unit)
+                                                    (cons Bit (inl Unit Unit unit) (nil Bit)))
+                                                  (cons T
+                                                    ((list-rec (lam ((_6 T)) _6) (_6 _7)
+                                                       (lam ((_8 T)) _6)
+                                                       (snd
+                                                         (rose-rec (Prod Bits (List T)) (_6)
+                                                           (pair (fst _6)
+                                                             (list-rec (nil T) (_7 _8)
+                                                               (cons T (node Bits _7) _8)
+                                                               (snd _6)))
+                                                           (Prelude.at (Reader.rtValues _5)
+                                                             (node Bits
+                                                               (pair
+                                                                 (cons Bit (inl Unit Unit unit)
+                                                                   (nil Bit))
+                                                                 (nil T)))))))
+                                                     (node Bits (pair (nil Bit) (nil T))))
+                                                    (nil T))))
+                                              (nil T))))
+                                        (node Bits (pair (nil Bit) (nil T))))
+                                       (node Bits (pair (nil Bit) (nil T))))
+                                      (node Bits (pair (nil Bit) (nil T))))))
+                                   (node Bits (pair (nil Bit) (nil T))))))))))))
+                    (Reader.rtValues
+                      ((list-rec
+                         (lam ((_4 (Arrow T (Arrow (List (Prod T T)) (Prod T T)))))
+                           (nil (Prod T T)))
+                         (_4 _5)
+                         (lam ((_6 (Arrow T (Arrow (List (Prod T T)) (Prod T T)))))
+                           (cons (Prod T T) (_4 _6) (_5 _6)))
+                         (list-rec
+                           (nil (Arrow (Arrow T (Arrow (List (Prod T T)) (Prod T T))) (Prod T T)))
+                           (_4 _5)
+                           (cons (Arrow (Arrow T (Arrow (List (Prod T T)) (Prod T T))) (Prod T T))
+                             (rose-rec
+                               (Arrow (Arrow T (Arrow (List (Prod T T)) (Prod T T))) (Prod T T))
+                               (_6)
+                               (lam ((_7 (Arrow T (Arrow (List (Prod T T)) (Prod T T)))))
+                                 (_7 (node Bits (pair (fst _6) (nil T)))
+                                   ((list-rec
+                                      (lam ((_8 (Arrow T (Arrow (List (Prod T T)) (Prod T T)))))
+                                        (nil (Prod T T)))
+                                      (_8 _9)
+                                      (lam ((_10 (Arrow T (Arrow (List (Prod T T)) (Prod T T)))))
+                                        (cons (Prod T T) (_8 _10) (_9 _10)))
+                                      (snd _6)) _7)))
+                               _4)
+                             _5)
+                           cs))
+                       (lam ((_4 T))
+                         (lam ((_5 (List (Prod T T))))
+                           (pair
+                             (node Bits (pair (rose-rec Bits (_6) (fst _6) _4) (Reader.rtTrees _5)))
+                             ((list-rec (lam ((_6 T)) (lam ((_7 T)) _7)) (_6 _7)
+                                (lam ((_8 T)) (lam ((_9 T)) _8))
+                                (rose-rec Bits (_6) (fst _6)
+                                  (Reader.isAtom
+                                    (node Bits
+                                      (pair (rose-rec Bits (_6) (fst _6) _4)
+                                        (Reader.rtTrees _5))))))
+                              ((list-rec (lam ((_6 T)) (lam ((_7 T)) _7)) (_6 _7)
+                                 (lam ((_8 T)) (lam ((_9 T)) _8))
+                                 (lib equal
+                                   (Reader.nameOf
+                                     (node Bits
+                                       (pair (rose-rec Bits (_6) (fst _6) _4) (Reader.rtTrees _5))))
+                                   (node Bits
+                                     (pair (nil Bit)
+                                       (cons T
+                                         (node Bits
+                                           (pair
+                                             (cons Bit (inr Unit Unit unit)
+                                               (cons Bit (inl Unit Unit unit)
+                                                 (cons Bit (inr Unit Unit unit)
+                                                   (cons Bit (inl Unit Unit unit)
+                                                     (cons Bit (inr Unit Unit unit)
+                                                       (cons Bit (inl Unit Unit unit)
+                                                         (nil Bit)))))))
+                                             (nil T)))
+                                         (nil T))))))
+                               (node Bits
+                                 (pair (cons Bit (inl Unit Unit unit) (nil Bit))
+                                   (cons T (node Bits (pair (nil Bit) (nil T))) (nil T))))
+                               ((list-rec (lam ((_6 T)) (lam ((_7 T)) _7)) (_6 _7)
+                                  (lam ((_8 T)) (lam ((_9 T)) _8))
+                                  (lib equal
+                                    (Reader.nameOf
+                                      (node Bits
+                                        (pair (rose-rec Bits (_6) (fst _6) _4)
+                                          (Reader.rtTrees _5))))
+                                    (node Bits
+                                      (pair (nil Bit)
+                                        (cons T
+                                          (node Bits
+                                            (pair
+                                              (cons Bit (inl Unit Unit unit)
+                                                (cons Bit (inr Unit Unit unit)
+                                                  (cons Bit (inr Unit Unit unit)
+                                                    (cons Bit (inl Unit Unit unit)
+                                                      (cons Bit (inr Unit Unit unit)
+                                                        (cons Bit (inl Unit Unit unit)
+                                                          (nil Bit)))))))
+                                              (nil T)))
+                                          (cons T
+                                            (node Bits
+                                              (pair
+                                                (cons Bit (inr Unit Unit unit)
+                                                  (cons Bit (inr Unit Unit unit)
+                                                    (cons Bit (inr Unit Unit unit)
+                                                      (cons Bit (inr Unit Unit unit)
+                                                        (cons Bit (inl Unit Unit unit)
+                                                          (cons Bit (inr Unit Unit unit)
+                                                            (nil Bit)))))))
+                                                (nil T)))
+                                            (cons T
+                                              (node Bits
+                                                (pair
+                                                  (cons Bit (inl Unit Unit unit)
+                                                    (cons Bit (inr Unit Unit unit)
+                                                      (cons Bit (inl Unit Unit unit)
+                                                        (cons Bit (inr Unit Unit unit)
+                                                          (cons Bit (inl Unit Unit unit)
+                                                            (cons Bit (inr Unit Unit unit)
+                                                              (nil Bit)))))))
+                                                  (nil T)))
+                                              (cons T
+                                                (node Bits
+                                                  (pair
+                                                    (cons Bit (inr Unit Unit unit)
+                                                      (cons Bit (inl Unit Unit unit)
+                                                        (cons Bit (inr Unit Unit unit)
+                                                          (cons Bit (inl Unit Unit unit)
+                                                            (cons Bit (inr Unit Unit unit)
+                                                              (cons Bit (inr Unit Unit unit)
+                                                                (nil Bit)))))))
+                                                    (nil T)))
+                                                (nil T)))))))))
+                                (node Bits
+                                  (pair (cons Bit (inl Unit Unit unit) (nil Bit))
+                                    (cons T
+                                      (node Bits
+                                        (pair (cons Bit (inl Unit Unit unit) (nil Bit)) (nil T)))
+                                      (nil T))))
+                                (Reader.lookupAbbrev
+                                  (Reader.nameOf
+                                    (node Bits
+                                      (pair (rose-rec Bits (_6) (fst _6) _4) (Reader.rtTrees _5))))
+                                  tys)))
+                              ((list-rec (lam ((_6 T)) (lam ((_7 T)) _7)) (_6 _7)
+                                 (lam ((_8 T)) (lam ((_9 T)) _8))
+                                 (rose-rec Bits (_6) (fst _6)
+                                   (Reader.isList
+                                     (node Bits
+                                       (pair (rose-rec Bits (_6) (fst _6) _4)
+                                         (Reader.rtTrees _5))))))
+                               ((list-rec (lam ((_6 T)) (lam ((_7 T)) _7)) (_6 _7)
+                                  (lam ((_8 T)) (lam ((_9 T)) _8))
+                                  (rose-rec Bits (_6) (fst _6)
+                                    (Reader.named
+                                      (Prelude.at (Reader.rtTrees _5)
+                                        (node Bits (pair (nil Bit) (nil T))))
+                                      (node Bits
+                                        (pair (nil Bit)
+                                          (cons T
+                                            (node Bits
+                                              (pair
+                                                (cons Bit (inr Unit Unit unit)
+                                                  (cons Bit (inl Unit Unit unit)
+                                                    (cons Bit (inl Unit Unit unit)
+                                                      (cons Bit (inl Unit Unit unit)
+                                                        (cons Bit (inr Unit Unit unit)
+                                                          (cons Bit (inl Unit Unit unit)
+                                                            (nil Bit)))))))
+                                                (nil T)))
+                                            (cons T
+                                              (node Bits
+                                                (pair
+                                                  (cons Bit (inr Unit Unit unit)
+                                                    (cons Bit (inr Unit Unit unit)
+                                                      (cons Bit (inl Unit Unit unit)
+                                                        (cons Bit (inl Unit Unit unit)
+                                                          (cons Bit (inr Unit Unit unit)
+                                                            (cons Bit (inr Unit Unit unit)
+                                                              (nil Bit)))))))
+                                                  (nil T)))
+                                              (cons T
+                                                (node Bits
+                                                  (pair
+                                                    (cons Bit (inl Unit Unit unit)
+                                                      (cons Bit (inl Unit Unit unit)
+                                                        (cons Bit (inl Unit Unit unit)
+                                                          (cons Bit (inl Unit Unit unit)
+                                                            (cons Bit (inr Unit Unit unit)
+                                                              (cons Bit (inr Unit Unit unit)
+                                                                (nil Bit)))))))
+                                                    (nil T)))
+                                                (cons T
+                                                  (node Bits
+                                                    (pair
+                                                      (cons Bit (inr Unit Unit unit)
+                                                        (cons Bit (inl Unit Unit unit)
+                                                          (cons Bit (inr Unit Unit unit)
+                                                            (cons Bit (inl Unit Unit unit)
+                                                              (cons Bit (inl Unit Unit unit)
+                                                                (cons Bit (inr Unit Unit unit)
+                                                                  (nil Bit)))))))
+                                                      (nil T)))
+                                                  (nil T))))))))))
+                                ((list-rec (lam ((_6 T)) (lam ((_7 T)) _7)) (_6 _7)
+                                   (lam ((_8 T)) (lam ((_9 T)) _8))
+                                   (snd
+                                     ((list-rec
+                                        (lam
+                                          ((_6
+                                             (Prod (Arrow Unit Bits)
+                                               (Arrow Bit (Arrow Bits Bits)))))
+                                          (pair (nil Bit) ((fst _6) unit)))
+                                        (_6 _7)
+                                        (lam
+                                          ((_8
+                                             (Prod (Arrow Unit Bits)
+                                               (Arrow Bit (Arrow Bits Bits)))))
+                                          (pair (cons Bit _6 (fst (_7 _8)))
+                                            ((snd _8) _6 (fst (_7 _8)))))
+                                        (list-rec (nil Bit) (_6 _7)
+                                          (snd
+                                            (list-rec
+                                              (pair (nil Bit)
+                                                (cons Bit (inl Unit Unit unit) (nil Bit)))
+                                              (_8 _9)
+                                              (pair (cons Bit _8 (fst _9))
+                                                ((case Unit Unit Bits
+                                                   (pair
+                                                     (lam ((_10 Unit))
+                                                       (cons Bit (inr Unit Unit unit) (fst _9)))
+                                                     (lam ((_10 Unit))
+                                                       (cons Bit (inl Unit Unit unit) (snd _9)))))
+                                                 _8))
+                                              _7))
+                                          (Reader.rtTrees _5)))
+                                      (pair (lam ((_6 Unit)) (nil Bit))
+                                        (lam ((_6 Bit))
+                                          (lam ((_7 Bits))
+                                            ((case Unit Unit Bits
+                                               (pair
+                                                 (lam ((_8 Unit))
+                                                   (snd
+                                                     ((list-rec
+                                                        (lam
+                                                          ((_9
+                                                             (Prod (Arrow Unit Bits)
+                                                               (Arrow Bit (Arrow Bits Bits)))))
+                                                          (pair (nil Bit) ((fst _9) unit)))
+                                                        (_9 _10)
+                                                        (lam
+                                                          ((_11
+                                                             (Prod (Arrow Unit Bits)
+                                                               (Arrow Bit (Arrow Bits Bits)))))
+                                                          (pair (cons Bit _9 (fst (_10 _11)))
+                                                            ((snd _11) _9 (fst (_10 _11)))))
+                                                        _7)
+                                                      (pair (lam ((_9 Unit)) (nil Bit))
+                                                        (lam ((_9 Bit))
+                                                          (lam ((_10 Bits))
+                                                            ((case Unit Unit Bits
+                                                               (pair
+                                                                 (lam ((_11 Unit))
+                                                                   (list-rec
+                                                                     (cons Bit (inl Unit Unit unit)
+                                                                       (nil Bit))
+                                                                     (_12 _13)
+                                                                     (nil Bit)
+                                                                     _10))
+                                                                 (lam ((_11 Unit)) (nil Bit))))
+                                                             _9)))))))
+                                                 (lam ((_8 Unit)) (nil Bit)))) _6)))))))
+                                 (Reader.some2
+                                   (node Bits
+                                     (pair (cons Bit (inr Unit Unit unit) (nil Bit)) (nil T)))
+                                   (Prelude.at (Reader.rtValues _5)
+                                     (node Bits
+                                       (pair (cons Bit (inl Unit Unit unit) (nil Bit)) (nil T))))
+                                   (Prelude.at (Reader.rtValues _5)
+                                     (node Bits
+                                       (pair (cons Bit (inr Unit Unit unit) (nil Bit)) (nil T)))))
+                                 (node Bits (pair (nil Bit) (nil T))))
+                                ((list-rec (lam ((_6 T)) (lam ((_7 T)) _7)) (_6 _7)
+                                   (lam ((_8 T)) (lam ((_9 T)) _8))
+                                   (rose-rec Bits (_6) (fst _6)
+                                     (Reader.named
+                                       (Prelude.at (Reader.rtTrees _5)
+                                         (node Bits (pair (nil Bit) (nil T))))
+                                       (node Bits
+                                         (pair (nil Bit)
+                                           (cons T
+                                             (node Bits
+                                               (pair
+                                                 (cons Bit (inl Unit Unit unit)
+                                                   (cons Bit (inr Unit Unit unit)
+                                                     (cons Bit (inl Unit Unit unit)
+                                                       (cons Bit (inl Unit Unit unit)
+                                                         (cons Bit (inl Unit Unit unit)
+                                                           (cons Bit (inl Unit Unit unit)
+                                                             (nil Bit)))))))
+                                                 (nil T)))
+                                             (cons T
+                                               (node Bits
+                                                 (pair
+                                                   (cons Bit (inr Unit Unit unit)
+                                                     (cons Bit (inr Unit Unit unit)
+                                                       (cons Bit (inl Unit Unit unit)
+                                                         (cons Bit (inl Unit Unit unit)
+                                                           (cons Bit (inr Unit Unit unit)
+                                                             (cons Bit (inr Unit Unit unit)
+                                                               (nil Bit)))))))
+                                                   (nil T)))
+                                               (cons T
+                                                 (node Bits
+                                                   (pair
+                                                     (cons Bit (inr Unit Unit unit)
+                                                       (cons Bit (inr Unit Unit unit)
+                                                         (cons Bit (inl Unit Unit unit)
+                                                           (cons Bit (inl Unit Unit unit)
+                                                             (cons Bit (inr Unit Unit unit)
+                                                               (cons Bit (inr Unit Unit unit)
+                                                                 (nil Bit)))))))
+                                                     (nil T)))
+                                                 (cons T
+                                                   (node Bits
+                                                     (pair
+                                                       (cons Bit (inl Unit Unit unit)
+                                                         (cons Bit (inl Unit Unit unit)
+                                                           (cons Bit (inl Unit Unit unit)
+                                                             (cons Bit (inl Unit Unit unit)
+                                                               (cons Bit (inr Unit Unit unit)
+                                                                 (cons Bit (inr Unit Unit unit)
+                                                                   (nil Bit)))))))
+                                                       (nil T)))
+                                                   (cons T
+                                                     (node Bits
+                                                       (pair
+                                                         (cons Bit (inl Unit Unit unit)
+                                                           (cons Bit (inl Unit Unit unit)
+                                                             (cons Bit (inl Unit Unit unit)
+                                                               (cons Bit (inr Unit Unit unit)
+                                                                 (cons Bit (inr Unit Unit unit)
+                                                                   (cons Bit (inr Unit Unit unit)
+                                                                     (nil Bit)))))))
+                                                         (nil T)))
+                                                     (nil T)))))))))))
+                                 ((list-rec (lam ((_6 T)) (lam ((_7 T)) _7)) (_6 _7)
+                                    (lam ((_8 T)) (lam ((_9 T)) _8))
+                                    (snd
+                                      ((list-rec
+                                         (lam
+                                           ((_6
+                                              (Prod (Arrow Unit Bits)
+                                                (Arrow Bit (Arrow Bits Bits)))))
+                                           (pair (nil Bit) ((fst _6) unit)))
+                                         (_6 _7)
+                                         (lam
+                                           ((_8
+                                              (Prod (Arrow Unit Bits)
+                                                (Arrow Bit (Arrow Bits Bits)))))
+                                           (pair (cons Bit _6 (fst (_7 _8)))
+                                             ((snd _8) _6 (fst (_7 _8)))))
+                                         (list-rec (nil Bit) (_6 _7)
+                                           (snd
+                                             (list-rec
+                                               (pair (nil Bit)
+                                                 (cons Bit (inl Unit Unit unit) (nil Bit)))
+                                               (_8 _9)
+                                               (pair (cons Bit _8 (fst _9))
+                                                 ((case Unit Unit Bits
+                                                    (pair
+                                                      (lam ((_10 Unit))
+                                                        (cons Bit (inr Unit Unit unit) (fst _9)))
+                                                      (lam ((_10 Unit))
+                                                        (cons Bit (inl Unit Unit unit) (snd _9)))))
+                                                  _8))
+                                               _7))
+                                           (Reader.rtTrees _5)))
+                                       (pair (lam ((_6 Unit)) (nil Bit))
+                                         (lam ((_6 Bit))
+                                           (lam ((_7 Bits))
+                                             ((case Unit Unit Bits
+                                                (pair
+                                                  (lam ((_8 Unit))
+                                                    (snd
+                                                      ((list-rec
+                                                         (lam
+                                                           ((_9
+                                                              (Prod (Arrow Unit Bits)
+                                                                (Arrow Bit (Arrow Bits Bits)))))
+                                                           (pair (nil Bit) ((fst _9) unit)))
+                                                         (_9 _10)
+                                                         (lam
+                                                           ((_11
+                                                              (Prod (Arrow Unit Bits)
+                                                                (Arrow Bit (Arrow Bits Bits)))))
+                                                           (pair (cons Bit _9 (fst (_10 _11)))
+                                                             ((snd _11) _9 (fst (_10 _11)))))
+                                                         _7)
+                                                       (pair (lam ((_9 Unit)) (nil Bit))
+                                                         (lam ((_9 Bit))
+                                                           (lam ((_10 Bits))
+                                                             ((case Unit Unit Bits
+                                                                (pair
+                                                                  (lam ((_11 Unit))
+                                                                    (list-rec
+                                                                      (cons Bit (inl Unit Unit unit)
+                                                                        (nil Bit))
+                                                                      (_12 _13)
+                                                                      (nil Bit)
+                                                                      _10))
+                                                                  (lam ((_11 Unit)) (nil Bit))))
+                                                              _9)))))))
+                                                  (lam ((_8 Unit)) (nil Bit)))) _6)))))))
+                                  (Reader.some2
+                                    (node Bits
+                                      (pair
+                                        (cons Bit (inl Unit Unit unit)
+                                          (cons Bit (inl Unit Unit unit) (nil Bit)))
+                                        (nil T)))
+                                    (Prelude.at (Reader.rtValues _5)
+                                      (node Bits
+                                        (pair (cons Bit (inl Unit Unit unit) (nil Bit)) (nil T))))
+                                    (Prelude.at (Reader.rtValues _5)
+                                      (node Bits
+                                        (pair (cons Bit (inr Unit Unit unit) (nil Bit)) (nil T)))))
+                                  (node Bits (pair (nil Bit) (nil T))))
+                                 ((list-rec (lam ((_6 T)) (lam ((_7 T)) _7)) (_6 _7)
+                                    (lam ((_8 T)) (lam ((_9 T)) _8))
+                                    (rose-rec Bits (_6) (fst _6)
+                                      (Reader.named
+                                        (Prelude.at (Reader.rtTrees _5)
+                                          (node Bits (pair (nil Bit) (nil T))))
+                                        (node Bits
+                                          (pair (nil Bit)
+                                            (cons T
+                                              (node Bits
+                                                (pair
+                                                  (cons Bit (inr Unit Unit unit)
+                                                    (cons Bit (inl Unit Unit unit)
+                                                      (cons Bit (inr Unit Unit unit)
+                                                        (cons Bit (inr Unit Unit unit)
+                                                          (cons Bit (inl Unit Unit unit)
+                                                            (cons Bit (inl Unit Unit unit)
+                                                              (nil Bit)))))))
+                                                  (nil T)))
+                                              (cons T
+                                                (node Bits
+                                                  (pair
+                                                    (cons Bit (inl Unit Unit unit)
+                                                      (cons Bit (inr Unit Unit unit)
+                                                        (cons Bit (inl Unit Unit unit)
+                                                          (cons Bit (inr Unit Unit unit)
+                                                            (cons Bit (inl Unit Unit unit)
+                                                              (cons Bit (inr Unit Unit unit)
+                                                                (nil Bit)))))))
+                                                    (nil T)))
+                                                (cons T
+                                                  (node Bits
+                                                    (pair
+                                                      (cons Bit (inl Unit Unit unit)
+                                                        (cons Bit (inl Unit Unit unit)
+                                                          (cons Bit (inr Unit Unit unit)
+                                                            (cons Bit (inl Unit Unit unit)
+                                                              (cons Bit (inr Unit Unit unit)
+                                                                (cons Bit (inr Unit Unit unit)
+                                                                  (nil Bit)))))))
+                                                      (nil T)))
+                                                  (cons T
+                                                    (node Bits
+                                                      (pair
+                                                        (cons Bit (inr Unit Unit unit)
+                                                          (cons Bit (inl Unit Unit unit)
+                                                            (cons Bit (inr Unit Unit unit)
+                                                              (cons Bit (inl Unit Unit unit)
+                                                                (cons Bit (inr Unit Unit unit)
+                                                                  (cons Bit (inr Unit Unit unit)
+                                                                    (nil Bit)))))))
+                                                        (nil T)))
+                                                    (nil T))))))))))
+                                  ((list-rec (lam ((_6 T)) (lam ((_7 T)) _7)) (_6 _7)
+                                     (lam ((_8 T)) (lam ((_9 T)) _8))
+                                     (snd
+                                       ((list-rec
+                                          (lam
+                                            ((_6
+                                               (Prod (Arrow Unit Bits)
+                                                 (Arrow Bit (Arrow Bits Bits)))))
+                                            (pair (nil Bit) ((fst _6) unit)))
+                                          (_6 _7)
+                                          (lam
+                                            ((_8
+                                               (Prod (Arrow Unit Bits)
+                                                 (Arrow Bit (Arrow Bits Bits)))))
+                                            (pair (cons Bit _6 (fst (_7 _8)))
+                                              ((snd _8) _6 (fst (_7 _8)))))
+                                          (list-rec (nil Bit) (_6 _7)
+                                            (snd
+                                              (list-rec
+                                                (pair (nil Bit)
+                                                  (cons Bit (inl Unit Unit unit) (nil Bit)))
+                                                (_8 _9)
+                                                (pair (cons Bit _8 (fst _9))
+                                                  ((case Unit Unit Bits
+                                                     (pair
+                                                       (lam ((_10 Unit))
+                                                         (cons Bit (inr Unit Unit unit) (fst _9)))
+                                                       (lam ((_10 Unit))
+                                                         (cons Bit (inl Unit Unit unit) (snd _9)))))
+                                                   _8))
+                                                _7))
+                                            (Reader.rtTrees _5)))
+                                        (pair (lam ((_6 Unit)) (nil Bit))
+                                          (lam ((_6 Bit))
+                                            (lam ((_7 Bits))
+                                              ((case Unit Unit Bits
+                                                 (pair (lam ((_8 Unit)) (nil Bit))
+                                                   (lam ((_8 Unit))
+                                                     (list-rec
+                                                       (cons Bit (inl Unit Unit unit) (nil Bit))
+                                                       (_9 _10)
+                                                       (nil Bit)
+                                                       _7)))) _6)))))))
+                                   ((list-rec (lam ((_6 T)) (lam ((_7 T)) _7)) (_6 _7)
+                                      (lam ((_8 T)) (lam ((_9 T)) _8))
+                                      (snd
+                                        ((list-rec
+                                           (lam
+                                             ((_6
+                                                (Prod (Arrow Unit Bits)
+                                                  (Arrow Bit (Arrow Bits Bits)))))
+                                             (pair (nil Bit) ((fst _6) unit)))
+                                           (_6 _7)
+                                           (lam
+                                             ((_8
+                                                (Prod (Arrow Unit Bits)
+                                                  (Arrow Bit (Arrow Bits Bits)))))
+                                             (pair (cons Bit _6 (fst (_7 _8)))
+                                               ((snd _8) _6 (fst (_7 _8)))))
+                                           (rose-rec Bits (_6) (fst _6)
+                                             (Prelude.at (Reader.rtValues _5)
+                                               (node Bits
+                                                 (pair (cons Bit (inl Unit Unit unit) (nil Bit))
+                                                   (nil T))))))
+                                         (pair (lam ((_6 Unit)) (nil Bit))
+                                           (lam ((_6 Bit))
+                                             (lam ((_7 Bits))
+                                               ((case Unit Unit Bits
+                                                  (pair
+                                                    (lam ((_8 Unit))
+                                                      (list-rec
+                                                        (cons Bit (inl Unit Unit unit) (nil Bit))
+                                                        (_9 _10)
+                                                        (nil Bit)
+                                                        _7))
+                                                    (lam ((_8 Unit)) (nil Bit)))) _6)))))))
+                                    (node Bits
+                                      (pair (cons Bit (inl Unit Unit unit) (nil Bit))
+                                        (cons T
+                                          (node Bits
+                                            (pair
+                                              (cons Bit (inr Unit Unit unit)
+                                                (cons Bit (inl Unit Unit unit) (nil Bit)))
+                                              (cons T
+                                                ((list-rec (lam ((_6 T)) _6) (_6 _7)
+                                                   (lam ((_8 T)) _6)
+                                                   (snd
+                                                     (rose-rec (Prod Bits (List T)) (_6)
+                                                       (pair (fst _6)
+                                                         (list-rec (nil T) (_7 _8)
+                                                           (cons T (node Bits _7) _8)
+                                                           (snd _6)))
+                                                       (Prelude.at (Reader.rtValues _5)
+                                                         (node Bits
+                                                           (pair
+                                                             (cons Bit (inl Unit Unit unit)
+                                                               (nil Bit))
+                                                             (nil T)))))))
+                                                 (node Bits (pair (nil Bit) (nil T))))
+                                                (nil T))))
+                                          (nil T))))
+                                    (node Bits (pair (nil Bit) (nil T))))
+                                   (node Bits (pair (nil Bit) (nil T))))
+                                  (node Bits (pair (nil Bit) (nil T))))))
+                               (node Bits (pair (nil Bit) (nil T)))))))))))
+                  (imp-elim rb (matches h full) r2 (matches r2 full)))))))))
+    (normal full lambek unfold-rebuild map-id (folded (lib equal) Reader.readType))))
