@@ -13,7 +13,10 @@
 # cache of the documents it imports: a cache is read for the theorems it holds, whichever
 # document left it. Each document so proved leaves its cache when its search ends, so a run
 # stopped partway keeps the documents it finished, and slow-checks.yml keeps the directory
-# between runs. Each root's certificate is replayed as without the option.
+# between runs. Such a document is proved as a stage (`geb-author prove --stage`): the
+# derivations of its cache's items whose dependencies are unchanged are taken unchecked, and its
+# certificate is not replayed. The root is proved without the option, and each root's
+# certificate is replayed as without `--cache`, so a stage's cache adds no trust.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 export LEAN_NUM_THREADS="${LEAN_NUM_THREADS:-4}"
@@ -95,7 +98,7 @@ stages() {
   for name in $(closure "$1"); do
     if seed "$name" && [ "$name" != "$1" ]; then
       echo "proofs: $1: proving $name" >&3
-      "$runner" prove --cache "$caches" "$manifest" "$dir/$name" "$tmp/$name.stage.cert"
+      "$runner" prove --cache "$caches" --stage "$manifest" "$dir/$name" "$tmp/$name.stage.cert"
     fi
   done
 }

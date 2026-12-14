@@ -442,8 +442,14 @@ directory, imports before importers, its cache begun from the largest
 cache of the documents it imports (`geb-author cache-path` names the
 file), so that a run stopped partway keeps the documents it finished;
 `slow-checks.yml` keeps the directory between runs, which resumes a
-development longer than a job's limit over several runs. The root's
-certificate is replayed in every run, so a cache adds no trust. A change to `bootstrap/authoring.geb`, to a tactic it composes, or
+development longer than a job's limit over several runs. Each such
+document is proved as a stage (`geb-author prove --stage`), which
+takes the cached derivations of theorems whose dependencies are
+unchanged without checking them and replays no certificate, so that a
+stage costs the search of the theorems its cache lacks. The root is
+proved without the option, and its certificate is replayed in every
+run, so a cache adds no trust. A change to `bootstrap/authoring.geb`,
+to a tactic it composes, or
 to a document or the program it is about, is followed by
 `scripts/proofs.sh`.
 

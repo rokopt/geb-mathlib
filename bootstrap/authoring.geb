@@ -3373,40 +3373,54 @@
                         (cacheItem G E1 q sides ok (if ok d1 none) (if ok (at cs 2) none)))
                       uses1))))
                (stuck 5 (requestName q) fs items uses))))))))
-  ; The development after a theorem whose declarations are the cache's item's, taken as they
-  ; stand: the theorem and its companion are entries, and their derivations are not checked.
+  ; The development after a theorem whose declarations are a cache's item's, taken as they
+  ; stand: the theorem and its companion are entries, and their derivations, the item's seventh
+  ; and eighth children, are not checked. The item is added to the cache's, and the development
+  ; stays aligned with the cache as the flag given says.
   (defn taken
-    ((v T) (q Request) (ns T) (ds (List Decl)) (E (List Entry)) (fs T) (here T) (items T) (uses T))
+    ((v T) (q Request) (ns T) (ds (List Decl)) (E (List Entry)) (fs T) (it T) (aligned T) (items T)
+     (uses T))
     Progress
     (let*
       ((ds1 (List Decl)
-         (Seq.append Decl ds (Seq.single Decl (declLang (requestThm q) (child here 7)))))
+         (Seq.append Decl ds (Seq.single Decl (declLang (requestThm q) (child it 7)))))
        (E1 (List Entry) (push E (entLang (requestThm q)))))
       (if (eq v 0)
         (proving (results (node 0 (append (children ns) (single (requestName q)))) ds1) (entries E1)
           fs
-          1
-          (withItem items (node 0 (take 10 (children here))))
+          aligned
+          (withItem items it)
           (withItem uses 2))
-        (let thm2 Thm (withSides (requestThm q) (child (child here 5) 0) (child (child here 5) 1))
+        (let thm2 Thm (withSides (requestThm q) (child (child it 5) 0) (child (child it 5) 1))
           (proving
             (results (node 0 (append (children ns) (l2 (requestName q) (requestName q))))
-              (Seq.append Decl ds1 (Seq.single Decl (declLang thm2 (child here 8)))))
+              (Seq.append Decl ds1 (Seq.single Decl (declLang thm2 (child it 8)))))
             (entries (push E1 (entLang thm2)))
             fs
-            1
-            (withItem items (node 0 (take 10 (children here))))
+            aligned
+            (withItem items it)
             (withItem uses 2))))))
+  ; A cache's item with its derivations renumbered: the theorem's by the entries of the present
+  ; theorems so far, and its companion's, which cites the theorem too, by those and the theorem's.
+  (defn recited ((v T) (oldNames Ts) (thms Ts) (q Request) (it T)) T
+    (let cs Ts (children it)
+      (node 0
+        (append (take 7 cs)
+          (l3 (recite (entryMap v oldNames thms) (at cs 7))
+            (recite (entryMap v oldNames (append thms (single (requestName q)))) (at cs 8))
+            (at cs 9))))))
   ; A theorem's declaration is come by in one of three ways. Where the development is aligned
   ; with the cache and the cache's item has unchanged dependencies and the same request, proved, the
   ; item's declarations are taken as they stand. Otherwise, where an item of the cache is of its
   ; request, proved, that item's derivation, the entries it cites renumbered, is checked with
-  ; the entries of the present development, and kept where the checker admits it. Otherwise the
-  ; theorem's script is run in the manner 0: where its derivation holds no obligation, the
-  ; checker of developments admits the theorem with it; where it holds the leaves of holes, or
-  ; where the script proves nothing and, run again in the manner 1, gives the leaves of the
-  ; steps that fail, the failure is kept with what is reported of them, and the theorem is an
-  ; entry without a derivation.
+  ; the entries of the present development, and kept where the checker admits it; in a run that
+  ; takes unchecked, an item with unchanged dependencies is instead taken with its derivations so
+  ; renumbered, unchecked, and the certificate of such a run proves nothing until it replays.
+  ; Otherwise the theorem's script is run in the manner 0: where its derivation holds no
+  ; obligation, the checker of developments admits the theorem with it; where it holds the
+  ; leaves of holes, or where the script proves nothing and, run again in the manner 1, gives
+  ; the leaves of the steps that fail, the failure is kept with what is reported of them, and
+  ; the theorem is an entry without a derivation.
   (defn search
     ((G Globals) (rs NRs) (gt Ts) (defs Ts) (dn Ts) (v T) (q Request) (thms Ts) (ns T)
      (ds (List Decl))
@@ -3440,7 +3454,8 @@
           items
           uses))))
   (defn advance
-    ((G Globals) (rs NRs) (gt Ts) (defs Ts) (dn Ts) (v T) (old Ts) (q Request) (st Progress))
+    ((G Globals) (rs NRs) (gt Ts) (defs Ts) (dn Ts) (v T) (old Ts) (unchecked T) (q Request)
+     (st Progress))
     Progress
     (case st ((stuck why name fs items uses) st)
       ((proving a el fs aligned items uses)
@@ -3452,22 +3467,25 @@
                (if
                  (and aligned
                    (and (eq (child here 10) 1) (and (sameRequest here q) (itemProved here))))
-                 (taken v q ns ds E fs here items uses)
+                 (taken v q ns ds E fs (node 0 (take 10 (children here))) 1 items uses)
                  (let*
-                   ((known T (findItem old q))
+                   ((known T (findItem old q)) (oldNames Ts (mapT (lam ((it T)) (child it 0)) old))
                     (d0 T
-                      (if (isSome known)
-                        (recite (entryMap v (mapT (lam ((it T)) (child it 0)) old) thms)
-                          (child (get known) 7))
+                      (if (isSome known) (recite (entryMap v oldNames thms) (child (get known) 7))
                         none)))
-                   (case
-                     (if (isSome known) (admit v G E (declLang (requestThm q) d0))
-                       (Option.nothing EntryList))
-                     ((Option.just EntryList el1)
-                      (accompany G rs defs v q thms ns ds d0 el1 fs 1 here aligned items uses))
-                     ((Option.nothing EntryList)
-                      (search G rs gt defs dn v q thms ns ds E fs here aligned items
-                        uses)))))))))))))
+                   (if (and unchecked (and (isSome known) (eq (child (get known) 10) 1)))
+                     (taken v q ns ds E fs (recited v oldNames thms q (get known))
+                       (keptAligned aligned here q (child (get known) 5))
+                       items
+                       uses)
+                     (case
+                       (if (isSome known) (admit v G E (declLang (requestThm q) d0))
+                         (Option.nothing EntryList))
+                       ((Option.just EntryList el1)
+                        (accompany G rs defs v q thms ns ds d0 el1 fs 1 here aligned items uses))
+                       ((Option.nothing EntryList)
+                        (search G rs gt defs dn v q thms ns ds E fs here aligned items
+                          uses))))))))))))))
   ; In profile 10 the wire format stores the readiness declaration immediately after the
   ; prefix's proofs. It introduces no entry and has no source name.
   (defn withReady ((v T) (a T)) T
@@ -3487,9 +3505,11 @@
   ; its script, 1 by a check of the cache's derivation, 2 taken from the cache and 3 not at all.
   ; A development that does not read leaves the cache as it is. The cache of a run has an item
   ; for each theorem the run reaches, in order, so that each item's derivations are those
-  ; checked with the entries of the items before it.
+  ; checked with the entries of the items before it, or, in a run that takes unchecked, those
+  ; its certificate holds, which a replay checks.
   (defn resumeWith
-    ((gt Ts) (names Ts) (ds (List LDefn)) (sources Ts) (cache T) (oldNames Ts) (same T))
+    ((gt Ts) (names Ts) (ds (List LDefn)) (sources Ts) (cache T) (oldNames Ts) (same T)
+     (unchecked T))
     T
     (case (readSources gt names ds sources)
       ((readBad why name) (node 0 (l3 (failure why name) cache noNode)))
@@ -3505,7 +3525,7 @@
             (case
               ((foldr Request (Arrow Progress Progress)
                  (lam ((q Request) (k (Arrow Progress Progress)) (st Progress))
-                   (k (advance G rs gt names dn v old q st)))
+                   (k (advance G rs gt names dn v old unchecked q st)))
                  (lam ((st Progress)) st)
                  xs) (begin G v o 1))
               ((stuck why name fs items uses)
@@ -3525,8 +3545,10 @@
   ; the bundle whose second child is the node of its definitions' names: a cache of the present
   ; program is read as it stands, and one of another program with the definitions its items
   ; name at their places in the present one ({geb}`Authoring.itemsFor`), by the definitions'
-  ; names. One proved from no cache is its certificate or its failures alone.
-  (defn resume ((bundle T) (sources T) (cache T) (old T)) T
+  ; names. A run that takes unchecked, where the flag given is 1, takes the derivations of an
+  ; item with unchanged dependencies at any position without checking them
+  ; ({geb}`Authoring.advance`). One proved from no cache is its certificate or its failures alone.
+  (defn resume ((bundle T) (sources T) (cache T) (old T) (unchecked T)) T
     (case (program (children (child bundle 0)))
       ((Option.nothing TrState) (node 0 (l3 none cache noNode)))
       ((Option.just TrState st)
@@ -3538,8 +3560,9 @@
                ((ldefns & xs)
                 (resumeWith gs (children (child bundle 1)) xs (children sources) cache
                   (children (child old 1))
-                  (equal old bundle)))))))))))
-  (defn prove ((bundle T) (sources T)) T (child (resume bundle sources none none) 0))
+                  (equal old bundle)
+                  unchecked))))))))))
+  (defn prove ((bundle T) (sources T)) T (child (resume bundle sources none none 0) 0))
 
   ; A saved development of another compiled program as one of the present program: each
   ; theorem's declaration with the definitions that its statement and its derivation name at

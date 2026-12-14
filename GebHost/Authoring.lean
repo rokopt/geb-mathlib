@@ -812,8 +812,11 @@ definition dependencies agree, or checked otherwise. Where the development
 reads, the cache is then written as the run leaves it, whether or not the development is proved,
 beside the compiled program its items were checked with, and a line of how the theorems'
 declarations were come by is printed, which names no file, so that an editor reading diagnostics
-of the form {lit}`FILE: MESSAGE` reads none in it. -/
-def Session.run (s : Session) (proofs : String) (caches : Option System.FilePath) : IO Tree := do
+of the form {lit}`FILE: MESSAGE` reads none in it. Where {lit}`unchecked` holds, the derivations
+of an item with unchanged dependencies are taken at any position without a check, so that the
+certificate, and the cache written, hold derivations that only a replay checks. -/
+def Session.run (s : Session) (proofs : String) (caches : Option System.FilePath)
+    (unchecked : Bool := false) : IO Tree := do
   match caches with
   | none =>
     IO.ofExcept
@@ -822,6 +825,7 @@ def Session.run (s : Session) (proofs : String) (caches : Option System.FilePath
     let path ← cachePath dir proofs
     let (cache, old) ← readCache path s.profile
     let out := GebMirror.Metalogic.«Authoring.resume» s.program s.input cache old
+      (leaf (if unchecked then 1 else 0))
     match out.children with
     | [result, cache', uses] =>
       -- A development that does not read reports no theorem, and its cache is left as it is.
@@ -836,8 +840,8 @@ def Session.run (s : Session) (proofs : String) (caches : Option System.FilePath
 is to be verified, replays; a theorem its script does not prove is the diagnostic of its
 obligations. -/
 def Session.prove (s : Session) (proofs : String) (caches : Option System.FilePath := none)
-    (verify : Bool := true) : IO Tree := do
-  let cert ← s.run proofs caches
+    (verify : Bool := true) (unchecked : Bool := false) : IO Tree := do
+  let cert ← s.run proofs caches unchecked
   if verify then
     unless (GebMirror.Metalogic.«Authoring.replay» s.program s.input cert).label == 1 do
       throw <| IO.userError s!"{proofs}: generated certificate does not replay"
@@ -847,13 +851,18 @@ def Session.prove (s : Session) (proofs : String) (caches : Option System.FilePa
 development is the proof document after the documents it imports. A failure the runner reports
 of a theorem is a diagnostic at the theorem's name. A development proved with a directory of
 caches is resumed from its cache there, and its certificate replays before it is written, as
-that of any development proved. -/
+that of any development proved, save that a stage, a development proved to leave its cache for
+a development that imports it, takes the derivations of the cache's items with unchanged
+dependencies unchecked and does not replay: its certificate proves nothing until it replays, and
+the development that imports it is replayed in full. -/
 def execute (mode manifest proofs certificate : String)
-    (caches : Option System.FilePath := none) : IO UInt32 := do
+    (caches : Option System.FilePath := none) (stage : Bool := false) : IO UInt32 := do
+  if stage && (mode != "prove" || caches.isNone) then
+    throw <| IO.userError "--stage: expected prove with --cache DIRECTORY"
   let s ← Session.read manifest proofs caches
   match mode with
   | "prove" =>
-    let cert ← s.prove proofs caches
+    let cert ← s.prove proofs caches (verify := !stage) (unchecked := stage)
     IO.FS.writeBinFile certificate (writeImage (envelope s.format s.profile s.program cert))
   | "replay" =>
     let some saved := readImage (← IO.FS.readBinFile certificate)

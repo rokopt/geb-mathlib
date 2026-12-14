@@ -37,12 +37,17 @@ without discarding its decorations. A proof document is proved against the manif
 else against that of the program it names; with {lit}`--cache DIRECTORY`, {lit}`prove` and
 {lit}`check` resume its development from its cache in that directory, and {lit}`cache-path`
 prints the file of that cache, so that a cache another document left can be put there to resume
-from; {lit}`manifest` prints the manifest of the program a proof document names; {lit}`transport`
+from; {lit}`prove --stage` proves a stage, a document whose cache a development importing it
+resumes from, taking the cache's unchanged derivations unchecked and replaying nothing;
+{lit}`manifest` prints the manifest of the program a proof document names; {lit}`transport`
 writes the certificate of the present program that a certificate of
 another program gives. -/
 public def main (args : List String) : IO UInt32 := do
   try
     let (caches, args) := cacheOption args
+    let (stage, args) := match args with
+      | "prove" :: rest => (rest.contains "--stage", "prove" :: rest.filter (· != "--stage"))
+      | _ => (false, args)
     match args with
     | ["format-buffer"] => GebHost.Editor.run "format"
     | ["editor-holes", manifest] => GebHost.Editor.run "holes" manifest
@@ -84,7 +89,7 @@ public def main (args : List String) : IO UInt32 := do
       return 0
     | ["prove", proofs, certificate] =>
       let manifest ← GebHost.Authoring.manifestOf proofs
-      GebHost.Authoring.execute "prove" manifest.toString proofs certificate caches
+      GebHost.Authoring.execute "prove" manifest.toString proofs certificate caches stage
     | ["replay", proofs, certificate] =>
       let manifest ← GebHost.Authoring.manifestOf proofs
       GebHost.Authoring.execute "replay" manifest.toString proofs certificate caches
@@ -95,7 +100,7 @@ public def main (args : List String) : IO UInt32 := do
       GebHost.Authoring.transport manifest proofs certificate output
     | [mode, manifest, proofs, certificate] =>
       GebHost.Authoring.execute mode manifest proofs certificate
-        caches
+        caches stage
     | ["convert", spelling, manifest, input, output] =>
       let m ← Manifest.read manifest
       let d ← GebHost.Authoring.readDocument input m.profile
@@ -111,7 +116,7 @@ public def main (args : List String) : IO UInt32 := do
       IO.eprintln "usage: geb-author compile [--cache DIRECTORY] MANIFEST IMAGE\n\
         geb-author run [--cache DIRECTORY] MANIFEST NAME INPUT OUTPUT\n\
         geb-author interact [--cache DIRECTORY] MANIFEST NAME [ARGUMENT...]\n\
-        geb-author prove [--cache DIRECTORY] [MANIFEST] PROOFS CERTIFICATE\n\
+        geb-author prove [--cache DIRECTORY [--stage]] [MANIFEST] PROOFS CERTIFICATE\n\
         geb-author replay [--cache DIRECTORY] [MANIFEST] PROOFS CERTIFICATE\n\
         geb-author transport [MANIFEST] PROOFS CERTIFICATE OUTPUT\n\
         geb-author check [--cache DIRECTORY] FILE\n\

@@ -2350,7 +2350,13 @@ run that left the cache, with the same dependencies and entries, and the
 others are checked as they are found. `prove` replays the certificate
 before writing it, as it does without a cache, so that a certificate is
 checked whatever a cache holds; proved with the cache of the same prover,
-it is the certificate of a development proved without one. A cache is no
+it is the certificate of a development proved without one. `prove --stage`
+proves a document whose cache a development importing it is to resume
+from, as `scripts/proofs.sh --cache` does: an item at any position with
+the theorem's request and unchanged dependencies is taken with its
+derivations renumbered, unchecked, and the certificate is not replayed,
+so that the cache it leaves holds derivations that the importing
+development's replay checks. A cache is no
 durable artifact: its format is `geb-proof-cache/v2`, a file that does not
 read, or that is of another format, theory or profile, is no cache, a
 cache left by a development of another version holds no item for this
