@@ -72,7 +72,12 @@ jobs:
         with:
           path: proof-caches/*.cache
           key: proofs-${{ matrix.root }}-${{ github.run_id }}
-          restore-keys: proofs-${{ matrix.root }}-
+          # A root without caches of its own begins from the latest of another
+          # root's: a cache is read for the theorems it holds, whichever
+          # document left it.
+          restore-keys: |
+            proofs-${{ matrix.root }}-
+            proofs-
       - name: scripts/proofs.sh --cache proof-caches ${{ matrix.root }}
         timeout-minutes: 310
         run: bash scripts/proofs.sh --cache proof-caches "$ROOT"
