@@ -4580,7 +4580,10 @@ import-direction rules above are enforced by
   to Lean's (`agree_renG`), and
   `GebTests/Prototypes/Kernel/InstancesMirror.lean` its naming of the
   instances of names declared with type parameters (`instName_eq`,
-  `expandAbbrs_eq`, `nameUses_eq`); the typing and the reading check each
+  `expandAbbrs_eq`, `nameUses_eq`), and
+  `GebTests/Prototypes/Kernel/StateMirror.lean` its declaration of names,
+  reading of exports and emission of forms (`declareAll_mirrors`,
+  `exportsOf_eq`, `emitForm_mirrors`); the typing and the reading check each
   form against
   the declarations it mentions (`bootstrap/stage1/expansion.geb`,
   `bootstrap/support.geb`), by the typing's, the reader's and the kernel
