@@ -4583,8 +4583,11 @@ import-direction rules above are enforced by
   `expandAbbrs_eq`, `nameUses_eq`), and
   `GebTests/Prototypes/Kernel/StateMirror.lean` its declaration of names,
   reading of exports and emission of forms (`declareAll_mirrors`,
-  `exportsOf_eq`, `emitForm_mirrors`); the typing and the reading check each
-  form against
+  `exportsOf_eq`, `emitForm_mirrors`), and
+  `GebTests/Prototypes/Kernel/DeclMirror.lean` its emission of a
+  declaration's forms and its instances of declarations with type
+  parameters (`emitDecl_mirrors`, `instanceOf_mirrors`); the typing
+  and the reading check each form against
   the declarations it mentions (`bootstrap/stage1/expansion.geb`,
   `bootstrap/support.geb`), by the typing's, the reader's and the kernel
   checker's own functions, so that each stage's time is linear in the
