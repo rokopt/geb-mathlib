@@ -4577,7 +4577,11 @@ import-direction rules above are enforced by
   holds its
   names in tries, and `GebTests/Prototypes/Kernel/ModulesMirror.lean`
   proves its renaming of names to their names in the flat program equal
-  to Lean's (`agree_renG`), and the typing and the reading check each form against
+  to Lean's (`agree_renG`), and
+  `GebTests/Prototypes/Kernel/InstancesMirror.lean` its naming of the
+  instances of names declared with type parameters (`instName_eq`,
+  `expandAbbrs_eq`, `nameUses_eq`); the typing and the reading check each
+  form against
   the declarations it mentions (`bootstrap/stage1/expansion.geb`,
   `bootstrap/support.geb`), by the typing's, the reader's and the kernel
   checker's own functions, so that each stage's time is linear in the

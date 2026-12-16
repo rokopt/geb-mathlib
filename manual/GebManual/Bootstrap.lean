@@ -7458,7 +7458,10 @@ is proved, which the row of the emitted Lean states.
   * Agreement proved of the renaming, at the S-expressions whose names
     do not begin with the character of code 1, where no name `else` is
     declared with type parameters (`agree_renG` of
-    `GebTests/Prototypes/Kernel/ModulesMirror.lean`); its names are held
+    `GebTests/Prototypes/Kernel/ModulesMirror.lean`), and of the naming
+    of instances, the expansion of type abbreviations and the naming of
+    uses (`instName_eq`, `expandAbbrs_eq`, `nameUses_eq` of
+    `GebTests/Prototypes/Kernel/InstancesMirror.lean`); its names are held
     in the tries of `bootstrap/trie.geb`, which satisfy the laws of a
     finite map (`find_empty`, `find_put` of
     `GebTests/Prototypes/Kernel/TrieMirror.lean`). Tested against
