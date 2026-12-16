@@ -77,6 +77,7 @@ import GebTests.Prototypes.Kernel.Modules
 import GebTests.Prototypes.Kernel.Printer
 import GebTests.Prototypes.Kernel.Requests
 import GebTests.Prototypes.Kernel.SExpTree
+import GebTests.Prototypes.Kernel.SerializeMirror
 import GebTests.Prototypes.Kernel.SourceAnnotation
 import GebTests.Prototypes.Kernel.Strict
 import GebTests.Prototypes.LF
