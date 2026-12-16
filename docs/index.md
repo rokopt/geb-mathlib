@@ -4591,7 +4591,12 @@ import-direction rules above are enforced by
   `GebTests/Prototypes/Kernel/ImportMirror.lean` its reading of imports,
   its renaming of atoms and its expansion of named telescopes
   (`importSpec_eq`, `substAtoms_eq`, `telescopeArgs_eq`,
-  `expandTelescopesG_eq`);
+  `expandTelescopesG_eq`), and
+  `GebTests/Prototypes/Kernel/StepMirror.lean` its elaboration of
+  exports, of imports of modules without parameters, of interfaces and,
+  given the elaboration of their forms, of modules without parameters
+  (`elabExport_mirrors`, `elabImport_mirrors`, `elabInterface_mirrors`,
+  `elabModulePlain_mirrors`);
   the typing
   and the reading check each form against
   the declarations it mentions (`bootstrap/stage1/expansion.geb`,

@@ -7474,7 +7474,12 @@ is proved, which the row of the emitted Lean states.
     of imports, the renaming of atoms and the expansion of named
     telescopes (`importSpec_eq`, `substAtoms_eq`, `telescopeArgs_eq`,
     `expandTelescopesG_eq` of
-    `GebTests/Prototypes/Kernel/ImportMirror.lean`); its names are held
+    `GebTests/Prototypes/Kernel/ImportMirror.lean`), and of the
+    elaboration of exports, of imports of modules without parameters, of
+    interfaces and, given the elaboration of their forms, of modules
+    without parameters (`elabExport_mirrors`, `elabImport_mirrors`,
+    `elabInterface_mirrors`, `elabModulePlain_mirrors` of
+    `GebTests/Prototypes/Kernel/StepMirror.lean`); its names are held
     in the tries of `bootstrap/trie.geb`, which satisfy the laws of a
     finite map (`find_empty`, `find_put` of
     `GebTests/Prototypes/Kernel/TrieMirror.lean`). Tested against
