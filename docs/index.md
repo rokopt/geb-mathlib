@@ -4575,7 +4575,9 @@ import-direction rules above are enforced by
   `GebTests/Prototypes/Kernel/TrieMirror.lean` proves to satisfy the laws
   of a finite map (`find_empty`, `find_put`): the elaboration of modules
   holds its
-  names in tries, and the typing and the reading check each form against
+  names in tries, and `GebTests/Prototypes/Kernel/ModulesMirror.lean`
+  proves its renaming of names to their names in the flat program equal
+  to Lean's (`agree_renG`), and the typing and the reading check each form against
   the declarations it mentions (`bootstrap/stage1/expansion.geb`,
   `bootstrap/support.geb`), by the typing's, the reader's and the kernel
   checker's own functions, so that each stage's time is linear in the
