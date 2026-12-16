@@ -117,11 +117,11 @@ waiting or deferred).
   that state them are complete, their acceptance met, as are the steps
   of the downstream application
   ({ref "downstream-authoring"}[A Geb library and its downstream
-  application]). Two parts remain, each ready: the proofs the
-  verification boundary requires, that the elaboration of modules
-  written in Geb, with its tries, and the serializer written in Geb
-  agree with their Lean counterparts at every input and that the reader
-  of images retracts the writer
+  application]). Two parts remain: the proofs the verification boundary
+  requires, of which the reader of images retracting the writer is
+  proved and the agreement with their Lean counterparts at every input
+  of the elaboration of modules written in Geb, with its tries, and of
+  the serializer written in Geb remain
   ({ref "verification-boundary"}[The verification boundary]); and the
   fillings of holes searched against specifications
   ({ref "search-synthesis"}[Search and synthesis]). What else the
@@ -2391,7 +2391,8 @@ section below opens with a table of the states of its parts.
     proved once over a module's parameters and instantiated by
     application at each import: deferred until after the bootstrap,
     where the metalogic's type variables translate sort parameters; the
-    proofs the verification boundary requires: ready; fillings of holes
+    proofs the verification boundary requires: in progress, the reader of
+    images retracting the writer proved; fillings of holes
     searched against specifications: ready; the further requirements'
     other remainders, each with its contract stated and no remainder
     information a source supplies, and richer navigation and
@@ -4555,7 +4556,8 @@ tag := "authoring-compatibility"
   * In progress: each has its contract and its state stated, with what
     remains; reproducible builds are complete for a recorded
     development, and no remainder is information a source supplies. The
-    proofs the verification boundary requires are ready; every other
+    proofs the verification boundary requires are in progress, the reader
+    of images retracting the writer proved; every other
     remainder is deferred until after the bootstrap
 *
   * Acceptance
@@ -7267,9 +7269,9 @@ after the bootstrap.
     ({ref "after-the-bootstrap"}[After the bootstrap]).
   * In progress. {ref "verification-boundary"}[The verification
     boundary] states of each step what is proved and what is tested.
+    Proved: the retraction of the reader of images over the writer.
     Remaining: the agreement of the elaboration of modules and of the
-    serializer, and the retraction of the reader of images over the
-    writer; ready.
+    serializer; ready.
 *
   * Reproducible builds
   * Source, the closure of dependencies and the compiler profile are
@@ -7479,10 +7481,12 @@ is proved, which the row of the emitted Lean states.
     evaluator's fundamental lemma ({ref "goedel-t"}[Gödel's T])
 *
   * Images
-  * Proved: migration to an explicit kernel profile preserves the decoded
-    tree ({name}`Geb.Kernel.readImage_migrateImage`). Tested: the reader
-    of images reads what the writer writes, and the
-    word-level codec agrees with {name}`Geb.RoseTree.wire`
+  * Proved: the reader of images retracts the writer, for a tree whose
+    serialization has fewer than `2 ^ 64` bits
+    ({name}`Geb.Kernel.readImage_writeImage`), and migration to an
+    explicit kernel profile preserves the decoded tree
+    ({name}`Geb.Kernel.readImage_migrateImage`). Tested: the word-level
+    codec agrees with {name}`Geb.RoseTree.wire`
   * Tested against Lean's: `bootstrap/serialize.geb`
     (`GebTests/Prototypes/Stage0.lean`)
 *

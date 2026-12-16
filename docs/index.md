@@ -3745,7 +3745,12 @@ import-direction rules above are enforced by
   back by a streaming fold over the buffer's words with a mode,
   `Geb.Packed.run`, giving the recognizer `Geb.Packed.recognize` and the
   decoder `Geb.Packed.decode`; their agreement with the list forms is
-  tested in `GebTests/Prototypes/RoseTree.lean`, not proved. The
+  tested in `GebTests/Prototypes/RoseTree.lean`, not proved.
+  `PackedBits.lean` states the writer's bits (`Geb.Packed.encode_spec`),
+  `PackedDecode.lean` the reader's steps through them
+  (`Geb.Packed.foldl_treeBits`), and `PackedWords.lean` the reader by
+  words as the reader by bits (`Geb.Packed.run_eq`), so that the decoder
+  retracts the serialization (`Geb.Packed.decode_encode`). The
   executable `rosebench` (`RoseBenchMain.lean`) times the operations, and
   `prototypes/rust/rosetree/` is the same serialization and a pointer tree
   in Rust, tested against byte vectors of the Lean encoder, with its own
@@ -3816,7 +3821,9 @@ import-direction rules above are enforced by
   format 1 implies. `geb-kernel migrate-image INPUT OUTPUT` validates
   either format and writes format 2 without changing the bit count or
   payload; `Geb.Kernel.readImage_migrateImage` proves preservation of the
-  decoded tree. Unsupported formats and profiles are rejected. Preservation
+  decoded tree. `ImageRetract.lean` proves that the reader retracts the
+  writer (`Geb.Kernel.readImage_writeImage`). Unsupported formats and
+  profiles are rejected. Preservation
   records compare images after this header migration without rewriting the
   archived files. `Geb.Kernel.Command.runFile` applies a function of
   trees to a file. `Requests.lean` states the protocol of the requests a
