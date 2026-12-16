@@ -21,6 +21,8 @@ with its Lean counterpart {name}`Geb.Kernel.elabStep` in
 ## Main definitions
 
 * {lit}`TrieRel` — a trie holds an association list, its entries related to the list's values.
+* {lit}`shapeArity` — the number of arguments supplying the parameters of a shape once its
+  named telescopes are expanded.
 * {lit}`ModRel` — an entry of the registry of modules written in Geb holds a module of Lean's.
 * {lit}`RegRel` — the registry of modules written in Geb holds Lean's.
 * {lit}`ModsRel` — the modules elaborated written in Geb are Lean's.
@@ -100,11 +102,16 @@ theorem trieRel_putNew {α : Type} {E : Tree → α → Prop} {t : Tree} {V : Li
       lookup_append_of_isSome V x s v (by rw [hl]; rfl)]
     exact h s
 
+/-- The number of arguments supplying a shape's parameters once its named telescopes are
+expanded: one for a parameter, and one for each name of a named telescope's interface. -/
+def shapeArity (shape : Shape) : ℕ := (shape.map fun sh ↦ sh.elim 1 List.length).sum
+
 /-- An entry of the registry of modules written in Geb holds a module of Lean's: a module
 without parameters as a node labelled 0 over the node of its exports, a module with parameters
 as a node labelled 1 over the nodes of its parameters, which are lists, its exports and its
-forms, the names visible where it is declared and the node of its shape, and an interface as a
-node labelled 2 over the node of its entries. -/
+forms, the names visible where it is declared and the node of its shape, its parameters at most
+as many as the arguments supplying its shape, and an interface as a node labelled 2 over the
+node of its entries. -/
 def ModRel (t : Tree) : ModDef → Prop
   | .plain ex => t = Const.node (leaf 0) [mk 0 (ex.map pairTree)]
   | .template params shape exports forms scope =>
@@ -113,7 +120,8 @@ def ModRel (t : Tree) : ModDef → Prop
       Const.children (Const.child t (leaf 2)) = forms.map sexpTree ∧
       VisRel (Const.child t (leaf 3)) scope ∧
       Const.children (Const.child t (leaf 4)) = shape.map shTree ∧
-      (∀ x ∈ params, Plain x ∧ x.label = none) ∧ ∀ x ∈ forms, Plain x
+      (∀ x ∈ params, Plain x ∧ x.label = none) ∧ (∀ x ∈ forms, Plain x) ∧
+      params.length ≤ shapeArity shape
   | .iface entries =>
     t = Const.node (leaf 2) [Const.node (leaf 0) (entries.map sexpTree)] ∧ ∀ x ∈ entries, Plain x
 

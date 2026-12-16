@@ -7488,7 +7488,10 @@ is proved, which the row of the emitted Lean states.
     `GebTests/Prototypes/Kernel/TemplateMirror.lean`), and, given the
     elaboration of their uses, of declarations with type parameters and
     so of every declaration (`elabDeclNames_mirrors`, `elabDecl_mirrors`
-    of `GebTests/Prototypes/Kernel/PolyMirror.lean`); its names are held
+    of `GebTests/Prototypes/Kernel/PolyMirror.lean`), and of a form and
+    of a use of a declaration with type parameters at every depth of
+    nesting (`elabStep_mirrors`, `elabAt_mirrors` of
+    `GebTests/Prototypes/Kernel/ElabMirror.lean`); its names are held
     in the tries of `bootstrap/trie.geb`, which satisfy the laws of a
     finite map (`find_empty`, `find_put` of
     `GebTests/Prototypes/Kernel/TrieMirror.lean`). Tested against

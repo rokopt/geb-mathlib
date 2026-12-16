@@ -27,6 +27,9 @@ replaces a declaration's.
 * {lit}`ctorClash` — whether a constructor of a datatype takes the name of another declaration
   with type parameters.
 * {lit}`UsesAt` — the elaborations of a declaration's use at opaque arguments mirror each other.
+* {lit}`PolyExt` — a state extends another by a declaration with type parameters.
+* {lit}`DeclsOk` — the declarations with type parameters of a state are in the domain
+  {lit}`Plain`, each has a type parameter, and each name declared with them denotes one.
 
 ## Main statements
 
@@ -34,7 +37,9 @@ replaces a declaration's.
   at opaque arguments, mirror Lean's.
 * {lit}`elabDeclNames_mirrors` — the elaboration of a declaration whose name is a name over type
   parameters mirrors Lean's.
-* {lit}`elabDecl_mirrors` — the elaboration of a declaration mirrors Lean's.
+* {lit}`declsOk_ext` — a declaration with type parameters keeps {lit}`DeclsOk`.
+* {lit}`elabDecl_mirrors` — the elaboration of a declaration mirrors Lean's and keeps
+  {lit}`DeclsOk`.
 
 ## Tags
 
@@ -482,7 +487,7 @@ theorem polyTail_mirrors {RR : Tree → List (Ident × ModDef) → Prop}
       Mirrors (fun s a ↦ StRel RR MR s a ∧ a.polys = st3.polys ∧ a.decls = st3.decls)
         (grec (Const.node (leaf 0) []) s' (useTree (RoseTree.node (some fl) sorts)))
         (lrec [] st' (RoseTree.node (some fl) sorts))) :
-    Mirrors (StRel RR MR)
+    Mirrors (fun s a ↦ StRel RR MR s a ∧ a.polys = st3.polys ∧ a.decls = st3.decls)
       (gebPolyTail grec s3 ((sorts.map sortForm).map sexpTree)
         (useTree (RoseTree.node (some fl) sorts)))
       (leanPolyTail lrec st3 fl sorts) := by
@@ -498,7 +503,7 @@ theorem polyTail_mirrors {RR : Tree → List (Ident × ModDef) → Prop}
       (huse _ _ (genericStart_rel h3) rfl rfl) (fun g a _ hok ⟨hga, _, _⟩ ↦ ?_) (fun g hf ↦ ?_)
     · rw [hok, label_leaf]
       simp only [ne_eq, one_ne_zero, not_false_eq_true, ↓reduceIte]
-      refine ⟨rfl, ?_⟩
+      refine ⟨rfl, ?_, rfl, rfl⟩
       have e : GebBoot.«Modules.mkList» (GebBoot.«Modules.aGeneric» ::
           GebBoot.«Prelude.append» ((sorts.map sortForm).map sexpTree)
             (GebBoot.«Prelude.reverse» (GebBoot.«Modules.stOut» g))) :: GebBoot.«Modules.stOut» s3 =
@@ -521,9 +526,9 @@ theorem polyTail_mirrors {RR : Tree → List (Ident × ModDef) → Prop}
         (GebBoot.«Modules.stOut» s3) = ((st3.out ++ sorts.map sortForm).map sexpTree).reverse := by
       rw [h3.out, append_eq, reverse_eq, List.map_append, List.reverse_append]
     rw [e]
-    exact mirrors_mono (fun _ _ h ↦ h.1) (huse _ _
+    exact huse _ _
       (withOut_rel (st' := { st3 with out := _, generic := true }) h3 rfl rfl rfl rfl rfl rfl rfl
-        rfl rfl hg.symm rfl) rfl rfl)
+        rfl rfl hg.symm rfl) rfl rfl
 
 /-- No constructor's qualified name other than the declaration's is declared with type
 parameters, where no constructor takes another declaration's name. -/
@@ -584,7 +589,10 @@ theorem polyBody_mirrors {RR : Tree → List (Ident × ModDef) → Prop}
         (grec (Const.node (leaf 0) []) s'
           (useTree (RoseTree.node (some fl) ((List.range params.length).map sortArg))))
         (lrec [] st' (RoseTree.node (some fl) ((List.range params.length).map sortArg)))) :
-    Mirrors (StRel RR MR)
+    Mirrors (fun s a ↦ StRel RR MR s a ∧
+        a.polys = (fl, ⟨params.length, fl⟩) :: ctorRefs pre ⟨params.length, fl⟩ ctors ++
+          st2.polys ∧
+        a.decls = (fl, ⟨params, kw, rest, scope, pre⟩) :: st2.decls)
       (gebPolyDecl grec (nameTree pre) s2 (sexpTree kw) (nameTree fl)
         (params.map fun p ↦ sexpTree (atom p)) (rest.map sexpTree)
         ((ctors.map ctorSExp).map sexpTree) sc)
@@ -697,6 +705,16 @@ def UsesAt (RR : Tree → List (Ident × ModDef) → Prop) (MR : List Tree → L
         (useTree (RoseTree.node (some fl) ((List.range k).map sortArg))))
       (lrec [] st' (RoseTree.node (some fl) ((List.range k).map sortArg)))
 
+/-- A state holds the names declared with type parameters and the declarations of another, with
+a declaration's name over type parameters before them and its constructors', none of which takes
+the name of another declaration with type parameters. -/
+def PolyExt (st : ElabState) (pre n : Ident) (names : List Ident) (kw : SExp)
+    (rest : List SExp) (a : ElabState) : Prop :=
+  ∃ ctors scope, ctorClash st.decls pre (qualify pre n) ctors = false ∧
+    a.polys = (qualify pre n, ⟨names.length, qualify pre n⟩) ::
+      ctorRefs pre ⟨names.length, qualify pre n⟩ ctors ++ st.polys ∧
+    a.decls = (qualify pre n, ⟨names, kw, rest, scope, pre⟩) :: st.decls
+
 /-- The elaboration of a declaration with type parameters written in Geb, once its forms are as
 many as its keyword takes and its type parameters are names of a definition, a function or a
 datatype, mirrors Lean's, where the constructors of a datatype are read and the elaborations of
@@ -706,12 +724,14 @@ theorem polyStart_mirrors {RR : Tree → List (Ident × ModDef) → Prop}
     {s : ModSt} {st : ElabState} (hc : StRel RR MR s st) (pre : Ident) (kw : SExp) (n : Ident)
     (names : List Ident) (rest : List SExp) (isData : Bool)
     (hdata : isData = true → ∃ cs, ctorsOf rest = .ok cs ∧ rest = cs.map ctorSExp)
-    (huse : ∀ ctors scope, UsesAt RR MR grec lrec
-      ((qualify pre n, ⟨names.length, qualify pre n⟩) ::
-        ctorRefs pre ⟨names.length, qualify pre n⟩ ctors ++ st.polys)
-      ((qualify pre n, ⟨names, kw, rest, scope, pre⟩) :: st.decls) (qualify pre n)
-      names.length) :
-    Mirrors (StRel RR MR) (gebPolyStart grec pre s kw n names rest isData) (do
+    (huse : ∀ ctors scope, ctorClash st.decls pre (qualify pre n) ctors = false →
+      UsesAt RR MR grec lrec
+        ((qualify pre n, ⟨names.length, qualify pre n⟩) ::
+          ctorRefs pre ⟨names.length, qualify pre n⟩ ctors ++ st.polys)
+        ((qualify pre n, ⟨names, kw, rest, scope, pre⟩) :: st.decls) (qualify pre n)
+        names.length) :
+    Mirrors (fun s a ↦ StRel RR MR s a ∧ PolyExt st pre n names kw rest a)
+      (gebPolyStart grec pre s kw n names rest isData) (do
       let st1 ← declare st n (qualify pre n)
       let ctors ← if isData then ctorsOf rest else pure []
       let st2 ← declareAll st1 (ctors.map fun (c, _) ↦ (c, qualify pre c))
@@ -745,9 +765,12 @@ theorem polyStart_mirrors {RR : Tree → List (Ident × ModDef) → Prop}
       change Mirrors _ (if (GebBoot.«Modules.ctorClash» _ _ _ []).label ≠ 0 then _ else _) _
       rw [show ∀ a b c, GebBoot.«Modules.ctorClash» a b c [] = leaf 0 from fun _ _ _ ↦ rfl]
       simp only [label_leaf, ne_eq, not_true_eq_false, ↓reduceIte]
-      have hu := huse [] st.vis
+      have hu := huse [] st.vis rfl
       rw [← hp1, ← hd1] at hu
-      exact polyBody_mirrors grec lrec h1r pre kw (qualify pre n) names rest [] hc.vis rfl hu
+      refine mirrors_mono (fun _ _ ⟨h, hp, hd⟩ ↦ ⟨h, [], st.vis, rfl, ?_, ?_⟩)
+        (polyBody_mirrors grec lrec h1r pre kw (qualify pre n) names rest [] hc.vis rfl hu)
+      · rw [hp, hp1]
+      · rw [hd, hd1]
     · obtain ⟨cs, hcs, rfl⟩ := hdata rfl
       simp only [↓reduceIte]
       rw [ctorPairs_eq, hcs]
@@ -775,9 +798,15 @@ theorem polyStart_mirrors {RR : Tree → List (Ident × ModDef) → Prop}
         cases hcl : ctorClash st2.decls pre (qualify pre n) cs
         · simp only [ofBool, Bool.false_eq_true, ↓reduceIte, label_leaf, ne_eq,
             not_true_eq_false]
-          have hu := huse cs st1.vis
+          have hcl' : ctorClash st.decls pre (qualify pre n) cs = false := by
+            rw [← hd1, ← hd2']
+            exact hcl
+          have hu := huse cs st1.vis hcl'
           rw [← hp1, ← hd1, ← hp2, ← hd2'] at hu
-          exact polyBody_mirrors grec lrec h2r pre kw (qualify pre n) names _ cs h1r.vis hcl hu
+          refine mirrors_mono (fun _ _ ⟨h, hp, hd⟩ ↦ ⟨h, cs, st1.vis, hcl', ?_, ?_⟩)
+            (polyBody_mirrors grec lrec h2r pre kw (qualify pre n) names _ cs h1r.vis hcl hu)
+          · rw [hp, hp2, hp1]
+          · rw [hd, hd2', hd1]
         · simp only [ofBool, ↓reduceIte, label_leaf, ne_eq, one_ne_zero, not_false_eq_true]
           rfl
 
@@ -815,17 +844,18 @@ theorem elabDecl_polyGuard (rec : ElabK) (pre : Ident) (st : ElabState) (kw : SE
 
 /-- The elaboration of a declaration whose name is a name over type parameters that are names
 written in Geb mirrors {name}`Geb.Kernel.elabDecl`, given elaborations of the declaration's use
-at opaque arguments that mirror each other. -/
+at opaque arguments that mirror each other where it has type parameters. -/
 theorem elabDeclNames_mirrors {RR : Tree → List (Ident × ModDef) → Prop}
     {MR : List Tree → List ModNode → Prop} (grec : Tree → ModSt → Tree → ModSt) (lrec : ElabK)
     {s : ModSt} {st : ElabState} (hc : StRel RR MR s st) (pre : Ident) (kw : SExp)
     (n : Ident) (names : List Ident) (rest : List SExp) (hrest : ∀ c ∈ rest, Plain c)
-    (huse : ∀ ctors scope, UsesAt RR MR grec lrec
-      ((qualify pre n, ⟨names.length, qualify pre n⟩) ::
-        ctorRefs pre ⟨names.length, qualify pre n⟩ ctors ++ st.polys)
-      ((qualify pre n, ⟨names, kw, rest, scope, pre⟩) :: st.decls) (qualify pre n)
-      names.length) :
-    Mirrors (StRel RR MR)
+    (huse : names ≠ [] → ∀ ctors scope, ctorClash st.decls pre (qualify pre n) ctors = false →
+      UsesAt RR MR grec lrec
+        ((qualify pre n, ⟨names.length, qualify pre n⟩) ::
+          ctorRefs pre ⟨names.length, qualify pre n⟩ ctors ++ st.polys)
+        ((qualify pre n, ⟨names, kw, rest, scope, pre⟩) :: st.decls) (qualify pre n)
+        names.length) :
+    Mirrors (fun s a ↦ StRel RR MR s a ∧ PolyExt st pre n names kw rest a)
       (GebBoot.«Modules.elabDecl» grec (nameTree pre) s
         (sexpTree (slist (kw :: slist (atom n :: names.map atom) :: rest))))
       (elabDecl lrec pre st (slist (kw :: slist (atom n :: names.map atom) :: rest))) := by
@@ -861,16 +891,20 @@ theorem elabDeclNames_mirrors {RR : Tree → List (Ident × ModDef) → Prop}
             beq_false_of_ne fun h ↦ hL (Option.some_inj.mp h).symm]
     simp only [Bool.false_eq_true, ↓reduceIte] at hF ⊢
     rw [hF, and_ofBool, ← Bool.and_assoc, label_ofBool]
-    cases (_ && _ && _ : Bool)
+    cases hb : (_ && _ && _ : Bool)
     · rfl
-    · exact hstart false (fun h ↦ by cases h) huse
+    · refine hstart false (fun h ↦ by cases h) (huse fun h ↦ ?_)
+      subst h
+      simp only [List.isEmpty_nil, Bool.not_true, Bool.and_false, Bool.false_eq_true] at hb
   · obtain ⟨hG, hN⟩ := isKw_data hD
     rw [hG, hN]
     simp only [Bool.false_eq_true, ↓reduceIte, Bool.or_true, Bool.true_and, beq_self_eq_true]
     rcases ctors_cases rest hrest with ⟨cs, hcs, hr, hk⟩ | ⟨⟨e', he'⟩, hk⟩
     · rw [hk]
-      cases names.isEmpty
-      · exact hstart true (fun _ ↦ ⟨cs, hcs, hr⟩) huse
+      cases hb : names.isEmpty
+      · refine hstart true (fun _ ↦ ⟨cs, hcs, hr⟩) (huse fun h ↦ ?_)
+        subst h
+        exact Bool.noConfusion hb
       · rfl
     · rw [hk]
       cases names.isEmpty
@@ -998,25 +1032,111 @@ theorem eq_map_atom (ps : List SExp) (hp : ∀ p ∈ ps, Plain p)
   obtain ⟨names, hns⟩ := ih (fun q hq ↦ hp q (List.mem_cons_of_mem _ hq)) h.2
   exact ⟨n :: names, by rw [List.map_cons, ← hns, eq_atom_of_plain (hp p List.mem_cons_self) hn]⟩
 
+/-! ## The declarations with type parameters -/
+
+/-- The declarations with type parameters hold forms as the reader writes them and type
+parameters, and each name declared with type parameters denotes a declaration. -/
+def DeclsOk (st : ElabState) : Prop :=
+  DeclsPlain st ∧ (∀ q d, st.decls.lookup q = some d → d.params ≠ []) ∧
+    ∀ q, Principal st.polys q → Declared st q
+
+/-- {lit}`DeclsOk` holds of a state with the names declared with type parameters and the
+declarations of one of which it holds. -/
+theorem declsOk_congr {st st' : ElabState} (hp : st'.polys = st.polys)
+    (hd : st'.decls = st.decls) (h : DeclsOk st) : DeclsOk st' := by
+  unfold DeclsOk DeclsPlain Declared at *
+  rw [hp, hd]
+  exact h
+
+/-- {lit}`DeclsOk` holds of a state with a declaration's name over type parameters and its
+constructors' before the names and declarations of one of which it holds, where the declaration
+has type parameters and holds forms as the reader writes them. -/
+theorem declsOk_ext {st a : ElabState} {pre n : Ident} {names : List Ident} {kw : SExp}
+    {rest : List SExp} (h : DeclsOk st) (hkw : Plain kw) (hrest : ∀ c ∈ rest, Plain c)
+    (hn : names ≠ []) (he : PolyExt st pre n names kw rest a) : DeclsOk a := by
+  obtain ⟨ctors, scope, hcl, hp, hd⟩ := he
+  obtain ⟨hpl, hne, hdecl⟩ := h
+  have hlk : ∀ q, a.decls.lookup q = if q = qualify pre n then
+      some ⟨names, kw, rest, scope, pre⟩ else st.decls.lookup q := fun q ↦ by
+    rw [hd, List.lookup_cons]
+    by_cases hq : q = qualify pre n
+    · simp only [hq, beq_self_eq_true, ↓reduceIte]
+    · rw [beq_false_of_ne hq]
+      simp only [hq, ↓reduceIte]
+  have hpk : ∀ q, a.polys.lookup q = if q = qualify pre n then
+      some ⟨names.length, qualify pre n⟩ else
+      if q ∈ ctors.map (fun c ↦ qualify pre c.1) then some ⟨names.length, qualify pre n⟩
+      else st.polys.lookup q := fun q ↦ by
+    rw [hp, List.cons_append, List.lookup_cons,
+      show ctorRefs pre ⟨names.length, qualify pre n⟩ ctors =
+      (ctors.map fun c ↦ qualify pre c.1).map (·, ⟨names.length, qualify pre n⟩) by
+        rw [ctorRefs, List.map_map]; rfl, lookup_map_append]
+    by_cases hq : q = qualify pre n
+    · simp only [hq, beq_self_eq_true, ↓reduceIte]
+    · rw [beq_false_of_ne hq]
+      simp only [hq, ↓reduceIte]
+  have hfl : Declared a (qualify pre n) :=
+    ⟨⟨names, kw, rest, scope, pre⟩, by rw [hlk]; simp only [↓reduceIte],
+      by rw [hpk]; simp only [↓reduceIte, Option.map_some]⟩
+  refine ⟨fun q d hq ↦ ?_, fun q d hq ↦ ?_, fun q ⟨m, ref, hm, hr⟩ ↦ ?_⟩
+  · rw [hlk] at hq
+    by_cases hqf : q = qualify pre n
+    · simp only [hqf, ↓reduceIte, Option.some.injEq] at hq
+      subst hq
+      exact ⟨hkw, hrest⟩
+    · simp only [hqf, ↓reduceIte] at hq
+      exact hpl q d hq
+  · rw [hlk] at hq
+    by_cases hqf : q = qualify pre n
+    · simp only [hqf, ↓reduceIte, Option.some.injEq] at hq
+      subst hq
+      exact hn
+    · simp only [hqf, ↓reduceIte] at hq
+      exact hne q d hq
+  · subst hr
+    rw [hpk] at hm
+    by_cases hmf : m = qualify pre n
+    · simp only [hmf, ↓reduceIte, Option.some.injEq] at hm
+      subst hm
+      exact hfl
+    by_cases hmc : m ∈ ctors.map (fun c ↦ qualify pre c.1)
+    · simp only [hmf, hmc, ↓reduceIte, Option.some.injEq] at hm
+      subst hm
+      exact hfl
+    simp only [hmf, hmc, ↓reduceIte] at hm
+    obtain ⟨d, hdl, hda⟩ := hdecl _ ⟨m, ref, hm, rfl⟩
+    by_cases hqf : ref.principal = qualify pre n
+    · rw [hqf]
+      exact hfl
+    refine ⟨d, by rw [hlk]; simp only [hqf, ↓reduceIte, hdl], ?_⟩
+    have hqc : ref.principal ∉ ctors.map (fun c ↦ qualify pre c.1) := fun hc ↦ by
+      rw [lookup_of_ctorClash hcl _ hc hqf] at hdl
+      exact nomatch hdl
+    rw [hpk]
+    simp only [hqf, hqc, ↓reduceIte, hda]
+
 /-! ## Declarations -/
 
-/-- The elaboration of one declaration written in Geb mirrors {name}`Geb.Kernel.elabDecl`, given
-elaborations of the uses of a declaration with type parameters at opaque arguments that mirror
-each other. -/
+/-- The elaboration of one declaration written in Geb mirrors {name}`Geb.Kernel.elabDecl` and
+keeps {lit}`DeclsOk`, given elaborations of the uses of a declaration with type parameters at
+opaque arguments that mirror each other. -/
 theorem elabDecl_mirrors {RR : Tree → List (Ident × ModDef) → Prop}
     {MR : List Tree → List ModNode → Prop} {grec : Tree → ModSt → Tree → ModSt} {lrec : ElabK}
     {s : ModSt} {st : ElabState} (hc : EmitCtx RR MR grec lrec s st) (pre : Ident) (kw : SExp)
-    (hkw : Plain kw) (rest : List SExp) (hrest : ∀ c ∈ rest, Plain c)
-    (huse : ∀ (n : Ident) (names : List Ident) ctors scope, UsesAt RR MR grec lrec
-      ((qualify pre n, ⟨names.length, qualify pre n⟩) ::
-        ctorRefs pre ⟨names.length, qualify pre n⟩ ctors ++ st.polys)
-      ((qualify pre n, ⟨names, kw, rest.tail, scope, pre⟩) :: st.decls) (qualify pre n)
-      names.length) :
-    Mirrors (StRel RR MR)
+    (hkw : Plain kw) (rest : List SExp) (hrest : ∀ c ∈ rest, Plain c) (hq : DeclsOk st)
+    (huse : ∀ (n : Ident) (names : List Ident), names ≠ [] → ∀ ctors scope,
+      ctorClash st.decls pre (qualify pre n) ctors = false →
+      UsesAt RR MR grec lrec
+        ((qualify pre n, ⟨names.length, qualify pre n⟩) ::
+          ctorRefs pre ⟨names.length, qualify pre n⟩ ctors ++ st.polys)
+        ((qualify pre n, ⟨names, kw, rest.tail, scope, pre⟩) :: st.decls) (qualify pre n)
+        names.length) :
+    Mirrors (fun s a ↦ StRel RR MR s a ∧ DeclsOk a)
       (GebBoot.«Modules.elabDecl» grec (nameTree pre) s (sexpTree (slist (kw :: rest))))
       (elabDecl lrec pre st (slist (kw :: rest))) := by
   have hfail : ∀ {e : String} {t : ModSt}, t = GebBoot.«Modules.stFail» →
-      Mirrors (StRel RR MR) t (.error e : Elab ElabState) := fun h ↦ by subst h; rfl
+      Mirrors (fun s a ↦ StRel RR MR s a ∧ DeclsOk a) t (.error e : Elab ElabState) :=
+    fun h ↦ by subst h; rfl
   rcases rest with _ | ⟨x, rest⟩
   · obtain ⟨e, he⟩ := elabDecl_short lrec pre st kw
     rw [he, elabDecl_geb]
@@ -1026,7 +1146,8 @@ theorem elabDecl_mirrors {RR : Tree → List (Ident × ModDef) → Prop}
     cases hl : x.label with
     | some n =>
       rw [eq_atom_of_plain hx hl]
-      exact mirrors_mono (fun _ _ h ↦ h.1) (elabDeclAtom_mirrors hc pre kw hkw n rest hr)
+      exact mirrors_mono (fun _ _ ⟨h, hp, hd⟩ ↦ ⟨h, declsOk_congr hp hd hq⟩)
+        (elabDeclAtom_mirrors hc pre kw hkw n rest hr)
     | none =>
       have hcs := ((plain_node none x.children).mp
         (by rw [← hl, RoseTree.node_label_children]; exact hx)).2
@@ -1046,7 +1167,17 @@ theorem elabDecl_mirrors {RR : Tree → List (Ident × ModDef) → Prop}
           obtain ⟨names, hns⟩ :=
             eq_map_atom ps (fun p hp ↦ hcs p (List.mem_cons_of_mem _ hp)) hn.2
           rw [eq_atom_of_plain (hcs h List.mem_cons_self) hn1, hns]
-          exact elabDeclNames_mirrors grec lrec hc.rel pre kw n names rest hr (huse n names)
+          have hm := elabDeclNames_mirrors grec lrec hc.rel pre kw n names rest hr (huse n names)
+          cases names with
+          | nil =>
+            obtain ⟨e, he⟩ := elabDecl_polyGuard lrec pre st kw n [] rest
+            rw [he] at hm ⊢
+            simp only [List.isEmpty_nil, Bool.not_true, Bool.and_false, Bool.false_eq_true,
+              ↓reduceIte] at hm ⊢
+            exact hm
+          | cons m ms =>
+            exact mirrors_mono (fun _ _ ⟨h, he⟩ ↦
+              ⟨h, declsOk_ext hq hkw hr (List.cons_ne_nil _ _) he⟩) hm
 
 end GebTests.Prototypes.Kernel.PolyMirror
 

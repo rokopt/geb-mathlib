@@ -762,6 +762,7 @@ theorem useStep_mirrors {RR : Tree → List (Ident × ModDef) → Prop}
     {MR : List Tree → List ModNode → Prop} (grec : Tree → ModSt → Tree → ModSt) (lrec : ElabK)
     (st₀ : ElabState) (user : Ident)
     (hrec : ∀ s st p args, UseRel RR MR st₀ s st → (∀ a ∈ args, Bare a) →
+      (∀ d, st₀.decls.lookup p = some d → d.params.length = args.length) →
       Mirrors (UseRel RR MR st₀)
         (grec (Const.node (leaf 0) []) s (useTree (RoseTree.node (some p) args)))
         (lrec [] st (RoseTree.node (some p) args)))
@@ -807,7 +808,10 @@ theorem useStep_mirrors {RR : Tree → List (Ident × ModDef) → Prop}
     by_cases hn : (d.params.length == args.length) = true
     · simp only [hn, Bool.not_true, Bool.false_eq_true, ↓reduceIte, ite_ofBool]
       cases hi : st.insts.contains (instName p args)
-      · have hm := hrec s st p args ⟨hs, hP, hDe⟩ hargs
+      · have hm := hrec s st p args ⟨hs, hP, hDe⟩ hargs fun d' hd' ↦ by
+          rw [← hDe, hd, Option.some.injEq] at hd'
+          rw [← hd']
+          exact Nat.eq_of_beq_eq_true hn
         rw [useTree_node, Option.getD_some] at hm
         simp only [Bool.false_eq_true, ↓reduceIte]
         revert hm
@@ -844,6 +848,7 @@ theorem emitForm_mirrors {RR : Tree → List (Ident × ModDef) → Prop}
     {MR : List Tree → List ModNode → Prop} (grec : Tree → ModSt → Tree → ModSt) (lrec : ElabK)
     {s : ModSt} {st : ElabState} (h : StRel RR MR s st)
     (hrec : ∀ s' st' p args, UseRel RR MR st s' st' → (∀ a ∈ args, Bare a) →
+      (∀ d, st.decls.lookup p = some d → d.params.length = args.length) →
       Mirrors (UseRel RR MR st)
         (grec (Const.node (leaf 0) []) s' (useTree (RoseTree.node (some p) args)))
         (lrec [] st' (RoseTree.node (some p) args)))
