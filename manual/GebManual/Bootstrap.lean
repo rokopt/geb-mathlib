@@ -7455,9 +7455,15 @@ is proved, which the row of the emitted Lean states.
 *
   * Elaboration of modules
   * Defined, with no theorem (`Geb/Prototypes/Kernel/Modules.lean`)
-  * Tested against Lean's (`GebTests/Prototypes/Kernel/Modules.lean`),
-    its names held in the tries of `bootstrap/trie.geb`, of which no
-    theorem is stated
+  * Agreement proved of the renaming, at the S-expressions whose names
+    do not begin with the character of code 1, where no name `else` is
+    declared with type parameters (`agree_renG` of
+    `GebTests/Prototypes/Kernel/ModulesMirror.lean`); its names are held
+    in the tries of `bootstrap/trie.geb`, which satisfy the laws of a
+    finite map (`find_empty`, `find_put` of
+    `GebTests/Prototypes/Kernel/TrieMirror.lean`). Tested against
+    Lean's, the rest of the elaboration
+    (`GebTests/Prototypes/Kernel/Modules.lean`)
 *
   * Expansion and typing of the datatype language
   * Not defined: the programs written in Geb are their definition
