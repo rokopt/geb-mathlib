@@ -111,15 +111,27 @@ waiting or deferred).
   survives edits, and the datatype language is complete enough to write
   the rest of Geb in, with diagnostics that name what fails. In
   progress. Closed bundles, content identity, datatype checking,
-  modules with imports and exports, and definitions with type parameters
-  of their own support writing library code, and the sections of the
-  plan that state them are complete, their acceptance met, as are the
-  steps of the downstream application
+  modules with parameters, imports, exports, named telescopes and
+  propositions as parameters, and definitions with type parameters of
+  their own support writing library code, and the sections of the plan
+  that state them are complete, their acceptance met, as are the steps
+  of the downstream application
   ({ref "downstream-authoring"}[A Geb library and its downstream
-  application]). What remains is stated, with its state, in the plan's
-  table of the states of its sections: named telescopes and propositions
-  as module parameters, in progress with their first consumer, and the
-  fillings of holes searched against specifications, ready, among it.
+  application]). Two parts remain, each ready: the proofs the
+  verification boundary requires, that the elaboration of modules
+  written in Geb, with its tries, and the serializer written in Geb
+  agree with their Lean counterparts at every input and that the reader
+  of images retracts the writer
+  ({ref "verification-boundary"}[The verification boundary]); and the
+  fillings of holes searched against specifications
+  ({ref "search-synthesis"}[Search and synthesis]). What else the
+  further requirements leave follows the bootstrap
+  ({ref "further-requirements"}[Further requirements]).
+
+The end point is reached at a revision at which, besides, the workflow
+`slow-checks.yml` passes and `scripts/proofs.sh`, run without kept
+caches, proves every root of `bootstrap/proofs/` and replays its
+certificate.
 
 ## A Geb library and its downstream application
 %%%
@@ -903,8 +915,10 @@ Extension:
   Bounded search fills datatype holes with local variables and nested applications of constructors
   and functions, checking the module's examples
   ({ref "search-synthesis"}[Search and synthesis]). The search supplies explicit type arguments
-  to generic functions. Fillings against specifications remain. Geb-native refinement search
-  follows the bootstrap.
+  to generic functions. Fillings against specifications remain, as do the
+  proofs the verification boundary requires
+  ({ref "verification-boundary"}[The verification boundary]). Geb-native
+  refinement search follows the bootstrap.
 * Complete. {ref "polymorphic-definitions"}[Polymorphic definitions]:
   definitions, functions and datatypes' declarations with type
   parameters of their own, checked at opaque arguments where they are
@@ -915,7 +929,15 @@ Extension:
 tag := "after-the-bootstrap"
 %%%
 
-Every item follows the bootstrap, in two lists. Those of the first wait
+Every item follows the bootstrap: those of two lists, and the
+remainders of the further requirements
+({ref "further-requirements"}[Further requirements]), each stated in its
+row: certificates in envelopes in place of the tables of
+`bootstrap/certificates/`, the migration of stored and quoted values of
+datatypes of code, atomic updates of several artifacts and persisted
+drafts, reports of the exhaustion of the search steps' case-split
+budgets, and richer navigation and expression-level prose in the
+literate pages. Those of the first list wait
 on it: each is written in Geb, and each proof in the metalogic, a proof
 about programs being about their translations:
 
@@ -2369,12 +2391,13 @@ section below opens with a table of the states of its parts.
     proved once over a module's parameters and instantiated by
     application at each import: deferred until after the bootstrap,
     where the metalogic's type variables translate sort parameters; the
-    further requirements: in progress, each
-    with its contract stated and no remainder information a source
-    supplies; fillings of holes searched against specifications: ready;
-    richer navigation and expression-level prose in the literate pages:
-    ready; a general Language Server Protocol interface and tree-sitter
-    support: waiting on clients that need them
+    proofs the verification boundary requires: ready; fillings of holes
+    searched against specifications: ready; the further requirements'
+    other remainders, each with its contract stated and no remainder
+    information a source supplies, and richer navigation and
+    expression-level prose in the literate pages: deferred until after
+    the bootstrap; a general Language Server Protocol interface and
+    tree-sitter support: waiting on clients that need them
 *
   * {ref "goedel-t"}[Gödel's T]
   * Complete
@@ -3721,7 +3744,7 @@ and its lists and optional values using `Seq` and `Option` of `bootstrap/seq.geb
 The metalogic likewise declares its records by `data`. Its combinator prover uses
 `Combinator.Comp` at the result types of computations and composes them with one
 generic `bind`. Equations relate the emitted instances at equal erased types to
-their common Lean functions. In progress: the
+their common Lean functions. Complete: the
 soundness of the typing, stated in the internal language of the stage-1
 compiler composed with the reader and the evaluator written in Geb, by a
 relation extending the fundamental lemma's at the datatypes, and proved
@@ -4368,13 +4391,14 @@ tag := "authoring-compatibility"
     of documents, with the retraction
 *
   * Modules with parameters, imports and export lists
-  * In progress: the elaboration of modules, imports, export lists, named
+  * Complete: the elaboration of modules, imports, export lists, named
     telescopes and parameters of sorts, operations and certificates, in
-    Lean and Geb, and the sources organized into modules without the
+    Lean and Geb; the sources organized into modules without the
     prefixes that avoided collisions or the copies of one function at
-    several element types, complete; the checking of certificates'
+    several element types; and the checking of certificates'
     obligations and theorems about modules with parameters, proved at
-    each instance, complete
+    each instance. A theorem proved once over a module's parameters is
+    deferred until after the bootstrap
     ({ref "proposition-parameters"}[Propositions as module parameters])
 *
   * Diagnostics naming the failing definition
@@ -4474,7 +4498,8 @@ tag := "authoring-compatibility"
   * Documentation as literate pages
   * A first inclusion is complete: source comments rendered by Verso,
     checked examples, resolved references and proof replay during the
-    manual build; richer navigation and expression-level prose remain
+    manual build. Richer navigation and expression-level prose: deferred
+    until after the bootstrap
 *
   * The record of elaborated definitions
   * Complete for the first development outside the compilers: the image,
@@ -4529,7 +4554,9 @@ tag := "authoring-compatibility"
     ({ref "further-requirements"}[Further requirements])
   * In progress: each has its contract and its state stated, with what
     remains; reproducible builds are complete for a recorded
-    development, and no remainder is information a source supplies
+    development, and no remainder is information a source supplies. The
+    proofs the verification boundary requires are ready; every other
+    remainder is deferred until after the bootstrap
 *
   * Acceptance
   * Met. The documented examples compile, convert and replay. The downstream client
@@ -7147,7 +7174,9 @@ tag := "further-requirements"
 Before substantial authoring, each of the following has at least the
 contract stated. The third column gives a requirement's state, one of
 the five the section on status defines, with what meets it and what
-remains.
+remains. Of what remains, the bootstrap requires the proofs that the
+verification boundary names; every other remainder is deferred until
+after the bootstrap.
 
 :::table +header
 *
@@ -7175,7 +7204,7 @@ remains.
     numbers that name no format and no theory
     (`GebTests/Prototypes/FreeTopos/Stored.lean`), each replaced by an
     enveloped certificate as its development is stated in a proof
-    document, in progress. The image's format and kernel profile are
+    document, deferred until after the bootstrap. The image's format and kernel profile are
     separate fields; migration from the implicit-profile format preserves
     the decoded tree ({name}`Geb.Kernel.readImage_migrateImage`).
 *
@@ -7202,12 +7231,14 @@ remains.
     committed records
     (`scripts/authoring.sh check`, `scripts/tests/test-preservation.sh`).
     The record migration covers proof-source version 1 to 2.
+    Remaining, deferred until after the bootstrap: the migration of a
+    stored value of a datatype of code (reflection, below).
 *
   * Library behavior
   * Dependencies are frozen; an implementation is replaced only with
     proved equality for the observations its interface permits, or kept
     under its old identity (the compatibility contract).
-  * In progress. A program's dependencies are the sources its manifest
+  * Complete. A program's dependencies are the sources its manifest
     lists, in their order and below its directory, and a proof
     document's the documents it imports
     ({ref "files-editions"}[Files, editions and the host boundary]); a
@@ -7220,17 +7251,18 @@ remains.
     ({ref "compatibility-contract"}[The compatibility contract]).
     The external client pins a library checkout as a submodule, or a
     release of the host executables and the library's sources by the
-    digests of its archives. Published references by digest wait on the
-    store and the freezing of the identity-bearing format.
+    digests of its archives. Published references by digest: waiting on
+    the store and the freezing of the identity-bearing format, which
+    follow the bootstrap.
 *
   * Verification boundary
   * Which steps of parsing, elaboration, serialization, code generation
     and host execution are proved and which tested is stated. The
-    elaboration of modules and the serialization of images are proved:
-    the elaboration of modules written in Geb, with its tries, and the
-    serializer written in Geb are each proved in Lean to agree with
-    their Lean counterparts at every input, and the reader of images
-    retracts the writer. The other steps the boundary gives as tested
+    bootstrap requires the elaboration of modules and the serialization
+    of images to be proved: the elaboration of modules written in Geb,
+    with its tries, and the serializer written in Geb, each proved in
+    Lean to agree with its Lean counterpart at every input, and the
+    reader of images proved to retract the writer. The other steps the boundary gives as tested
     remain tested, and their proofs follow the bootstrap
     ({ref "after-the-bootstrap"}[After the bootstrap]).
   * In progress. {ref "verification-boundary"}[The verification
@@ -7291,9 +7323,9 @@ remains.
     that does not read is no document, the editors' recovery of its
     readable parts serving navigation alone; a certificate, an image
     and emitted Lean are written in place; and no update of several
-    artifacts but a record's is atomic. A store that publishes coordinated
-    updates or an editor service that persists drafts would consume those
-    guarantees.
+    artifacts but a record's is atomic. These are deferred until after the
+    bootstrap, to a store that publishes coordinated updates or an editor
+    service that persists drafts, which would consume those guarantees.
 *
   * Performance and limits
   * Exhaustion of resources is distinct from falsity and from
@@ -7310,8 +7342,9 @@ remains.
     ({ref "checking-cost"}[The cost of checking]), and the compilers by
     `scripts/bench-bootstrap.sh`. Failed `normalize` and `reduce` steps now
     distinguish a reached reduction-fuel boundary from an unequal result
-    at the requested depth. Remaining: reporting exhaustion of the
-    case-split budgets of other search steps. The reader's stack grows
+    at the requested depth. Remaining, deferred until after the
+    bootstrap: reporting exhaustion of the case-split budgets of other
+    search steps. The reader's stack grows
     with the input length. The serializer's list processing uses data
     accumulators, with the remaining node count following tree depth.
     {ref "improvements"}[Improvements] gives the compiler's time on the
@@ -7331,8 +7364,8 @@ remains.
     the terms it computes on as datatypes, distinct from the trees. The
     stable observations are the labels of the kernel's types and terms
     and the indices of {name}`Geb.Kernel.prims`, which are only extended
-    ({ref "speed-and-second-host"}[Speed and a second host]). Remaining:
-    how a quoted value of a datatype of code migrates when the
+    ({ref "speed-and-second-host"}[Speed and a second host]). Remaining,
+    deferred until after the bootstrap: how a quoted value of a datatype of code migrates when the
     datatype's declaration or the kernel's labels change, which is the
     remainder of persistent data above, such a value being a stored
     value of a datatype.
@@ -7341,7 +7374,7 @@ remains.
   * Contracts of bytes, framing, errors and types of entry points are
     fixed independently of files, the width of machine words and the
     names of backends (files, editions and the host boundary).
-  * In progress. Kernel programs are pure, and the driver alone reads
+  * Complete. Kernel programs are pure, and the driver alone reads
     and writes files. An entry point is a definition of type `T → T`
     ({name}`Geb.Kernel.runEntry`), its input a file as the tree of the
     leaves of its bytes and its output the bytes of the labels of a
