@@ -18,8 +18,9 @@ writes the same bits into a byte buffer, eight per byte and least significant
 first within each byte, reads them back, and recognizes them, each by
 machine-word operations on the buffer rather than by list cells. The
 operations are stated to agree with the list forms; the agreement is tested
-rather than proved, the buffer lemmas of the core library being too few for
-the proofs at present, and the measurements are the module's purpose.
+rather than proved, and the measurements are the module's purpose. The decoder
+retracts the serialization by proof, in the module
+{lit}`Geb.Prototypes.RoseTree.PackedWords`.
 
 A node reads as its arity in unary, a zero, the delta-coded length of its
 label, the label's bits in stream order, and the children. The delta code's

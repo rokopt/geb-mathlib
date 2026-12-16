@@ -9,6 +9,9 @@ public import Geb.Prototypes.RoseTree.Basic
 public import Geb.Prototypes.RoseTree.Bits
 public import Geb.Prototypes.RoseTree.Spine
 public import Geb.Prototypes.RoseTree.Packed
+public import Geb.Prototypes.RoseTree.PackedBits
+public import Geb.Prototypes.RoseTree.PackedDecode
+public import Geb.Prototypes.RoseTree.PackedWords
 public import Geb.Prototypes.RoseTree.Decorated
 public import Geb.Prototypes.RoseTree.Unify
 
