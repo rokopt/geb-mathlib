@@ -432,9 +432,24 @@ statements over the datatype language, on the documents of `library/`,
 and `scripts/tests/test-proof-members.sh` the case analysis of a member
 of a datatype, on `library/Members.proofs.geb`.
 `scripts/proofs.sh` proves
-and replays every development, each document that no other imports with
-those it imports, side by side; `slow-checks.yml` runs it daily and on
-demand. A change to `bootstrap/authoring.geb`, to a tactic it composes, or
+and replays every development, each document that no other imports (a
+root) with those it imports, side by side, or the roots it names;
+`slow-checks.yml` runs it daily and on demand, one runner a root, since
+side by side on one runner the roots exceed the six hours a
+GitHub-hosted job may run. With `--cache DIRECTORY` the script proves
+first each document of a root's development that has no cache in the
+directory, imports before importers, its cache begun from the largest
+cache of the documents it imports (`geb-author cache-path` names the
+file), so that a run stopped partway keeps the documents it finished;
+`slow-checks.yml` keeps the directory between runs, which resumes a
+development longer than a job's limit over several runs. Each such
+document is proved as a stage (`geb-author prove --stage`), which
+takes the cached derivations of theorems whose dependencies are
+unchanged without checking them and replays no certificate, so that a
+stage costs the search of the theorems its cache lacks. The root is
+proved without the option, and its certificate is replayed in every
+run, so a cache adds no trust. A change to `bootstrap/authoring.geb`,
+to a tactic it composes, or
 to a document or the program it is about, is followed by
 `scripts/proofs.sh`.
 
@@ -450,7 +465,10 @@ The executable is compiled, and each benchmark's measured computations
 are not extracted as closed terms, so that they run when they are timed
 rather than when the program starts. `slow-checks.yml` runs the
 benchmarks daily and on demand, and the correctness facts a benchmark
-observes are checked by the tests. The executable reads the stored
+observes are checked by the tests. A benchmark that reads its input
+from files the environment names, such as the step-cost benchmark's
+certificates written with the provers' bound at zero, runs only when
+named. The executable reads the stored
 certificates when it starts, which recurses deeper than the default
 stack allows, so the workflow runs it with the stack limit raised to the
 hard limit, as `scripts/certificates.sh` runs the generator.

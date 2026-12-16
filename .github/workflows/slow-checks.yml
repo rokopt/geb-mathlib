@@ -33,10 +33,33 @@ jobs:
           ulimit -s "$(ulimit -Hs)"
           lake exe geb-bench
 
+  # The roots of bootstrap/proofs/, the documents no other imports, each
+  # proved on a runner of its own: side by side on one runner, they exceed
+  # the six hours a GitHub-hosted job may run. A root whose development alone
+  # exceeds them is resumed from the proof caches of the runs before
+  # (scripts/proofs.sh --cache): the search stops short of the job's limit,
+  # and the caches of the documents it finished are saved for the next run.
+  # A cache's derivations are checked again or replayed with the root's
+  # certificate, so a cache adds no trust.
+  roots:
+    name: List the roots of bootstrap/proofs
+    runs-on: ubuntu-latest
+    outputs:
+      roots: ${{ steps.roots.outputs.roots }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      - id: roots
+        run: echo "roots=$(bash scripts/proofs.sh --roots | jq -Rnc '[inputs]')" >> "$GITHUB_OUTPUT"
+
   proofs:
-    name: Prove the developments of bootstrap/proofs
+    name: Prove ${{ matrix.root }}
+    needs: roots
     runs-on: ubuntu-latest
     timeout-minutes: 360
+    strategy:
+      fail-fast: false
+      matrix:
+        root: ${{ fromJSON(needs.roots.outputs.roots) }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
       - uses: leanprover/lean-action@ba3fdfe5c4476c925da13bf11a005ddb47e47aee  # v1
@@ -44,5 +67,25 @@ jobs:
           build: false
           test: false
           lint: false
-      - name: scripts/proofs.sh
-        run: bash scripts/proofs.sh
+      - name: Restore the proof caches of the runs before
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        with:
+          path: proof-caches/*.cache
+          key: proofs-${{ matrix.root }}-${{ github.run_id }}
+          # A root without caches of its own begins from the latest of another
+          # root's: a cache is read for the theorems it holds, whichever
+          # document left it.
+          restore-keys: |
+            proofs-${{ matrix.root }}-
+            proofs-
+      - name: scripts/proofs.sh --cache proof-caches ${{ matrix.root }}
+        timeout-minutes: 310
+        run: bash scripts/proofs.sh --cache proof-caches "$ROOT"
+        env:
+          ROOT: ${{ matrix.root }}
+      - name: Save the proof caches for the next run
+        if: ${{ always() }}
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        with:
+          path: proof-caches/*.cache
+          key: proofs-${{ matrix.root }}-${{ github.run_id }}

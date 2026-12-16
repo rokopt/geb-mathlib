@@ -2331,7 +2331,13 @@ names the two programs give their definitions: a definition of the
 program at the position of the present definition of its name, a
 connective at its position after the present definitions, and a
 definition that the present program does not declare at a position that
-names none. Each item's dependency set includes the definitions named by
+names none. The definitions a development of version `4` declares are
+read in the same way, by the names it declares them by, which a cache
+keeps beside its globals: in the statements and derivations of its items,
+and in their scripts and normal forms, which name such a definition by its
+position among those declared. A definition declared before the others
+thus leaves the theorems after it taken or checked rather than searched.
+Each item's dependency set includes the definitions named by
 its statement, its companion and the terms and the steps' rules in its
 derivations, including the statements of cited theorems, and closes those
 references under the bodies of definitions. Definitions are compared in
@@ -2350,7 +2356,13 @@ run that left the cache, with the same dependencies and entries, and the
 others are checked as they are found. `prove` replays the certificate
 before writing it, as it does without a cache, so that a certificate is
 checked whatever a cache holds; proved with the cache of the same prover,
-it is the certificate of a development proved without one. A cache is no
+it is the certificate of a development proved without one. `prove --stage`
+proves a document whose cache a development importing it is to resume
+from, as `scripts/proofs.sh --cache` does: an item at any position with
+the theorem's request and unchanged dependencies is taken with its
+derivations renumbered, unchecked, and the certificate is not replayed,
+so that the cache it leaves holds derivations that the importing
+development's replay checks. A cache is no
 durable artifact: its format is `geb-proof-cache/v2`, a file that does not
 read, or that is of another format, theory or profile, is no cache, a
 cache left by a development of another version holds no item for this

@@ -9,7 +9,8 @@
 # derivation unfolds a definition defined otherwise, or that is not proved, is run. The
 # certificate is that of a development proved without a cache, and a certificate of the program
 # before a change is transported to the program after it where it still replays. A development
-# of version 4 is resumed from a cache of the definitions it declares.
+# of version 4 is resumed from a cache of the definitions it declares, read by their names. A stage
+# (`prove --stage`) takes the items with unchanged dependencies at any position unchecked.
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 export LEAN_NUM_THREADS="${LEAN_NUM_THREADS:-4}"
@@ -100,6 +101,26 @@ with tempfile.TemporaryDirectory(prefix='geb-proof-cache-test-') as directory:
     assert uses(out) == (0, 4, 1, 0), out
     out, _ = prove(moved.replace('(by (normalize 64)))\n  (theorem append-nil ', '(by (normalize 65)))\n  (theorem append-nil '))
     assert uses(out) == (5, 0, 0, 0), out
+    out, _ = prove(DOC.replace('(by (normalize 64))', '(by (normalize 65))'))
+    assert uses(out) == (0, 4, 0, 0), out
+
+    # A stage takes the items the cache has elsewhere, whose dependencies are unchanged, with
+    # their entries renumbered and unchecked, and replays nothing. A run after it takes them as
+    # they stand, and its certificate, which replays, is that of a development proved without a
+    # cache.
+    shifted = moved.replace('(by (normalize 64)))\n  (theorem append-nil ',
+                            '(by (normalize 65)))\n  (theorem append-nil ')
+    doc.write_text(shifted)
+    out, _ = run('prove', '--cache', cache, '--stage', doc, cert)
+    assert uses(out) == (4, 0, 1, 0), out
+    assert 'accepted' in out, out
+    out, _ = prove(shifted)
+    assert uses(out) == (5, 0, 0, 0), out
+    run('prove', doc, plain)
+    assert cert.read_bytes() == plain.read_bytes()
+    run('replay', doc, cert)
+    _, err = run('prove', '--stage', doc, cert, ok=False)
+    assert 'expected prove with --cache DIRECTORY' in err, err
     out, _ = prove(DOC.replace('(by (normalize 64))', '(by (normalize 65))'))
     assert uses(out) == (0, 4, 0, 0), out
 
@@ -250,6 +271,13 @@ with tempfile.TemporaryDirectory(prefix='geb-proof-cache-test-') as directory:
                         '  (definition one () Nat (succ zero))\n  (theorem plus-zero')
     assert more != DEFS and prove_defined(more) == (2, 0, 0, 0)
     assert prove_defined(more) == (2, 0, 0, 0)
+    # A definition declared before the others moves them: the items are read with the
+    # definitions they name at the places of their names, and taken.
+    moved_first = more.replace('  (definition plus',
+                               '  (definition two () Nat (succ (succ zero)))\n  (definition plus')
+    assert moved_first != more and prove_defined(moved_first) == (2, 0, 0, 0)
+    assert prove_defined(moved_first) == (2, 0, 0, 0)
+    assert prove_defined(more) == (2, 0, 0, 0)
     otherwise = more.replace(') n) m))', ') n) ((lam ((a Nat)) a) m)))')
     assert otherwise != more
     taken, _, _, unproved = prove_defined(otherwise)
@@ -359,6 +387,6 @@ with tempfile.TemporaryDirectory(prefix='geb-proof-cache-test-') as directory:
     assert cached_error == plain_error, (cached_error, plain_error)
 
 print('test-proof-cache: taken, checked and proved theorems, changed scripts, statements and '
-      'programs, failures, holes, the certificate, its transport and declared definitions '
-      'passed')
+      'programs, failures, holes, stages, the certificate, its transport and declared '
+      'definitions passed')
 PY
