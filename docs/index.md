@@ -4571,7 +4571,10 @@ import-direction rules above are enforced by
   Its `Client.run` example selects `(reverse T xs)` in `Client.mirror`,
   including the explicit type argument of the imported generic function.
   The compiler's stages find a name in a trie over the digits of its
-  characters (`bootstrap/trie.geb`): the elaboration of modules holds its
+  characters (`bootstrap/trie.geb`), which
+  `GebTests/Prototypes/Kernel/TrieMirror.lean` proves to satisfy the laws
+  of a finite map (`find_empty`, `find_put`): the elaboration of modules
+  holds its
   names in tries, and the typing and the reading check each form against
   the declarations it mentions (`bootstrap/stage1/expansion.geb`,
   `bootstrap/support.geb`), by the typing's, the reader's and the kernel

@@ -80,6 +80,7 @@ import GebTests.Prototypes.Kernel.SExpTree
 import GebTests.Prototypes.Kernel.SerializeMirror
 import GebTests.Prototypes.Kernel.SourceAnnotation
 import GebTests.Prototypes.Kernel.Strict
+import GebTests.Prototypes.Kernel.TrieMirror
 import GebTests.Prototypes.LF
 import GebTests.Prototypes.LF.Adequacy
 import GebTests.Prototypes.LF.Development
