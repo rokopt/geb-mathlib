@@ -207,6 +207,9 @@ def State.ofKept (t : Tree) : Option State :=
 kept under. -/
 def version : String := "geb-layers/2"
 
+-- The file read is the source of `GebBoot`, which this module imports, so a change to it
+-- rebuilds this module although Lake does not trace the read.
+set_option linter.style.includeStr false in
 /-- The identity of the compiled compiler: a hash of the Lean it is compiled from. -/
 def compilerId : UInt64 := (include_str "../bootstrap/lean/GebBoot.lean").hash
 

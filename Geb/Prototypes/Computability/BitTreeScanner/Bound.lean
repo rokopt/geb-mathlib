@@ -8,6 +8,7 @@ module
 public import Geb.Prototypes.Computability.BitTreeScanner.Steps
 public import Geb.Prototypes.Computability.MultiTape.Rename
 public import Mathlib.Data.Int.Interval
+import Mathlib.Algebra.Order.BigOperators.Group.Finset
 
 set_option doc.verso true
 

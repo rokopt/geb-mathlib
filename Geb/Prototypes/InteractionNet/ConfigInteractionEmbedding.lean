@@ -157,8 +157,13 @@ theorem interactionJoinInput_respects (c : Config arity) (r : Rule arity a b)
       (c.agentPairBody xs ys).wiring
         ((Wiring.sigma (fun p ↦ (agentArguments xs ys p).net.wiring)).sum
           c.graphForest.wiring) :=
-    (Wiring.respects_map_symm _ _).trans ((Wiring.respects_map_symm _ _).trans
-      ((Wiring.respects_map_symm _ _).sum (Wiring.respects_refl _)))
+    (Wiring.respects_map_symm (Equiv.sumCongr (c.agentArgumentsBoundaryEquiv xs ys)
+      (Equiv.refl (CellPort arity (c.agentPairLabel xs ys)))) _).trans
+      ((Wiring.respects_map_symm (PortNet.sumEndpointEquiv arity
+        (fun p : Σ p, (agentArguments xs ys p).Cell ↦ (agentArguments xs ys p.1).label p.2)
+        c.graphLabel (Σ p, Unit ⊕ (agentArguments xs ys p).Leaf) c.GraphForestBoundary) _).trans
+        ((Wiring.respects_map_symm (PortNet.sigmaEndpointEquiv arity
+          (fun p ↦ (agentArguments xs ys p).label)) _).sum (Wiring.respects_refl _)))
   have hr : Wiring.Respects (interactionRuleEquiv r linear).toEmbedding
       (r.openForest linear).wiring
         (Wiring.sigma (fun i ↦ (EquationGraph.fragments r.equations i).net.wiring)) := by

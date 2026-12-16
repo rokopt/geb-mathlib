@@ -9,6 +9,7 @@ module
 public import Cslib.Computability.Machines.Turing.MultiTape.Deterministic
 public import Geb.Prototypes.Computability.MultiTape.Computes
 public import Geb.Prototypes.Computability.MultiTape.OutputString
+import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 
 meta import GebMeta -- shake: keep
 

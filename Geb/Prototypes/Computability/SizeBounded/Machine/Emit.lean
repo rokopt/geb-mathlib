@@ -7,6 +7,7 @@ module
 
 public import Geb.Prototypes.Computability.SizeBounded.Machine.Program
 import Geb.Prototypes.Computability.MultiTape.Computes
+import Mathlib.Algebra.Order.BigOperators.Group.Finset
 
 set_option doc.verso true
 
