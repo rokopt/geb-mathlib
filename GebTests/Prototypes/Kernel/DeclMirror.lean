@@ -1111,7 +1111,8 @@ def gebTyped (kw : Tree) (poly : Tree) (params : List Tree) : Tree :=
   else leaf 1
 
 /-- The elaboration of one declaration written in Geb, its declaration with type parameters
-after its names are declared by {lit}`gebPolyDecl`. -/
+after its names are declared, where no constructor takes the name of another declaration with
+type parameters, by {lit}`gebPolyDecl`. -/
 def gebElabDecl (grec : Tree → ModSt → Tree → ModSt) (pre : Tree) (s : ModSt) (e : Tree) :
     ModSt :=
   let es := Const.children e
@@ -1138,6 +1139,8 @@ def gebElabDecl (grec : Tree → ModSt → Tree → ModSt) (pre : Tree) (s : Mod
       [] ctors)
     let scope := if isData.label ≠ 0 then GebBoot.«Modules.stVis» s1 else GebBoot.«Modules.stVis» s
     if (if s2.1.label ≠ 0 then leaf 0 else leaf 1).label ≠ 0 then GebBoot.«Modules.stFail»
+    else if (if poly.label ≠ 0 then GebBoot.«Modules.ctorClash» (GebBoot.«Modules.stPolys» s2)
+        pre fl ctors else leaf 0).label ≠ 0 then GebBoot.«Modules.stFail»
     else if poly.label ≠ 0 then gebPolyDecl grec pre s2 kw fl params rest ctors scope
     else GebBoot.«Modules.emitDecl» grec s2 scope kw fl (fun c ↦ GebBoot.«Modules.qualify» pre c)
       rest

@@ -712,12 +712,23 @@
               (cons (node 1 (cons 37 (cons 116 (decimalChars (sub (fst acc) 1))))) (snd acc))))
           (pair (length ps) (nil T))
           ps))))
+  ; whether a constructor of a declaration with type parameters, under a prefix, takes the name
+  ; of another declaration with type parameters, whose entry it would replace
+  (def ctorClash
+    (lam ((pl T) (pre T) (fl T) (ctors Ts))
+      (foldr T T
+        (lam ((c T) (r T))
+          (let* ((q T (qualify pre (nameOf (child c 0)))) (d T (polyAt pl q)))
+            (or (cond ((equal q fl) 0) ((isSome d) (eq (label (get d)) 1)) (else 0)) r)))
+        0
+        ctors)))
   ; one declaration elaborated in a block under a prefix: its name qualified and made visible, its
   ; body renamed. A declaration with type parameters, (kw (x A ...) ...), a definition, a function
   ; or a datatype, is recorded with the names visible where it is declared, a datatype's own
   ; among them, and elaborated once at opaque arguments, a sort (%sort S) for each parameter: in
   ; a form (%generic ...) that the stage-1 compiler checks and every compiler then drops, or, in
-  ; a block that is itself elaborated at opaque arguments, among that block's forms
+  ; a block that is itself elaborated at opaque arguments, among that block's forms. Its
+  ; constructors take no name of another declaration with type parameters
   (def aGeneric (quote (1 "%generic")))
   (def aSort (quote (1 "%sort")))
   (def elabDecl
@@ -751,6 +762,7 @@
                    ctors)))
              (scope T (if isData (stVis s1) (stVis s))))
             (cond ((if (fst s2) 0 1) stFail)
+              ((if poly (ctorClash (stPolys s2) pre fl ctors) 0) stFail)
               (poly
                 (let*
                   ((px T (stPx s2)) (np T (length params)) (sorts Ts (sortArgs params))
