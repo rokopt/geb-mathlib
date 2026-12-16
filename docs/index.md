@@ -4587,7 +4587,11 @@ import-direction rules above are enforced by
   `GebTests/Prototypes/Kernel/DeclMirror.lean` its emission of a
   declaration's forms, its instances of declarations with type
   parameters and its elaboration of declarations without them
-  (`emitDecl_mirrors`, `instanceOf_mirrors`, `elabDeclAtom_mirrors`);
+  (`emitDecl_mirrors`, `instanceOf_mirrors`, `elabDeclAtom_mirrors`), and
+  `GebTests/Prototypes/Kernel/ImportMirror.lean` its reading of imports,
+  its renaming of atoms and its expansion of named telescopes
+  (`importSpec_eq`, `substAtoms_eq`, `telescopeArgs_eq`,
+  `expandTelescopesG_eq`);
   the typing
   and the reading check each form against
   the declarations it mentions (`bootstrap/stage1/expansion.geb`,

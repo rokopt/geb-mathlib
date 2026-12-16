@@ -7470,7 +7470,11 @@ is proved, which the row of the emitted Lean states.
     parameters and the elaboration of declarations without them, given
     the elaboration of their uses (`emitDecl_mirrors`,
     `instanceOf_mirrors`, `elabDeclAtom_mirrors` of
-    `GebTests/Prototypes/Kernel/DeclMirror.lean`); its names are held
+    `GebTests/Prototypes/Kernel/DeclMirror.lean`), and of the reading
+    of imports, the renaming of atoms and the expansion of named
+    telescopes (`importSpec_eq`, `substAtoms_eq`, `telescopeArgs_eq`,
+    `expandTelescopesG_eq` of
+    `GebTests/Prototypes/Kernel/ImportMirror.lean`); its names are held
     in the tries of `bootstrap/trie.geb`, which satisfy the laws of a
     finite map (`find_empty`, `find_put` of
     `GebTests/Prototypes/Kernel/TrieMirror.lean`). Tested against
