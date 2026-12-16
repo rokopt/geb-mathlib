@@ -4516,6 +4516,11 @@ import-direction rules above are enforced by
   function that runs both, equal to it at every argument
   (`blake3_accel`, `blake3_shadow`);
   `GebBench/Prototypes/Kernel/Blake3Mirror.lean` times the three.
+  `GebTests/Prototypes/Kernel/SerializeMirror.lean` proves the serializer
+  written in Geb, in the Lean the bootstrap compiler emits from its own
+  source (`bootstrap/lean/GebBoot.lean`), to write the image
+  `Geb.Kernel.writeImage` writes of every tree whose serialization has
+  fewer than `2 ^ 64` bits (`image_eq_of_lt`).
   `bootstrap/modules.geb` elaborates modules in the stage-0 compiler, before
   the expansion of the datatype language, and
   `GebTests/Prototypes/Kernel/Modules.lean` compares it with
