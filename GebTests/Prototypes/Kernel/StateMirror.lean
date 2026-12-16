@@ -23,6 +23,8 @@ a block's exports and emit forms, agree with their Lean counterparts in
   failed where Lean's has, and is related to Lean's state where Lean's has not.
 * {lit}`StRel`, {lit}`PxRel` — a state written in Geb holds Lean's, given relations of the
   registries of modules and of the modules elaborated.
+* {lit}`DeclRel`, {lit}`DeclEntry` — the entries of the names declared with type parameters hold
+  Lean's declarations.
 * {lit}`UseRel` — the relation the elaboration of the uses of a form keeps.
 
 ## Main statements
@@ -152,12 +154,50 @@ def memTree : Member → Tree
   | .decl fl => mk 0 [nameTree fl]
   | .sub path => mk 1 [nameTree path]
 
+/-- An entry of the names declared with type parameters written in Geb holds a declaration of
+Lean's under its name: it is labelled 1, and its children are the number of the parameters, the
+name, the parameters, the keyword, the forms after the name, the names visible where it is
+declared and the prefix of the block that declares it. -/
+structure DeclEntry (t : Tree) (q : Ident) (d : PolyDecl) : Prop where
+  /-- The entry is a declaration's. -/
+  label : Const.label t = leaf 1
+  /-- The number of the parameters. -/
+  arity : Const.child t (leaf 0) = leaf d.params.length
+  /-- The declaration's name. -/
+  name : Const.child t (leaf 1) = nameTree q
+  /-- The type parameters. -/
+  params : Const.children (Const.child t (leaf 2)) = d.params.map nameTree
+  /-- The keyword. -/
+  kw : Const.child t (leaf 3) = sexpTree d.kw
+  /-- The forms after the name. -/
+  rest : Const.children (Const.child t (leaf 4)) = d.rest.map sexpTree
+  /-- The names visible where it is declared. -/
+  scope : VisRel (Const.child t (leaf 5)) d.scope
+  /-- The prefix of the block that declares it. -/
+  pre : Const.child t (leaf 6) = nameTree d.pre
+
+/-- A trie of the names declared with type parameters holds Lean's declarations: a name's entry
+is labelled 1 exactly where the name is declared, and then holds its declaration. -/
+structure DeclRel (pl : Tree) (D : List (Ident × PolyDecl)) : Prop where
+  /-- A name not declared has no entry labelled 1. -/
+  none : ∀ q, D.lookup q = none →
+    (if (GebBoot.«Prelude.isSome» (GebBoot.«Modules.polyAt» pl (nameTree q))).label ≠ 0 then
+      Const.eq (Const.label (GebBoot.«Prelude.get» (GebBoot.«Modules.polyAt» pl (nameTree q))))
+        (leaf 1)
+    else leaf 0).label = 0
+  /-- A name declared has an entry holding its declaration. -/
+  some : ∀ q d, D.lookup q = some d →
+    GebBoot.«Prelude.isSome» (GebBoot.«Modules.polyAt» pl (nameTree q)) = leaf 1 ∧
+      DeclEntry (GebBoot.«Prelude.get» (GebBoot.«Modules.polyAt» pl (nameTree q))) q d
+
 /-- The state of the declarations with type parameters written in Geb holds Lean's: the names
 declared with them, the instances written, the type abbreviations and whether the block is
 elaborated at opaque arguments. -/
 structure PxRel (px : Tree) (st : ElabState) : Prop where
   /-- The names declared with type parameters. -/
   polys : PolyRel (GebBoot.«Modules.pxPolys» px) st.polys
+  /-- The declarations with type parameters. -/
+  decls : DeclRel (GebBoot.«Modules.pxPolys» px) st.decls
   /-- The instances written. -/
   insts : ∀ i, GebBoot.«Prelude.isSome» (GebBoot.«Trie.find» (nameTree i)
     (GebBoot.«Modules.pxInsts» px)) = ofBool (st.insts.contains i)
@@ -210,7 +250,7 @@ theorem declare_mirrors {RR : Tree → List (Ident × ModDef) → Prop}
       rw [Bool.or_eq_false_iff, Option.isSome_eq_false_iff, Option.isNone_iff_eq_none] at hc
       exact hc.1
     exact ⟨rfl, rfl, visRel_put h.vis x fl hx, h.out, h.reg, h.ex, h.mem, h.mods,
-      ⟨h.px.polys, h.px.insts, h.px.abbrs, h.px.generic⟩⟩
+      ⟨h.px.polys, h.px.decls, h.px.insts, h.px.abbrs, h.px.generic⟩⟩
   · rw [ite_eq_left_of_eq_true _ _ (eq_true rfl), ite_eq_left_of_eq_true _ _ (eq_true rfl)]
     rfl
 
@@ -437,7 +477,7 @@ theorem pxRel_unchanged {px : Tree} {st : ElabState} (h : PxRel px st) (f : SExp
     (ha : abbrsAfter st.abbrs f = st.abbrs) :
     PxRel (abbrPx px (sexpTree f)) (emitted st f mem) := by
   rw [hp]
-  refine ⟨h.polys, h.insts, ?_, h.generic⟩
+  refine ⟨h.polys, h.decls, h.insts, ?_, h.generic⟩
   change AbbrRel _ (abbrsAfter st.abbrs f)
   rw [ha]
   exact h.abbrs
@@ -501,10 +541,13 @@ theorem pxRel_abbrPx {px : Tree} {st : ElabState} (h : PxRel px st) (f : SExp) (
             rfl
           rw [ite_eq_left_of_eq_true _ _ (eq_true (by rw [label_leaf]; exact Nat.one_ne_zero)),
             nameOf_atom, expandAbbrs_eq h.abbrs A hA]
-          refine ⟨?_, ?_, ?_, ?_⟩
+          refine ⟨?_, ?_, ?_, ?_, ?_⟩
           · change PolyRel (Const.child (GebBoot.«Modules.pxMk» _ _ _ _ _) (leaf 0)) _
             rw [child_pxMk]
             exact h.polys
+          · change DeclRel (Const.child (GebBoot.«Modules.pxMk» _ _ _ _ _) (leaf 0)) _
+            rw [child_pxMk]
+            exact h.decls
           · change ∀ i, GebBoot.«Prelude.isSome» (GebBoot.«Trie.find» (nameTree i)
               (Const.child (GebBoot.«Modules.pxMk» _ _ _ _ _) (leaf 1))) = _
             rw [child_pxMk]
@@ -754,7 +797,7 @@ theorem useStep_mirrors {RR : Tree → List (Ident × ModDef) → Prop}
         | ok st' =>
           intro ⟨hok, hs', hp', hd'⟩
           exact ⟨hok, ⟨hs'.ok, hs'.vis, hs'.out, hs'.reg, hs'.ex, hs'.mem, hs'.mods,
-            ⟨hs'.px.polys, hs'.px.insts, hs'.px.abbrs, hs'.px.generic⟩⟩, hp', hd'⟩
+            ⟨hs'.px.polys, hs'.px.decls, hs'.px.insts, hs'.px.abbrs, hs'.px.generic⟩⟩, hp', hd'⟩
       · exact ⟨hs.ok, hs, hP, hDe⟩
     · rw [Bool.not_eq_true] at hn
       simp only [hn, Bool.not_false, Bool.false_eq_true, ↓reduceIte]
