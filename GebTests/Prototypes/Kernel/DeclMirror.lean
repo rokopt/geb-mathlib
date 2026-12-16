@@ -30,6 +30,8 @@ with its Lean counterpart in {lit}`Geb/Prototypes/Kernel/Modules.lean`.
 * {lit}`paramFold_mirrors` — the binding of an instance's type parameters mirrors Lean's.
 * {lit}`instanceOf_mirrors` — the instance of a declaration with type parameters mirrors
   {name}`Geb.Kernel.instanceOf`.
+* {lit}`elabDeclAtom_mirrors` — the elaboration of a declaration without type parameters
+  mirrors {name}`Geb.Kernel.elabDecl`.
 
 ## Implementation notes
 
@@ -1042,6 +1044,365 @@ theorem instanceOf_mirrors {RR : Tree → List (Ident × ModDef) → Prop}
       rw [emitDecl_fail grec s1 hs1, label_leaf,
         ite_eq_right_of_eq_false _ _ (eq_false fun h ↦ h rfl)]
       rfl
+
+/-! ## Declarations -/
+
+/-- The elaboration of a declaration with type parameters written in Geb, once its names are
+declared: its entry and its constructors' recorded, and its instance at opaque arguments
+elaborated. -/
+def gebPolyDecl (grec : Tree → ModSt → Tree → ModSt) (pre : Tree) (s2 : ModSt) (kw fl : Tree)
+    (params rest ctors : List Tree) (scope : Tree) : ModSt :=
+  let px := GebBoot.«Modules.stPx» s2
+  let np := GebBoot.«Prelude.length» params
+  let sorts := GebBoot.«Modules.sortArgs» params
+  let sortForms := Const.foldr (fun a acc ↦
+    GebBoot.«Modules.mkList» (GebBoot.«Modules.aSort» :: GebBoot.«Prelude.single» a) :: acc)
+    [] sorts
+  let polys := GebBoot.«Trie.put» fl (Const.node (leaf 1) (np :: fl ::
+      Const.node (leaf 0) (GebBoot.«Modules.atomNames» params) :: kw :: Const.node (leaf 0) rest ::
+        scope :: GebBoot.«Prelude.single» pre))
+    (Const.foldr (fun c t ↦ GebBoot.«Trie.put» (GebBoot.«Modules.qualify» pre
+        (GebBoot.«Reader.nameOf» (Const.child c (leaf 0)))) (GebBoot.«Reader.node2» (leaf 0) np fl)
+        t)
+      (GebBoot.«Modules.pxPolys» px) ctors)
+  let use := Const.node (leaf 3) (fl :: sorts)
+  let s3 := GebBoot.«Modules.mkSt» (GebBoot.«Modules.stVis» s2) (GebBoot.«Modules.stOut» s2)
+    (GebBoot.«Modules.stReg» s2) (GebBoot.«Modules.stEx» s2) (GebBoot.«Modules.stMem» s2)
+    (GebBoot.«Modules.stMods» s2) (GebBoot.«Modules.pxMk» polys (GebBoot.«Modules.pxInsts» px)
+      (GebBoot.«Modules.pxAbbrs» px) (GebBoot.«Modules.pxGeneric» px)
+      (GebBoot.«Modules.pxFound» px))
+  if (GebBoot.«Modules.pxGeneric» px).label ≠ 0 then
+    grec (Const.node (leaf 0) []) (GebBoot.«Modules.withOut» s3
+      (GebBoot.«Prelude.append» (GebBoot.«Prelude.reverse» sortForms) (GebBoot.«Modules.stOut» s3)))
+      use
+  else
+    let g := grec (Const.node (leaf 0) []) (GebBoot.«Modules.mkSt» (GebBoot.«Modules.stVis» s3) []
+      (GebBoot.«Modules.stReg» s3) (GebBoot.«Modules.stEx» s3) (GebBoot.«Modules.stMem» s3)
+      (GebBoot.«Modules.stMods» s3) (GebBoot.«Modules.pxMk» polys (GebBoot.«Modules.pxInsts» px)
+        (GebBoot.«Modules.pxAbbrs» px) (leaf 1) (GebBoot.«Modules.pxFound» px))) use
+    if g.1.label ≠ 0 then
+      GebBoot.«Modules.withOut» s3 (GebBoot.«Modules.mkList» (GebBoot.«Modules.aGeneric» ::
+        GebBoot.«Prelude.append» sortForms (GebBoot.«Prelude.reverse» (GebBoot.«Modules.stOut» g)))
+          :: GebBoot.«Modules.stOut» s3)
+    else GebBoot.«Modules.stFail»
+
+/-- Whether a declaration's forms after its name are as many as its keyword takes, written in
+Geb. -/
+def gebForms (kw : Tree) (k : Tree) (rest : List Tree) : Tree :=
+  if (GebBoot.«Prelude.or» (GebBoot.«Reader.named» kw GebBoot.«Reader.kwDef»)
+      (GebBoot.«Prelude.or» (GebBoot.«Reader.named» kw GebBoot.«Reader.kwDeftype»)
+        (GebBoot.«Reader.named» kw GebBoot.«Reader.kwDefnum»))).label ≠ 0 then
+    Const.eq k (leaf 3)
+  else if (GebBoot.«Reader.named» kw GebBoot.«Datatype.kwDefn»).label ≠ 0 then Const.eq k (leaf 5)
+  else if (GebBoot.«Reader.named» kw GebBoot.«Datatype.kwData»).label ≠ 0 then
+    GebBoot.«Modules.ctorsOk» rest
+  else leaf 0
+
+/-- Whether a declaration's type parameters are names of a definition, a function or a
+datatype, written in Geb. -/
+def gebTyped (kw : Tree) (poly : Tree) (params : List Tree) : Tree :=
+  if poly.label ≠ 0 then
+    GebBoot.«Prelude.and» (GebBoot.«Prelude.or» (GebBoot.«Reader.named» kw GebBoot.«Reader.kwDef»)
+      (GebBoot.«Prelude.or» (GebBoot.«Reader.named» kw GebBoot.«Datatype.kwDefn»)
+        (GebBoot.«Reader.named» kw GebBoot.«Datatype.kwData»)))
+      (GebBoot.«Prelude.and» (GebBoot.«Reader.nonEmpty» params)
+        (Const.foldr (fun p r ↦ GebBoot.«Prelude.and» (GebBoot.«Reader.isAtom» p) r) (leaf 1)
+          params))
+  else leaf 1
+
+/-- The elaboration of one declaration written in Geb, its declaration with type parameters
+after its names are declared by {lit}`gebPolyDecl`. -/
+def gebElabDecl (grec : Tree → ModSt → Tree → ModSt) (pre : Tree) (s : ModSt) (e : Tree) :
+    ModSt :=
+  let es := Const.children e
+  let k := Const.arity e
+  let kw := GebBoot.«Prelude.at» es (leaf 0)
+  let x := GebBoot.«Prelude.at» es (leaf 1)
+  let rest := GebBoot.«Prelude.drop» (leaf 2) es
+  let isData := GebBoot.«Reader.named» kw GebBoot.«Datatype.kwData»
+  let poly := if (GebBoot.«Reader.isList» x).label ≠ 0 then
+    GebBoot.«Reader.nonEmpty» (Const.children x) else leaf 0
+  let h := if poly.label ≠ 0 then Const.child x (leaf 0) else x
+  let params := if poly.label ≠ 0 then GebBoot.«Prelude.drop» (leaf 1) (Const.children x) else []
+  if (if s.1.label ≠ 0 then if (Const.lt (leaf 1) k).label ≠ 0 then
+      if (GebBoot.«Reader.isAtom» h).label ≠ 0 then
+        GebBoot.«Prelude.and» (gebForms kw k rest) (gebTyped kw poly params)
+      else leaf 0 else leaf 0 else leaf 0).label ≠ 0 then
+    let n := GebBoot.«Reader.nameOf» h
+    let fl := GebBoot.«Modules.qualify» pre n
+    let s1 := GebBoot.«Modules.declare» s n fl
+    let ctors := if isData.label ≠ 0 then rest else []
+    let s2 := GebBoot.«Modules.declareAll» s1 (Const.foldr (fun c acc ↦
+      GebBoot.«Reader.node2» (leaf 0) (GebBoot.«Reader.nameOf» (Const.child c (leaf 0)))
+        (GebBoot.«Modules.qualify» pre (GebBoot.«Reader.nameOf» (Const.child c (leaf 0)))) :: acc)
+      [] ctors)
+    let scope := if isData.label ≠ 0 then GebBoot.«Modules.stVis» s1 else GebBoot.«Modules.stVis» s
+    if (if s2.1.label ≠ 0 then leaf 0 else leaf 1).label ≠ 0 then GebBoot.«Modules.stFail»
+    else if poly.label ≠ 0 then gebPolyDecl grec pre s2 kw fl params rest ctors scope
+    else GebBoot.«Modules.emitDecl» grec s2 scope kw fl (fun c ↦ GebBoot.«Modules.qualify» pre c)
+      rest
+  else GebBoot.«Modules.stFail»
+
+theorem elabDecl_geb (grec : Tree → ModSt → Tree → ModSt) (pre : Tree) (s : ModSt) (e : Tree) :
+    GebBoot.«Modules.elabDecl» grec pre s e = gebElabDecl grec pre s e := rfl
+
+theorem useRel_congr {RR : Tree → List (Ident × ModDef) → Prop}
+    {MR : List Tree → List ModNode → Prop} {st st' : ElabState} (hp : st'.polys = st.polys)
+    (hd : st'.decls = st.decls) : UseRel RR MR st' = UseRel RR MR st := by
+  funext s' st''
+  unfold UseRel
+  rw [hp, hd]
+
+/-- The invariants of emission hold of a state with the names declared with type parameters,
+their declarations and the type abbreviations of another's. -/
+theorem EmitCtx.transfer {RR : Tree → List (Ident × ModDef) → Prop}
+    {MR : List Tree → List ModNode → Prop} {grec : Tree → ModSt → Tree → ModSt} {lrec : ElabK}
+    {s s' : ModSt} {st st' : ElabState} (hc : EmitCtx RR MR grec lrec s st)
+    (h : StRel RR MR s' st') (hp : st'.polys = st.polys) (hd : st'.decls = st.decls)
+    (ha : st'.abbrs = st.abbrs) : EmitCtx RR MR grec lrec s' st' :=
+  ⟨h, (useRel_congr hp hd) ▸ hc.uses, ha ▸ hc.abbrs, fun q hq ↦ by
+      rw [hp] at hq
+      obtain ⟨d', hd', hq'⟩ := hc.declared q hq
+      exact ⟨d', by rw [hd]; exact hd', by rw [hp]; exact hq'⟩,
+    by rw [hp]; exact hc.noElse⟩
+
+/-- The number of a declaration's forms after its name that its keyword takes, as
+{name}`Geb.Kernel.elabDecl` reads it. -/
+def formsOf (kw : SExp) (rest : List SExp) : Option ℕ :=
+  if isKw kw "def" || isKw kw "deftype" || isKw kw "defnum" then some 1
+  else if isKw kw "defn" then some 3 else if isKw kw "data" then some rest.length else none
+
+/-- The elaboration of a declaration whose name is a name, without type parameters. -/
+theorem elabDecl_atom (rec : ElabK) (pre : Ident) (st : ElabState) (kw : SExp) (n : Ident)
+    (rest : List SExp) :
+    elabDecl rec pre st (slist (kw :: atom n :: rest)) = (do
+      unless formsOf kw rest == some rest.length do throw otherForm
+      let st1 ← declare st n (qualify pre n)
+      let ctors ← if isKw kw "data" then ctorsOf rest else pure []
+      let st2 ← declareAll st1 (ctors.map fun (c, _) ↦ (c, qualify pre c))
+      emitDecl rec st2 (if isKw kw "data" then st1.vis else st.vis) kw (qualify pre n)
+        (qualify pre) rest) := by
+  unfold elabDecl formsOf slist atom
+  simp only [RoseTree.children_node, RoseTree.label_node]
+  rfl
+
+/-- The elaboration of a declaration without type parameters written in Geb, once its forms are
+as many as its keyword takes: its name and its constructors' declared, and its forms emitted. -/
+def gebDeclBody (grec : Tree → ModSt → Tree → ModSt) (pre : Ident) (s : ModSt) (kw : SExp)
+    (n : Ident) (rest : List SExp) (isData : Bool) : ModSt :=
+  let s1 := GebBoot.«Modules.declare» s (nameTree n)
+    (GebBoot.«Modules.qualify» (nameTree pre) (nameTree n))
+  let s2 := GebBoot.«Modules.declareAll» s1 (Const.foldr (fun c acc ↦
+    GebBoot.«Reader.node2» (leaf 0) (GebBoot.«Reader.nameOf» (Const.child c (leaf 0)))
+      (GebBoot.«Modules.qualify» (nameTree pre) (GebBoot.«Reader.nameOf» (Const.child c (leaf 0))))
+        :: acc) [] (if isData then rest.map sexpTree else []))
+  if s2.1.label = 0 then GebBoot.«Modules.stFail»
+  else GebBoot.«Modules.emitDecl» grec s2
+    (if isData then GebBoot.«Modules.stVis» s1 else GebBoot.«Modules.stVis» s) (sexpTree kw)
+    (GebBoot.«Modules.qualify» (nameTree pre) (nameTree n))
+    (fun c ↦ GebBoot.«Modules.qualify» (nameTree pre) c) (rest.map sexpTree)
+
+/-- The elaboration of a declaration whose name is a name, without type parameters, written in
+Geb: a failure unless its forms are as many as its keyword takes, and otherwise
+{name}`gebDeclBody`. -/
+theorem gebElabDecl_atom (grec : Tree → ModSt → Tree → ModSt) (pre : Ident) (s : ModSt)
+    (hs : s.1 = leaf 1) (kw : SExp) (n : Ident) (rest : List SExp) :
+    gebElabDecl grec (nameTree pre) s (sexpTree (slist (kw :: atom n :: rest))) =
+      if (gebForms (sexpTree kw) (leaf (rest.length + 2)) (rest.map sexpTree)).label = 0 then
+        GebBoot.«Modules.stFail»
+      else gebDeclBody grec pre s kw n rest (isKw kw "data") := by
+  unfold gebElabDecl gebDeclBody
+  simp only [children_slist, arity_slist, List.map_cons, at_eq, List.getD_cons_zero,
+    List.getD_cons_succ, drop_eq, List.drop_succ_cons, List.drop_zero, isList_sexpTree,
+    label_atom, Option.isNone_some, Bool.false_eq_true, ↓reduceIte,
+    isAtom_sexpTree, nameOf_atom, hs, label_leaf, Option.isSome_some,
+    FreeTopos.Agreement.Base.lt_leaf, List.length_cons, ne_eq, not_true_eq_false,
+    Nat.succ_ne_zero, not_false_eq_true, ofBool, gebTyped, kwData_eq, named_eq,
+    decide_eq_true (show 1 < rest.length + 1 + 1 by omega), GebBoot.«Prelude.and»]
+  cases isKw kw "data" <;>
+    by_cases hg :
+      (gebForms (sexpTree kw) (leaf (rest.length + 2)) (rest.map sexpTree)).label = 0 <;>
+    simp only [hg, label_leaf, ↓reduceIte, Bool.false_eq_true, not_true_eq_false,
+      not_false_eq_true, one_ne_zero] <;>
+    split_ifs <;> simp_all
+
+/-- A failed state is kept by the declaration of names written in Geb. -/
+theorem declareAll_fail (s : ModSt) (h : s.1 = leaf 0) (xs : List Tree) :
+    GebBoot.«Modules.declareAll» s xs = s := by
+  change Const.foldr (fun e (k : ModSt → ModSt) s ↦
+    k (GebBoot.«Modules.declare» s (Const.child e (leaf 0)) (Const.child e (leaf 1))))
+    (fun s ↦ s) xs s = s
+  rw [Const.foldr]
+  refine List.rec (fun s _ ↦ rfl) (fun e xs ih s h ↦ ?_) xs s h
+  rw [List.foldr_cons, declare_fail s _ _ h]
+  exact ih s h
+
+/-- The declaration of a name keeps the names declared with type parameters, their declarations
+and the type abbreviations. -/
+theorem declare_keeps {st st' : ElabState} {x fl : Ident} (h : declare st x fl = .ok st') :
+    st'.polys = st.polys ∧ st'.decls = st.decls ∧ st'.abbrs = st.abbrs := by
+  unfold declare at h
+  split at h
+  · cases h
+  · cases h
+    exact ⟨rfl, rfl, rfl⟩
+
+/-- The declaration of names keeps the names declared with type parameters, their declarations
+and the type abbreviations. -/
+theorem declareAll_keeps (es : Visible) : ∀ {st st' : ElabState}, declareAll st es = .ok st' →
+    st'.polys = st.polys ∧ st'.decls = st.decls ∧ st'.abbrs = st.abbrs := by
+  refine List.rec (motive := fun es ↦ ∀ {st st' : ElabState}, declareAll st es = .ok st' →
+    st'.polys = st.polys ∧ st'.decls = st.decls ∧ st'.abbrs = st.abbrs)
+    (fun h ↦ ?_) (fun e es ih st st' h ↦ ?_) es
+  · cases h
+    exact ⟨rfl, rfl, rfl⟩
+  · unfold declareAll at h
+    rw [List.foldlM_cons] at h
+    obtain ⟨x, fl⟩ := e
+    dsimp only at h
+    cases hd : declare st x fl with
+    | error _ => rw [hd] at h; cases h
+    | ok st1 =>
+      rw [hd] at h
+      obtain ⟨hp, hd', ha⟩ := ih h
+      obtain ⟨hp1, hd1, ha1⟩ := declare_keeps hd
+      exact ⟨hp.trans hp1, hd'.trans hd1, ha.trans ha1⟩
+
+/-- The constructor names of a datatype's forms, with their qualified names, written in Geb. -/
+theorem ctorPairs_eq (pre : Ident) (cs : List (Ident × List SExp)) :
+    Const.foldr (fun c acc ↦
+      GebBoot.«Reader.node2» (leaf 0) (GebBoot.«Reader.nameOf» (Const.child c (leaf 0)))
+        (GebBoot.«Modules.qualify» (nameTree pre)
+          (GebBoot.«Reader.nameOf» (Const.child c (leaf 0)))) :: acc) []
+      ((cs.map ctorSExp).map sexpTree) =
+      (cs.map fun (c, _) ↦ (c, qualify pre c)).map pairTree := by
+  rw [Const.foldr]
+  refine List.rec rfl (fun p cs ih ↦ ?_) cs
+  rw [List.map_cons, List.map_cons, List.foldr_cons, ih, List.map_cons, List.map_cons, ctorSExp,
+    sexpTree_slist, child_eq, RoseTree.children_node, label_leaf, List.map_cons,
+    List.getD_cons_zero, nameOf_atom, qualify_eq]
+  rfl
+
+/-- The keyword {lit}`data` is none of the other keywords of a declaration. -/
+theorem isKw_data {kw : SExp} (h : isKw kw "data" = true) :
+    (isKw kw "def" || isKw kw "deftype" || isKw kw "defnum") = false ∧
+      isKw kw "defn" = false := by
+  obtain ⟨a, cs, rfl⟩ : ∃ a cs, kw = RoseTree.node a cs :=
+    ⟨kw.label, kw.children, (RoseTree.node_label_children kw).symm⟩
+  rw [isKw_node] at h ⊢
+  rw [isKw_node, isKw_node, isKw_node]
+  cases a with
+  | none => cases h
+  | some x =>
+    obtain rfl : x = "data".toList := of_decide_eq_true h
+    exact ⟨rfl, rfl⟩
+
+/-- The body of the elaboration of a declaration without type parameters written in Geb mirrors
+Lean's, where the constructors of a datatype are read. -/
+theorem declBody_mirrors {RR : Tree → List (Ident × ModDef) → Prop}
+    {MR : List Tree → List ModNode → Prop} {grec : Tree → ModSt → Tree → ModSt} {lrec : ElabK}
+    {s : ModSt} {st : ElabState} (hc : EmitCtx RR MR grec lrec s st) (pre : Ident) (kw : SExp)
+    (hkw : Plain kw) (n : Ident) (rest : List SExp) (hrest : ∀ c ∈ rest, Plain c)
+    (isData : Bool)
+    (hdata : isData = true → ∃ cs, ctorsOf rest = .ok cs ∧ rest = cs.map ctorSExp) :
+    Mirrors (UseRel RR MR st) (gebDeclBody grec pre s kw n rest isData) (do
+      let st1 ← declare st n (qualify pre n)
+      let ctors ← if isData then ctorsOf rest else pure []
+      let st2 ← declareAll st1 (ctors.map fun (c, _) ↦ (c, qualify pre c))
+      emitDecl lrec st2 (if isData then st1.vis else st.vis) kw (qualify pre n)
+        (qualify pre) rest) := by
+  unfold gebDeclBody
+  dsimp only
+  rw [qualify_eq]
+  have h1 := declare_mirrors hc.rel n (qualify pre n)
+  generalize GebBoot.«Modules.declare» s (nameTree n) (nameTree (qualify pre n)) = s1 at h1 ⊢
+  cases hd : declare st n (qualify pre n) with
+  | error e =>
+    rw [hd] at h1
+    rw [declareAll_fail s1 h1, h1]
+    exact rfl
+  | ok st1 =>
+    rw [hd] at h1
+    obtain ⟨h1ok, h1r⟩ := h1
+    obtain ⟨hp1, hd1, ha1⟩ := declare_keeps hd
+    cases isData
+    · simp only [Bool.false_eq_true, ↓reduceIte]
+      rw [show GebBoot.«Modules.declareAll» s1 (Const.foldr (fun c acc ↦
+        GebBoot.«Reader.node2» (leaf 0) (GebBoot.«Reader.nameOf» (Const.child c (leaf 0)))
+          (GebBoot.«Modules.qualify» (nameTree pre)
+            (GebBoot.«Reader.nameOf» (Const.child c (leaf 0)))) :: acc) [] []) = s1 from rfl,
+        h1ok, label_leaf]
+      simp only [one_ne_zero, ↓reduceIte]
+      rw [← useRel_congr hp1 hd1]
+      exact emitDecl_mirrors (hc.transfer h1r hp1 hd1 ha1) hc.rel.vis kw hkw (qualify pre n) _
+        (qualify pre) (qualify_eq pre) rest hrest
+    · obtain ⟨cs, hcs, rfl⟩ := hdata rfl
+      simp only [↓reduceIte]
+      rw [ctorPairs_eq, hcs]
+      change Mirrors _ _ (declareAll st1 (cs.map fun (c, _) ↦ (c, qualify pre c)) >>= fun st2 ↦
+        emitDecl lrec st2 st1.vis kw (qualify pre n) (qualify pre) (cs.map ctorSExp))
+      have h2 := declareAll_mirrors (cs.map fun (c, _) ↦ (c, qualify pre c)) h1r
+      generalize GebBoot.«Modules.declareAll» s1 _ = s2 at h2 ⊢
+      cases hd2 : declareAll st1 (cs.map fun (c, _) ↦ (c, qualify pre c)) with
+      | error e =>
+        rw [hd2] at h2
+        rw [h2, label_leaf]
+        rfl
+      | ok st2 =>
+        rw [hd2] at h2
+        obtain ⟨h2ok, h2r⟩ := h2
+        obtain ⟨hp2, hd2', ha2⟩ := declareAll_keeps _ hd2
+        rw [h2ok, label_leaf]
+        simp only [one_ne_zero, ↓reduceIte]
+        rw [← useRel_congr (hp2.trans hp1) (hd2'.trans hd1)]
+        exact emitDecl_mirrors
+          (hc.transfer h2r (hp2.trans hp1) (hd2'.trans hd1) (ha2.trans ha1)) h1r.vis kw hkw
+          (qualify pre n) _ (qualify pre) (qualify_eq pre) _ hrest
+
+/-- The elaboration of a declaration whose name is a name, without type parameters, written in
+Geb mirrors {name}`Geb.Kernel.elabDecl`. -/
+theorem elabDeclAtom_mirrors {RR : Tree → List (Ident × ModDef) → Prop}
+    {MR : List Tree → List ModNode → Prop} {grec : Tree → ModSt → Tree → ModSt} {lrec : ElabK}
+    {s : ModSt} {st : ElabState} (hc : EmitCtx RR MR grec lrec s st) (pre : Ident) (kw : SExp)
+    (hkw : Plain kw) (n : Ident) (rest : List SExp) (hrest : ∀ c ∈ rest, Plain c) :
+    Mirrors (UseRel RR MR st)
+      (GebBoot.«Modules.elabDecl» grec (nameTree pre) s (sexpTree (slist (kw :: atom n :: rest))))
+      (elabDecl lrec pre st (slist (kw :: atom n :: rest))) := by
+  rw [elabDecl_geb, gebElabDecl_atom grec pre s hc.rel.ok, elabDecl_atom]
+  unfold gebForms formsOf
+  simp only [kwDef_eq, kwDeftype_eq, kwDefnum_eq, kwDefn_eq, kwData_eq, named_eq, or_ofBool,
+    ite_ofBool, eq_ofBool, ← Bool.or_assoc]
+  have hfail : ∀ e : String,
+      Mirrors (UseRel RR MR st) GebBoot.«Modules.stFail» (.error e : Elab ElabState) :=
+    fun _ ↦ rfl
+  cases hD : isKw kw "data"
+  · have hbody := declBody_mirrors hc pre kw hkw n rest hrest false (fun h ↦ by cases h)
+    cases hG : (isKw kw "def" || isKw kw "deftype" || isKw kw "defnum")
+    · cases hN : isKw kw "defn"
+      · exact hfail _
+      · by_cases hL : rest.length = 3
+        · simp only [hL, Bool.false_eq_true, ↓reduceIte]
+          exact hbody
+        · have e1 : (rest.length + 2 == 5) = false := beq_false_of_ne (by omega)
+          have e2 : (some 3 == some rest.length) = false :=
+            beq_false_of_ne fun h ↦ hL (Option.some_inj.mp h).symm
+          simp only [e1, e2, Bool.false_eq_true, ↓reduceIte, ofBool, label_leaf]
+          exact hfail _
+    · by_cases hL : rest.length = 1
+      · simp only [hL, Bool.false_eq_true, ↓reduceIte]
+        exact hbody
+      · have e1 : (rest.length + 2 == 3) = false := beq_false_of_ne (by omega)
+        have e2 : (some 1 == some rest.length) = false :=
+          beq_false_of_ne fun h ↦ hL (Option.some_inj.mp h).symm
+        simp only [e1, e2, Bool.false_eq_true, ↓reduceIte, ofBool, label_leaf]
+        exact hfail _
+  · obtain ⟨hG, hN⟩ := isKw_data hD
+    rw [hG, hN]
+    rcases ctors_cases rest hrest with ⟨cs, hcs, hr, hk⟩ | ⟨⟨e, he⟩, hk⟩
+    · simp only [hk, beq_self_eq_true, Bool.false_eq_true, ↓reduceIte, label_leaf, one_ne_zero]
+      exact declBody_mirrors hc pre kw hkw n rest hrest true fun _ ↦ ⟨cs, hcs, hr⟩
+    · simp only [hk, beq_self_eq_true, Bool.false_eq_true, ↓reduceIte, label_leaf, he]
+      cases declare st n (qualify pre n) <;> exact hfail _
 
 end GebTests.Prototypes.Kernel.DeclMirror
 

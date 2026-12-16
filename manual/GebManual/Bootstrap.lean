@@ -7466,9 +7466,10 @@ is proved, which the row of the emitted Lean states.
     form given the elaboration of its uses (`declareAll_mirrors`,
     `exportsOf_eq`, `emitForm_mirrors` of
     `GebTests/Prototypes/Kernel/StateMirror.lean`), and of the emission
-    of a declaration's forms and the instances of declarations with type
-    parameters, given the elaboration of their uses
-    (`emitDecl_mirrors`, `instanceOf_mirrors` of
+    of a declaration's forms, the instances of declarations with type
+    parameters and the elaboration of declarations without them, given
+    the elaboration of their uses (`emitDecl_mirrors`,
+    `instanceOf_mirrors`, `elabDeclAtom_mirrors` of
     `GebTests/Prototypes/Kernel/DeclMirror.lean`); its names are held
     in the tries of `bootstrap/trie.geb`, which satisfy the laws of a
     finite map (`find_empty`, `find_put` of
