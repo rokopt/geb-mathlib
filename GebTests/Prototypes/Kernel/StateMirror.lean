@@ -192,7 +192,8 @@ structure DeclRel (pl : Tree) (D : List (Ident × PolyDecl)) : Prop where
 
 /-- The state of the declarations with type parameters written in Geb holds Lean's: the names
 declared with them, the instances written, the type abbreviations and whether the block is
-elaborated at opaque arguments. -/
+elaborated at opaque arguments, the instances of modules with parameters written, and that the
+type abbreviations have no uses. -/
 structure PxRel (px : Tree) (st : ElabState) : Prop where
   /-- The names declared with type parameters. -/
   polys : PolyRel (GebBoot.«Modules.pxPolys» px) st.polys
@@ -205,6 +206,11 @@ structure PxRel (px : Tree) (st : ElabState) : Prop where
   abbrs : AbbrRel (GebBoot.«Modules.pxAbbrs» px) st.abbrs
   /-- Whether the block is elaborated at opaque arguments. -/
   generic : GebBoot.«Modules.pxGeneric» px = ofBool st.generic
+  /-- The instances of modules with parameters written outside a form {lit}`(%generic …)`, the
+  latest first. -/
+  found : GebBoot.«Modules.pxFound» px = Const.node (leaf 0) (st.instances.map sexpTree).reverse
+  /-- The type abbreviations have no uses. -/
+  bare : ∀ q ∈ st.abbrs, Bare q.2
 
 /-- A state written in Geb holds Lean's, given relations of the registries of modules and of the
 modules elaborated: it has not failed, and its components hold Lean's, the lists the latest
@@ -250,7 +256,7 @@ theorem declare_mirrors {RR : Tree → List (Ident × ModDef) → Prop}
       rw [Bool.or_eq_false_iff, Option.isSome_eq_false_iff, Option.isNone_iff_eq_none] at hc
       exact hc.1
     exact ⟨rfl, rfl, visRel_put h.vis x fl hx, h.out, h.reg, h.ex, h.mem, h.mods,
-      ⟨h.px.polys, h.px.decls, h.px.insts, h.px.abbrs, h.px.generic⟩⟩
+      ⟨h.px.polys, h.px.decls, h.px.insts, h.px.abbrs, h.px.generic, h.px.found, h.px.bare⟩⟩
   · rw [ite_eq_left_of_eq_true _ _ (eq_true rfl), ite_eq_left_of_eq_true _ _ (eq_true rfl)]
     rfl
 
@@ -472,15 +478,47 @@ theorem child_pxMk (a b c d e : Tree) (i : ℕ) :
   rw [child_eq]
   rfl
 
+theorem mem_of_lookup {α : Type} (V : List (Ident × α)) (s : Ident) (v : α)
+    (h : V.lookup s = some v) : (s, v) ∈ V := by
+  revert h
+  refine List.rec (fun h ↦ nomatch h) (fun ⟨k, w⟩ V ih h ↦ ?_) V
+  rw [lookup_cons_ite] at h
+  by_cases hs : s = k
+  · rw [ite_eq_left_of_eq_true _ _ (eq_true hs), Option.some.injEq] at h
+    rw [hs, h]
+    exact List.mem_cons_self
+  · rw [ite_eq_right_of_eq_false _ _ (eq_false hs)] at h
+    exact List.mem_cons_of_mem _ (ih h)
+
+theorem bare_expandAbbrs {A : Abbrs} (hA : ∀ q ∈ A, Bare q.2) :
+    ∀ e : SExp, Bare e → Bare (expandAbbrs A e) :=
+  RoseTree.ind fun a cs ih h ↦ by
+    rw [bare_node] at h
+    cases a with
+    | some s =>
+      obtain rfl := h.1 rfl
+      rw [show RoseTree.node (some s) [] = atom s from rfl, expandAbbrs_atom]
+      cases hl : A.lookup s with
+      | none => exact (bare_node _ _).mpr ⟨fun _ ↦ rfl, fun _ h ↦ absurd h List.not_mem_nil⟩
+      | some v => exact hA (s, v) (mem_of_lookup A s v hl)
+    | none =>
+      rw [← slist, expandAbbrs_slist, slist, bare_node]
+      refine ⟨fun h ↦ (nomatch h), fun c hc ↦ ?_⟩
+      obtain ⟨d, hd, rfl⟩ := List.mem_map.mp hc
+      exact ih d hd (h.2 d hd)
+
 theorem pxRel_unchanged {px : Tree} {st : ElabState} (h : PxRel px st) (f : SExp)
     (mem : List Member) (hp : abbrPx px (sexpTree f) = px)
     (ha : abbrsAfter st.abbrs f = st.abbrs) :
     PxRel (abbrPx px (sexpTree f)) (emitted st f mem) := by
   rw [hp]
-  refine ⟨h.polys, h.decls, h.insts, ?_, h.generic⟩
-  change AbbrRel _ (abbrsAfter st.abbrs f)
-  rw [ha]
-  exact h.abbrs
+  refine ⟨h.polys, h.decls, h.insts, ?_, h.generic, h.found, ?_⟩
+  · change AbbrRel _ (abbrsAfter st.abbrs f)
+    rw [ha]
+    exact h.abbrs
+  · change ∀ q ∈ abbrsAfter st.abbrs f, _
+    rw [ha]
+    exact h.bare
 
 theorem pxRel_abbrPx {px : Tree} {st : ElabState} (h : PxRel px st) (f : SExp) (hf : Bare f)
     (mem : List Member) : PxRel (abbrPx px (sexpTree f)) (emitted st f mem) := by
@@ -541,7 +579,7 @@ theorem pxRel_abbrPx {px : Tree} {st : ElabState} (h : PxRel px st) (f : SExp) (
             rfl
           rw [ite_eq_left_of_eq_true _ _ (eq_true (by rw [label_leaf]; exact Nat.one_ne_zero)),
             nameOf_atom, expandAbbrs_eq h.abbrs A hA]
-          refine ⟨?_, ?_, ?_, ?_, ?_⟩
+          refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
           · change PolyRel (Const.child (GebBoot.«Modules.pxMk» _ _ _ _ _) (leaf 0)) _
             rw [child_pxMk]
             exact h.polys
@@ -559,6 +597,16 @@ theorem pxRel_abbrPx {px : Tree} {st : ElabState} (h : PxRel px st) (f : SExp) (
           · change Const.child (GebBoot.«Modules.pxMk» _ _ _ _ _) (leaf 3) = _
             rw [child_pxMk]
             exact h.generic
+          · change Const.child (GebBoot.«Modules.pxMk» _ _ _ _ _) (leaf 4) = _
+            rw [child_pxMk]
+            exact h.found
+          · change ∀ q ∈ abbrsAfter st.abbrs (RoseTree.node none [kw, atom t, A]), _
+            rw [ha']
+            intro q hq
+            rcases List.mem_append.mp hq with hq | hq
+            · exact h.bare q hq
+            · rw [List.mem_singleton.mp hq]
+              exact bare_expandAbbrs h.bare A hA
     · refine pxRel_unchanged h _ mem (by rw [← slist, sexpTree_slist]; rfl) ?_
       unfold abbrsAfter
       rw [RoseTree.label_node, RoseTree.children_node]
@@ -604,35 +652,6 @@ theorem nameUses_bare (A : Abbrs) : ∀ e : SExp, Bare e → nameUses A e = (e, 
     | some s =>
       rw [h.1 rfl]
       rfl
-
-theorem mem_of_lookup {α : Type} (V : List (Ident × α)) (s : Ident) (v : α)
-    (h : V.lookup s = some v) : (s, v) ∈ V := by
-  revert h
-  refine List.rec (fun h ↦ nomatch h) (fun ⟨k, w⟩ V ih h ↦ ?_) V
-  rw [lookup_cons_ite] at h
-  by_cases hs : s = k
-  · rw [ite_eq_left_of_eq_true _ _ (eq_true hs), Option.some.injEq] at h
-    rw [hs, h]
-    exact List.mem_cons_self
-  · rw [ite_eq_right_of_eq_false _ _ (eq_false hs)] at h
-    exact List.mem_cons_of_mem _ (ih h)
-
-theorem bare_expandAbbrs {A : Abbrs} (hA : ∀ q ∈ A, Bare q.2) :
-    ∀ e : SExp, Bare e → Bare (expandAbbrs A e) :=
-  RoseTree.ind fun a cs ih h ↦ by
-    rw [bare_node] at h
-    cases a with
-    | some s =>
-      obtain rfl := h.1 rfl
-      rw [show RoseTree.node (some s) [] = atom s from rfl, expandAbbrs_atom]
-      cases hl : A.lookup s with
-      | none => exact (bare_node _ _).mpr ⟨fun _ ↦ rfl, fun _ h ↦ absurd h List.not_mem_nil⟩
-      | some v => exact hA (s, v) (mem_of_lookup A s v hl)
-    | none =>
-      rw [← slist, expandAbbrs_slist, slist, bare_node]
-      refine ⟨fun h ↦ (nomatch h), fun c hc ↦ ?_⟩
-      obtain ⟨d, hd, rfl⟩ := List.mem_map.mp hc
-      exact ih d hd (h.2 d hd)
 
 /-- The uses {name}`Geb.Kernel.nameUses` lists are each a name over arguments without uses,
 where the type abbreviations have none. -/
@@ -797,7 +816,8 @@ theorem useStep_mirrors {RR : Tree → List (Ident × ModDef) → Prop}
         | ok st' =>
           intro ⟨hok, hs', hp', hd'⟩
           exact ⟨hok, ⟨hs'.ok, hs'.vis, hs'.out, hs'.reg, hs'.ex, hs'.mem, hs'.mods,
-            ⟨hs'.px.polys, hs'.px.decls, hs'.px.insts, hs'.px.abbrs, hs'.px.generic⟩⟩, hp', hd'⟩
+            ⟨hs'.px.polys, hs'.px.decls, hs'.px.insts, hs'.px.abbrs, hs'.px.generic,
+              hs'.px.found, hs'.px.bare⟩⟩, hp', hd'⟩
       · exact ⟨hs.ok, hs, hP, hDe⟩
     · rw [Bool.not_eq_true] at hn
       simp only [hn, Bool.not_false, Bool.false_eq_true, ↓reduceIte]

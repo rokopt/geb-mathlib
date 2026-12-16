@@ -32,8 +32,6 @@ with its Lean counterpart {name}`Geb.Kernel.elabStep` in
 * {lit}`plain_expandTelescopes` — the expansion of named telescopes keeps the domain
   {lit}`Plain`.
 * {lit}`elabExport_mirrors` — the elaboration of an export mirrors Lean's.
-* {lit}`elabImport_mirrors` — the elaboration of an import of a module without parameters
-  mirrors Lean's.
 * {lit}`elabInterface_mirrors` — the elaboration of an interface mirrors Lean's.
 * {lit}`elabModulePlain_mirrors` — the elaboration of a module without parameters mirrors
   Lean's, given elaborations of its forms that mirror each other.
@@ -103,9 +101,9 @@ theorem trieRel_putNew {α : Type} {E : Tree → α → Prop} {t : Tree} {V : Li
 
 /-- An entry of the registry of modules written in Geb holds a module of Lean's: a module
 without parameters as a node labelled 0 over the node of its exports, a module with parameters
-as a node labelled 1 over the nodes of its parameters, its exports and its forms, the names
-visible where it is declared and the node of its shape, and an interface as a node labelled 2
-over the node of its entries. -/
+as a node labelled 1 over the nodes of its parameters, which are lists, its exports and its
+forms, the names visible where it is declared and the node of its shape, and an interface as a
+node labelled 2 over the node of its entries. -/
 def ModRel (t : Tree) : ModDef → Prop
   | .plain ex => t = Const.node (leaf 0) [mk 0 (ex.map pairTree)]
   | .template params shape exports forms scope =>
@@ -114,7 +112,7 @@ def ModRel (t : Tree) : ModDef → Prop
       Const.children (Const.child t (leaf 2)) = forms.map sexpTree ∧
       VisRel (Const.child t (leaf 3)) scope ∧
       Const.children (Const.child t (leaf 4)) = shape.map shTree ∧
-      (∀ x ∈ params, Plain x) ∧ ∀ x ∈ forms, Plain x
+      (∀ x ∈ params, Plain x ∧ x.label = none) ∧ ∀ x ∈ forms, Plain x
   | .iface entries =>
     t = Const.node (leaf 2) [Const.node (leaf 0) (entries.map sexpTree)] ∧ ∀ x ∈ entries, Plain x
 
@@ -149,8 +147,10 @@ theorem ifaceRel_of_regRel {reg : Tree} {R : List (Ident × ModDef)} (h : RegRel
 declared with type parameters, declarations, instances, type abbreviations and opacity. -/
 theorem pxRel_withState {px : Tree} {st st' : ElabState} (h : PxRel px st)
     (hp : st'.polys = st.polys) (hd : st'.decls = st.decls) (hi : st'.insts = st.insts)
-    (ha : st'.abbrs = st.abbrs) (hg : st'.generic = st.generic) : PxRel px st' :=
-  ⟨hp ▸ h.polys, hd ▸ h.decls, hi ▸ h.insts, ha ▸ h.abbrs, hg ▸ h.generic⟩
+    (ha : st'.abbrs = st.abbrs) (hg : st'.generic = st.generic)
+    (hf : st'.instances = st.instances) : PxRel px st' :=
+  ⟨hp ▸ h.polys, hd ▸ h.decls, hi ▸ h.insts, ha ▸ h.abbrs, hg ▸ h.generic, hf ▸ h.found,
+    ha ▸ h.bare⟩
 
 theorem kwExport_eq : GebBoot.«Modules.kwExport» = nameTree "export".toList := rfl
 
@@ -200,7 +200,7 @@ theorem elabExport_mirrors {RR : Tree → List (Ident × ModDef) → Prop}
     FreeTopos.Agreement.Base.ofBool_false, FreeTopos.Agreement.Base.ofBool_true,
     not_true_eq_false]
   exact ⟨rfl, rfl, h.vis, h.out, h.reg, by rw [h.ex, List.map_append]; rfl, h.mem, h.mods,
-    pxRel_withState h.px rfl rfl rfl rfl rfl⟩
+    pxRel_withState h.px rfl rfl rfl rfl rfl rfl⟩
 
 /-! ## Imports of modules without parameters -/
 
@@ -244,78 +244,6 @@ theorem elabStep_import (rec : ElabK) (pre : Ident) (st : ElabState) (kw : SExp)
   simp only [RoseTree.label_node, RoseTree.children_node, hx, hi, Bool.false_eq_true,
     ↓reduceIte]
   rfl
-
-/-- The elaboration of an import written in Geb mirrors Lean's, where the import names no
-module with parameters. -/
-theorem elabImport_mirrors {MR : List Tree → List ModNode → Prop} {s : ModSt} {st : ElabState}
-    (h : StRel RegRel MR s st) (grec : Tree → ModSt → Tree → ModSt) (lrec : ElabK)
-    (pre : Ident) (kw : SExp) (rest : List SExp) (hkw : Plain kw) (hrest : ∀ c ∈ rest, Plain c)
-    (hx : isKw kw "export" = false) (hi : isKw kw "import" = true)
-    (hnt : ∀ spec, importSpec (slist (kw :: rest)) = some spec →
-      ∀ params shape exports forms scope,
-        st.reg.lookup spec.1 ≠ some (.template params shape exports forms scope)) :
-    Mirrors (StRel RegRel MR)
-      (GebBoot.«Modules.elabStep» grec (nameTree pre) s (sexpTree (slist (kw :: rest))))
-      (elabStep lrec pre st (slist (kw :: rest))) := by
-  have hcs : ∀ c ∈ kw :: rest, Plain c := fun c hc ↦ by
-    rcases List.mem_cons.mp hc with rfl | hc
-    · exact hkw
-    · exact hrest c hc
-  rw [elabStep_import lrec pre st kw rest hx hi]
-  unfold GebBoot.«Modules.elabStep»
-  simp only [h.ok, label_sexpTree_slist, children_slist, isList_sexpTree, label_slist, at_eq,
-    eq_ofBool, nonEmpty_eq, label_leaf, List.map_cons, List.isEmpty_cons,
-    List.getD_cons_zero, kwExport_eq, kwImport_eq, named_eq, hx, hi,
-    importSpec_eq (kw :: rest) hcs, Option.isNone_none, ne_eq, one_ne_zero, not_false_eq_true,
-    ↓reduceIte, Nat.reduceBEq, Bool.not_false, FreeTopos.Agreement.Base.ofBool_false,
-    FreeTopos.Agreement.Base.ofBool_true, not_true_eq_false]
-  cases hsp : importSpec (slist (kw :: rest)) with
-  | none => rfl
-  | some spec =>
-    obtain ⟨p, args, as?⟩ := spec
-    have hnt' := hnt _ hsp
-    simp only [Option.map_some, isSome_encOpt, Option.isSome_some, get_encOpt, specTree,
-      FreeTopos.Agreement.Base.ofBool_true, label_leaf, one_ne_zero, not_false_eq_true,
-      ↓reduceIte, TrieMirror.child_eq, FreeTopos.Agreement.Base.node_leaf,
-      RoseTree.children_node, List.getD_cons_zero, List.getD_cons_succ, Const.children]
-    have hr := h.reg p
-    simp only [need, pure_bind]
-    revert hr hnt'
-    cases st.reg.lookup p with
-    | none =>
-      intro _ hr
-      simp only [hr, isSome_encOpt, Option.isSome_none, FreeTopos.Agreement.Base.ofBool_false,
-        label_leaf, not_true_eq_false, ↓reduceIte]
-      rfl
-    | some d =>
-      cases d with
-      | plain ex =>
-        rintro _ ⟨u, hu, rfl⟩
-        simp only [hu, isSome_encOpt, get_encOpt, Option.isSome_some,
-          FreeTopos.Agreement.Base.ofBool_true, label_leaf, one_ne_zero, not_false_eq_true,
-          ↓reduceIte, Const.label, FreeTopos.Agreement.Base.node_leaf, RoseTree.label_node,
-          eq_ofBool, beq_self_eq_true, RoseTree.children_node, List.getD_cons_zero,
-          List.isEmpty_map]
-        cases args with
-        | cons a args =>
-          simp only [List.isEmpty_cons, Bool.not_false, FreeTopos.Agreement.Base.ofBool_true,
-            label_leaf, one_ne_zero, not_false_eq_true, ↓reduceIte]
-          rfl
-        | nil =>
-          simp only [List.isEmpty_nil, Bool.not_true, FreeTopos.Agreement.Base.ofBool_false,
-            label_leaf, not_true_eq_false, ↓reduceIte, importAs_eq]
-          exact declareAll_mirrors _ h
-      | iface entries =>
-        rintro _ ⟨u, hu, rfl, _⟩
-        simp only [hu, isSome_encOpt, get_encOpt, Option.isSome_some,
-          FreeTopos.Agreement.Base.ofBool_true, label_leaf, one_ne_zero, not_false_eq_true,
-          ↓reduceIte, Const.label, FreeTopos.Agreement.Base.node_leaf, RoseTree.label_node,
-          eq_ofBool, Nat.reduceBEq, FreeTopos.Agreement.Base.ofBool_false, not_true_eq_false,
-          beq_self_eq_true]
-        rfl
-      | template params shape exports forms scope =>
-        intro hnt'
-        exact absurd rfl (hnt' params shape exports forms scope)
 
 /-! ## The forms of interfaces -/
 
@@ -515,7 +443,7 @@ theorem elabInterface_mirrors {MR : List Tree → List ModNode → Prop} {s : Mo
       | ok r =>
         intro hpl
         refine ⟨rfl, rfl, h.vis, h.out, trieRel_putNew h.reg _ ⟨?_, hpl r rfl⟩, h.ex, h.mem, h.mods,
-          pxRel_withState h.px rfl rfl rfl rfl rfl⟩
+          pxRel_withState h.px rfl rfl rfl rfl rfl rfl⟩
         change Const.node (leaf 2) [Const.child (xfTree r) (leaf 0)] = _
         rw [xfTree, child_node2_zero]
 
@@ -688,7 +616,7 @@ theorem elabModulePlain_mirrors {Q : ElabState → Prop}
   have h0 : StRel RegRel ModsRel (GebBoot.«Modules.mkSt» (GebBoot.«Modules.stVis» s)
       (GebBoot.«Modules.stOut» s) (GebBoot.«Modules.stReg» s) [] [] (GebBoot.«Modules.stMods» s)
       (GebBoot.«Modules.stPx» s)) { st with exports := [], members := [] } :=
-    ⟨rfl, h.vis, h.out, h.reg, rfl, rfl, h.mods, pxRel_withState h.px rfl rfl rfl rfl rfl⟩
+    ⟨rfl, h.vis, h.out, h.reg, rfl, rfl, h.mods, pxRel_withState h.px rfl rfl rfl rfl rfl rfl⟩
   have hfold := mirrors_foldl_fail (fun s a ↦ StRel RegRel ModsRel s a ∧ Q a) sexpTree
     (fun s e ↦ grec (nameTree (qualify pre n)) s e) (fun st f ↦ lrec (qualify pre n) st f) forms
     (fun _ _ h ↦ h.1.ok) (fun f hf s' st' h' ↦ hrec f hf s' st' h'.1 h'.2) hfail _ _
@@ -732,7 +660,7 @@ theorem elabModulePlain_mirrors {Q : ElabState → Prop}
             members := st.members ++ [.sub (qualify pre n)]
             mods := st1.mods ++ [⟨qualify pre n, st1.members, ex⟩] } := by
         refine ⟨rfl, h.vis, h1.out, trieRel_putNew h1.reg _ ?_, h.ex, ?_, ?_,
-          pxRel_withState h1.px rfl rfl rfl rfl rfl⟩
+          pxRel_withState h1.px rfl rfl rfl rfl rfl rfl⟩
         · change RoseTree.node 0 _ = Const.node (leaf 0) _
           rw [FreeTopos.Agreement.Base.node_leaf, single_eq]
         · change _ :: GebBoot.«Modules.stMem» s = ((st.members ++ _).map memTree).reverse

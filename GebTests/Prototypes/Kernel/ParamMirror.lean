@@ -361,7 +361,8 @@ theorem bindParam_mirrors {RR : Tree → List (Ident × ModDef) → Prop}
               Bool.false_eq_true, ↓reduceIte, not_true_eq_false, outTree_none, List.map_cons,
               outTree_atom]
             rfl
-          · rw [zipWith2_eq _ _ _ (by rw [List.length_map, List.length_map, hlen]),
+          · rw [zipWith2_eq _ _ _
+    (Nat.le_of_eq (by rw [List.length_map, List.length_map, hlen])),
               zipBind_eq (pl := GebBoot.«Modules.stPolys» s) hc.rel.vis hc.rel.px.polys as
                 (fun A hA ↦ ((plain_node _ _).mp hP).2 A hA)]
             simp only [List.map_cons, nonEmpty_eq, List.isEmpty_cons, label_ofBool, Bool.not_false,
@@ -489,7 +490,7 @@ theorem instantiate_mirrors {RR : Tree → List (Ident × ModDef) → Prop}
       (GebBoot.«Modules.stOut» s) (GebBoot.«Modules.stReg» s) (exports.map nameTree) []
       (GebBoot.«Modules.stMods» s) (GebBoot.«Modules.stPx» s))
       { st with vis := scope, exports := exports, members := [] } :=
-    ⟨⟨rfl, hd3, h.out, h.reg, rfl, rfl, h.mods, pxRel_withState h.px rfl rfl rfl rfl rfl⟩, rfl,
+    ⟨⟨rfl, hd3, h.out, h.reg, rfl, rfl, h.mods, pxRel_withState h.px rfl rfl rfl rfl rfl rfl⟩, rfl,
       rfl⟩
   refine mirrors_bind (fun s1 ↦ (forms.map sexpTree).foldl (fun s e ↦ grec (nameTree inst) s e) s1)
     (bindFold_mirrors hctx h.vis inst params hps args hargs hl h0) (fun s1 st1 _ _ h1 ↦ ?_)
@@ -506,17 +507,17 @@ theorem child_sexpTree_slist (cs : List SExp) (i : ℕ) :
   rw [sexpTree_slist, child_eq, RoseTree.children_node, label_leaf]
 
 /-- The certificates an import supplies written in Geb are {name}`Geb.Kernel.certificates`',
-where the parameters are lists, the arguments are as the reader writes them and as many, and the
-argument of each certificate parameter is a name. -/
+where the parameters are lists, the arguments are as the reader writes them and at least as many,
+and the argument of each certificate parameter is a name. -/
 theorem certificates_eq {vis : Tree} {V : Visible} (hV : VisRel vis V) (params args : List SExp)
     (hps : ∀ p ∈ params, Plain p ∧ p.label = none) (hargs : ∀ a ∈ args, Plain a)
-    (hl : params.length = args.length)
+    (hl : params.length ≤ args.length)
     (hc : ∀ q ∈ params.zip args, ∀ sig ∈ q.1.children[1]?, sig.label = none →
       sig.children.length = 2 → q.2.label.isSome) :
     GebBoot.«Modules.certificates» vis (params.map sexpTree) (args.map sexpTree) =
       (certificates V params args).map sexpTree := by
   unfold GebBoot.«Modules.certificates» certificates
-  rw [zipWith2_eq _ _ _ (by rw [List.length_map, List.length_map, hl]), List.zipWith_map,
+  rw [zipWith2_eq _ _ _ (by rw [List.length_map, List.length_map]; exact hl), List.zipWith_map,
     ← List.map_uncurry_zip_eq_zipWith, Const.foldr]
   have hz : ∀ q ∈ params.zip args, Plain q.1 ∧ q.1.label = none ∧ Plain q.2 := fun q hq ↦
     ⟨(hps _ (List.of_mem_zip hq).1).1, (hps _ (List.of_mem_zip hq).1).2,
@@ -664,7 +665,7 @@ theorem genericSorts_eq (ps : List SExp) (hps : ∀ p ∈ ps, p.label = none) :
       ((ps.zip (ps.zipIdx.map fun q ↦ genericArg q.1 q.2)).filterMap fun q ↦ do
         pure ((← (← q.1.children[1]?).label), ← q.2.label)).map pairTree := by
   rw [genericArgs_eq ps hps, zipWith2_eq _ _ _ (by simp only [List.length_map,
-    List.length_zipIdx]), List.zipWith_map, ← List.map_uncurry_zip_eq_zipWith, Const.foldr]
+    List.length_zipIdx, le_refl]), List.zipWith_map, ← List.map_uncurry_zip_eq_zipWith, Const.foldr]
   have hz : ∀ q ∈ ps.zip (ps.zipIdx.map fun q ↦ genericArg q.1 q.2),
       q.1.label = none ∧ ∃ i, q.2 = genericArg q.1 i := by
     intro q hq
@@ -769,8 +770,8 @@ theorem genericDecls_eq {vis pl : Tree} {V : Visible} {P : Polys} (hV : VisRel v
       ((ps.zip (ps.zipIdx.map fun q ↦ genericArg q.1 q.2)).filterMap (genericDecl V P)).map
         outTree := by
   rw [genericArgs_eq ps fun p hp ↦ (hps p hp).2.1, zipWith2_eq _ _ _ (by simp only
-    [List.length_map, List.length_zipIdx]), List.zipWith_map, ← List.map_uncurry_zip_eq_zipWith,
-    Const.foldr]
+    [List.length_map, List.length_zipIdx, le_refl]), List.zipWith_map,
+    ← List.map_uncurry_zip_eq_zipWith, Const.foldr]
   have hz : ∀ q ∈ ps.zip (ps.zipIdx.map fun q ↦ genericArg q.1 q.2),
       (Plain q.1 ∧ q.1.label = none ∧ wellParam q.1 = true) ∧ ∃ i, q.2 = genericArg q.1 i := by
     intro q hq
@@ -915,7 +916,7 @@ theorem genericStart_rel {RR : Tree → List (Ident × ModDef) → Prop}
         (GebBoot.«Modules.pxAbbrs» (GebBoot.«Modules.stPx» s)) (leaf 1)
         (GebBoot.«Modules.pxFound» (GebBoot.«Modules.stPx» s))))
       { st with out := [], generic := true } := by
-  refine ⟨rfl, h.vis, rfl, h.reg, h.ex, h.mem, h.mods, ?_, ?_, ?_, ?_, ?_⟩
+  refine ⟨rfl, h.vis, rfl, h.reg, h.ex, h.mem, h.mods, ?_, ?_, ?_, ?_, ?_, ?_, h.px.bare⟩
   · change PolyRel (Const.child (GebBoot.«Modules.pxMk» _ _ _ _ _) (leaf 0)) _
     rw [child_pxMk]
     exact h.px.polys
@@ -933,6 +934,9 @@ theorem genericStart_rel {RR : Tree → List (Ident × ModDef) → Prop}
   · change Const.child (GebBoot.«Modules.pxMk» _ _ _ _ _) (leaf 3) = _
     rw [child_pxMk]
     rfl
+  · change Const.child (GebBoot.«Modules.pxMk» _ _ _ _ _) (leaf 4) = _
+    rw [child_pxMk]
+    exact h.px.found
 
 /-- {name}`Geb.Kernel.genericOf` as the emission of the fresh arguments' declarations followed
 by the instantiation at them. -/

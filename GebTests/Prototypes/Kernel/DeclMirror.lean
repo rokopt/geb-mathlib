@@ -909,7 +909,7 @@ theorem instStart_rel {RR : Tree → List (Ident × ModDef) → Prop}
         (GebBoot.«Modules.pxGeneric» (GebBoot.«Modules.stPx» s))
         (GebBoot.«Modules.pxFound» (GebBoot.«Modules.stPx» s))))
       { st with vis := V, exports := [], members := [], insts := st.insts ++ [inst] } := by
-  refine ⟨rfl, hV, h.out, h.reg, rfl, rfl, h.mods, ?_, ?_, ?_, ?_, ?_⟩
+  refine ⟨rfl, hV, h.out, h.reg, rfl, rfl, h.mods, ?_, ?_, ?_, ?_, ?_, ?_, h.px.bare⟩
   · change PolyRel (Const.child (GebBoot.«Modules.pxMk» _ _ _ _ _) (leaf 0)) _
     rw [child_pxMk]
     exact h.px.polys
@@ -933,6 +933,9 @@ theorem instStart_rel {RR : Tree → List (Ident × ModDef) → Prop}
   · change Const.child (GebBoot.«Modules.pxMk» _ _ _ _ _) (leaf 3) = _
     rw [child_pxMk]
     exact h.px.generic
+  · change Const.child (GebBoot.«Modules.pxMk» _ _ _ _ _) (leaf 4) = _
+    rw [child_pxMk]
+    exact h.px.found
 
 /-- The declarations with type parameters hold forms as the reader writes them. -/
 def DeclsPlain (st : ElabState) : Prop :=
@@ -1032,7 +1035,8 @@ theorem instanceOf_mirrors {RR : Tree → List (Ident × ModDef) → Prop}
       · intro s2 st2 _ hok2 ⟨h2, hp2, hd2⟩
         rw [hok2, label_leaf, ite_eq_left_of_eq_true _ _ (eq_true Nat.one_ne_zero)]
         exact ⟨rfl, ⟨rfl, hc.rel.vis, h2.out, h2.reg, hc.rel.ex, hc.rel.mem, h2.mods,
-          ⟨h2.px.polys, h2.px.decls, h2.px.insts, h2.px.abbrs, h2.px.generic⟩⟩, hp2, hd2⟩
+          ⟨h2.px.polys, h2.px.decls, h2.px.insts, h2.px.abbrs, h2.px.generic, h2.px.found,
+            h2.px.bare⟩⟩, hp2, hd2⟩
       · intro s2 hs2
         rw [hs2, label_leaf, ite_eq_right_of_eq_false _ _ (eq_false fun h ↦ h rfl)]
         rfl

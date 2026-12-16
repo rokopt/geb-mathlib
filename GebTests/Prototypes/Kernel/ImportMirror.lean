@@ -371,11 +371,11 @@ theorem foldr_zipWith2 (f : Tree → Tree → Tree) (ys : List Tree) :
     dsimp only
     rw [FreeTopos.Agreement.Base.sub_leaf, at_eq, hd, List.zipWith_cons_cons, Nat.sub_sub]
 
-/-- {lit}`zipWith2` pairs the elements of two lists of a length. -/
-theorem zipWith2_eq (f : Tree → Tree → Tree) (xs ys : List Tree) (h : xs.length = ys.length) :
+/-- {lit}`zipWith2` pairs the elements of a list with those of another at least as long. -/
+theorem zipWith2_eq (f : Tree → Tree → Tree) (xs ys : List Tree) (h : xs.length ≤ ys.length) :
     GebBoot.«Modules.zipWith2» f xs ys = List.zipWith f xs ys := by
   unfold GebBoot.«Modules.zipWith2»
-  rw [SerializeMirror.length_eq, foldr_zipWith2 f ys xs xs.length le_rfl h.le, Nat.sub_self,
+  rw [SerializeMirror.length_eq, foldr_zipWith2 f ys xs xs.length le_rfl h, Nat.sub_self,
     List.drop_zero]
 
 /-- The shape of a parameter as Geb writes it: none for a parameter supplied by one argument,
@@ -499,7 +499,8 @@ theorem telescopeArgs_eq (shape : Shape) (args : List SExp) (hlen : shape.length
     (hargs : ∀ a ∈ args, Plain a) :
     GebBoot.«Modules.telescopeArgs» (shape.map shTree) (args.map sexpTree) =
       resTree (telescopeArgs shape args) := by
-  rw [telescopeArgs_geb, zipWith2_eq _ _ _ (by rw [List.length_map, List.length_map, hlen]),
+  rw [telescopeArgs_geb, zipWith2_eq _ _ _
+    (Nat.le_of_eq (by rw [List.length_map, List.length_map, hlen])),
     List.zipWith_map, telescopeArgs_lean, ← List.map_uncurry_zip_eq_zipWith, Const.foldr]
   have hz : ∀ p ∈ shape.zip args, Plain p.2 := fun p hp ↦ hargs _ (List.of_mem_zip hp).2
   generalize shape.zip args = ps at hz ⊢
