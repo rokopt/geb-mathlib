@@ -7483,8 +7483,8 @@ is proved, which the row of the emitted Lean states.
     opaque arguments (`bindParam_mirrors`, `instantiate_mirrors`,
     `certificates_eq`, `genericOf_eq_encOpt` of
     `GebTests/Prototypes/Kernel/ParamMirror.lean`), and, given the
-    elaboration of the forms of the modules they name, of imports
-    (`elabImport_mirrors` of
+    elaboration of the forms of the modules they elaborate, of imports
+    and of modules (`elabImport_mirrors`, `elabModule_mirrors` of
     `GebTests/Prototypes/Kernel/TemplateMirror.lean`); its names are held
     in the tries of `bootstrap/trie.geb`, which satisfy the laws of a
     finite map (`find_empty`, `find_put` of

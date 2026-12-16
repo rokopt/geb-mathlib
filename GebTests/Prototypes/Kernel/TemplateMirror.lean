@@ -10,12 +10,12 @@ public import GebTests.Prototypes.Kernel.ParamMirror
 set_option doc.verso true
 
 /-!
-# The elaboration of an import written in Geb
+# The elaboration of imports and modules written in Geb
 
-The elaboration of an import in the elaboration of modules written in Geb,
+The elaboration of an import and of a module in the elaboration of modules written in Geb,
 {lit}`bootstrap/modules.geb`, in the Lean the bootstrap compiler emits ({lit}`GebBoot`), agrees
 with that of {name}`Geb.Kernel.elabStep` in {lit}`Geb/Prototypes/Kernel/Modules.lean`, given
-elaborations of the forms of the module it names that mirror each other.
+elaborations of the forms of the modules they elaborate that mirror each other.
 
 An import of a module with parameters records its instance unless the importer is elaborated at
 opaque arguments: Lean reads that of the importer's state and Geb that of the instance's, which
@@ -41,10 +41,13 @@ import supplies an argument for each of its parameters ({lit}`genericOf_within`)
   elaborated has at most as many parameters as its shape's arity.
 * {lit}`importTemplate_mirrors` — the import of a module with parameters mirrors Lean's.
 * {lit}`elabImport_mirrors` — the elaboration of an import mirrors Lean's.
+* {lit}`elabModuleTemplate_mirrors` — the elaboration of a module with parameters mirrors
+  Lean's.
+* {lit}`elabModule_mirrors` — the elaboration of a module mirrors Lean's.
 
 ## Tags
 
-modules, parameters, imports, instances, agreement, mirror
+modules, parameters, imports, instances, templates, agreement, mirror
 -/
 
 @[expose] public section
@@ -912,6 +915,299 @@ theorem elabImport_mirrors {grec : Tree → ModSt → Tree → ModSt} {lrec : El
           ↓reduceIte, hl1, eq_ofBool]
         simp only [TrieMirror.child_eq, isSome_encOpt] at hm
         exact hm
+
+/-! ## The elaboration of a module with parameters -/
+
+/-- The elaboration of a module some of whose forms are parameters once its named telescopes are
+expanded: its instance at opaque arguments written, and the module registered as a template. -/
+theorem elabStep_moduleTemplate (rec : ElabK) (pre : Ident) (st : ElabState) (kw : SExp)
+    (n : Ident) (forms : List SExp) (hx : isKw kw "export" = false)
+    (hi : isKw kw "import" = false) (hm : isKw kw "module" = true) {forms' : List SExp}
+    {shape : Shape} (he : expandTelescopes st.reg forms = .ok (forms', shape))
+    {params others exs body : List SExp} (hs : splitHead "parameter" forms' = (params, others))
+    (hp : params.isEmpty = false) (hs' : splitHead "export" others = (exs, body)) :
+    elabStep rec pre st (slist (kw :: atom n :: forms)) = (do
+      let r ← genericOf rec st params
+        (exs.flatMap fun x ↦ (x.children.drop 1).filterMap (·.label)) body st.vis (qualify pre n)
+      pure { st with
+        out := st.out ++ [r.1]
+        reg := st.reg ++ [(qualify pre n, .template params shape
+          (exs.flatMap fun x ↦ (x.children.drop 1).filterMap (·.label)) body st.vis)]
+        users := r.2 }) := by
+  unfold elabStep
+  rw [show slist (kw :: atom n :: forms) = RoseTree.node none (kw :: atom n :: forms) from rfl]
+  simp only [RoseTree.label_node, RoseTree.children_node, hx, hi, hm, Bool.false_eq_true,
+    ↓reduceIte, he, label_atom, need, pure_bind, ok_bind, hs, hp, hs']
+
+/-- The forms headed by a keyword written in Geb are those {name}`Geb.Kernel.headedBy` finds. -/
+theorem withHead_eq (k : String) (forms : List SExp) (hf : ∀ f ∈ forms, Plain f) :
+    GebBoot.«Modules.withHead» (nameTree k.toList) (forms.map sexpTree) =
+      (forms.filter (headedBy k)).map sexpTree := by
+  change Const.foldr _ _ _ = _
+  rw [Const.foldr]
+  refine List.rec (fun _ ↦ rfl) (fun x xs ih hf ↦ ?_) forms hf
+  rw [List.map_cons, List.foldr_cons, ih fun y hy ↦ hf y (List.mem_cons_of_mem _ hy),
+    headed_eq k x (hf x List.mem_cons_self), List.filter_cons]
+  cases headedBy k x <;> rfl
+
+/-- The forms not headed by a keyword written in Geb are those {name}`Geb.Kernel.headedBy`
+rejects. -/
+theorem withoutHead_eq (k : String) (forms : List SExp) (hf : ∀ f ∈ forms, Plain f) :
+    GebBoot.«Modules.withoutHead» (nameTree k.toList) (forms.map sexpTree) =
+      (forms.filter fun e ↦ !headedBy k e).map sexpTree := by
+  change Const.foldr _ _ _ = _
+  rw [Const.foldr]
+  refine List.rec (fun _ ↦ rfl) (fun x xs ih hf ↦ ?_) forms hf
+  rw [List.map_cons, List.foldr_cons, ih fun y hy ↦ hf y (List.mem_cons_of_mem _ hy),
+    headed_eq k x (hf x List.mem_cons_self), List.filter_cons]
+  cases headedBy k x <;> rfl
+
+/-- A form headed by a keyword is a list. -/
+theorem label_of_headedBy {k : String} {x : SExp} (hp : Plain x) (hh : headedBy k x = true) :
+    x.label = none := by
+  obtain ⟨a, cs, rfl⟩ : ∃ a cs, x = RoseTree.node a cs :=
+    ⟨_, _, (RoseTree.node_label_children x).symm⟩
+  rw [plain_node] at hp
+  cases a with
+  | none => rfl
+  | some t =>
+    obtain rfl := hp.1 t rfl
+    simp only [headedBy, RoseTree.children_node, List.head?_nil, Option.any_none,
+      Bool.false_eq_true] at hh
+
+/-- The names a module's export lists name, written in Geb, are those Lean reads. -/
+theorem exportNames_eq (exs : List SExp) (hl : ∀ x ∈ exs, x.label = none) :
+    GebBoot.«Modules.concat» (Const.foldr (fun x r ↦
+        GebBoot.«Modules.atomNames» (List.drop 1 (RoseTree.children x)) :: r) []
+        (exs.map sexpTree)) =
+      (exs.flatMap fun x ↦ (x.children.drop 1).filterMap (·.label)).map nameTree := by
+  rw [concat_eq, Const.foldr]
+  refine List.rec (fun _ ↦ rfl) (fun x xs ih hl ↦ ?_) exs hl
+  obtain ⟨cs, rfl⟩ : ∃ cs, x = slist cs :=
+    ⟨x.children, (RoseTree.node_label_children x).symm.trans
+      (by rw [hl x List.mem_cons_self]; rfl)⟩
+  rw [List.map_cons, List.foldr_cons, List.flatten_cons,
+    ih fun y hy ↦ hl y (List.mem_cons_of_mem _ hy), List.flatMap_cons, List.map_append,
+    sexpTree_slist, RoseTree.children_node, ← List.map_drop, atomNames_eq,
+    show (slist cs).children = cs from RoseTree.children_node _ _]
+
+/-- The elaboration of a module some of whose forms are parameters once its named telescopes are
+expanded written in Geb mirrors Lean's, given elaborations of the forms of its instance at opaque
+arguments that mirror each other and keep a property of Lean's states that depends on the names
+declared with type parameters and their declarations alone. -/
+theorem elabModuleTemplate_mirrors {grec : Tree → ModSt → Tree → ModSt} {lrec : ElabK}
+    {Q : ElabState → Prop}
+    (hQ : ∀ st st', st'.polys = st.polys → st'.decls = st.decls → Q st → Q st')
+    {s : ModSt} {st : ElabState} (h : StRel RegRel ModsRel s st) (hq : Q st)
+    (hctx : ∀ s' st', UseRel RegRel ModsRel st s' st' → EmitCtx RegRel ModsRel grec lrec s' st')
+    (pre : Ident) (kw : SExp) (n : Ident) (forms : List SExp) (hforms : ∀ f ∈ forms, Plain f)
+    (hx : isKw kw "export" = false) (hi : isKw kw "import" = false)
+    (hm : isKw kw "module" = true) {forms' : List SExp} {shape : Shape}
+    (he : expandTelescopes st.reg forms = .ok (forms', shape))
+    {params others exs body : List SExp} (hs : splitHead "parameter" forms' = (params, others))
+    (hp : params.isEmpty = false) (hs' : splitHead "export" others = (exs, body))
+    (hrec : ∀ f ∈ body, ∀ s' st', StRel RegRel ModsRel s' st' → Q st' →
+      Mirrors (fun s a ↦ StRel RegRel ModsRel s a ∧ Q a)
+        (grec (nameTree (qualify pre n ++ '%' :: ['g', 'e', 'n', 'e', 'r', 'i', 'c'])) s'
+          (sexpTree f))
+        (lrec (qualify pre n ++ '%' :: ['g', 'e', 'n', 'e', 'r', 'i', 'c']) st' f))
+    (hfail : ∀ s' e, s'.1 = leaf 0 →
+      (grec (nameTree (qualify pre n ++ '%' :: ['g', 'e', 'n', 'e', 'r', 'i', 'c'])) s' e).1 =
+        leaf 0) :
+    Mirrors (fun s a ↦ StRel RegRel ModsRel s a ∧ Q a)
+      (GebBoot.«Modules.elabStep» grec (nameTree pre) s (sexpTree (slist (kw :: atom n :: forms))))
+      (elabStep lrec pre st (slist (kw :: atom n :: forms))) := by
+  have hforms' := plain_expandTelescopes (ifacesPlain_of_regRel h.reg) forms hforms he
+  rw [elabStep_moduleTemplate lrec pre st kw n forms hx hi hm he hs hp hs']
+  unfold GebBoot.«Modules.elabStep»
+  simp only [h.ok, label_sexpTree_slist, children_slist, isList_sexpTree, label_slist, at_eq,
+    eq_ofBool, nonEmpty_eq, label_leaf, List.map_cons, List.isEmpty_cons,
+    List.getD_cons_zero, kwExport_eq, kwImport_eq, kwModule_eq, named_eq, hx, hi,
+    hm, Option.isNone_none, ne_eq, one_ne_zero, not_false_eq_true, ↓reduceIte,
+    Nat.reduceBEq, Bool.not_false, FreeTopos.Agreement.Base.ofBool_false,
+    FreeTopos.Agreement.Base.ofBool_true, not_true_eq_false, List.getD_cons_succ,
+    isAtom_sexpTree, label_atom, Option.isSome_some, nameOf_atom, qualify_eq, drop_eq,
+    List.drop_succ_cons, List.drop_zero, length_eq, List.length_cons,
+    FreeTopos.Agreement.Base.lt_leaf,
+    expandTelescopesG_eq _ _ (ifaceRel_of_regRel h.reg) forms hforms, he]
+  simp only [resX_ok, isSome_encOpt, get_encOpt, Option.isSome_some, xfTree, child_node2_zero,
+    child_node2_one, Const.children, FreeTopos.Agreement.Base.node_leaf, RoseTree.children_node,
+    FreeTopos.Agreement.Base.ofBool_true, label_leaf, one_ne_zero, not_false_eq_true,
+    ↓reduceIte, not_true_eq_false, List.length_map, show 1 < forms.length + 1 + 1 by omega,
+    decide_true, kwParameter_eq, withHead_eq "parameter" forms' hforms',
+    withoutHead_eq "parameter" forms' hforms']
+  have hpar : forms'.filter (headedBy "parameter") = params := congrArg Prod.fst hs
+  have hoth : forms'.filter (fun e ↦ !headedBy "parameter" e) = others := congrArg Prod.snd hs
+  have hexs : others.filter (headedBy "export") = exs := congrArg Prod.fst hs'
+  have hbod : others.filter (fun e ↦ !headedBy "export" e) = body := congrArg Prod.snd hs'
+  have hpo : ∀ f ∈ others, Plain f := fun f hf ↦
+    hforms' f (List.mem_of_mem_filter (hoth ▸ hf))
+  have hps : ∀ x ∈ params, Plain x ∧ x.label = none := fun x hx' ↦ by
+    rw [← hpar] at hx'
+    have hm' := List.mem_filter.mp hx'
+    exact ⟨hforms' x hm'.1, label_of_headedBy (hforms' x hm'.1) hm'.2⟩
+  have hbp : ∀ x ∈ body, Plain x := fun x hx' ↦ hpo x (List.mem_of_mem_filter (hbod ▸ hx'))
+  have hel : ∀ x ∈ exs, x.label = none := fun x hx' ↦ by
+    rw [← hexs] at hx'
+    have hm' := List.mem_filter.mp hx'
+    exact label_of_headedBy (hpo x hm'.1) hm'.2
+  rw [hpar, hoth, withHead_eq "export" others hpo, withoutHead_eq "export" others hpo, hexs,
+    hbod, exportNames_eq exs hel, List.isEmpty_map, hp]
+  simp only [Bool.not_false, FreeTopos.Agreement.Base.ofBool_true, label_leaf, one_ne_zero,
+    not_false_eq_true, ↓reduceIte]
+  set exports : List Ident := exs.flatMap fun x ↦ (x.children.drop 1).filterMap (·.label)
+    with hexp
+  set d : Tree := RoseTree.node 1 (RoseTree.node 0 (params.map sexpTree) ::
+    RoseTree.node 0 (exports.map nameTree) :: RoseTree.node 0 (body.map sexpTree) ::
+      GebBoot.«Modules.stVis» s :: GebBoot.«Prelude.single» (RoseTree.node 0 (shape.map shTree)))
+    with hd
+  have hmod : ModRel d (.template params shape exports body st.vis) := by
+    refine ⟨?_, ?_, ?_, ?_, ?_, ?_, hps, hbp⟩ <;>
+      simp only [hd, TrieMirror.child_eq, RoseTree.children_node, label_leaf, List.getD_cons_zero,
+        List.getD_cons_succ, single_eq, Const.children, Const.label, RoseTree.label_node]
+    exact h.vis
+  rw [genericOf_eq_encOpt hQ h hq hctx d params exports body st.vis hmod.2.1 hmod.2.2.1
+    hmod.2.2.2.1 hmod.2.2.2.2.1 hps (qualify pre n) hrec hfail]
+  cases genericOf lrec st params exports body st.vis (qualify pre n) with
+  | error e =>
+    simp only [Except.toOption, Option.map_none, isSome_encOpt, Option.isSome_none,
+      FreeTopos.Agreement.Base.ofBool_false, label_leaf, not_true_eq_false, ↓reduceIte]
+    rfl
+  | ok r =>
+    simp only [Except.toOption, Option.map_some, isSome_encOpt, Option.isSome_some,
+      FreeTopos.Agreement.Base.ofBool_true, label_leaf, one_ne_zero, not_false_eq_true,
+      ↓reduceIte, get_encOpt, ok_bind]
+    refine ⟨rfl, ⟨rfl, h.vis, ?_, trieRel_putNew h.reg _ hmod, h.ex, h.mem, h.mods,
+      pxRel_withState h.px rfl rfl rfl rfl rfl rfl⟩, hQ st _ rfl rfl hq⟩
+    change _ :: GebBoot.«Modules.stOut» s = ((st.out ++ [r.1]).map sexpTree).reverse
+    rw [h.out, List.map_append, List.reverse_append]
+    rfl
+
+/-- Forms none of which a filter keeps are each rejected by it. -/
+theorem forall_of_filter_nil {α : Type} {p : α → Bool} :
+    ∀ l : List α, l.filter p = [] → ∀ x ∈ l, p x = false := by
+  intro l
+  refine List.rec (fun _ x hx ↦ absurd hx List.not_mem_nil) (fun a l ih h x hx ↦ ?_) l
+  rw [List.filter_cons] at h
+  cases hpa : p a with
+  | true =>
+    rw [hpa] at h
+    exact nomatch h
+  | false =>
+    rw [hpa] at h
+    rcases List.mem_cons.mp hx with rfl | hx
+    · exact hpa
+    · exact ih h x hx
+
+/-- The elaboration of a module written in Geb mirrors Lean's, given elaborations of forms that
+mirror each other and keep a property of Lean's states that depends on the names declared with
+type parameters and their declarations alone. -/
+theorem elabModule_mirrors {grec : Tree → ModSt → Tree → ModSt} {lrec : ElabK}
+    {Q : ElabState → Prop}
+    (hQ : ∀ st st', st'.polys = st.polys → st'.decls = st.decls → Q st → Q st')
+    {s : ModSt} {st : ElabState} (h : StRel RegRel ModsRel s st) (hq : Q st)
+    (hctx : ∀ s' st', UseRel RegRel ModsRel st s' st' → EmitCtx RegRel ModsRel grec lrec s' st')
+    (pre : Ident) (kw : SExp) (rest : List SExp) (hrest : ∀ c ∈ rest, Plain c)
+    (hx : isKw kw "export" = false) (hi : isKw kw "import" = false)
+    (hm : isKw kw "module" = true)
+    (hrec : ∀ x f, Plain f → ∀ s' st', StRel RegRel ModsRel s' st' → Q st' →
+      Mirrors (fun s a ↦ StRel RegRel ModsRel s a ∧ Q a) (grec (nameTree x) s' (sexpTree f))
+        (lrec x st' f))
+    (hfail : ∀ x s' e, s'.1 = leaf 0 → (grec (nameTree x) s' e).1 = leaf 0) :
+    Mirrors (fun s a ↦ StRel RegRel ModsRel s a ∧ Q a)
+      (GebBoot.«Modules.elabStep» grec (nameTree pre) s (sexpTree (slist (kw :: rest))))
+      (elabStep lrec pre st (slist (kw :: rest))) := by
+  rcases rest with _ | ⟨m, forms⟩
+  · have hl : elabStep lrec pre st (slist [kw]) = throw "a module is not named" := by
+      unfold elabStep
+      rw [show slist [kw] = RoseTree.node none [kw] from rfl]
+      simp only [RoseTree.label_node, RoseTree.children_node, hx, hi, hm, Bool.false_eq_true,
+        ↓reduceIte]
+    rw [hl]
+    unfold GebBoot.«Modules.elabStep»
+    simp only [h.ok, label_sexpTree_slist, children_slist, isList_sexpTree, label_slist, at_eq,
+      eq_ofBool, nonEmpty_eq, label_leaf, List.map_cons, List.map_nil, List.isEmpty_cons,
+      List.getD_cons_zero, kwExport_eq, kwImport_eq, kwModule_eq, named_eq, hx, hi,
+      hm, Option.isNone_none, ne_eq, one_ne_zero, not_false_eq_true, ↓reduceIte,
+      Nat.reduceBEq, Bool.not_false, FreeTopos.Agreement.Base.ofBool_false,
+      FreeTopos.Agreement.Base.ofBool_true, not_true_eq_false, length_eq, List.length_cons,
+      List.length_nil, FreeTopos.Agreement.Base.lt_leaf, zero_add, lt_self_iff_false,
+      decide_false]
+    rfl
+  · have hforms : ∀ f ∈ forms, Plain f := fun f hf ↦ hrest f (List.mem_cons_of_mem _ hf)
+    have hmp : Plain m := hrest m List.mem_cons_self
+    cases hml : m.label with
+    | none =>
+      have hl : elabStep lrec pre st (slist (kw :: m :: forms)) =
+          .error "a module is not named" := by
+        unfold elabStep
+        rw [show slist (kw :: m :: forms) = RoseTree.node none (kw :: m :: forms) from rfl]
+        simp only [RoseTree.label_node, RoseTree.children_node, hx, hi, hm, Bool.false_eq_true,
+          ↓reduceIte, hml, need]
+        rfl
+      rw [hl]
+      unfold GebBoot.«Modules.elabStep»
+      simp only [h.ok, label_sexpTree_slist, children_slist, isList_sexpTree, label_slist, at_eq,
+        eq_ofBool, nonEmpty_eq, label_leaf, List.map_cons, List.isEmpty_cons,
+        List.getD_cons_zero, kwExport_eq, kwImport_eq, kwModule_eq, named_eq, hx, hi,
+        hm, Option.isNone_none, ne_eq, one_ne_zero, not_false_eq_true, ↓reduceIte,
+        Nat.reduceBEq, Bool.not_false, FreeTopos.Agreement.Base.ofBool_false,
+        FreeTopos.Agreement.Base.ofBool_true, not_true_eq_false, List.getD_cons_succ,
+        isAtom_sexpTree, hml, Option.isSome_none, ite_self]
+      rfl
+    | some n =>
+      obtain rfl : m = atom n := by
+        obtain ⟨a, cs, rfl⟩ : ∃ a cs, m = RoseTree.node a cs :=
+          ⟨_, _, (RoseTree.node_label_children m).symm⟩
+        rw [RoseTree.label_node] at hml
+        subst hml
+        rw [plain_node] at hmp
+        obtain rfl := hmp.1 n rfl
+        rfl
+      have hforms' := fun r (he : expandTelescopes st.reg forms = .ok r) ↦
+        plain_expandTelescopes (ifacesPlain_of_regRel h.reg) forms hforms he
+      cases he : expandTelescopes st.reg forms with
+      | error e =>
+        have hl : elabStep lrec pre st (slist (kw :: atom n :: forms)) = .error e := by
+          unfold elabStep
+          rw [show slist (kw :: atom n :: forms) = RoseTree.node none (kw :: atom n :: forms)
+            from rfl]
+          simp only [RoseTree.label_node, RoseTree.children_node, hx, hi, hm,
+            Bool.false_eq_true, ↓reduceIte, label_atom, need, pure_bind, he]
+          rfl
+        rw [hl]
+        unfold GebBoot.«Modules.elabStep»
+        simp only [h.ok, label_sexpTree_slist, children_slist, isList_sexpTree, label_slist,
+          at_eq, eq_ofBool, nonEmpty_eq, label_leaf, List.map_cons, List.isEmpty_cons,
+          List.getD_cons_zero, kwExport_eq, kwImport_eq, kwModule_eq, named_eq, hx, hi,
+          hm, Option.isNone_none, ne_eq, one_ne_zero, not_false_eq_true, ↓reduceIte,
+          Nat.reduceBEq, Bool.not_false, FreeTopos.Agreement.Base.ofBool_false,
+          FreeTopos.Agreement.Base.ofBool_true, not_true_eq_false, List.getD_cons_succ,
+          isAtom_sexpTree, label_atom, Option.isSome_some, drop_eq, List.drop_succ_cons,
+          List.drop_zero, length_eq, List.length_cons, FreeTopos.Agreement.Base.lt_leaf,
+          expandTelescopesG_eq _ _ (ifaceRel_of_regRel h.reg) forms hforms, he, resX,
+          isSome_encOpt, Option.isSome_none]
+        rfl
+      | ok r =>
+        obtain ⟨forms', shape⟩ := r
+        have hfp := hforms' _ he
+        rcases hsp : splitHead "parameter" forms' with ⟨params, others⟩
+        have hpar : forms'.filter (headedBy "parameter") = params := congrArg Prod.fst hsp
+        have hoth : forms'.filter (fun e ↦ !headedBy "parameter" e) = others :=
+          congrArg Prod.snd hsp
+        cases hpe : params.isEmpty with
+        | false =>
+          rcases hs' : splitHead "export" others with ⟨exs, body⟩
+          have hbod : others.filter (fun e ↦ !headedBy "export" e) = body :=
+            congrArg Prod.snd hs'
+          exact elabModuleTemplate_mirrors hQ h hq hctx pre kw n forms hforms hx hi hm he hsp hpe
+            hs' (fun f hf ↦ hrec _ f (hfp f (List.mem_of_mem_filter
+              (hoth ▸ List.mem_of_mem_filter (hbod ▸ hf))))) (hfail _)
+        | true =>
+          have hnp : ∀ f ∈ forms', headedBy "parameter" f = false :=
+            forall_of_filter_nil forms' (hpar.trans (List.isEmpty_iff.mp hpe))
+          exact elabModulePlain_mirrors (fun a b hp hd _ hq ↦ hQ a b hp hd hq) h hq grec lrec pre
+            kw n forms hforms hx hi hm he hnp (fun f hf ↦ hrec _ f (hfp f hf)) (hfail _)
 
 end GebTests.Prototypes.Kernel.TemplateMirror
 
