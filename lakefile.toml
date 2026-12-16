@@ -47,19 +47,19 @@ weak.linter.style.header = true
 [[require]]
 name = "verso"
 scope = "leanprover"
-rev = "v4.37.0-rc2"
+rev = "v4.37.0"
 
 [[require]]
 name = "cslib"
 scope = "leanprover"
-rev = "v4.37.0-rc2"
+rev = "v4.37.0"
 
 # Pinned in lockstep with `lean-toolchain`; bump `rev` when bumping
 # the toolchain version.
 [[require]]
 name = "doc-gen4"
 git = "https://github.com/leanprover/doc-gen4.git"
-rev = "v4.37.0-rc2"
+rev = "v4.37.0"
 
 # Declared last so mathlib's transitive dependency pins
 # (plausible, importGraph) take precedence over other requires';
@@ -69,13 +69,13 @@ rev = "v4.37.0-rc2"
 [[require]]
 name = "mathlib"
 git = "https://github.com/leanprover-community/mathlib4.git"
-rev = "v4.37.0-rc2"
+rev = "v4.37.0"
 
 [[require]]
 name = "geb-lang"
 scope = "rokopt"
 git = "https://github.com/rokopt/geb-lang"
-rev = "3199dfd80fc5c811b8605e88d3e1a0d8b408cdde"
+rev = "4c49c6fb09e7a011daf03e8e61063b03cf07b1e3"
 
 # The library is compiled into a shared library that Lake loads into every
 # module importing it from another library, so that Lean's evaluator runs
@@ -105,14 +105,22 @@ name = "GebTests"
 # and `decide` both fail on those and `native_decide` is forbidden
 # outright. mathlib draws the same line: its `lean_lib MathlibTest`
 # carries no `leanOptions`, so `mathlibStandardSet` never reaches it.
-# The entry below disables the one linter, an option of its own taking
+# The first entry below disables that linter, an option of its own taking
 # precedence over the set that would otherwise enable it; it is a
 # mathlib option, so it goes in `moreLeanArgs` (see the note above the
-# package options). The test libraries below repeat it.
-moreLeanArgs = ["-Dweak.linter.hashCommand=false"]
+# package options). `linter.style.includeStr` rejects `include_str`,
+# whose read Lake does not trace, so that a changed file would not
+# rebuild the module reading it; the test libraries below read sources
+# by `include_str` and trace them by their `needs`, so the second entry
+# disables that linter as well. The test libraries below repeat both.
+moreLeanArgs = [
+  "-Dweak.linter.hashCommand=false",
+  "-Dweak.linter.style.includeStr=false",
+]
 
 [lean_lib.moreServerOptions]
 weak.linter.hashCommand = false
+weak.linter.style.includeStr = false
 
 # The test modules that compare Geb programs with Lean ones read the
 # programs' sources at elaboration, by `include_str`, `include_manifest`,
@@ -260,10 +268,14 @@ globs = ["GebTests.Prototypes.Stage0"]
 needs = ["@/preludeSource", "@/trieSource", "@/serializeSource", "@/readerSource",
   "@/checkSource", "@/supportSource", "@/datatypeSource", "@/expansionSource", "@/modulesSource",
   "@/recognizeSource", "@/compileSource", "@/substSource", "@/manifests"]
-moreLeanArgs = ["-Dweak.linter.hashCommand=false"]
+moreLeanArgs = [
+  "-Dweak.linter.hashCommand=false",
+  "-Dweak.linter.style.includeStr=false",
+]
 
 [lean_lib.moreServerOptions]
 weak.linter.hashCommand = false
+weak.linter.style.includeStr = false
 
 # The stage-1 compiler's image and its sources.
 [[input_file]]
@@ -275,20 +287,28 @@ text = true
 name = "GebTestsStage1"
 globs = ["GebTests.Prototypes.Stage1"]
 needs = ["@/compilerImage", "@/stage1Sources", "@/seqSource", "@/hygieneSource"]
-moreLeanArgs = ["-Dweak.linter.hashCommand=false"]
+moreLeanArgs = [
+  "-Dweak.linter.hashCommand=false",
+  "-Dweak.linter.style.includeStr=false",
+]
 
 [lean_lib.moreServerOptions]
 weak.linter.hashCommand = false
+weak.linter.style.includeStr = false
 
 # The metalogic's program and the printer it loads.
 [[lean_lib]]
 name = "GebTestsFreeTopos"
 globs = ["GebTests.Prototypes.FreeTopos.Agreement.Load"]
 needs = ["@/freeToposSources", "@/printerSource", "@/affineSource", "@/seqSource"]
-moreLeanArgs = ["-Dweak.linter.hashCommand=false"]
+moreLeanArgs = [
+  "-Dweak.linter.hashCommand=false",
+  "-Dweak.linter.style.includeStr=false",
+]
 
 [lean_lib.moreServerOptions]
 weak.linter.hashCommand = false
+weak.linter.style.includeStr = false
 
 # The benchmarks, run by `lake exe geb-bench` and by slow-checks.yml, and built by neither
 # `lake build` nor `lake test`.
@@ -300,10 +320,14 @@ name = "GebBench"
 name = "GebTestsCertified"
 globs = ["GebTests.Prototypes.FreeTopos.Certified.+"]
 needs = ["@/certificates"]
-moreLeanArgs = ["-Dweak.linter.hashCommand=false"]
+moreLeanArgs = [
+  "-Dweak.linter.hashCommand=false",
+  "-Dweak.linter.style.includeStr=false",
+]
 
 [lean_lib.moreServerOptions]
 weak.linter.hashCommand = false
+weak.linter.style.includeStr = false
 
 # The program the datatype language's soundness is stated in, which the kernel loads to its
 # mirror's definitions, read from its image, a module of GebMirror.Image; the module reads the
@@ -318,10 +342,14 @@ text = true
 name = "GebTestsDatatypeSoundness"
 globs = ["GebTests.Prototypes.FreeTopos.Certified.DatatypeLoad"]
 needs = ["@/datatypeSoundnessManifest"]
-moreLeanArgs = ["-Dweak.linter.hashCommand=false"]
+moreLeanArgs = [
+  "-Dweak.linter.hashCommand=false",
+  "-Dweak.linter.style.includeStr=false",
+]
 
 [lean_lib.moreServerOptions]
 weak.linter.hashCommand = false
+weak.linter.style.includeStr = false
 
 # The hash, the printer and the evaluator of the kernel's terms.
 [[lean_lib]]
@@ -329,10 +357,14 @@ name = "GebTestsKernel"
 globs = ["GebTests.Prototypes.Kernel.Identity", "GebTests.Prototypes.Kernel.Printer",
   "GebTests.Prototypes.Kernel.Eval"]
 needs = ["@/blake3Source", "@/identitySource", "@/printerSource", "@/evalSource"]
-moreLeanArgs = ["-Dweak.linter.hashCommand=false"]
+moreLeanArgs = [
+  "-Dweak.linter.hashCommand=false",
+  "-Dweak.linter.style.includeStr=false",
+]
 
 [lean_lib.moreServerOptions]
 weak.linter.hashCommand = false
+weak.linter.style.includeStr = false
 
 # The search's examples and their certificate, read at elaboration by the check of
 # elementary-affine certificates.
@@ -355,10 +387,14 @@ text = true
 name = "GebTestsAffine"
 globs = ["GebTests.Prototypes.Affine.Decoration"]
 needs = ["@/ealExamples", "@/ealExamplesCert", "@/ealExamplesGebCert"]
-moreLeanArgs = ["-Dweak.linter.hashCommand=false"]
+moreLeanArgs = [
+  "-Dweak.linter.hashCommand=false",
+  "-Dweak.linter.style.includeStr=false",
+]
 
 [lean_lib.moreServerOptions]
 weak.linter.hashCommand = false
+weak.linter.style.includeStr = false
 
 [[lean_lib]]
 name = "GebMeta"

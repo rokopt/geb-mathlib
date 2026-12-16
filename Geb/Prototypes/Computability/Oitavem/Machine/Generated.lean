@@ -12,6 +12,7 @@ public import Geb.Prototypes.Computability.SizeBounded.Logspace.Machine.Contract
 public import Geb.Prototypes.Computability.SizeBounded.Logspace.Machine.Phase.InputMove
 public import Geb.Prototypes.Computability.SizeBounded.Machine.Primitives.Copy
 public import Geb.Prototypes.Computability.SizeBounded.Machine.Primitives.Const
+import Mathlib.Algebra.Order.BigOperators.Group.Finset
 
 set_option doc.verso true
 

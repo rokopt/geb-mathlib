@@ -9,6 +9,7 @@ public import Geb.Prototypes.Computability.Oitavem.Recursion
 public import Cslib.Computability.Machines.Turing.MultiTape.ConfigBound
 public import Geb.Prototypes.Computability.MultiTape.RunFrom
 public import Geb.Prototypes.Computability.MultiTape.Computes
+import Mathlib.Tactic.Ring
 meta import GebMeta -- shake: keep
 
 set_option doc.verso true
