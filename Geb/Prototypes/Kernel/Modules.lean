@@ -136,8 +136,8 @@ def atom (s : Ident) : SExp := RoseTree.node (some s) []
 /-- A list of S-expressions. -/
 def slist (cs : List SExp) : SExp := RoseTree.node none cs
 
-/-- Whether an S-expression is the atom of a keyword. -/
-def isKw (e : SExp) (k : String) : Bool := e.label.any (String.ofList · == k)
+/-- Whether an S-expression is the atom of a keyword, compared by their characters. -/
+def isKw (e : SExp) (k : String) : Bool := e.label.any fun s ↦ decide (s = k.toList)
 
 /-- The name a visible name denotes in the flat program; a qualified name that is not visible
 becomes the reserved atom {lit}`hole`, which denotes nothing, so that a declaration a module does
