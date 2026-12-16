@@ -4585,8 +4585,10 @@ import-direction rules above are enforced by
   reading of exports and emission of forms (`declareAll_mirrors`,
   `exportsOf_eq`, `emitForm_mirrors`), and
   `GebTests/Prototypes/Kernel/DeclMirror.lean` its emission of a
-  declaration's forms and its instances of declarations with type
-  parameters (`emitDecl_mirrors`, `instanceOf_mirrors`); the typing
+  declaration's forms, its instances of declarations with type
+  parameters and its elaboration of declarations without them
+  (`emitDecl_mirrors`, `instanceOf_mirrors`, `elabDeclAtom_mirrors`);
+  the typing
   and the reading check each form against
   the declarations it mentions (`bootstrap/stage1/expansion.geb`,
   `bootstrap/support.geb`), by the typing's, the reader's and the kernel
