@@ -152,7 +152,10 @@ until then: the second host, the comparison of the machines that stand
 behind the interface its section The choice of machine fixes, the
 inhabitation of a type, the interaction-net stages after the first with
 their benchmark and their compilation target, and what remains of the
-elementary-affine decorations.
+elementary-affine decorations. The chapter's end point names what of the
+bootstrap remains: the proofs its section The verification boundary
+requires and the fillings of holes searched against specifications, with
+`slow-checks.yml` passing and `scripts/proofs.sh` proving every root.
 
 The first authoring milestone is documented in
 `manual/GebManual/Authoring.lean`: `examples/authoring/` contains a
@@ -327,7 +330,8 @@ The searches of the certificates run on every push, in `ci.yml` and in
 `scripts/pre-push.sh` (`docs/rules/ci-and-workflow.md` § Certificates),
 and the checks of `datatype-list` and of the interaction-net compiler's
 graph executions at five nodes are among the tests, so `slow-checks.yml`
-holds the benchmarks alone. Refresh the table of checks in
+holds the benchmarks and the developments of `bootstrap/proofs/`, one
+runner a root (`scripts/proofs.sh --cache`). Refresh the table of checks in
 `manual/GebManual/CheckingCost.lean` from the next runs of `ci.yml` and
 `slow-checks.yml` on the hosted runners.
 
