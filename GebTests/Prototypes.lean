@@ -76,6 +76,7 @@ import GebTests.Prototypes.Kernel.Identity
 import GebTests.Prototypes.Kernel.InstancesMirror
 import GebTests.Prototypes.Kernel.StateMirror
 import GebTests.Prototypes.Kernel.DeclMirror
+import GebTests.Prototypes.Kernel.ImportMirror
 import GebTests.Prototypes.Kernel.Modules
 import GebTests.Prototypes.Kernel.ModulesMirror
 import GebTests.Prototypes.Kernel.Printer
