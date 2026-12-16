@@ -233,7 +233,9 @@ def moduleTexts : List String :=
     "(module Box (parameter A) (parameter (f (A A) A)) (export box) (data Box (box A))" ++
       " (def g (lam ((b Box)) (case b ((box x) (f x x))))))",
     "(def x 1) (module M (def x 2))", "(import Nowhere)", "(module M (export ghost))",
-    "(def (else A) (lam ((x A)) x)) (def main (lam ((t T)) (cond (t 1) ((else T) 2))))"]
+    "(def (else A) (lam ((x A)) x)) (def main (lam ((t T)) (cond (t 1) ((else T) 2))))",
+    "(def (M.id A) (lam ((x A)) x)) (module M (def (id A) (lam ((x A)) (add x 0))))" ++
+      " (def main (lam ((t T)) (M.id T t)))"]
 
 -- the elaboration written in Geb agrees with Lean's
 #guard moduleTexts.all fun text ↦
