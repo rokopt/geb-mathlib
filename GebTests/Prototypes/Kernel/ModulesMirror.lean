@@ -31,8 +31,8 @@ tries, related to Lean's association lists by {lit}`VisRel` and {lit}`PolyRel`.
 
 ## Main definitions
 
-* {lit}`Plain` — the S-expressions the agreement is proved at: atoms without children, whose
-  name does not begin with the character of code 1.
+* {lit}`Plain` — the S-expressions the agreement is proved at, those the reader writes, whose
+  atoms have no children.
 * {lit}`outTree` — the tree of a renamed S-expression.
 * {lit}`Agree` — the agreement of a renaming written in Geb with Lean's at an S-expression.
 * {lit}`renG` — the renaming written in Geb, at the tree of an S-expression.
@@ -40,16 +40,7 @@ tries, related to Lean's association lists by {lit}`VisRel` and {lit}`PolyRel`.
 ## Main statements
 
 * {lit}`agree_renG` — the renaming written in Geb agrees with Lean's at every S-expression in
-  {lit}`Plain`, where no name {lit}`else` is declared with type parameters.
-
-## Implementation notes
-
-The two restrictions of the domain are differences between the two renamings. Where Lean reads
-the first element of a binder, the Geb renaming reads the first child of the binder's tree; an
-atom's first child is the leaf of its first character, which reads as an atom where the
-character's code is 1. A use of a name {lit}`else` declared
-with type parameters is taken for the keyword by Lean's conditional chain and not by Geb's,
-which compares only atoms without children.
+  {lit}`Plain`.
 
 ## Tags
 
@@ -96,11 +87,9 @@ theorem nameTree_injective : Function.Injective nameTree := by
   exact List.map_injective_iff.mpr (fun a b hab ↦
     Char.toNat_inj.mp (by have := congrArg RoseTree.label hab; exact this)) h'
 
-/-- An S-expression whose atoms have no children, as the reader writes it, and whose atoms'
-names do not begin with the character of code point 1, which the renaming written in Geb, looking
-for a name at the head of a binder, reads as an atom. -/
+/-- An S-expression whose atoms have no children, as the reader writes it. -/
 def Plain : SExp → Prop :=
-  RoseTree.elim fun a rs ↦ (∀ s ∈ a, rs = [] ∧ ∀ c ∈ s.head?, c.toNat ≠ 1) ∧ ∀ r ∈ rs, r
+  RoseTree.elim fun a rs ↦ (∀ s ∈ a, rs = []) ∧ ∀ r ∈ rs, r
 
 theorem sexpTree_atom (s : Ident) : sexpTree (atom s) = mk 1 (s.map fun c ↦ leaf c.toNat) :=
   RoseTree.elim_node _ _ _
@@ -151,7 +140,7 @@ theorem equal_nameTree (s t : Ident) :
 
 theorem plain_node (a : Option Ident) (cs : List SExp) :
     Plain (RoseTree.node a cs) ↔
-      (∀ s ∈ a, cs = [] ∧ ∀ c ∈ s.head?, c.toNat ≠ 1) ∧ ∀ c ∈ cs, Plain c := by
+      (∀ s ∈ a, cs = []) ∧ ∀ c ∈ cs, Plain c := by
   unfold Plain
   rw [RoseTree.elim_node, List.forall_mem_map, List.map_eq_nil_iff]
 
@@ -199,7 +188,7 @@ theorem outTree_plain : ∀ e : SExp, Plain e → outTree e = sexpTree e :=
       rw [← slist, outTree_slist, sexpTree_slist]
       exact congrArg (mk 2) (List.map_congr_left fun c hc ↦ ih c hc (h.2 c hc))
     | some s =>
-      rw [(h.1 s rfl).1, ← atom, outTree_atom]
+      rw [h.1 s rfl, ← atom, outTree_atom]
 
 /-! ## Optional trees -/
 
@@ -381,28 +370,21 @@ theorem plain_binders (b : SExp) (hb : Plain b) : ∀ c ∈ binders b, Plain c :
 
 /-- The test the renaming written in Geb makes of a binder, for the name at its head. -/
 theorem headName_eq (c : SExp) (hc : Plain c) (acc : List Tree) :
-    (if (GebBoot.«Reader.nonEmpty» (Const.children (sexpTree c))).label ≠ 0 then
+    (if (if (GebBoot.«Reader.isList» (sexpTree c)).label ≠ 0 then
+        GebBoot.«Reader.nonEmpty» (Const.children (sexpTree c)) else leaf 0).label ≠ 0 then
       if (GebBoot.«Reader.isAtom» (Const.child (sexpTree c) (leaf 0))).label ≠ 0 then
         GebBoot.«Reader.nameOf» (Const.child (sexpTree c) (leaf 0)) :: acc
       else acc
     else acc) = ((c.children.head?.bind (·.label)).map nameTree).toList ++ acc := by
   obtain ⟨a, cs, rfl⟩ : ∃ a cs, c = RoseTree.node a cs :=
     ⟨_, _, (RoseTree.node_label_children c).symm⟩
-  rw [plain_node] at hc
-  rw [nonEmpty_eq, ite_ofBool, RoseTree.children_node]
+  rw [isList_sexpTree, ite_ofBool, RoseTree.label_node, RoseTree.children_node]
   cases a with
   | some s =>
-    rw [(hc.1 s rfl).1, ← atom, children_atom]
-    rcases s with _ | ⟨ch, s⟩
-    · rfl
-    · have h1 : ch.toNat ≠ 1 := (hc.1 _ rfl).2 ch rfl
-      rw [child_eq, children_atom']
-      change (if (GebBoot.«Reader.isAtom» (leaf ch.toNat)).label ≠ 0 then _ else _) = _
-      rw [show GebBoot.«Reader.isAtom» (leaf ch.toNat) = ofBool (ch.toNat == 1) from rfl,
-        ite_ofBool, beq_false_of_ne h1]
-      rfl
+    obtain rfl := ((plain_node _ _).mp hc).1 s rfl
+    rfl
   | none =>
-    rw [← slist, sexpTree_slist]
+    rw [← slist, sexpTree_slist, nonEmpty_eq]
     rcases cs with _ | ⟨d, ds⟩
     · rfl
     · rw [Const.children, RoseTree.children_node, child_eq, RoseTree.children_node]
@@ -469,7 +451,7 @@ theorem localAtom_eq (x : SExp) (hx : Plain x) :
     rw [outTree_plain _ hx]
     rfl
   | some s =>
-    rw [(((plain_node _ _).mp hx).1 s rfl).1, ← atom, children_atom]
+    rw [((plain_node _ _).mp hx).1 s rfl, ← atom, children_atom]
     change _ = outTree (atom ('%' :: '%' :: s))
     rw [outTree_atom, sexpTree_atom, FreeTopos.Agreement.Base.node_leaf]
     rfl
@@ -677,6 +659,28 @@ theorem aIfM_eq : GebBoot.«Modules.aIfM» = outTree (atom ['i', 'f']) := by
 
 theorem kwElse_eq : GebBoot.«Modules.kwElse» = nameTree "else".toList := rfl
 
+/-- The test the conditional chain written in Geb makes of a clause's head, as Lean's
+{name}`isKw` makes it: an atom or a use of a name declared with type parameters, by its name. -/
+theorem isElse_outTree (e : SExp) :
+    GebBoot.«Modules.isElse» (outTree e) = ofBool (isKw e "else") := by
+  obtain ⟨a, cs, rfl⟩ : ∃ a cs, e = RoseTree.node a cs :=
+    ⟨_, _, (RoseTree.node_label_children e).symm⟩
+  rcases a with _ | s
+  · rw [← slist, outTree_slist]
+    rfl
+  · rcases cs with _ | ⟨c, cs⟩
+    · rw [← atom]
+      unfold GebBoot.«Modules.isElse»
+      rw [outTree_atom]
+      change GebBoot.«Reader.named» (sexpTree (atom s)) GebBoot.«Modules.kwElse» = _
+      rw [kwElse_eq, named_eq]
+    · unfold GebBoot.«Modules.isElse»
+      rw [outTree_use]
+      change GebBoot.«Reader.named» (GebBoot.«Modules.atomOf» (nameTree s))
+        GebBoot.«Modules.kwElse» = _
+      rw [atomOf_eq, outTree_atom, kwElse_eq, named_eq]
+      rfl
+
 /-! ## Sequential bindings and guarded clauses -/
 
 theorem letChain_eq (body : SExp) : ∀ bs : List SExp,
@@ -730,13 +734,11 @@ def condStep (tail c : SExp) : Option SExp :=
   | none, [p, b] => if isKw p "else" then none else some (slist [atom ['i', 'f'], p, b, tail])
   | _, _ => none
 
-theorem condMore_some (c tail : SExp)
-    (hc : ∀ p ∈ c.children.head?, isKw p "else" = true → p.children = []) :
+theorem condMore_some (c tail : SExp) :
     GebBoot.«Modules.condMore» (outTree c) (encOpt (some (outTree tail))) =
       encOpt ((condStep tail c).map outTree) := by
   obtain ⟨a, cs, rfl⟩ : ∃ a cs, c = RoseTree.node a cs :=
     ⟨_, _, (RoseTree.node_label_children c).symm⟩
-  rw [RoseTree.children_node] at hc
   unfold GebBoot.«Modules.condMore» condStep
   rw [isSome_encOpt, isList_outTree, RoseTree.label_node, RoseTree.children_node]
   rcases a with _ | s
@@ -745,12 +747,12 @@ theorem condMore_some (c tail : SExp)
     | [] => rfl
     | [_] => rfl
     | [p, b] =>
-      rw [child_eq, children_outTree_list, kwElse_eq]
+      rw [child_eq, children_outTree_list]
       change (if (GebBoot.«Prelude.and» (ofBool true) (GebBoot.«Prelude.and» (ofBool true)
         (ofBool true))).label ≠ 0 then
-          if (GebBoot.«Reader.named» (outTree p) (nameTree "else".toList)).label ≠ 0 then _
+          if (GebBoot.«Modules.isElse» (outTree p)).label ≠ 0 then _
           else _ else _) = _
-      rw [named_outTree p "else" (hc p rfl), ite_ofBool]
+      rw [isElse_outTree p, ite_ofBool]
       change _ = encOpt (Option.map outTree (if isKw p "else" = true then none
         else some (slist [atom ['i', 'f'], p, b, tail])))
       cases isKw p "else"
@@ -767,32 +769,25 @@ theorem condMore_some (c tail : SExp)
 
 /-- The guarded clauses before the last, folded from it as Lean folds them. -/
 theorem foldl_condMore : ∀ (rest : List SExp) (tail : SExp),
-    (∀ c ∈ rest, ∀ p ∈ c.children.head?, isKw p "else" = true → p.children = []) →
     (rest.map outTree).foldl (fun acc x ↦ GebBoot.«Modules.condMore» x acc)
         (encOpt (some (outTree tail))) = encOpt ((rest.foldlM condStep tail).map outTree) := by
   intro rest
-  refine List.rec (fun _ _ ↦ rfl) (fun c rest ih tail hr ↦ ?_) rest
-  rw [List.map_cons, List.foldl_cons, List.foldlM_cons, condMore_some c tail
-    (hr c List.mem_cons_self)]
+  refine List.rec (fun _ ↦ rfl) (fun c rest ih tail ↦ ?_) rest
+  rw [List.map_cons, List.foldl_cons, List.foldlM_cons, condMore_some c tail]
   cases condStep tail c with
   | none => exact foldl_condMore_none _
-  | some t => exact ih t fun c' hc' ↦ hr c' (List.mem_cons_of_mem _ hc')
+  | some t => exact ih t
 
-theorem condChain_eq (cs : List SExp)
-    (hcs : ∀ c ∈ cs, ∀ p ∈ c.children.head?, isKw p "else" = true → p.children = []) :
+theorem condChain_eq (cs : List SExp) :
     GebBoot.«Modules.condChain» (cs.map outTree) = outTree (condChain cs) := by
   unfold GebBoot.«Modules.condChain» condChain
   rw [reverse_eq, ← List.map_reverse]
-  have hr : ∀ c ∈ cs.reverse, ∀ p ∈ c.children.head?, isKw p "else" = true → p.children = [] :=
-    fun c hc ↦ hcs c (List.mem_reverse.mp hc)
-  generalize cs.reverse = l at hr ⊢
+  generalize cs.reverse = l
   rcases l with _ | ⟨c, rest⟩
   · exact emptyTerm_eq
   · rw [List.map_cons, FreeTopos.Agreement.Base.lcase_cons]
-    have hc := hr c List.mem_cons_self
     obtain ⟨a, ccs, rfl⟩ : ∃ a ccs, c = RoseTree.node a ccs :=
       ⟨_, _, (RoseTree.node_label_children c).symm⟩
-    rw [RoseTree.children_node] at hc
     dsimp only
     rw [isList_outTree, RoseTree.label_node, RoseTree.children_node]
     rcases a with _ | s
@@ -801,17 +796,16 @@ theorem condChain_eq (cs : List SExp)
       | [] => exact emptyTerm_eq
       | [_] => exact emptyTerm_eq
       | [k, body] =>
-        rw [child_eq, child_eq, outTree_slist, RoseTree.children_node, kwElse_eq, reverse_eq]
+        rw [child_eq, child_eq, outTree_slist, RoseTree.children_node, reverse_eq]
         change (if (GebBoot.«Prelude.and» (ofBool true) (GebBoot.«Prelude.and» (ofBool true)
-          (GebBoot.«Reader.named» (outTree k) (nameTree "else".toList)))).label ≠ 0 then
+          (GebBoot.«Modules.isElse» (outTree k)))).label ≠ 0 then
             (if (GebBoot.«Prelude.isSome» ((rest.map outTree).reverse.foldr
               GebBoot.«Modules.condMore» (encOpt (some (outTree body))))).label ≠ 0 then
               GebBoot.«Prelude.get» ((rest.map outTree).reverse.foldr
                 GebBoot.«Modules.condMore» (encOpt (some (outTree body))))
             else GebBoot.«Modules.emptyTerm») else GebBoot.«Modules.emptyTerm») = _
-        rw [named_outTree k "else" (hc k rfl), and_ofBool, and_ofBool, ite_ofBool,
-          List.foldr_reverse,
-          foldl_condMore rest body fun c' hc' ↦ hr c' (List.mem_cons_of_mem _ hc'),
+        rw [isElse_outTree k, and_ofBool, and_ofBool, ite_ofBool, List.foldr_reverse,
+          foldl_condMore rest body,
           isSome_encOpt, ite_ofBool]
         change _ = outTree (if isKw k "else" = true then
           (rest.foldlM condStep body).getD (slist []) else slist [])
@@ -834,40 +828,11 @@ theorem rename_node (V : Visible) (P : Polys) (a : Option Ident) (cs : List SExp
   unfold rename
   rw [RoseTree.para_node]
 
-/-- An S-expression bearing the name {lit}`else` has no children: it is no use of a name
-declared with type parameters, which a cond chain written in Geb would not take for the
-keyword. -/
-def ElseFree (e : SExp) : Prop := isKw e "else" = true → e.children = []
-
-theorem elseFree_list (cs : List SExp) : ElseFree (slist cs) := fun h ↦ nomatch h
-
-theorem elseFree_atom (s : Ident) : ElseFree (atom s) := fun _ ↦ RoseTree.children_node _ _
-
-theorem elseFree_plain (e : SExp) (he : Plain e) : ElseFree e := by
-  obtain ⟨a, cs, rfl⟩ : ∃ a cs, e = RoseTree.node a cs :=
-    ⟨_, _, (RoseTree.node_label_children e).symm⟩
-  rcases a with _ | s
-  · exact elseFree_list cs
-  · rw [(((plain_node _ _).mp he).1 s rfl).1]
-    exact elseFree_atom s
-
-theorem elseFree_polyUse {P : Polys} (hElse : P.lookup "else".toList = none) (fl : Ident)
-    (ref : PolyRef) (h : P.lookup fl = some ref) (args : List SExp) :
-    ElseFree (polyUse fl ref args) := fun he ↦ by
-  unfold polyUse at he
-  rw [isKw_node] at he
-  have : fl = "else".toList := of_decide_eq_true he
-  rw [this, hElse] at h
-  cases h
-
 /-- A renaming written in Geb agrees with Lean's for an S-expression, in every role and under
-every list of bound names, sequential bindings being a list; and the renamed term, and the
-parts of the renamed conditional clause, bear the name {lit}`else` only without children. -/
+every list of bound names, sequential bindings being a list. -/
 def Agree (V : Visible) (P : Polys) (f : Tree → List Tree → Tree) (c : SExp) : Prop :=
-  (∀ r b, (r = .letBindings → c.label = none) →
-    f (leaf (roleNum r)) (b.map nameTree) = outTree (rename V P c r b)) ∧
-  (∀ b, ElseFree (rename V P c .term b)) ∧
-  ∀ b, ∀ x ∈ (rename V P c .condClause b).children, ElseFree x
+  ∀ r b, (r = .letBindings → c.label = none) →
+    f (leaf (roleNum r)) (b.map nameTree) = outTree (rename V P c r b)
 
 theorem renStep_datum (vis pl : Tree) (V : Visible) (P : Polys) (cs : List SExp)
     (hcs : ∀ c ∈ cs, Plain c) (rs : List (Tree → List Tree → Tree)) (b : List Tree)
@@ -904,7 +869,7 @@ theorem rkAll_agree {V : Visible} {P : Polys} (G : SExp → Tree → List Tree �
     GebBoot.«Modules.rkAll» (cs.map G) (leaf n) b' =
       (cs.map fun c ↦ rename V P c r b).map outTree := by
   rw [← hn, ← hb, rkAll_eq, List.map_map, List.map_map]
-  exact List.map_congr_left fun c hc ↦ (hG c hc).1 r b fun h ↦ absurd h hr
+  exact List.map_congr_left fun c hc ↦ hG c hc r b fun h ↦ absurd h hr
 
 theorem rkAt_agree {V : Visible} {P : Polys} (G : SExp → Tree → List Tree → Tree)
     (cs : List SExp) (hG : ∀ c ∈ cs, Agree V P (G c) c) (i : ℕ) (c : SExp) (hc : cs[i]? = some c)
@@ -912,7 +877,7 @@ theorem rkAt_agree {V : Visible} {P : Polys} (G : SExp → Tree → List Tree �
     (b : List Ident) (b' : List Tree) (hb : b.map nameTree = b') :
     GebBoot.«Modules.rkAt» (cs.map G) (leaf i) (leaf n) b' = outTree (rename V P c r b) := by
   rw [← hn, ← hb, rkAt_eq, List.getD_eq_getElem?_getD, List.getElem?_map, hc]
-  exact (hG c (List.mem_of_getElem? hc)).1 r b hr
+  exact hG c (List.mem_of_getElem? hc) r b hr
 
 theorem renStep_type {vis pl : Tree} {V : Visible} {P : Polys} (hV : VisRel vis V)
     (hP : PolyRel pl P) (cs : List SExp) (hcs : ∀ c ∈ cs, Plain c)
@@ -937,7 +902,7 @@ theorem renStep_type {vis pl : Tree} {V : Visible} {P : Polys} (hV : VisRel vis 
         (·.2 .type [])))
       rw [List.map_map]
       rfl
-    · obtain rfl : hs = [] := (((plain_node _ _).mp hh).1 s rfl).1
+    · obtain rfl : hs = [] := ((plain_node _ _).mp hh).1 s rfl
       rw [← atom, polyOf_atom, flatName_eq hV, hP.isSome, ite_ofBool]
       change _ = outTree (match (P.lookup (flat V s)).map fun ref ↦ (flat V s, ref) with
         | some (fl, ref) => polyUse fl ref ((rest.map fun c ↦ (c, rename V P c)).map (·.2 .type []))
@@ -1007,7 +972,7 @@ theorem rkTypes_agree {V : Visible} {P : Polys} (G : SExp → Tree → List Tree
       ((xs.take n).map fun c ↦ rename V P c .type []).map outTree := by
   rw [rkTypes_eq, ← List.map_take, List.map_map, List.map_map]
   exact List.map_congr_left fun c hc ↦
-    (hG c (List.mem_of_mem_take hc)).1 .type [] nofun
+    hG c (List.mem_of_mem_take hc) .type [] nofun
 
 theorem renStep_pattern {vis pl : Tree} {V : Visible} {P : Polys} (hV : VisRel vis V)
     (hP : PolyRel pl P) (cs : List SExp) (hcs : ∀ c ∈ cs, Plain c)
@@ -1038,7 +1003,7 @@ theorem renStep_pattern {vis pl : Tree} {V : Visible} {P : Polys} (hV : VisRel v
       simp only [Bool.false_eq_true, ↓reduceIte, FreeTopos.Agreement.Base.node_leaf, List.map_nil,
         List.map_map, Function.comp_def]
       rfl
-    · obtain rfl : hs = [] := (((plain_node _ _).mp hc).1 s rfl).1
+    · obtain rfl : hs = [] := ((plain_node _ _).mp hc).1 s rfl
       rw [← atom, polyOf_atom, flatName_eq hV, hP.isSome]
       change _ = outTree (match (P.lookup (flat V s)).map fun ref ↦ (flat V s, ref) with
         | some (fl, ref) => slist (polyUse fl ref (((xs.map fun c ↦ (c, rename V P c)).take
@@ -1089,7 +1054,7 @@ theorem clauseArity_eq {vis pl : Tree} {V : Visible} {P : Polys} (hV : VisRel vi
     rcases a with _ | s
     · rw [← slist, polyOf_list]
       rfl
-    · obtain rfl : hs = [] := (((plain_node _ _).mp (hps _ List.mem_cons_self)).1 s rfl).1
+    · obtain rfl : hs = [] := ((plain_node _ _).mp (hps _ List.mem_cons_self)).1 s rfl
       rw [← atom, polyOf_atom, flatName_eq hV, hP.isSome, ite_ofBool, label_atom,
         Option.bind_some]
       cases hl : P.lookup (flat V s) with
@@ -1143,7 +1108,7 @@ theorem renStep_clause {vis pl : Tree} {V : Visible} {P : Polys} (hV : VisRel vi
             (·.2.arity) |>.getD 0) ++ bound)])
       rw [RoseTree.children_node]
       rfl
-    · obtain rfl : ps = [] := (((plain_node _ _).mp hp).1 s rfl).1
+    · obtain rfl : ps = [] := ((plain_node _ _).mp hp).1 s rfl
       rw [← atom, isAtom_sexpTree, ite_ofBool, label_atom]
       simp only [Option.isSome_some, ↓reduceIte]
       rw [← List.map_cons, ← List.map_cons, rkAt_agree G [atom s, body] hG 1 body rfl .term nofun
@@ -1158,6 +1123,14 @@ theorem and_ite {α : Type} (x y : Tree) (p q : α) :
       if x.label ≠ 0 then (if y.label ≠ 0 then p else q) else q := by
   change (if (if x.label ≠ 0 then y else leaf 0).label ≠ 0 then p else q) = _
   split <;> rfl
+
+theorem nested_ite {α : Type} (x y z : Tree) (p q : α) :
+    (if x.label ≠ 0 then (if y.label ≠ 0 then (if z.label ≠ 0 then p else q) else q) else q) =
+      if (if x.label ≠ 0 then y else leaf 0).label ≠ 0 then (if z.label ≠ 0 then p else q)
+      else q := by
+  by_cases hx : x.label = 0
+  · simp only [hx, ne_eq, not_true_eq_false, ↓reduceIte, label_leaf]
+  · simp only [hx, ne_eq, not_false_eq_true, ↓reduceIte]
 
 theorem rename_datum (V : Visible) (P : Polys) (c : SExp) (b : List Ident) :
     rename V P c .datum b = c := by
@@ -1251,21 +1224,22 @@ theorem foldr_letOuts {V : Visible} {P : Polys} (G : SExp → Tree → List Tree
     ∀ scope : List Ident,
     (cs.map G).foldr (fun (x4 : Tree → List Tree → Tree) (x5 : List Tree → List Tree)
       (x6 : List Tree) ↦ x4 (leaf 5) x6 :: x5 (if (GebBoot.«Prelude.and»
+        (GebBoot.«Reader.isList» (x4 (leaf 4) [])) (GebBoot.«Prelude.and»
         (GebBoot.«Reader.nonEmpty» (Const.children (x4 (leaf 4) [])))
-        (GebBoot.«Reader.isAtom» (Const.child (x4 (leaf 4) []) (leaf 0)))).label ≠ 0 then
+        (GebBoot.«Reader.isAtom» (Const.child (x4 (leaf 4) []) (leaf 0))))).label ≠ 0 then
           GebBoot.«Reader.nameOf» (Const.child (x4 (leaf 4) []) (leaf 0)) :: x6 else x6))
       (fun _ ↦ []) (scope.map nameTree) = (letOuts V P cs scope).map outTree := by
   intro cs
   refine List.rec (fun _ _ _ ↦ rfl) (fun c cs ih hcs hG scope ↦ ?_) cs
   have hc := hcs c List.mem_cons_self
   have hGc := hG c List.mem_cons_self
-  rw [List.map_cons, List.foldr_cons, and_ite,
-    show G c (leaf 4) [] = sexpTree c from (hGc.1 .datum [] nofun).trans
+  rw [List.map_cons, List.foldr_cons, and_ite, and_ite, nested_ite,
+    show G c (leaf 4) [] = sexpTree c from (hGc .datum [] nofun).trans
       (by rw [rename_datum, outTree_plain c hc]),
     headName_eq c hc, Option.toList_map, ← List.map_append,
     ih (fun c' h ↦ hcs c' (List.mem_cons_of_mem _ h)) (fun c' h ↦ hG c' (List.mem_cons_of_mem _ h)),
     show G c (leaf 5) (scope.map nameTree) = outTree (rename V P c .letBinding scope) from
-      hGc.1 .letBinding scope nofun]
+      hGc .letBinding scope nofun]
   rfl
 
 theorem renStep_letBindings {vis pl : Tree} {V : Visible} {P : Polys} (cs : List SExp)
@@ -1399,12 +1373,8 @@ theorem kwCata_eq : GebBoot.«Datatype.kwCata» = nameTree "cata".toList := rfl
 
 theorem isKw_atom (s : Ident) (k : String) : isKw (atom s) k = decide (s = k.toList) := rfl
 
-theorem plain_kw (s : Ident) (h : s.head?.map Char.toNat ≠ some 1) : Plain (atom s) :=
-  (plain_node _ _).mpr ⟨fun _ hs ↦ ⟨rfl, by
-    cases hs
-    intro c hc hc1
-    rw [Option.mem_def.mp hc, Option.map_some, hc1] at h
-    exact h rfl⟩, nofun⟩
+theorem plain_atom (s : Ident) : Plain (atom s) :=
+  (plain_node _ _).mpr ⟨fun _ _ ↦ rfl, nofun⟩
 
 theorem rkAll_drop {V : Visible} {P : Polys} (G : SExp → Tree → List Tree → Tree)
     (cs : List SExp) (hG : ∀ c ∈ cs, Agree V P (G c) c) (k : ℕ) (r : Role)
@@ -1449,9 +1419,9 @@ theorem letBound_eq (x : SExp) (B : List Tree) :
   · rw [isAtom_sexpTree, ite_ofBool, nameOf_node]
     rfl
 
-theorem plain_kw_slist (k : Ident) (hk : k.head?.map Char.toNat ≠ some 1) {rest : List SExp}
+theorem plain_kw_slist (k : Ident) {rest : List SExp}
     (hcs : ∀ c ∈ rest, Plain c) : Plain (slist (atom k :: rest)) :=
-  plain_slist fun c hc ↦ (List.mem_cons.mp hc).elim (· ▸ plain_kw k hk) (hcs c)
+  plain_slist fun c hc ↦ (List.mem_cons.mp hc).elim (· ▸ plain_atom k) (hcs c)
 
 theorem renTerm_lam {vis pl : Tree} {V : Visible} {P : Polys} (rest : List SExp)
     (hcs : ∀ c ∈ rest, Plain c) (G : SExp → Tree → List Tree → Tree)
@@ -1461,7 +1431,7 @@ theorem renTerm_lam {vis pl : Tree} {V : Visible} {P : Polys} (rest : List SExp)
       outTree (renameStep V P none ((atom "lam".toList :: rest).map fun c ↦ (c, rename V P c))
         .term bound) := by
   ren_kw
-  have hk := plain_kw_slist "lam".toList (by decide) hcs
+  have hk := plain_kw_slist "lam".toList hcs
   match rest, hcs, hG, hk with
   | [], _, _, hk => exact (outTree_plain _ hk).symm
   | [_], _, _, hk => exact (outTree_plain _ hk).symm
@@ -1493,7 +1463,7 @@ theorem renTerm_datum {vis pl : Tree} {V : Visible} {P : Polys} (rest : List SEx
       outTree (renameStep V P none ((atom "datum".toList :: rest).map fun c ↦ (c, rename V P c))
         .term bound) := by
   ren_kw
-  have hk := plain_kw_slist "datum".toList (by decide) hcs
+  have hk := plain_kw_slist "datum".toList hcs
   rw [← List.map_cons (f := G)]
   match rest, hcs, hG, hk with
   | [], _, _, _ | [_], _, _, _ | _ :: _ :: _ :: _, _, _, _ => ren_orig
@@ -1512,7 +1482,7 @@ theorem renTerm_decode {vis pl : Tree} {V : Visible} {P : Polys} (rest : List SE
       outTree (renameStep V P none ((atom "decode".toList :: rest).map fun c ↦ (c, rename V P c))
         .term bound) := by
   ren_kw
-  have hk := plain_kw_slist "decode".toList (by decide) hcs
+  have hk := plain_kw_slist "decode".toList hcs
   rw [← List.map_cons (f := G)]
   match rest, hcs, hG, hk with
   | [], _, _, hk => exact (outTree_plain _ hk).symm
@@ -1533,7 +1503,7 @@ theorem renTerm_let {vis pl : Tree} {V : Visible} {P : Polys} (rest : List SExp)
       outTree (renameStep V P none ((atom "let".toList :: rest).map fun c ↦ (c, rename V P c))
         .term bound) := by
   ren_kw
-  have hk := plain_kw_slist "let".toList (by decide) hcs
+  have hk := plain_kw_slist "let".toList hcs
   rw [← List.map_cons (f := G)]
   match rest, hcs, hG, hk with
   | [], _, _, _ | [_], _, _, _ | [_, _], _, _, _ | [_, _, _], _, _, _
@@ -1568,7 +1538,7 @@ theorem renTerm_fold {vis pl : Tree} {V : Visible} {P : Polys} (rest : List SExp
       outTree (renameStep V P none ((atom "fold".toList :: rest).map fun c ↦ (c, rename V P c))
         .term bound) := by
   ren_kw
-  have hk := plain_kw_slist "fold".toList (by decide) hcs
+  have hk := plain_kw_slist "fold".toList hcs
   rw [← List.map_cons (f := G)]
   match rest, hcs, hG, hk with
   | [], _, _, _ => ren_orig
@@ -1589,7 +1559,7 @@ theorem renTerm_para {vis pl : Tree} {V : Visible} {P : Polys} (rest : List SExp
       outTree (renameStep V P none ((atom "para".toList :: rest).map fun c ↦ (c, rename V P c))
         .term bound) := by
   ren_kw
-  have hk := plain_kw_slist "para".toList (by decide) hcs
+  have hk := plain_kw_slist "para".toList hcs
   rw [← List.map_cons (f := G)]
   match rest, hcs, hG, hk with
   | [], _, _, _ => ren_orig
@@ -1610,7 +1580,7 @@ theorem renTerm_iter {vis pl : Tree} {V : Visible} {P : Polys} (rest : List SExp
       outTree (renameStep V P none ((atom "iter".toList :: rest).map fun c ↦ (c, rename V P c))
         .term bound) := by
   ren_kw
-  have hk := plain_kw_slist "iter".toList (by decide) hcs
+  have hk := plain_kw_slist "iter".toList hcs
   rw [← List.map_cons (f := G)]
   match rest, hcs, hG, hk with
   | [], _, _, _ => ren_orig
@@ -1631,7 +1601,7 @@ theorem renTerm_foldr {vis pl : Tree} {V : Visible} {P : Polys} (rest : List SEx
       outTree (renameStep V P none ((atom "foldr".toList :: rest).map fun c ↦ (c, rename V P c))
         .term bound) := by
   ren_kw
-  have hk := plain_kw_slist "foldr".toList (by decide) hcs
+  have hk := plain_kw_slist "foldr".toList hcs
   rw [← List.map_cons (f := G)]
   match rest, hcs, hG, hk with
   | [], _, _, _ | [_], _, _, _ => ren_orig
@@ -1653,7 +1623,7 @@ theorem renTerm_lcase {vis pl : Tree} {V : Visible} {P : Polys} (rest : List SEx
       outTree (renameStep V P none ((atom "lcase".toList :: rest).map fun c ↦ (c, rename V P c))
         .term bound) := by
   ren_kw
-  have hk := plain_kw_slist "lcase".toList (by decide) hcs
+  have hk := plain_kw_slist "lcase".toList hcs
   rw [← List.map_cons (f := G)]
   match rest, hcs, hG, hk with
   | [], _, _, _ | [_], _, _, _ => ren_orig
@@ -1675,7 +1645,7 @@ theorem renTerm_case {vis pl : Tree} {V : Visible} {P : Polys} (rest : List SExp
       outTree (renameStep V P none ((atom "case".toList :: rest).map fun c ↦ (c, rename V P c))
         .term bound) := by
   ren_kw
-  have hk := plain_kw_slist "case".toList (by decide) hcs
+  have hk := plain_kw_slist "case".toList hcs
   rw [← List.map_cons (f := G)]
   match rest, hcs, hG, hk with
   | [], _, _, _ => ren_orig
@@ -1696,7 +1666,7 @@ theorem renTerm_cata {vis pl : Tree} {V : Visible} {P : Polys} (rest : List SExp
       outTree (renameStep V P none ((atom "cata".toList :: rest).map fun c ↦ (c, rename V P c))
         .term bound) := by
   ren_kw
-  have hk := plain_kw_slist "cata".toList (by decide) hcs
+  have hk := plain_kw_slist "cata".toList hcs
   rw [← List.map_cons (f := G)]
   match rest, hcs, hG, hk with
   | [], _, _, _ | [_], _, _, _ | [_, _], _, _, _ => ren_orig
@@ -1718,7 +1688,7 @@ theorem renTerm_quote {vis pl : Tree} {V : Visible} {P : Polys} (rest : List SEx
       outTree (renameStep V P none ((atom "quote".toList :: rest).map fun c ↦ (c, rename V P c))
         .term bound) := by
   ren_kw
-  have hk := plain_kw_slist "quote".toList (by decide) hcs
+  have hk := plain_kw_slist "quote".toList hcs
   simp only [List.map_cons, List.map_map, Function.comp_def, List.map_id']
   exact (outTree_plain _ hk).symm
 
@@ -1729,7 +1699,7 @@ theorem renTerm_hole {vis pl : Tree} {V : Visible} {P : Polys} (rest : List SExp
       outTree (renameStep V P none ((atom "hole".toList :: rest).map fun c ↦ (c, rename V P c))
         .term bound) := by
   ren_kw
-  have hk := plain_kw_slist "hole".toList (by decide) hcs
+  have hk := plain_kw_slist "hole".toList hcs
   simp only [List.map_cons, List.map_map, Function.comp_def, List.map_id']
   exact (outTree_plain _ hk).symm
 
@@ -1742,11 +1712,8 @@ theorem renTerm_cond {vis pl : Tree} {V : Visible} {P : Polys} (rest : List SExp
         .term bound) := by
   ren_kw
   rw [← List.map_cons (f := G), rkAll_drop G _ hG 1 .condClause nofun 7 rfl bound _ rfl,
-    List.drop_one, List.tail_cons, condChain_eq _ ?h, List.map_map]
-  · rfl
-  · intro c hc p hp
-    obtain ⟨c', hc', rfl⟩ := List.mem_map.mp hc
-    exact (hG c' (List.mem_cons_of_mem _ hc')).2.2 bound p (List.mem_of_mem_head? hp)
+    List.drop_one, List.tail_cons, condChain_eq, List.map_map]
+  rfl
 
 theorem localAtom_noUse (x : SExp) : (localAtom x).label.isSome → (localAtom x).children = [] := by
   obtain ⟨a, cs, rfl⟩ : ∃ a cs, x = RoseTree.node a cs :=
@@ -1925,7 +1892,7 @@ theorem renTerm_use {vis pl : Tree} {V : Visible} {P : Polys} (hV : VisRel vis V
     simp only [Option.isSome_none, Bool.false_eq_true, ↓reduceIte, RoseTree.label_node,
       Option.any_none, Option.bind_none]
     exact hplain
-  · obtain rfl : ds = [] := ((plain_node _ _).mp hh).1 s rfl |>.1
+  · obtain rfl : ds = [] := ((plain_node _ _).mp hh).1 s rfl
     rw [show RoseTree.node (some s) [] = atom s from rfl] at hplain hG ⊢
     rcases hloc : (bound.contains s && (numeral? s).isNone) with _ | _
     · rw [prOf_atom hV s bound hloc]
@@ -1970,7 +1937,7 @@ theorem eq_atom_of_isKw (h : SExp) (hh : Plain h) (k : String) (hk : isKw h k = 
     ⟨_, _, (RoseTree.node_label_children h).symm⟩
   rcases a with _ | s
   · exact nomatch hk
-  · obtain rfl : ds = [] := (((plain_node _ _).mp hh).1 s rfl).1
+  · obtain rfl : ds = [] := ((plain_node _ _).mp hh).1 s rfl
     obtain rfl : s = k.toList := of_decide_eq_true hk
     rfl
 
@@ -2012,122 +1979,6 @@ theorem renStep_term {vis pl : Tree} {V : Visible} {P : Polys} (hV : VisRel vis 
     · exact renTerm_cata rest hcs G hG bound
 
 
-/-! ## Names in renamed terms -/
-
-theorem elseFree_ite {c : Prop} [Decidable c] {x y : SExp} (hx : ElseFree x)
-    (hy : ElseFree y) : ElseFree (if c then x else y) := by
-  split
-  · exact hx
-  · exact hy
-
-theorem elseFree_letChain (body : SExp) (hb : ElseFree body) :
-    ∀ bs : List SExp, ElseFree (letChain bs body) :=
-  List.rec hb fun b bs _ ↦ by
-    simp only [letChain, List.foldr_cons]
-    split
-    · split
-      · exact elseFree_list _
-      · exact elseFree_list _
-    · exact elseFree_list _
-
-theorem elseFree_condStep (tail c t : SExp) (h : condStep tail c = some t) : ElseFree t := by
-  unfold condStep at h
-  split at h
-  · split at h
-    · cases h
-    · cases h
-      exact elseFree_list _
-  · cases h
-
-theorem elseFree_foldlM : ∀ (rest : List SExp) (init : SExp), ElseFree init →
-    ElseFree ((rest.foldlM condStep init).getD (slist [])) := by
-  intro rest
-  refine List.rec (fun _ h ↦ h) (fun c rest ih init _ ↦ ?_) rest
-  rw [List.foldlM_cons]
-  rcases h : condStep init c with _ | t
-  · exact elseFree_list _
-  · exact ih t (elseFree_condStep init c t h)
-
-theorem elseFree_condChain (cs : List SExp) (hcs : ∀ c ∈ cs, ∀ x ∈ c.children, ElseFree x) :
-    ElseFree (condChain cs) := by
-  unfold condChain
-  have hr : ∀ c ∈ cs.reverse, ∀ x ∈ c.children, ElseFree x :=
-    fun c hc ↦ hcs c (List.mem_reverse.mp hc)
-  generalize cs.reverse = l at hr ⊢
-  rcases l with _ | ⟨c, rest⟩
-  · exact elseFree_list _
-  · dsimp only
-    split
-    · rename_i k body _ hch
-      split
-      · exact elseFree_foldlM rest body
-          (hr c List.mem_cons_self body (by rw [hch]; simp))
-      · exact elseFree_list _
-    · exact elseFree_list _
-
-theorem elseFree_termStep {V : Visible} {P : Polys} (hElse : P.lookup "else".toList = none)
-    (rs : List (SExp × (Role → List Ident → SExp)))
-    (hrs : ∀ p ∈ rs, (∀ b, ElseFree (p.2 .term b)) ∧
-      ∀ b, ∀ x ∈ (p.2 .condClause b).children, ElseFree x) (bound : List Ident) :
-    ElseFree (renameStep V P none rs .term bound) := by
-  dsimp only [renameStep]
-  rcases rs with _ | ⟨⟨h, rh⟩, rest⟩
-  · exact elseFree_list _
-  have hrest := fun p hp ↦ hrs p (List.mem_cons_of_mem (h, rh) hp)
-  dsimp only
-  refine elseFree_ite (elseFree_list _) (elseFree_ite ?_ (elseFree_ite ?_ (elseFree_ite ?_
-    (elseFree_ite ?_ (elseFree_ite ?_ (elseFree_ite ?_ (elseFree_ite (elseFree_list _)
-      (elseFree_ite ?_ (elseFree_ite ?_ (elseFree_ite ?_ (elseFree_ite ?_ ?_)))))))))))
-  iterate 4 (split <;> exact elseFree_list _)
-  · split
-    · split
-      · exact elseFree_letChain _
-          ((hrest _ (List.mem_cons_of_mem _ List.mem_cons_self)).1 _) _
-      · exact elseFree_list _
-    · exact elseFree_list _
-  · exact elseFree_condChain _ fun c hc ↦ by
-      obtain ⟨p, hp, rfl⟩ := List.mem_map.mp hc
-      exact (hrest p hp).2 bound
-  iterate 4 (split <;> exact elseFree_list _)
-  · split
-    · rename_i fl ref heq
-      split at heq
-      · cases heq
-      · obtain ⟨s, -, hs⟩ := Option.bind_eq_some_iff.mp heq
-        obtain ⟨ref', hl, he⟩ := Option.map_eq_some_iff.mp hs
-        cases he
-        split
-        · exact elseFree_polyUse hElse _ _ hl _
-        · exact elseFree_list _
-    · exact elseFree_list _
-
-theorem elseFree_atomTerm {V : Visible} {P : Polys} (hElse : P.lookup "else".toList = none)
-    (s : Ident) (bound : List Ident) : ElseFree (renameStep V P (some s) [] .term bound) := by
-  dsimp only [renameStep]
-  refine elseFree_ite (elseFree_atom _) ?_
-  split
-  · rename_i heq
-    obtain ⟨s', -, hs⟩ := Option.bind_eq_some_iff.mp heq
-    obtain ⟨ref', hl, he⟩ := Option.map_eq_some_iff.mp hs
-    cases he
-    exact elseFree_polyUse hElse _ _ hl _
-  · exact elseFree_atom _
-
-theorem elseFree_condClause {V : Visible} {P : Polys}
-    (rs : List (SExp × (Role → List Ident → SExp)))
-    (hrs : ∀ p ∈ rs, ElseFree p.1 ∧ ∀ b, ElseFree (p.2 .term b)) (bound : List Ident) :
-    ∀ x ∈ (renameStep V P none rs .condClause bound).children, ElseFree x := by
-  dsimp only [renameStep]
-  split
-  · rw [slist, RoseTree.children_node]
-    intro x hx
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hx
-    rcases hx with rfl | rfl
-    · exact elseFree_ite (hrs _ List.mem_cons_self).1 ((hrs _ List.mem_cons_self).2 _)
-    · exact (hrs _ (List.mem_cons_of_mem _ List.mem_cons_self)).2 _
-  · rw [slist, RoseTree.children_node]
-    exact nofun
-
 /-! ## The renaming -/
 
 /-- The renaming written in Geb, at the tree of an S-expression. -/
@@ -2153,48 +2004,31 @@ theorem renG_atom (vis pl : Tree) (s : Ident) :
 
 /-- The renaming written in Geb agrees with Lean's on every S-expression in the domain
 {lit}`Plain`, where the visible names and the names declared with type parameters are held by
-the tries, and no name {lit}`else` is declared with type parameters. -/
+the tries. -/
 theorem agree_renG {vis pl : Tree} {V : Visible} {P : Polys} (hV : VisRel vis V)
-    (hP : PolyRel pl P) (hElse : P.lookup "else".toList = none) :
-    ∀ c : SExp, Plain c → Agree V P (renG vis pl c) c :=
+    (hP : PolyRel pl P) : ∀ c : SExp, Plain c → Agree V P (renG vis pl c) c :=
   RoseTree.ind fun a cs ih hc ↦ by
     rcases a with _ | s
     · have hcs : ∀ c ∈ cs, Plain c := ((plain_node _ _).mp hc).2
       have hG : ∀ c ∈ cs, Agree V P (renG vis pl c) c := fun c h ↦ ih c h (hcs c h)
-      have hrs : ∀ p ∈ cs.map (fun c ↦ (c, rename V P c)), (∀ b, ElseFree (p.2 .term b)) ∧
-          ∀ b, ∀ x ∈ (p.2 .condClause b).children, ElseFree x := fun p hp ↦ by
-        obtain ⟨c, hc', rfl⟩ := List.mem_map.mp hp
-        exact (hG c hc').2
-      refine ⟨fun r b hr ↦ ?_, fun b ↦ ?_, fun b ↦ ?_⟩
-      · change renG vis pl (slist cs) _ _ = outTree (rename V P (slist cs) r b)
-        rw [renG_slist, slist, rename_node, ← slist]
-        cases r with
-        | term => exact renStep_term hV hP cs hcs _ hG b
-        | type => exact renStep_type hV hP cs hcs _ hG _ b
-        | clause => exact renStep_clause hV hP cs hcs _ hG b
-        | binders => exact renStep_binders cs hcs _ hG _ b
-        | datum => exact renStep_datum vis pl V P cs hcs _ _ b
-        | letBinding => exact renStep_letBinding cs hcs _ hG b
-        | letBindings => exact renStep_letBindings cs hcs _ hG b
-        | condClause => exact renStep_condClause cs hcs _ hG b
-        | pattern => exact renStep_pattern hV hP cs hcs _ hG _ b
-      · rw [rename_node]
-        exact elseFree_termStep hElse _ hrs b
-      · rw [rename_node]
-        refine elseFree_condClause _ (fun p hp ↦ ⟨?_, (hrs p hp).1⟩) b
-        obtain ⟨c, hc', rfl⟩ := List.mem_map.mp hp
-        exact elseFree_plain c (hcs c hc')
-    · obtain rfl : cs = [] := (((plain_node _ _).mp hc).1 s rfl).1
-      refine ⟨fun r b hr ↦ ?_, fun b ↦ ?_, fun b ↦ ?_⟩
-      · change renG vis pl (atom s) _ _ = outTree (rename V P (atom s) r b)
-        rw [renG_atom, atom, rename_node, List.map_nil, ← atom]
-        exact renStep_atom hV hP s _ r (fun h ↦ nomatch (hr h)) b
-      · rw [rename_node, List.map_nil]
-        exact elseFree_atomTerm hElse s b
-      · rw [rename_node, List.map_nil]
-        dsimp only [renameStep]
-        rw [slist, RoseTree.children_node]
-        exact nofun
+      intro r b hr
+      change renG vis pl (slist cs) _ _ = outTree (rename V P (slist cs) r b)
+      rw [renG_slist, slist, rename_node, ← slist]
+      cases r with
+      | term => exact renStep_term hV hP cs hcs _ hG b
+      | type => exact renStep_type hV hP cs hcs _ hG _ b
+      | clause => exact renStep_clause hV hP cs hcs _ hG b
+      | binders => exact renStep_binders cs hcs _ hG _ b
+      | datum => exact renStep_datum vis pl V P cs hcs _ _ b
+      | letBinding => exact renStep_letBinding cs hcs _ hG b
+      | letBindings => exact renStep_letBindings cs hcs _ hG b
+      | condClause => exact renStep_condClause cs hcs _ hG b
+      | pattern => exact renStep_pattern hV hP cs hcs _ hG _ b
+    · obtain rfl : cs = [] := ((plain_node _ _).mp hc).1 s rfl
+      intro r b hr
+      change renG vis pl (atom s) _ _ = outTree (rename V P (atom s) r b)
+      rw [renG_atom, atom, rename_node, List.map_nil, ← atom]
+      exact renStep_atom hV hP s _ r (fun h ↦ nomatch (hr h)) b
 
 end GebTests.Prototypes.Kernel.ModulesMirror
 

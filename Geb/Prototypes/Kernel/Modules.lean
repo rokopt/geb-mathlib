@@ -623,6 +623,7 @@ def bindParam (rec : ElabK) (inst : Ident) (importer : Visible) (st : ElabState)
         rename importer st.polys arg .type []])
     | none, [x, args, res] => do
       let s ← need x.label bad
+      if args.label.isSome then throw bad
       let fl := qualify inst s
       let vars := (args.children.zipIdx).map fun (_, i) ↦ '%' :: 'm' :: Csexp.decOf i
       let rv := ['%', 'r']

@@ -88,7 +88,8 @@
     (lam ((b T))
       (foldr T Ts
         (lam ((c T) (acc Ts))
-          (if (nonEmpty (children c)) (if (isAtom (child c 0)) (cons (nameOf (child c 0)) acc) acc)
+          (if (if (isList c) (nonEmpty (children c)) 0)
+            (if (isAtom (child c 0)) (cons (nameOf (child c 0)) acc) acc)
             acc))
         (nil T)
         (binders b))))
@@ -181,18 +182,21 @@
             emptyTerm))
         body
         bs)))
+  ; whether a renamed clause's head is else: the atom, or a use of a name else declared with type
+  ; parameters, which bears the same name
+  (def isElse (lam ((x T)) (named (if (eq (label x) 3) (atomOf (child x 0)) x) kwElse)))
   ; a guarded clause before an optional tail; else occurs only at the end
   (def condMore
     (lam ((c T) (rest T))
       (if (and (isSome rest) (and (isList c) (eq (arity c) 2)))
-        (if (named (child c 0) kwElse) none
+        (if (isElse (child c 0)) none
           (some (mkList (cons aIfM (append (children c) (single (get rest)))))))
         none)))
   (def condChain
     (lam ((cs Ts))
       (lcase T T (reverse cs) emptyTerm
         (lam ((c T) (rest Ts))
-          (if (and (isList c) (and (eq (arity c) 2) (named (child c 0) kwElse)))
+          (if (and (isList c) (and (eq (arity c) 2) (isElse (child c 0))))
             (let r T (foldr T T condMore (some (child c 1)) (reverse rest))
               (if (isSome r) (get r) emptyTerm))
             emptyTerm)))))
@@ -214,7 +218,7 @@
                 (let b T (rb 4 (nil T))
                   (cons (rb 5 scope)
                     (k
-                      (if (and (nonEmpty (children b)) (isAtom (child b 0)))
+                      (if (and (isList b) (and (nonEmpty (children b)) (isAtom (child b 0))))
                         (cons (nameOf (child b 0)) scope)
                         scope)))))
               (lam ((scope Ts)) (nil T))
@@ -578,7 +582,7 @@
                  (mkList
                    (cons aDeftypeM (cons (atomOf fl) (single (rename importer pl arg 1 (nil T))))))
                  (nil T))))
-            ((if (eq (arity sig) 3) (isAtom (child sig 0)) 0)
+            ((if (eq (arity sig) 3) (if (isAtom (child sig 0)) (isList (child sig 1)) 0) 0)
              (let*
                ((n T (nameOf (child sig 0))) (fl T (qualify inst n))
                 (args Ts (children (child sig 1)))

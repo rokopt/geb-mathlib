@@ -14618,8 +14618,10 @@ def «Modules.boundBy» :=
       (β := _root_.List _root_.Geb.Kernel.Tree)
       (fun (x1 : _root_.Geb.Kernel.Tree)
          (x2 : _root_.List _root_.Geb.Kernel.Tree) =>
-        if (_root_.GebBoot.«Reader.nonEmpty»
-          (_root_.Geb.Kernel.Const.children x1)).label ≠ 0 then
+        if (if (_root_.GebBoot.«Reader.isList» x1).label ≠ 0 then
+          _root_.GebBoot.«Reader.nonEmpty» (_root_.Geb.Kernel.Const.children x1)
+        else
+          _root_.Geb.Kernel.leaf 0).label ≠ 0 then
           if (_root_.GebBoot.«Reader.isAtom»
             (_root_.Geb.Kernel.Const.child
               x1
@@ -14921,6 +14923,18 @@ def «Modules.letChain» :=
       x1
       x0
 
+def «Modules.isElse» :=
+  fun (x0 : _root_.Geb.Kernel.Tree) =>
+    _root_.GebBoot.«Reader.named»
+      (if (_root_.Geb.Kernel.Const.eq
+        (_root_.Geb.Kernel.Const.label x0)
+        (_root_.Geb.Kernel.leaf 3)).label ≠ 0 then
+        _root_.GebBoot.«Modules.atomOf»
+          (_root_.Geb.Kernel.Const.child x0 (_root_.Geb.Kernel.leaf 0))
+      else
+        x0)
+      _root_.GebBoot.«Modules.kwElse»
+
 def «Modules.condMore» :=
   fun (x0 : _root_.Geb.Kernel.Tree) (x1 : _root_.Geb.Kernel.Tree) =>
     if (_root_.GebBoot.«Prelude.and»
@@ -14930,9 +14944,10 @@ def «Modules.condMore» :=
         (_root_.Geb.Kernel.Const.eq
           (_root_.Geb.Kernel.Const.arity x0)
           (_root_.Geb.Kernel.leaf 2)))).label ≠ 0 then
-      if (_root_.GebBoot.«Reader.named»
-        (_root_.Geb.Kernel.Const.child x0 (_root_.Geb.Kernel.leaf 0))
-        _root_.GebBoot.«Modules.kwElse»).label ≠ 0 then
+      if (_root_.GebBoot.«Modules.isElse»
+        (_root_.Geb.Kernel.Const.child
+          x0
+          (_root_.Geb.Kernel.leaf 0))).label ≠ 0 then
         _root_.GebBoot.«Prelude.none»
       else
         _root_.GebBoot.«Prelude.some»
@@ -14959,9 +14974,10 @@ def «Modules.condChain» :=
             (_root_.Geb.Kernel.Const.eq
               (_root_.Geb.Kernel.Const.arity x1)
               (_root_.Geb.Kernel.leaf 2))
-            (_root_.GebBoot.«Reader.named»
-              (_root_.Geb.Kernel.Const.child x1 (_root_.Geb.Kernel.leaf 0))
-              _root_.GebBoot.«Modules.kwElse»))).label ≠ 0 then
+            (_root_.GebBoot.«Modules.isElse»
+              (_root_.Geb.Kernel.Const.child
+                x1
+                (_root_.Geb.Kernel.leaf 0))))).label ≠ 0 then
           let x3 : _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.foldr
             (α := _root_.Geb.Kernel.Tree)
             (β := _root_.Geb.Kernel.Tree)
@@ -15028,12 +15044,14 @@ def «Modules.renChainRole» :=
               ((x4 (_root_.Geb.Kernel.leaf 5) x6) ::
                 (x5
                   (if (_root_.GebBoot.«Prelude.and»
-                    (_root_.GebBoot.«Reader.nonEmpty»
-                      (_root_.Geb.Kernel.Const.children x7))
-                    (_root_.GebBoot.«Reader.isAtom»
-                      (_root_.Geb.Kernel.Const.child
-                        x7
-                        (_root_.Geb.Kernel.leaf 0)))).label ≠ 0 then
+                    (_root_.GebBoot.«Reader.isList» x7)
+                    (_root_.GebBoot.«Prelude.and»
+                      (_root_.GebBoot.«Reader.nonEmpty»
+                        (_root_.Geb.Kernel.Const.children x7))
+                      (_root_.GebBoot.«Reader.isAtom»
+                        (_root_.Geb.Kernel.Const.child
+                          x7
+                          (_root_.Geb.Kernel.leaf 0))))).label ≠ 0 then
                     ((_root_.GebBoot.«Reader.nameOf»
                       (_root_.Geb.Kernel.Const.child x7 (_root_.Geb.Kernel.leaf 0))) ::
                       x6)
@@ -16458,8 +16476,14 @@ def «Modules.bindParam» :=
           if (if (_root_.Geb.Kernel.Const.eq
             (_root_.Geb.Kernel.Const.arity x6)
             (_root_.Geb.Kernel.leaf 3)).label ≠ 0 then
-            _root_.GebBoot.«Reader.isAtom»
-              (_root_.Geb.Kernel.Const.child x6 (_root_.Geb.Kernel.leaf 0))
+            if (_root_.GebBoot.«Reader.isAtom»
+              (_root_.Geb.Kernel.Const.child
+                x6
+                (_root_.Geb.Kernel.leaf 0))).label ≠ 0 then
+              _root_.GebBoot.«Reader.isList»
+                (_root_.Geb.Kernel.Const.child x6 (_root_.Geb.Kernel.leaf 1))
+            else
+              _root_.Geb.Kernel.leaf 0
           else
             _root_.Geb.Kernel.leaf 0).label ≠ 0 then
             let x8 : _root_.Geb.Kernel.Tree := _root_.GebBoot.«Reader.nameOf»

@@ -319,10 +319,8 @@ theorem elabImport_mirrors {MR : List Tree → List ModNode → Prop} {s : ModSt
 
 /-! ## The forms of interfaces -/
 
-/-- The renaming of atoms keeps the domain {lit}`Plain`, where no name it gives begins with the
-character of code 1. -/
-theorem plain_substAtoms (σ : List (Ident × Ident))
-    (hσ : ∀ p ∈ σ, ∀ c ∈ p.2.head?, c.toNat ≠ 1) :
+/-- The renaming of atoms keeps the domain {lit}`Plain`. -/
+theorem plain_substAtoms (σ : List (Ident × Ident)) :
     ∀ e : SExp, Plain e → Plain (substAtoms σ e) :=
   RoseTree.ind fun a cs ih he ↦ by
     rw [plain_node] at he
@@ -330,15 +328,11 @@ theorem plain_substAtoms (σ : List (Ident × Ident))
     rw [RoseTree.elim_node]
     cases a with
     | some s =>
-      obtain rfl := (he.1 s rfl).1
+      obtain rfl := he.1 s rfl
       rw [List.map_nil]
       change Plain (RoseTree.node (some ((σ.lookup s).getD s)) [])
       rw [plain_node]
-      refine ⟨fun t ht ↦ ⟨rfl, ?_⟩, fun c hc ↦ nomatch hc⟩
-      cases ht
-      cases hl : σ.lookup s with
-      | none => exact (he.1 s rfl).2
-      | some v => exact hσ _ (mem_of_lookup σ s v hl)
+      exact ⟨fun _ _ ↦ rfl, fun c hc ↦ nomatch hc⟩
     | none =>
       change Plain (RoseTree.node none _)
       rw [plain_node]
@@ -346,41 +340,6 @@ theorem plain_substAtoms (σ : List (Ident × Ident))
       · cases ht
       obtain ⟨c', hc', rfl⟩ := List.mem_map.mp hc
       exact ih c' hc' (he.2 c' hc')
-
-/-- The name of a named telescope a parameter in the domain {lit}`Plain` names does not begin
-with the character of code 1. -/
-theorem teleSig_head {e : SExp} (he : Plain e) {ms is : Ident} (h : teleSig e = some (ms, is)) :
-    ∀ c ∈ ms.head?, c.toNat ≠ 1 := by
-  obtain ⟨a, cs, rfl⟩ : ∃ a cs, e = RoseTree.node a cs :=
-    ⟨e.label, e.children, (RoseTree.node_label_children e).symm⟩
-  unfold teleSig at h
-  rw [RoseTree.children_node] at h
-  rw [plain_node] at he
-  rcases cs with _ | ⟨x, _ | ⟨sig, _ | ⟨y, ys⟩⟩⟩
-  · exact nomatch h
-  · exact nomatch h
-  · obtain ⟨b, ds, rfl⟩ : ∃ b ds, sig = RoseTree.node b ds :=
-      ⟨sig.label, sig.children, (RoseTree.node_label_children sig).symm⟩
-    have hsig := (plain_node _ _).mp (he.2 _ (List.mem_cons_of_mem _ List.mem_cons_self))
-    simp only [RoseTree.label_node, RoseTree.children_node] at h
-    rcases b with _ | b
-    · rcases ds with _ | ⟨m, _ | ⟨i, _ | ⟨z, zs⟩⟩⟩
-      · exact nomatch h
-      · exact nomatch h
-      · obtain ⟨bm, dm, rfl⟩ : ∃ b ds, m = RoseTree.node b ds :=
-          ⟨m.label, m.children, (RoseTree.node_label_children m).symm⟩
-        obtain ⟨bi, di, rfl⟩ : ∃ b ds, i = RoseTree.node b ds :=
-          ⟨i.label, i.children, (RoseTree.node_label_children i).symm⟩
-        simp only [RoseTree.label_node] at h
-        rcases bm with _ | bm <;> rcases bi with _ | bi
-        · exact nomatch h
-        · exact nomatch h
-        · exact nomatch h
-        · obtain ⟨rfl, -⟩ := Prod.mk.inj (Option.some.inj h)
-          exact ((plain_node _ _).mp (hsig.2 _ List.mem_cons_self)).1 _ rfl |>.2
-      · exact nomatch h
-    · exact nomatch h
-  · exact nomatch h
 
 /-- The entries of a registry's interfaces are in the domain {lit}`Plain`. -/
 def IfacesPlain (R : List (Ident × ModDef)) : Prop :=
@@ -407,7 +366,7 @@ theorem plain_teleStep {R : List (Ident × ModDef)} (hR : IfacesPlain R) {e : SE
     exact he
   · rw [teleStep_sig R hh] at h
     revert h
-    cases hs : teleSig e with
+    cases teleSig e with
     | none =>
       intro h
       cases h
@@ -417,7 +376,6 @@ theorem plain_teleStep {R : List (Ident × ModDef)} (hR : IfacesPlain R) {e : SE
     | some p =>
       obtain ⟨ms, is⟩ := p
       dsimp only
-      have hms := teleSig_head he hs
       have hRi := hR is
       revert hRi
       cases R.lookup is with
@@ -429,11 +387,7 @@ theorem plain_teleStep {R : List (Ident × ModDef)} (hR : IfacesPlain R) {e : SE
           cases h
           intro f hf
           obtain ⟨f', hf', rfl⟩ := List.mem_map.mp hf
-          refine plain_substAtoms _ (fun q hq ↦ ?_) f' (hent entries rfl f' hf')
-          obtain ⟨y, -, rfl⟩ := List.mem_map.mp hq
-          cases ms with
-          | nil => exact fun c hc ↦ by cases hc; decide
-          | cons c cs => exact hms
+          exact plain_substAtoms _ f' (hent entries rfl f' hf')
         | plain _ => exact fun _ h ↦ nomatch h
         | template _ _ _ _ _ => exact fun _ h ↦ nomatch h
 
@@ -545,7 +499,7 @@ theorem elabInterface_mirrors {MR : List Tree → List ModNode → Prop} {s : Mo
   cases b with
   | none => rfl
   | some n =>
-    obtain rfl := (((plain_node _ _).mp hi').1 n rfl).1
+    obtain rfl := ((plain_node _ _).mp hi').1 n rfl
     simp only [Option.isSome_some, and_ofBool, Bool.true_and, nameOf_node, qualify_eq, need,
       pure_bind]
     cases entries.all fun x ↦ headedBy "parameter" x || headedBy "import" x with
