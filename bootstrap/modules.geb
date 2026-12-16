@@ -1021,7 +1021,8 @@
               decls)
             (mkSt (stVis s) (nil T) (stReg s) (stEx s) (stMem s) (stMods s)
               (pxMk (pxPolys px) (pxInsts px) (pxAbbrs px) 1 (pxFound px)))))
-         (s2 ModSt (instantiate rec s1 d (nameCat path 37 (quote (0 generic))) args)))
+         (s2 ModSt
+           (if (fst s1) (instantiate rec s1 d (nameCat path 37 (quote (0 generic))) args) stFail)))
         (if (fst s2) (some (mkList (cons aGeneric (reverse (stOut s2))))) none))))
   ; the elaboration of one form of a block, given the elaboration of the forms of the modules
   ; nested in it and of the templates and the declarations with type parameters it instantiates,
