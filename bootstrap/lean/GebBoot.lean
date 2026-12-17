@@ -18123,21 +18123,24 @@ def «Modules.genericOf» :=
             (_root_.List _root_.Geb.Kernel.Tree ×
               (_root_.List _root_.Geb.Kernel.Tree ×
                 (_root_.List _root_.Geb.Kernel.Tree ×
-                  _root_.Geb.Kernel.Tree)))))) := _root_.GebBoot.«Modules.instantiate»
-      x0
-      x11
-      x2
-      (_root_.GebBoot.«Modules.nameCat»
-        x3
-        (_root_.Geb.Kernel.leaf 37)
-        (_root_.Geb.Kernel.mk 0 [_root_.Geb.Kernel.leaf 103,
-          _root_.Geb.Kernel.leaf 101,
-          _root_.Geb.Kernel.leaf 110,
-          _root_.Geb.Kernel.leaf 101,
-          _root_.Geb.Kernel.leaf 114,
-          _root_.Geb.Kernel.leaf 105,
-          _root_.Geb.Kernel.leaf 99]))
-      x5;
+                  _root_.Geb.Kernel.Tree)))))) := (if ((x11).1).label ≠ 0 then
+      _root_.GebBoot.«Modules.instantiate»
+        x0
+        x11
+        x2
+        (_root_.GebBoot.«Modules.nameCat»
+          x3
+          (_root_.Geb.Kernel.leaf 37)
+          (_root_.Geb.Kernel.mk 0 [_root_.Geb.Kernel.leaf 103,
+            _root_.Geb.Kernel.leaf 101,
+            _root_.Geb.Kernel.leaf 110,
+            _root_.Geb.Kernel.leaf 101,
+            _root_.Geb.Kernel.leaf 114,
+            _root_.Geb.Kernel.leaf 105,
+            _root_.Geb.Kernel.leaf 99]))
+        x5
+    else
+      _root_.GebBoot.«Modules.stFail»);
     if ((x12).1).label ≠ 0 then
       _root_.GebBoot.«Prelude.some»
         (_root_.GebBoot.«Modules.mkList»
