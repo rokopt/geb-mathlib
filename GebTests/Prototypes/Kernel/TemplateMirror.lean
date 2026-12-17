@@ -28,8 +28,6 @@ import supplies an argument for each of its parameters ({lit}`genericOf_within`)
 
 * {lit}`KeepsGeneric` — a step of an elaboration keeps whether the block is elaborated at
   opaque arguments.
-* {lit}`shapeArity` — the number of arguments supplying the parameters of a shape once its
-  named telescopes are expanded.
 
 ## Main statements
 
@@ -287,10 +285,6 @@ theorem plain_telescopeArgs {shape : Shape} {args targs : List SExp}
         · exact nomatch hf
 
 /-! ## The arguments an import supplies -/
-
-/-- The number of arguments supplying a shape's parameters once its named telescopes are
-expanded: one for a parameter, and one for each name of a named telescope's interface. -/
-def shapeArity (shape : Shape) : ℕ := (shape.map fun sh ↦ sh.elim 1 List.length).sum
 
 /-- The flattened results of a monadic map have the summed lengths of its steps. -/
 theorem mapM_flatten_length {α β : Type} {f : α → Elab (List β)} (g : α → ℕ)
@@ -1061,14 +1055,28 @@ theorem elabModuleTemplate_mirrors {grec : Tree → ModSt → Tree → ModSt} {l
     RoseTree.node 0 (exports.map nameTree) :: RoseTree.node 0 (body.map sexpTree) ::
       GebBoot.«Modules.stVis» s :: GebBoot.«Prelude.single» (RoseTree.node 0 (shape.map shTree)))
     with hd
-  have hmod : ModRel d (.template params shape exports body st.vis) := by
-    refine ⟨?_, ?_, ?_, ?_, ?_, ?_, hps, hbp⟩ <;>
-      simp only [hd, TrieMirror.child_eq, RoseTree.children_node, label_leaf, List.getD_cons_zero,
-        List.getD_cons_succ, single_eq, Const.children, Const.label, RoseTree.label_node]
+  have hd0 : Const.children (Const.child d (leaf 0)) = params.map sexpTree := by
+    simp only [hd, TrieMirror.child_eq, RoseTree.children_node, label_leaf, List.getD_cons_zero,
+      Const.children]
+  have hd1 : Const.children (Const.child d (leaf 1)) = exports.map nameTree := by
+    simp only [hd, TrieMirror.child_eq, RoseTree.children_node, label_leaf, List.getD_cons_zero,
+      List.getD_cons_succ, Const.children]
+  have hd2 : Const.children (Const.child d (leaf 2)) = body.map sexpTree := by
+    simp only [hd, TrieMirror.child_eq, RoseTree.children_node, label_leaf, List.getD_cons_zero,
+      List.getD_cons_succ, Const.children]
+  have hd3 : VisRel (Const.child d (leaf 3)) st.vis := by
+    simp only [hd, TrieMirror.child_eq, RoseTree.children_node, label_leaf, List.getD_cons_zero,
+      List.getD_cons_succ]
     exact h.vis
-  rw [genericOf_eq_encOpt hQ h hq hctx d params exports body st.vis hmod.2.1 hmod.2.2.1
-    hmod.2.2.2.1 hmod.2.2.2.2.1 hps (qualify pre n) hrec hfail]
-  cases genericOf lrec st params exports body st.vis (qualify pre n) with
+  have hmod : params.length ≤ shapeArity shape →
+      ModRel d (.template params shape exports body st.vis) := fun hb ↦ by
+    refine ⟨?_, hd0, hd1, hd2, hd3, ?_, hps, hbp, hb⟩
+    · simp only [hd, Const.label, RoseTree.label_node]
+    · simp only [hd, TrieMirror.child_eq, RoseTree.children_node, label_leaf, List.getD_cons_zero,
+        List.getD_cons_succ, single_eq, Const.children]
+  rw [genericOf_eq_encOpt hQ h hq hctx d params exports body st.vis hd0 hd1 hd2 hd3 hps
+    (qualify pre n) hrec hfail]
+  cases hg : genericOf lrec st params exports body st.vis (qualify pre n) with
   | error e =>
     simp only [Except.toOption, Option.map_none, isSome_encOpt, Option.isSome_none,
       FreeTopos.Agreement.Base.ofBool_false, label_leaf, not_true_eq_false, ↓reduceIte]
@@ -1077,7 +1085,10 @@ theorem elabModuleTemplate_mirrors {grec : Tree → ModSt → Tree → ModSt} {l
     simp only [Except.toOption, Option.map_some, isSome_encOpt, Option.isSome_some,
       FreeTopos.Agreement.Base.ofBool_true, label_leaf, one_ne_zero, not_false_eq_true,
       ↓reduceIte, get_encOpt, ok_bind]
-    refine ⟨rfl, ⟨rfl, h.vis, ?_, trieRel_putNew h.reg _ hmod, h.ex, h.mem, h.mods,
+    have hb := genericOf_within (lrec := lrec) (st := st) (exports := exports) (body := body)
+      (scope := st.vis) (path := qualify pre n) he (by rw [hs]; exact hg)
+    rw [hs] at hb
+    refine ⟨rfl, ⟨rfl, h.vis, ?_, trieRel_putNew h.reg _ (hmod hb), h.ex, h.mem, h.mods,
       pxRel_withState h.px rfl rfl rfl rfl rfl rfl⟩, hQ st _ rfl rfl hq⟩
     change _ :: GebBoot.«Modules.stOut» s = ((st.out ++ [r.1]).map sexpTree).reverse
     rw [h.out, List.map_append, List.reverse_append]

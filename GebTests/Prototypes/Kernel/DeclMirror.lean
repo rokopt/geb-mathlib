@@ -423,6 +423,7 @@ theorem emitForm_mirrors' {RR : Tree → List (Ident × ModDef) → Prop}
     {MR : List Tree → List ModNode → Prop} (grec : Tree → ModSt → Tree → ModSt) (lrec : ElabK)
     {s : ModSt} {st : ElabState} (h : StRel RR MR s st)
     (hrec : ∀ s' st' p args, UseRel RR MR st s' st' → (∀ a ∈ args, Bare a) →
+      (∀ d, st.decls.lookup p = some d → d.params.length = args.length) →
       Mirrors (UseRel RR MR st)
         (grec (Const.node (leaf 0) []) s' (useTree (RoseTree.node (some p) args)))
         (lrec [] st' (RoseTree.node (some p) args)))
@@ -452,6 +453,7 @@ structure EmitCtx (RR : Tree → List (Ident × ModDef) → Prop)
   rel : StRel RR MR s st
   /-- The elaborations of uses mirror each other. -/
   uses : ∀ s' st' p args, UseRel RR MR st s' st' → (∀ a ∈ args, Bare a) →
+    (∀ d, st.decls.lookup p = some d → d.params.length = args.length) →
     Mirrors (UseRel RR MR st)
       (grec (Const.node (leaf 0) []) s' (useTree (RoseTree.node (some p) args)))
       (lrec [] st' (RoseTree.node (some p) args))
@@ -1018,7 +1020,8 @@ theorem instanceOf_mirrors {RR : Tree → List (Ident × ModDef) → Prop}
         unfold UseRel
         rw [hp1, hd1]
       have hctx : EmitCtx RR MR grec lrec s1 st1 :=
-        ⟨h1, hU ▸ hc.uses, ha1, fun q hq ↦ by
+        ⟨h1, fun s' st' q as hu hb hl ↦ hU ▸ hc.uses s' st' q as (hU ▸ hu) hb (hd1 ▸ hl),
+          ha1, fun q hq ↦ by
           rw [hp1] at hq
           obtain ⟨d', hd', hq'⟩ := hc.declared q hq
           exact ⟨d', by rw [hd1]; exact hd', by rw [hp1]; exact hq'⟩⟩
@@ -1163,7 +1166,9 @@ theorem EmitCtx.transfer {RR : Tree → List (Ident × ModDef) → Prop}
     {s s' : ModSt} {st st' : ElabState} (hc : EmitCtx RR MR grec lrec s st)
     (h : StRel RR MR s' st') (hp : st'.polys = st.polys) (hd : st'.decls = st.decls)
     (ha : st'.abbrs = st.abbrs) : EmitCtx RR MR grec lrec s' st' :=
-  ⟨h, (useRel_congr hp hd) ▸ hc.uses, ha ▸ hc.abbrs, fun q hq ↦ by
+  ⟨h, fun s'' st'' q as hu hb hl ↦ (useRel_congr hp hd) ▸
+      hc.uses s'' st'' q as ((useRel_congr hp hd) ▸ hu) hb (hd ▸ hl), ha ▸ hc.abbrs,
+    fun q hq ↦ by
       rw [hp] at hq
       obtain ⟨d', hd', hq'⟩ := hc.declared q hq
       exact ⟨d', by rw [hd]; exact hd', by rw [hp]; exact hq'⟩⟩
