@@ -4615,7 +4615,11 @@ import-direction rules above are enforced by
   `elabAt_mirrors`), and
   `GebTests/Prototypes/Kernel/ExpandMirror.lean` its elaboration of a
   program's forms and the result it encodes (`moduleCount_eq`,
-  `elabForms_mirrors`, `expandModulesTree_eq`, `expandModules_eq`);
+  `elabForms_mirrors`, `expandModulesTree_eq`, `expandModules_eq`), and
+  `GebTests/Prototypes/Kernel/ReaderMirror.lean` proves the reader of
+  `bootstrap/reader.geb` equal to Lean's on every text, its lexer and its
+  parser alike, and so the reader followed by the elaboration of modules
+  (`tokenize_eq`, `readSExps_eq`, `readSExps_plain`, `readExpand_eq`);
   the typing
   and the reading check each form against
   the declarations it mentions (`bootstrap/stage1/expansion.geb`,
