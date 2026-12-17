@@ -502,9 +502,11 @@ structure ElabState where
   members : List Member := []
   /-- The modules elaborated, each after the modules nested in it. -/
   mods : List ModNode := []
-  /-- The names declared with type parameters. -/
+  /-- The names declared with type parameters, the latest first, so that a later declaration of
+  a name of the flat program shadows an earlier one. -/
   polys : Polys := []
-  /-- The declarations with type parameters, by their names in the flat program. -/
+  /-- The declarations with type parameters, by their names in the flat program, the latest
+  first. -/
   decls : List (Ident × PolyDecl) := []
   /-- The names of the instances written. -/
   insts : List Ident := []
@@ -724,8 +726,8 @@ def elabDecl (rec : ElabK) (pre : Ident) (st : ElabState) (e : SExp) : Elab Elab
       let ref : PolyRef := ⟨params.length, fl⟩
       let ctorRefs : Polys := ctors.map fun c ↦ (qualify pre c.1, ref)
       let st3 := { st2 with
-        polys := st2.polys ++ (fl, ref) :: ctorRefs
-        decls := st2.decls ++ [(fl, (⟨params, kw, rest, scope, pre⟩ : PolyDecl))] }
+        polys := (fl, ref) :: ctorRefs ++ st2.polys
+        decls := (fl, (⟨params, kw, rest, scope, pre⟩ : PolyDecl)) :: st2.decls }
       let sorts := (List.range params.length).map fun i ↦ atom ('%' :: 't' :: Csexp.decOf i)
       let sortForms := sorts.map fun a ↦ slist [atom ['%', 's', 'o', 'r', 't'], a]
       let use := RoseTree.node (some fl) sorts
