@@ -48,6 +48,51 @@ with tempfile.TemporaryDirectory() as directory:
     subprocess.run([author, 'compile', manifest, root / 'filled.img'], check=True)
     assert suggest(0)['status'] == 'complete'
 
+    # Theorems as the specification, every example of Optional.orElse removed: those of
+    # Datatypes.proofs.geb, which name it, select x and d, and a filling returning d in both
+    # branches, which no example rejects, is not reported. A document naming no definition
+    # holding a hole specifies nothing.
+    proofs = root / 'Datatypes.proofs.geb'
+    lists = root / 'Lists.geb'
+    original_lists = lists.read_text()
+
+    def unexampled(text):
+        start = 0
+        while (start := text.find('(note', start)) >= 0:
+            depth = 0
+            for end in range(start, len(text)):
+                depth += (text[end] == '(') - (text[end] == ')')
+                if depth == 0:
+                    break
+            if 'Optional.orElse' in text[start:end + 1]:
+                text = text[:start] + text[end + 1:]
+            else:
+                start = end + 1
+        return text
+
+    bare = unexampled(sketch)
+    assert '(example' not in bare
+    lists.write_text(unexampled(original_lists))
+    assert 'Optional.orElse' not in lists.read_text()
+    path.write_text(bare)
+    result = suggest(50, 2, proofs)
+    assert result['status'] == 'found' and result['tried'] == 1, result
+    assert result['theorems'] == ['or-else-some', 'or-else-none'], result
+    assert {e['hole']: e['replacement'] for e in result['edits']} == {
+        'absent': 'd', 'present': 'x'}
+    path.write_text(bare.replace('?present', 'd'))
+    assert suggest(50, 2)['status'] == 'found'
+    rejected = suggest(50, 2, proofs)
+    assert rejected['status'] == 'no-match' and rejected['tried'] == 1, rejected
+    unnamed = subprocess.run([author, 'suggest', manifest, '50', '2', root / 'Trees.proofs.geb'],
+                             capture_output=True, text=True)
+    assert unnamed.returncode == 1 and 'names Optional.orElse' in unnamed.stderr, unnamed
+    path.write_text(original)
+    lists.write_text(original_lists)
+    complete = suggest(0, 2, proofs)
+    assert complete['status'] == 'complete' and 'theorems' in complete, complete
+    path.write_text(sketch)
+
     # Try a well-typed but wrong variable first. The existing some example must reject it.
     harder = sketch.replace('?present', '(let wrong A d ?present)')
     path.write_text(harder)

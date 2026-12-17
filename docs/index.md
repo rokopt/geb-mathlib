@@ -4559,14 +4559,19 @@ import-direction rules above are enforced by
   subterm whose type is not the one its form requires, with the two types
   before their erasure, and each hole with the type required of it and the
   variables bound around it.
-  `geb-author suggest MANIFEST BUDGET [DEPTH]` tries local variables of
+  `geb-author suggest MANIFEST BUDGET [DEPTH [PROOFS]]` tries local variables of
   that type and nested applications of visible datatype constructors and
   functions, using one filling for every occurrence of a
   named hole. It reports edits after compiling the complete assignment
-  and checking the source examples.
+  and checking the source examples, and, given a proof document whose
+  theorems name the definitions holding the holes, after proving its
+  development about the filled program and replaying the certificate
+  (`GebHost/Fillings.lean`, `Specification.holds`).
   `scripts/tests/test-fillings.sh` recovers both branches of
   `Optional.orElse`, both constructor results of `Lists.nth` and the call
-  `(f x)` in `Lists.map` from the library's examples. The downstream
+  `(f x)` in `Lists.map` from the library's examples, and both branches
+  of `Optional.orElse` from the theorems of `library/Datatypes.proofs.geb`
+  with its examples removed. The downstream
   client's migration example selects the imported call `(contents xs)`.
   Its `Client.run` example selects `(reverse T xs)` in `Client.mirror`,
   including the explicit type argument of the imported generic function.

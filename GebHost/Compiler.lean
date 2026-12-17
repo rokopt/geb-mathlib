@@ -384,9 +384,10 @@ def kernelObligations (text : List Char) : Option (Except String Holes.Report) :
   return Holes.obligationsOf Command.holesBudget lifted >>= Holes.validate
 
 /-- Datatype obligations at their source occurrences, using the same expanded forms and
-typing contexts as the compiler's diagnostics. An unrelated rejection is reported as an error. -/
-def datatypeHoles (what : String) (text : List Char) (sources : List Source) :
-    Except String (List (DatatypeTyping.Hole × String × Locate.Span)) := do
+typing contexts as the compiler's diagnostics, each after the source name of the definition that
+holds it. An unrelated rejection is reported as an error. -/
+def datatypeHoleSites (what : String) (text : List Char) (sources : List Source) :
+    Except String (List (String × DatatypeTyping.Hole × String × Locate.Span)) := do
   let file := ofBytes (⟨(text.map (·.toNat.toUInt8)).toArray⟩)
   let report := GebBoot.«Compile.result» file
   if (Layers.some? report).isSome then return []
@@ -404,12 +405,17 @@ def datatypeHoles (what : String) (text : List Char) (sources : List Source) :
       let path := DatatypeTyping.sourcePath form h.path
       let sites := located.flatMap fun (p, ts) ↦
         if DatatypeTyping.holeAt ts name path == some true then
-          (DatatypeTyping.occurrences ts name path).map fun span ↦ (h, p, span)
+          (DatatypeTyping.occurrences ts name path).map fun span ↦ (name, h, p, span)
         else []
       if sites.isEmpty then throw (rejected ())
       holes := holes ++ sites
   if holes.isEmpty then throw (rejected ())
   return holes
+
+/-- Datatype obligations at their source occurrences ({name}`datatypeHoleSites`). -/
+def datatypeHoles (what : String) (text : List Char) (sources : List Source) :
+    Except String (List (DatatypeTyping.Hole × String × Locate.Span)) :=
+  (datatypeHoleSites what text sources).map (·.map Prod.snd)
 
 /-- The names of the definitions of a bundle. -/
 def definedNames (b : Tree) : List String :=
