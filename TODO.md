@@ -153,9 +153,9 @@ behind the interface its section The choice of machine fixes, the
 inhabitation of a type, the interaction-net stages after the first with
 their benchmark and their compilation target, and what remains of the
 elementary-affine decorations. The chapter's end point names what of the
-bootstrap remains: the proofs its section The verification boundary
-requires and the fillings of holes searched against specifications, with
-`slow-checks.yml` passing and `scripts/proofs.sh` proving every root.
+bootstrap remains: the fillings of holes searched against specifications,
+with `slow-checks.yml` passing and `scripts/proofs.sh` proving every root.
+The proofs its section The verification boundary requires are complete.
 
 The first authoring milestone is documented in
 `manual/GebManual/Authoring.lean`: `examples/authoring/` contains a
