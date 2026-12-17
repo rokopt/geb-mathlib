@@ -7455,9 +7455,8 @@ is proved, which the row of the emitted Lean states.
 *
   * Elaboration of modules
   * Defined, with no theorem (`Geb/Prototypes/Kernel/Modules.lean`)
-  * Agreement proved of the renaming, at the S-expressions whose names
-    do not begin with the character of code 1, where no name `else` is
-    declared with type parameters (`agree_renG` of
+  * Agreement proved of the renaming, at the S-expressions the reader
+    writes (`agree_renG` of
     `GebTests/Prototypes/Kernel/ModulesMirror.lean`), and of the naming
     of instances, the expansion of type abbreviations and the naming of
     uses (`instName_eq`, `expandAbbrs_eq`, `nameUses_eq` of

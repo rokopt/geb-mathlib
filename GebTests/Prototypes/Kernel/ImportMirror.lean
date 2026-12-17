@@ -124,7 +124,7 @@ theorem gebHead_sexp (m : SExp) (hm : Plain m) :
   rw [isAtom_sexpTree, isList_sexpTree, RoseTree.label_node, RoseTree.children_node, ite_ofBool]
   cases a with
   | some s =>
-    obtain rfl := (hm.1 s rfl).1
+    obtain rfl := hm.1 s rfl
     rw [nameOf_node]
     rfl
   | none =>
@@ -144,7 +144,7 @@ theorem gebHead_sexp (m : SExp) (hm : Plain m) :
       cases b with
       | none => rfl
       | some p =>
-        obtain rfl := (hh.1 p rfl).1
+        obtain rfl := hh.1 p rfl
         rw [nameOf_node, drop_eq, List.drop_succ_cons, List.drop_zero]
         rfl
 
@@ -191,7 +191,7 @@ theorem importSpec_eq (cs : List SExp) (hcs : ∀ c ∈ cs, Plain c) :
         cases b with
         | none => rfl
         | some q =>
-          obtain rfl := (hn.1 q rfl).1
+          obtain rfl := hn.1 q rfl
           rw [nameOf_node]
           rfl
   · rw [gebHead_sexp m (hcs m (by simp))]
@@ -257,7 +257,7 @@ theorem substAtoms_eq (σ : List (Ident × Ident)) :
     rw [RoseTree.elim_node]
     cases a with
     | some s =>
-      obtain rfl := (he.1 s rfl).1
+      obtain rfl := he.1 s rfl
       have ha : RoseTree.node 1 (s.map fun c ↦ leaf c.toNat) = sexpTree (atom s) :=
         (sexpTree_atom s).symm
       rw [← atom, sexpTree_atom, Const.para_node, ha]
@@ -309,7 +309,7 @@ theorem gebSigName_sexp (sig : SExp) (hs : Plain sig) :
   rw [isAtom_sexpTree, isList_sexpTree, RoseTree.label_node, RoseTree.children_node, ite_ofBool]
   cases a with
   | some s =>
-    obtain rfl := (hs.1 s rfl).1
+    obtain rfl := hs.1 s rfl
     rw [nameOf_node]
     rfl
   | none =>
@@ -329,7 +329,7 @@ theorem gebSigName_sexp (sig : SExp) (hs : Plain sig) :
       cases b with
       | none => rfl
       | some p =>
-        obtain rfl := (hh.1 p rfl).1
+        obtain rfl := hh.1 p rfl
         rw [nameOf_node]
         rfl
 
@@ -468,7 +468,7 @@ theorem telStepG_eq (p : Option (List Ident) × SExp) (hp : Plain p.2)
       rw [isAtom_sexpTree, RoseTree.label_node, ite_ofBool, RoseTree.children_node]
       cases b with
       | some n =>
-        obtain rfl := (hp.1 n rfl).1
+        obtain rfl := hp.1 n rfl
         simp only [Option.isSome_some, ↓reduceIte]
         rw [nameOf_node, Const.foldr]
         have hf : ∀ ns : List Ident, List.foldr (fun x acc ↦ GebBoot.«Modules.atomOf»
@@ -614,7 +614,7 @@ theorem headed_eq (k : String) (e : SExp) (he : Plain e) :
   rw [isList_sexpTree, RoseTree.label_node, RoseTree.children_node, ite_ofBool]
   cases a with
   | some s =>
-    obtain rfl := (he.1 s rfl).1
+    obtain rfl := he.1 s rfl
     rfl
   | none =>
     simp only [Option.isNone_none, ↓reduceIte]
@@ -646,7 +646,7 @@ theorem label_of_headedBy {k : String} {e : SExp} (he : Plain e) (h : headedBy k
   cases a with
   | none => rfl
   | some s =>
-    obtain rfl := (he.1 s rfl).1
+    obtain rfl := he.1 s rfl
     unfold headedBy at h
     rw [RoseTree.children_node] at h
     cases h
@@ -753,7 +753,7 @@ theorem telescopeOf_eq (cs : List SExp) (hcs : ∀ c ∈ cs, Plain c)
     rw [isList_sexpTree, RoseTree.label_node, RoseTree.children_node]
     cases b with
     | some s =>
-      obtain rfl := (hsig.1 s rfl).1
+      obtain rfl := hsig.1 s rfl
       exact ⟨rfl, fun _ _ h ↦ nomatch h⟩
     | none =>
       have hd : sexpTree (RoseTree.node none ds) = mk 2 (ds.map sexpTree) := sexpTree_slist _

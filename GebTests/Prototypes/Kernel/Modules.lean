@@ -232,7 +232,8 @@ def moduleTexts : List String :=
       " (def isNat (lam ((t T)) (decode Nat t (lam ((n Nat)) (rep n)) (datum Nat (0 tail))))))",
     "(module Box (parameter A) (parameter (f (A A) A)) (export box) (data Box (box A))" ++
       " (def g (lam ((b Box)) (case b ((box x) (f x x))))))",
-    "(def x 1) (module M (def x 2))", "(import Nowhere)", "(module M (export ghost))"]
+    "(def x 1) (module M (def x 2))", "(import Nowhere)", "(module M (export ghost))",
+    "(def (else A) (lam ((x A)) x)) (def main (lam ((t T)) (cond (t 1) ((else T) 2))))"]
 
 -- the elaboration written in Geb agrees with Lean's
 #guard moduleTexts.all fun text ↦
@@ -280,6 +281,8 @@ def telescopeFailures : List (String × String) :=
       "a named telescope is supplied by neither a name nor its entries' arguments"),
     ("(module M (parameter (h (true))) (export g) (def g 0)) (import (M (h)))",
       "a certificate is supplied by a name"),
+    ("(module M (parameter (f x T)) (export g) (def g 0))",
+      "a parameter is neither a sort, an operation nor a certificate"),
     ("(module M (parameter (h (true))) (export g) (def g 0)) (import (M t)) (import (M t))",
       "g is reserved or declared before")]
 

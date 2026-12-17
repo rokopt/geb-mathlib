@@ -94,7 +94,7 @@ theorem usesIn_plain (S : Ident → Prop) : ∀ e : SExp, Plain e → UsesIn S e
     rw [plain_node] at h
     refine (usesIn_node S a cs).mpr ⟨fun ha d hd ↦ ?_, fun c hc ↦ ih c hc (h.2 c hc)⟩
     obtain ⟨s, rfl⟩ := Option.isSome_iff_exists.mp ha
-    rw [(h.1 s rfl).1] at hd
+    rw [h.1 s rfl] at hd
     exact nomatch hd
 
 theorem usesIn_useShape {S : Ident → Prop} : ∀ e : SExp, UsesIn S e → UseShape e :=
@@ -444,8 +444,7 @@ theorem emitForm_mirrors' {RR : Tree → List (Ident × ModDef) → Prop}
 /-- What the emission of a form needs of the states, given relations of the registries of
 modules and of the modules elaborated and the elaborations of uses one level of nesting further
 in: the states are related, the elaborations of uses mirror each other, the type abbreviations
-have no uses, each name declared with type parameters denotes a declaration, and no name
-{lit}`else` is declared with type parameters. -/
+have no uses, and each name declared with type parameters denotes a declaration. -/
 structure EmitCtx (RR : Tree → List (Ident × ModDef) → Prop)
     (MR : List Tree → List ModNode → Prop) (grec : Tree → ModSt → Tree → ModSt) (lrec : ElabK)
     (s : ModSt) (st : ElabState) : Prop where
@@ -460,16 +459,14 @@ structure EmitCtx (RR : Tree → List (Ident × ModDef) → Prop)
   abbrs : ∀ q ∈ st.abbrs, Bare q.2
   /-- Each name declared with type parameters denotes a declaration. -/
   declared : ∀ q, Principal st.polys q → Declared st q
-  /-- No name {lit}`else` is declared with type parameters. -/
-  noElse : st.polys.lookup "else".toList = none
 
 theorem rename_tree {vis pl : Tree} {V : Visible} {P : Polys} (hV : VisRel vis V)
-    (hP : PolyRel pl P) (hElse : P.lookup "else".toList = none) (c : SExp) (hc : Plain c)
+    (hP : PolyRel pl P) (c : SExp) (hc : Plain c)
     (r : Role) (hr : r ≠ .letBindings) (b : List Ident) :
     GebBoot.«Modules.rename» vis pl (sexpTree c) (leaf (roleNum r)) (b.map nameTree) =
       outTree (rename V P c r b) := by
   rw [rename_renG]
-  exact (agree_renG hV hP hElse c hc).1 r b fun h ↦ absurd h hr
+  exact agree_renG hV hP c hc r b fun h ↦ absurd h hr
 
 theorem declForm_eq (kw : SExp) (hkw : Plain kw) (fl : Ident) (body : List SExp) :
     GebBoot.«Modules.mkList» (sexpTree kw :: GebBoot.«Modules.atomOf» (nameTree fl) ::
@@ -529,7 +526,7 @@ theorem ctor_cases (c : SExp) (hc : Plain c) :
   rw [isList_sexpTree, RoseTree.label_node, RoseTree.children_node, ite_ofBool]
   cases a with
   | some s =>
-    obtain rfl := (hc.1 s rfl).1
+    obtain rfl := hc.1 s rfl
     exact Or.inr ⟨rfl, _, rfl⟩
   | none =>
     simp only [Option.isNone_none, ↓reduceIte]
@@ -545,7 +542,7 @@ theorem ctor_cases (c : SExp) (hc : Plain c) :
       cases b with
       | none => exact Or.inr ⟨rfl, _, rfl⟩
       | some cn =>
-        obtain rfl := (hn.1 cn rfl).1
+        obtain rfl := hn.1 cn rfl
         exact Or.inl ⟨(cn, fs), rfl, rfl, rfl⟩
 
 theorem ctors_cases : ∀ rest : List SExp, (∀ c ∈ rest, Plain c) →
@@ -623,7 +620,7 @@ theorem emitDecl_mirrors {RR : Tree → List (Ident × ModDef) → Prop}
         (rest.map sexpTree))
       (emitDecl lrec st V kw fl lctor rest) := by
   have hP : PolyRel (GebBoot.«Modules.stPolys» s) st.polys := hc.rel.px.polys
-  have hren := rename_tree hV hP hc.noElse
+  have hren := rename_tree hV hP
   unfold GebBoot.«Modules.emitDecl» emitDecl
   simp only [kwDef_eq, kwDeftype_eq, kwDefnum_eq, kwDefn_eq, kwData_eq, named_eq, or_ofBool,
     ite_ofBool, length_eq, List.length_map, eq_ofBool]
@@ -1021,8 +1018,7 @@ theorem instanceOf_mirrors {RR : Tree → List (Ident × ModDef) → Prop}
         ⟨h1, hU ▸ hc.uses, ha1, fun q hq ↦ by
           rw [hp1] at hq
           obtain ⟨d', hd', hq'⟩ := hc.declared q hq
-          exact ⟨d', by rw [hd1]; exact hd', by rw [hp1]; exact hq'⟩,
-          by rw [hp1]; exact hc.noElse⟩
+          exact ⟨d', by rw [hd1]; exact hd', by rw [hp1]; exact hq'⟩⟩
       have hE := emitDecl_mirrors hctx h1.vis d.kw hkw (instName p args)
         (fun c ↦ GebBoot.«Modules.instName» (GebBoot.«Modules.qualify» (nameTree d.pre) c)
           (args.map sexpTree))
@@ -1163,8 +1159,7 @@ theorem EmitCtx.transfer {RR : Tree → List (Ident × ModDef) → Prop}
   ⟨h, (useRel_congr hp hd) ▸ hc.uses, ha ▸ hc.abbrs, fun q hq ↦ by
       rw [hp] at hq
       obtain ⟨d', hd', hq'⟩ := hc.declared q hq
-      exact ⟨d', by rw [hd]; exact hd', by rw [hp]; exact hq'⟩,
-    by rw [hp]; exact hc.noElse⟩
+      exact ⟨d', by rw [hd]; exact hd', by rw [hp]; exact hq'⟩⟩
 
 /-- The number of a declaration's forms after its name that its keyword takes, as
 {name}`Geb.Kernel.elabDecl` reads it. -/
