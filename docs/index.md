@@ -4596,7 +4596,12 @@ import-direction rules above are enforced by
   exports, of imports of modules without parameters, of interfaces and,
   given the elaboration of their forms, of modules without parameters
   (`elabExport_mirrors`, `elabImport_mirrors`, `elabInterface_mirrors`,
-  `elabModulePlain_mirrors`);
+  `elabModulePlain_mirrors`), and
+  `GebTests/Prototypes/Kernel/ParamMirror.lean` its binding of a
+  template's parameters, its instances of templates and the certificates
+  an import supplies, and, given the elaboration of a template's forms,
+  its instance at opaque arguments (`bindParam_mirrors`,
+  `instantiate_mirrors`, `certificates_eq`, `genericOf_eq_encOpt`);
   the typing
   and the reading check each form against
   the declarations it mentions (`bootstrap/stage1/expansion.geb`,
