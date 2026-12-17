@@ -4612,7 +4612,10 @@ import-direction rules above are enforced by
   `GebTests/Prototypes/Kernel/ElabMirror.lean` its elaboration of a
   form and of a use of a declaration with type parameters at every
   depth of nesting, by induction on the depth (`elabStep_mirrors`,
-  `elabAt_mirrors`);
+  `elabAt_mirrors`), and
+  `GebTests/Prototypes/Kernel/ExpandMirror.lean` its elaboration of a
+  program's forms and the result it encodes (`moduleCount_eq`,
+  `elabForms_mirrors`, `expandModulesTree_eq`, `expandModules_eq`);
   the typing
   and the reading check each form against
   the declarations it mentions (`bootstrap/stage1/expansion.geb`,

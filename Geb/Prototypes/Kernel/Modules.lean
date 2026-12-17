@@ -960,7 +960,7 @@ def isPolyDecl (es : List SExp) : Bool :=
 S-expressions, a bound on the depth of nesting and of instantiation. -/
 def moduleCount (es : List SExp) : ℕ :=
   (es.map (RoseTree.para fun a (rs : List (SExp × ℕ)) ↦
-    (rs.map Prod.snd).sum + (if a.any (String.ofList · == "module") then 1 else 0) +
+    (rs.map Prod.snd).sum + (if a.any (decide <| · = "module".toList) then 1 else 0) +
       if isPolyDecl (rs.map Prod.fst) then 1 else 0)).sum
 
 /-- The state of the elaboration after a program's forms, elaborated in the root block. -/
