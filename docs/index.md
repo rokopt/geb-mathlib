@@ -4602,8 +4602,9 @@ import-direction rules above are enforced by
   its instance at opaque arguments (`bindParam_mirrors`,
   `instantiate_mirrors`, `certificates_eq`, `genericOf_eq_encOpt`), and
   `GebTests/Prototypes/Kernel/TemplateMirror.lean`, given the
-  elaboration of the forms of the modules they name, its elaboration of
-  imports (`elabImport_mirrors`);
+  elaboration of the forms of the modules they elaborate, its elaboration
+  of imports and of modules (`elabImport_mirrors`,
+  `elabModule_mirrors`);
   the typing
   and the reading check each form against
   the declarations it mentions (`bootstrap/stage1/expansion.geb`,
