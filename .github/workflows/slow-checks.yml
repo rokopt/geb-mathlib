@@ -56,6 +56,9 @@ jobs:
     needs: roots
     runs-on: ubuntu-latest
     timeout-minutes: 360
+    permissions:
+      actions: read
+      contents: read
     strategy:
       fail-fast: false
       matrix:
@@ -67,17 +70,36 @@ jobs:
           build: false
           test: false
           lint: false
+      # The caches are kept as artifacts, which, unlike the entries of the
+      # Actions cache, are not evicted to make room for others: the newest that a
+      # run of this workflow left of this root's caches, or, for a root without
+      # caches of its own, of another root's, since a cache is read for the
+      # theorems it holds, whichever document left it. A run without them begins
+      # with none.
       - name: Restore the proof caches of the runs before
-        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
-        with:
-          path: proof-caches/*.cache
-          key: proofs-${{ matrix.root }}-${{ github.run_id }}
-          # A root without caches of its own begins from the latest of another
-          # root's: a cache is read for the theorems it holds, whichever
-          # document left it.
-          restore-keys: |
-            proofs-${{ matrix.root }}-
-            proofs-
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ROOT: ${{ matrix.root }}
+        run: |
+          api="repos/$GITHUB_REPOSITORY/actions"
+          own= other=
+          for run in $(gh api "$api/workflows/slow-checks.yml/runs?per_page=30" \
+              --jq '.workflow_runs[].id'); do
+            names=$(gh api "$api/runs/$run/artifacts" \
+              --jq '.artifacts[] | select(.expired | not) | .name | select(startswith("proofs-"))')
+            if printf '%s\n' "$names" | grep -qxF "proofs-$ROOT"; then
+              own="$run proofs-$ROOT"
+              break
+            fi
+            if [ -z "$other" ] && [ -n "$names" ]; then
+              other="$run $(printf '%s\n' "$names" | head -n 1)"
+            fi
+          done
+          from=${own:-$other}
+          if [ -n "$from" ]; then
+            gh run download "${from% *}" --name "${from#* }" --dir proof-caches
+          fi
       - name: scripts/proofs.sh --cache proof-caches ${{ matrix.root }}
         timeout-minutes: 310
         run: bash scripts/proofs.sh --cache proof-caches "$ROOT"
@@ -85,7 +107,9 @@ jobs:
           ROOT: ${{ matrix.root }}
       - name: Save the proof caches for the next run
         if: ${{ always() }}
-        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         with:
+          name: proofs-${{ matrix.root }}
           path: proof-caches/*.cache
-          key: proofs-${{ matrix.root }}-${{ github.run_id }}
+          if-no-files-found: ignore
+          overwrite: true

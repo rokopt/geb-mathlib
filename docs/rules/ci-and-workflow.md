@@ -440,9 +440,11 @@ GitHub-hosted job may run. With `--cache DIRECTORY` the script proves
 first each document of a root's development that has no cache in the
 directory, imports before importers, its cache begun from the largest
 cache of the documents it imports (`geb-author cache-path` names the
-file), so that a run stopped partway keeps the documents it finished;
-`slow-checks.yml` keeps the directory between runs, which resumes a
-development longer than a job's limit over several runs. Each such
+file), so that a run stopped partway keeps the documents it finished
+and leaves no cache of the one it was proving, which the next run proves
+again; `slow-checks.yml` keeps the directory between runs as an
+artifact, which resumes a development longer than a job's limit over
+several runs. Each such
 document is proved as a stage (`geb-author prove --stage`), which
 takes the cached derivations of theorems whose dependencies are
 unchanged without checking them and replays no certificate, so that a
