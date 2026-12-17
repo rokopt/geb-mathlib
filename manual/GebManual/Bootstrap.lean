@@ -124,8 +124,8 @@ waiting or deferred).
   serializer written in Geb agrees with its Lean counterpart, and the
   reader of images retracts the writer, at every tree whose serialization
   has fewer than `2 ^ 64` bits
-  ({ref "verification-boundary"}[The verification boundary]). One part
-  remains: the fillings of holes searched against specifications
+  ({ref "verification-boundary"}[The verification boundary]). The
+  fillings of holes searched against specifications are complete
   ({ref "search-synthesis"}[Search and synthesis]). What else the
   further requirements leave follows the bootstrap: certificates in
   envelopes, the migration of quoted and stored values of code, atomic
@@ -921,7 +921,8 @@ Extension:
   Bounded search fills datatype holes with local variables and nested applications of constructors
   and functions, checking the module's examples
   ({ref "search-synthesis"}[Search and synthesis]). The search supplies explicit type arguments
-  to generic functions. Fillings against specifications remain. The
+  to generic functions. Given a proof document, it reports a filling only where the prover
+  written in Geb proves the document's theorems about the filled program. The
   proofs the verification boundary requires are complete
   ({ref "verification-boundary"}[The verification boundary]). Geb-native
   refinement search follows the bootstrap.
@@ -2398,7 +2399,7 @@ section below opens with a table of the states of its parts.
     application at each import: deferred until after the bootstrap,
     where the metalogic's type variables translate sort parameters; the
     proofs the verification boundary requires: complete; fillings of
-    holes searched against specifications: ready; the further requirements'
+    holes searched against specifications: complete; the further requirements'
     other remainders, each with its contract stated and no remainder
     information a source supplies, and richer navigation and
     expression-level prose in the literate pages: deferred until after
@@ -4547,7 +4548,8 @@ tag := "authoring-compatibility"
     erasure: complete, by a pass of the host over the forms the expansion
     writes. The typed enumerator tries local variables and nested applications of datatype
     constructors and functions, supplies the type arguments of generic calls, and checks all
-    examples. Searching against specifications remains
+    examples; given a proof document, it proves the document's theorems about each filling:
+    complete
 *
   * Navigation and its index
   * Complete for definitions, hover, outlines, workspace symbols, scoped
@@ -6264,15 +6266,15 @@ refutes nothing. The interface of a machine
 most general: the target is a type, and the result an inhabitant that
 the checker checks.
 
-`geb-author suggest MANIFEST BUDGET [DEPTH]` tries up to `BUDGET` distinct complete assignments
-to named holes in datatype source. A filling is a visible variable, a visible datatype constructor
-with its fields, or a function applied to one or more arguments. The function may be bound locally
-or be a visible definition. For a generic function, matching the result to the target fixes the
-type parameters it mentions. For parameters occurring only in the supplied arguments, the search
-tries types occurring in the target or the local binders' types. When an argument can itself be
-a call, the search also uses result types of local and monomorphic functions and types occurring
-in visible datatype instances. A parameter absent from the signature takes `T`. Each term argument
-has the required type before erasure.
+`geb-author suggest MANIFEST BUDGET [DEPTH [PROOFS]]` tries up to `BUDGET` distinct complete
+assignments to named holes in datatype source. A filling is a visible variable, a visible
+datatype constructor with its fields, or a function applied to one or more arguments. The
+function may be bound locally or be a visible definition. For a generic function, matching the
+result to the target fixes the type parameters it mentions. For parameters occurring only in the
+supplied arguments, the search tries types occurring in the target or the local binders' types.
+When an argument can itself be a call, the search also uses result types of local and
+monomorphic functions and types occurring in visible datatype instances. A parameter absent from
+the signature takes `T`. Each term argument has the required type before erasure.
 A variadic field takes a list. The default
 maximum depth is two. Variables have depth zero. A constructor or function call adds one
 level, regardless of its arity. Deeper assignments follow the shallow ones.
@@ -6299,6 +6301,22 @@ its examples. `no-match`
 exhausts the choices within the specified depth and `budget` leaves choices untried. A hole needs a
 declared or inferred target type for this search. The command leaves each input on disk
 as written.
+
+With a proof document `PROOFS`, the specification of a hole is the theorems of the document's
+development whose statements name the definition holding it: an atom of the statement is the
+definition's name or the name of one of its instances. Where a hole's definition is named by no
+theorem the command fails, since the development then specifies nothing of the hole. A trial
+whose examples pass proves the development about the filled program with the prover written in
+Geb, as `geb-author prove` does against the program, and replays its certificate; a filling is
+reported only where both succeed. The development is proved whole, so that a theorem of it that
+names no hole's definition and is not proved about the filled program withholds every filling.
+The result lists the theorems naming the holes' definitions under `theorems`, and its revision
+covers the development's documents. In a copy of the library from which every example of
+`Optional.orElse` is removed, `?present` and `?absent` in place of its two bodies, the theorems
+`or-else-some` and `or-else-none` of `library/Datatypes.proofs.geb` select `x` and `d`.
+With `d` in the `some` branch, a filling no example rejects, the search reports `no-match`,
+since `or-else-some` is not proved. A development the prover does not prove refutes no
+filling: `no-match` reports the fillings tried, not that no filling exists.
 
 The target is explicit. Inhabiting a computational type such as
 `Tree → Tree` specifies no behavior, so a program and a derivation of its

@@ -726,18 +726,25 @@ structure Session where
   /-- The format of the development's certificate. -/
   format : Tree
 
+/-- Read a development, its documents already read and as written, against a compiled program
+and the text it was compiled from, with the state after its layers where one is kept; a
+development that does not read is the diagnostic of what rejects it. -/
+def Session.ofProgram (profile : Profile) (proofs : String)
+    (docs : List (System.FilePath × Durable)) (written : List Compiler.Source) (text : ByteArray)
+    (state : Option Layers.State) (b : Tree) : IO Session := do
+  let input := sourcesTree docs (instancesIn text)
+  let b ← typedProgram proofs written text state b input
+  let version ← IO.ofExcept
+    (present proofs written (GebMirror.Metalogic.«Authoring.version» b input))
+  return ⟨profile, b, input, written, formatOf version⟩
+
 /-- Read a development against a manifest's program, whose examples are checked; a development
 that does not read is the diagnostic of what rejects it. -/
 def Session.read (manifest proofs : String) (cache : Option System.FilePath := none) :
     IO Session := do
   let (m, text, b, state) ← readProgram manifest cache (examples := true)
   let docs ← development proofs m.profile
-  let written ← writtenSources (docs.map (·.1))
-  let input := sourcesTree docs (instancesIn text)
-  let b ← typedProgram proofs written text state b input
-  let version ← IO.ofExcept
-    (present proofs written (GebMirror.Metalogic.«Authoring.version» b input))
-  return ⟨m.profile, b, input, written, formatOf version⟩
+  Session.ofProgram m.profile proofs docs (← writtenSources (docs.map (·.1))) text state b
 
 /-! ## The cache of a development -/
 

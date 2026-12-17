@@ -51,13 +51,14 @@ public def main (args : List String) : IO UInt32 := do
     match args with
     | ["format-buffer"] => GebHost.Editor.run "format"
     | ["editor-holes", manifest] => GebHost.Editor.run "holes" manifest
-    | ["suggest", manifest, limit] | ["suggest", manifest, limit, _] =>
+    | ["suggest", manifest, limit] | ["suggest", manifest, limit, _]
+    | ["suggest", manifest, limit, _, _] =>
       let some budget := limit.toNat? | throw <| IO.userError "expected a natural-number budget"
       let result ← match args[3]? with
         | none => GebHost.Fillings.suggest manifest budget
         | some arg => do
           let some depth := arg.toNat? | throw <| IO.userError "expected a natural-number depth"
-          GebHost.Fillings.suggest manifest budget depth
+          GebHost.Fillings.suggest manifest budget depth (args[4]?.map System.FilePath.mk)
       IO.println result.compress
       return 0
     | ["migrate-proof-v2", manifest, proofs, certificate] =>
@@ -127,7 +128,7 @@ public def main (args : List String) : IO UInt32 := do
         geb-author navigation-server MANIFEST < REQUESTS.jsonl\n\
         geb-author format-buffer < REQUEST.json\n\
         geb-author editor-holes MANIFEST < REQUEST.json\n\
-        geb-author suggest MANIFEST BUDGET [DEPTH]\n\
+        geb-author suggest MANIFEST BUDGET [DEPTH [PROOFS]]\n\
         geb-author migrate-proof-v2 MANIFEST PROOFS CERTIFICATE\n\
         geb-author convert canonical|advanced|authoring MANIFEST INPUT OUTPUT"
       return 2

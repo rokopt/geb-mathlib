@@ -15,16 +15,21 @@ set_option doc.verso true
 The search builds terms from visible variables, datatype constructors and functions
 in order of increasing application depth. A named hole has one filling across its occurrences and
 instances. Each trial fills all the holes together, compiles the program and checks its examples.
-The result describes edits to the input revision. The search writes no source files.
+Given a proof document whose theorems name the definitions holding the holes, a trial also proves
+the document's development about the filled program with the prover written in Geb and replays
+its certificate: the specification is the theorems, and a filling is reported only where they
+are proved. The result describes edits to the input revision. The search writes no source files.
 
 ## Main definitions
 
 * {lit}`choices` — intersect the candidate terms at repeated occurrences.
+* {lit}`theoremsNaming` — the theorems whose statements name a definition.
+* {lit}`Specification.holds` — whether a development is proved about a filled program.
 * {lit}`suggest` — check up to the given number of complete assignments.
 
 ## Tags
 
-datatype language, typed holes, bounded search, examples
+datatype language, typed holes, bounded search, examples, specifications
 -/
 
 open Geb Geb.Kernel Geb.Kernel.Document
@@ -429,9 +434,62 @@ def prepare (src : Compiler.Source) (doc : Doc) (sites : List Site) :
     let d ← readDoc (Command.chars (filled ++ bytes.extract pos bytes.size))
     return (Authoring.sourceBytes d.eraseNotes, edits.reverse)
 
+/-- The source names a located form holds as atoms. -/
+def atomsOf : Locate.Located → List (List Char) :=
+  RoseTree.elim fun l rs ↦ l.2.toList ++ rs.flatten
+
+/-- The theorems of a development's documents, as written, whose statements name a definition of
+the given source name: an atom of the statement is that name or the name of one of its instances
+({name}`GebHost.Compiler.declaredName`). -/
+def theoremsNaming (written : List Compiler.Source) (definition : String) : List String :=
+  written.flatMap fun src ↦
+    let items := (Locate.locate src.text).toOption.getD []
+    ((items.filter (Locate.headIs Authoring.kwProofs)).flatMap Authoring.formsOf).filterMap
+      fun t ↦ do
+        guard (Locate.headIs Authoring.kwTheorem t)
+        let name ← (← t.children[1]?).label.2
+        let statement ← t.children[2]?
+        guard ((atomsOf statement).any fun a ↦
+          (Compiler.declaredName (String.ofList a)).1 == definition)
+        return String.ofList name
+
+/-- A development against which each trial is proved: the proof document, its development's
+documents and their text as written. -/
+structure Specification where
+  /-- The proof document. -/
+  proofs : String
+  /-- The development's documents, each after those it imports. -/
+  documents : List (System.FilePath × Durable)
+  /-- The documents in the authoring spelling, as written. -/
+  written : List Compiler.Source
+
+/-- Prove a development about a program with the prover written in Geb and replay its
+certificate ({name}`GebHost.Authoring.Session.prove`), or report the diagnostics of what rejects
+it. -/
+def Specification.prove (spec : Specification) (profile : Profile) (text : ByteArray)
+    (state : Option Layers.State) (b : Tree) : IO Unit := do
+  let s ← Authoring.Session.ofProgram profile spec.proofs spec.documents spec.written text state b
+  discard <| s.prove spec.proofs
+
+/-- Whether a development is proved about a filled program and its certificate replays
+({name}`Specification.prove`). A development that does not read against the program, a theorem
+left unproved and a certificate that does not replay each make it false, and none refutes the
+filling. -/
+def Specification.holds (spec : Specification) (profile : Profile) (text : ByteArray)
+    (state : Option Layers.State) (b : Tree) : IO Bool := do
+  try
+    spec.prove profile text state b
+    return true
+  catch _ => return false
+
 /-- Check bounded fillings and report source edits as one-based inclusive byte ranges.
-The revision identifies the manifest, dependency manifests and sources read in this run. -/
-def suggest (manifest : System.FilePath) (budget : Nat) (depth := 2) : IO Lean.Json := do
+The revision identifies the manifest, dependency manifests and sources read in this run, and the
+documents of the development where one is given. With a proof document, a filling is reported
+only where, besides the examples, the development is proved about the filled program and its
+certificate replays ({name}`Specification.holds`), and each hole's definition is named by a
+theorem of the development, which the result lists. -/
+def suggest (manifest : System.FilePath) (budget : Nat) (depth := 2)
+    (proofs : Option System.FilePath := none) : IO Lean.Json := do
   let paths := Manifest.documentPaths manifest (← Manifest.read manifest)
   let inputs ← paths.mapM fun path ↦ do return (path, ← IO.FS.readBinFile path)
   let read (path : System.FilePath) := do
@@ -446,19 +504,34 @@ def suggest (manifest : System.FilePath) (budget : Nat) (depth := 2) : IO Lean.J
     return (src, d.doc)
   let notes ← sources.mapM fun (src, doc) ↦ do
     return (System.FilePath.mk src.path, ← IO.ofExcept (notesOf doc))
+  let spec ← proofs.mapM fun p ↦ do
+    let documents ← Authoring.development p m.profile
+    let written ← Authoring.writtenSources (documents.map (·.1))
+    return ({ proofs := p.toString, documents, written } : Specification)
+  let written := (spec.map (·.written)).getD []
   let text := sources.foldl (init := ByteArray.empty) fun acc (_, doc) ↦
     (acc ++ Authoring.sourceBytes doc.eraseNotes).push 10
-  let sites ← IO.ofExcept (Compiler.datatypeHoles manifest.toString (Command.chars text)
+  let located ← IO.ofExcept (Compiler.datatypeHoleSites manifest.toString (Command.chars text)
     (sources.map Prod.fst))
-  let revision := toString (hash (inputs.map fun (p, b) ↦ (p.toString, b.data)))
+  let sites := located.map Prod.snd
+  let revision := toString (hash (inputs.map (fun (p, b) ↦ (p.toString, b.data)) ++
+    written.map fun src ↦ (src.path, (Authoring.bytesOf src.text).data)))
+  let theorems := (located.map Prod.fst).eraseDups.flatMap (theoremsNaming written)
   let report (status : String) (tried : Nat) (edits : List Lean.Json := []) :=
-    Json.object [("status", Lean.toJson status), ("tried", Lean.toJson tried),
-      ("revision", Lean.toJson revision), ("edits", Lean.toJson edits)]
+    Json.object ([("status", Lean.toJson status), ("tried", Lean.toJson tried),
+      ("revision", Lean.toJson revision), ("edits", Lean.toJson edits)] ++
+      if spec.isSome then [("theorems", Lean.toJson theorems.eraseDups)] else [])
   if sites.isEmpty then
     let b ← Authoring.compile manifest.toString (sources.map Prod.fst) text
     IO.ofExcept (m.checkEntries (Compiler.definedNames b))
     Authoring.checkExamples manifest m text none (some notes)
+    if let some sp := spec then sp.prove m.profile text none b
     return report "complete" 0
+  if let some sp := spec then
+    for definition in (located.map Prod.fst).eraseDups do
+      if (theoremsNaming written definition).isEmpty then
+        throw <| IO.userError
+          s!"{sp.proofs}: no theorem of the development names {definition}, which holds a hole"
   let index ← if depth > 0 then IO.ofExcept (indexSources sources) else pure {}
   let holes := (sites.map (·.1.name)).eraseDups.map fun name ↦
     (name, choices index (sites.filter (·.1.name == name)) (budget + 1))
@@ -480,7 +553,8 @@ def suggest (manifest : System.FilePath) (budget : Nat) (depth := 2) : IO Lean.J
       if let some b := bundle then
         IO.ofExcept (m.checkEntries (Compiler.definedNames b))
         if (← Authoring.firstFailedExample filled state notes).isNone then
-          return report "found" tried (trial.flatMap Prod.snd)
+          if ← spec.toList.allM (·.holds m.profile filled state b) then
+            return report "found" tried (trial.flatMap Prod.snd)
   return report "no-match" tried
 
 end GebHost.Fillings
