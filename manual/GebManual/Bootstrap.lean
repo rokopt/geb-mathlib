@@ -7437,9 +7437,14 @@ is proved, which the row of the emitted Lean states.
     kernel's reader reads a document's S-expressions by its definition
     ({name}`Geb.Kernel.readSExps`). Tested: the erasure of notes
     ({name}`Geb.Kernel.Document.erasedText`)
-  * Tested against Lean's: the tokenizer of `bootstrap/reader.geb`
-    (`GebTests/Prototypes/Stage0.lean`). No printer of documents is
-    written in Geb
+  * Agreement proved: the lexer and the reader of `bootstrap/reader.geb`
+    agree with {name}`Geb.Kernel.Document.lex` and
+    {name}`Geb.Kernel.readSExps` on every text, and the reader followed by
+    the elaboration of modules with Lean's (`tokenize_eq`,
+    `readSExps_eq`, `readExpand_eq` of
+    `GebTests/Prototypes/Kernel/ReaderMirror.lean`). Tested against
+    Lean's: the tokenizer (`GebTests/Prototypes/Stage0.lean`). No printer
+    of documents is written in Geb
 *
   * Resolution of names, and the printer of terms
   * Proved: the reader retracts the printer, of terms and of programs
