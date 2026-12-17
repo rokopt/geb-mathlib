@@ -11,12 +11,13 @@
 # `geb-author prove --cache` in DIRECTORY, and proves first, imports before importers, each
 # document of a root's development that has no cache there, its cache begun from the largest
 # cache of the documents it imports: a cache is read for the theorems it holds, whichever
-# document left it. Each document so proved leaves its cache when its search ends, so a run
-# stopped partway keeps the documents it finished, and slow-checks.yml keeps the directory
-# between runs. Such a document is proved as a stage (`geb-author prove --stage`): the
-# derivations of its cache's items whose dependencies are unchanged are taken unchecked, and its
-# certificate is not replayed. The root is proved without the option, and each root's
-# certificate is replayed as without `--cache`, so a stage's cache adds no trust.
+# document left it. Each document so proved leaves its cache when its search ends, and a
+# document whose search is stopped leaves none, so a run stopped partway keeps the documents it
+# finished and resumes from the first it did not; slow-checks.yml keeps the directory between
+# runs. Such a document is proved as a stage (`geb-author prove --stage`): the derivations of
+# its cache's items whose dependencies are unchanged are taken unchecked, and its certificate is
+# not replayed. The root is proved without the option, and each root's certificate is replayed
+# as without `--cache`, so a stage's cache adds no trust.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 export LEAN_NUM_THREADS="${LEAN_NUM_THREADS:-4}"
@@ -68,37 +69,48 @@ closure() {
   echo "$1"
 }
 
-# The file of a document's cache in the directory of caches.
+# The file of a document's cache in a directory of caches, by default the run's.
 cachefile() {
-  "$runner" cache-path --cache "$caches" "$dir/$1"
+  "$runner" cache-path --cache "${2:-$caches}" "$dir/$1"
 }
 
-# Begin a document's cache, where it has none, from the largest cache of the documents it
-# imports; fail where it has one.
+# Begin a document's cache in a directory of caches from the largest cache of the documents it
+# imports in the run's.
 seed() {
-  local own from= i
-  own=$(cachefile "$1")
-  [ -e "$own" ] && return 1
+  local from= i
   for i in $(imports "$1"); do
     i=$(cachefile "$i")
     if [ -e "$i" ] && { [ -z "$from" ] || [ "$(wc -c < "$i")" -gt "$(wc -c < "$from")" ]; }; then
       from=$i
     fi
   done
-  if [ -n "$from" ]; then cp "$from" "$own"; fi
+  if [ -n "$from" ]; then cp "$from" "$(cachefile "$1" "$2")"; fi
 }
 
 # Prove, imports first, the documents of a root's development that have no cache, each against
 # the manifest of the program the root names, as the root's development proves them, and begin the
-# root's cache where it has none.
+# root's cache where it has none. A document is proved in a directory of its own, beside the
+# run's, and its cache is renamed into the run's when its search ends, so that a search stopped
+# partway leaves no cache and the document is proved again by the next run.
 stages() {
-  local name manifest
+  local name manifest own staged stage="$caches/.stage.$1"
   manifest=$("$runner" manifest "$dir/$1")
   seen=()
   for name in $(closure "$1"); do
-    if seed "$name" && [ "$name" != "$1" ]; then
+    own=$(cachefile "$name")
+    if [ -e "$own" ]; then continue; fi
+    if [ "$name" = "$1" ]; then
+      seed "$name" "$caches"
+    else
       echo "proofs: $1: proving $name" >&3
-      "$runner" prove --cache "$caches" --stage "$manifest" "$dir/$name" "$tmp/$name.stage.cert"
+      rm -rf "$stage"
+      mkdir "$stage"
+      seed "$name" "$stage"
+      "$runner" prove --cache "$stage" --stage "$manifest" "$dir/$name" "$tmp/$name.stage.cert"
+      # A development that reports no theorem writes no cache.
+      staged=$(cachefile "$name" "$stage")
+      if [ -e "$staged" ]; then mv "$staged" "$own"; fi
+      rm -rf "$stage"
     fi
   done
 }
