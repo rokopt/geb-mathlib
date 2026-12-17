@@ -117,16 +117,22 @@ waiting or deferred).
   that state them are complete, their acceptance met, as are the steps
   of the downstream application
   ({ref "downstream-authoring"}[A Geb library and its downstream
-  application]). Two parts remain: the proofs the verification boundary
-  requires, of which the reader of images retracting the writer and the
-  agreement of the serializer written in Geb with its Lean counterpart
-  are proved and the agreement with its Lean counterpart at every input
-  of the elaboration of modules written in Geb, with its tries, remains
-  ({ref "verification-boundary"}[The verification boundary]); and the
-  fillings of holes searched against specifications
+  application]). The proofs the verification boundary requires are
+  complete: the elaboration of modules written in Geb, with its tries,
+  agrees with its Lean counterpart at every S-expression the reader
+  writes, and so, composed with the reader, at every text; and the
+  serializer written in Geb agrees with its Lean counterpart, and the
+  reader of images retracts the writer, at every tree whose serialization
+  has fewer than `2 ^ 64` bits
+  ({ref "verification-boundary"}[The verification boundary]). One part
+  remains: the fillings of holes searched against specifications
   ({ref "search-synthesis"}[Search and synthesis]). What else the
-  further requirements leave follows the bootstrap
-  ({ref "further-requirements"}[Further requirements]).
+  further requirements leave follows the bootstrap: certificates in
+  envelopes, the migration of quoted and stored values of code, atomic
+  updates of several artifacts, reports of the exhaustion of case-split
+  budgets, and richer navigation and prose in the literate pages
+  ({ref "further-requirements"}[Further requirements],
+  {ref "after-the-bootstrap"}[After the bootstrap]).
 
 The end point is reached at a revision at which, besides, the workflow
 `slow-checks.yml` passes and `scripts/proofs.sh`, run without kept
@@ -915,8 +921,8 @@ Extension:
   Bounded search fills datatype holes with local variables and nested applications of constructors
   and functions, checking the module's examples
   ({ref "search-synthesis"}[Search and synthesis]). The search supplies explicit type arguments
-  to generic functions. Fillings against specifications remain, as do the
-  proofs the verification boundary requires
+  to generic functions. Fillings against specifications remain. The
+  proofs the verification boundary requires are complete
   ({ref "verification-boundary"}[The verification boundary]). Geb-native
   refinement search follows the bootstrap.
 * Complete. {ref "polymorphic-definitions"}[Polymorphic definitions]:
@@ -2391,10 +2397,8 @@ section below opens with a table of the states of its parts.
     proved once over a module's parameters and instantiated by
     application at each import: deferred until after the bootstrap,
     where the metalogic's type variables translate sort parameters; the
-    proofs the verification boundary requires: in progress, the reader of
-    images retracting the writer and the serializer's agreement proved;
-    fillings of holes
-    searched against specifications: ready; the further requirements'
+    proofs the verification boundary requires: complete; fillings of
+    holes searched against specifications: ready; the further requirements'
     other remainders, each with its contract stated and no remainder
     information a source supplies, and richer navigation and
     expression-level prose in the literate pages: deferred until after
@@ -4557,9 +4561,7 @@ tag := "authoring-compatibility"
   * In progress: each has its contract and its state stated, with what
     remains; reproducible builds are complete for a recorded
     development, and no remainder is information a source supplies. The
-    proofs the verification boundary requires are in progress, the reader
-    of images retracting the writer and the serializer's agreement
-    proved; every other
+    proofs the verification boundary requires are complete; every other
     remainder is deferred until after the bootstrap
 *
   * Acceptance
@@ -7269,11 +7271,13 @@ after the bootstrap.
     reader of images proved to retract the writer. The other steps the boundary gives as tested
     remain tested, and their proofs follow the bootstrap
     ({ref "after-the-bootstrap"}[After the bootstrap]).
-  * In progress. {ref "verification-boundary"}[The verification
+  * Complete. {ref "verification-boundary"}[The verification
     boundary] states of each step what is proved and what is tested.
     Proved: the retraction of the reader of images over the writer and
-    the agreement of the serializer. Remaining: the agreement of the
-    elaboration of modules; ready.
+    the agreement of the serializer, at every tree whose serialization
+    has fewer than `2 ^ 64` bits, and the agreement of the elaboration of
+    modules, at every S-expression the reader writes and so, composed
+    with the reader, at every text.
 *
   * Reproducible builds
   * Source, the closure of dependencies and the compiler profile are
@@ -7503,8 +7507,7 @@ is proved, which the row of the emitted Lean states.
     in the tries of `bootstrap/trie.geb`, which satisfy the laws of a
     finite map (`find_empty`, `find_put` of
     `GebTests/Prototypes/Kernel/TrieMirror.lean`). Tested against
-    Lean's, the rest of the elaboration
-    (`GebTests/Prototypes/Kernel/Modules.lean`)
+    Lean's as well (`GebTests/Prototypes/Kernel/Modules.lean`)
 *
   * Expansion and typing of the datatype language
   * Not defined: the programs written in Geb are their definition
