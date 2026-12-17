@@ -7474,16 +7474,18 @@ is proved, which the row of the emitted Lean states.
     telescopes (`importSpec_eq`, `substAtoms_eq`, `telescopeArgs_eq`,
     `expandTelescopesG_eq` of
     `GebTests/Prototypes/Kernel/ImportMirror.lean`), and of the
-    elaboration of exports, of imports of modules without parameters, of
-    interfaces and, given the elaboration of their forms, of modules
-    without parameters (`elabExport_mirrors`, `elabImport_mirrors`,
+    elaboration of exports, of interfaces and, given the elaboration of
+    their forms, of modules without parameters (`elabExport_mirrors`,
     `elabInterface_mirrors`, `elabModulePlain_mirrors` of
     `GebTests/Prototypes/Kernel/StepMirror.lean`), and of the binding of
     a template's parameters, its instances, the certificates an import
     supplies and, given the elaboration of its forms, its instance at
     opaque arguments (`bindParam_mirrors`, `instantiate_mirrors`,
     `certificates_eq`, `genericOf_eq_encOpt` of
-    `GebTests/Prototypes/Kernel/ParamMirror.lean`); its names are held
+    `GebTests/Prototypes/Kernel/ParamMirror.lean`), and, given the
+    elaboration of the forms of the modules they name, of imports
+    (`elabImport_mirrors` of
+    `GebTests/Prototypes/Kernel/TemplateMirror.lean`); its names are held
     in the tries of `bootstrap/trie.geb`, which satisfy the laws of a
     finite map (`find_empty`, `find_put` of
     `GebTests/Prototypes/Kernel/TrieMirror.lean`). Tested against
