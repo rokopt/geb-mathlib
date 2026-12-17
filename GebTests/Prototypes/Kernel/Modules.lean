@@ -237,7 +237,14 @@ def moduleTexts : List String :=
     "(def (M.id A) (lam ((x A)) x)) (module M (def (id A) (lam ((x A)) (add x 0))))" ++
       " (def main (lam ((t T)) (M.id T t)))",
     "(data (L A) (lnil) (lcons A (L A)))" ++
-      " (module M (parameter (f (L) T)) (export g) (def g (lam ((x T)) x)))"]
+      " (module M (parameter (f (L) T)) (export g) (def g (lam ((x T)) x)))",
+    "(module T1 (parameter S) (export mkY) (data (X A) (mkY A)))" ++
+      " (module T2 (parameter S) (export X) (data (Z B) (X B)))" ++
+      " (import (T1 T) as M) (def a (lam ((t T)) (M.mkY T t)))" ++
+      " (import (T2 T) as M) (def main (lam ((t T)) (M.mkY T t)))",
+    "(module T1 (parameter S) (export mkY) (data (X A) (mkY A)))" ++
+      " (module T2 (parameter S) (export X) (data (Z B) (X B)))" ++
+      " (import (T1 T) as M) (import (T2 T) as M)"]
 
 -- the elaboration written in Geb agrees with Lean's
 #guard moduleTexts.all fun text ↦

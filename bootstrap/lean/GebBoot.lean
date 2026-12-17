@@ -16935,6 +16935,36 @@ def «Modules.sortArgs» :=
         ([] : _root_.List _root_.Geb.Kernel.Tree))
       x0).2
 
+def «Modules.ctorClash» :=
+  fun (x0 : _root_.Geb.Kernel.Tree)
+    (x1 : _root_.Geb.Kernel.Tree)
+    (x2 : _root_.Geb.Kernel.Tree)
+    (x3 : _root_.List _root_.Geb.Kernel.Tree) =>
+    _root_.Geb.Kernel.Const.foldr
+      (α := _root_.Geb.Kernel.Tree)
+      (β := _root_.Geb.Kernel.Tree)
+      (fun (x4 : _root_.Geb.Kernel.Tree) (x5 : _root_.Geb.Kernel.Tree) =>
+        let x6 : _root_.Geb.Kernel.Tree := _root_.GebBoot.«Modules.qualify»
+          x1
+          (_root_.GebBoot.«Reader.nameOf»
+            (_root_.Geb.Kernel.Const.child x4 (_root_.Geb.Kernel.leaf 0)));
+        let x7 : _root_.Geb.Kernel.Tree := _root_.GebBoot.«Modules.polyAt»
+          x0
+          x6;
+        _root_.GebBoot.«Prelude.or»
+          (if (_root_.Geb.Kernel.Const.equal x6 x2).label ≠ 0 then
+            _root_.Geb.Kernel.leaf 0
+          else
+            if (_root_.GebBoot.«Prelude.isSome» x7).label ≠ 0 then
+              _root_.Geb.Kernel.Const.eq
+                (_root_.Geb.Kernel.Const.label (_root_.GebBoot.«Prelude.get» x7))
+                (_root_.Geb.Kernel.leaf 1)
+            else
+              _root_.Geb.Kernel.leaf 0)
+          x5)
+      (_root_.Geb.Kernel.leaf 0)
+      x3
+
 def «Modules.aGeneric» :=
   _root_.Geb.Kernel.mk 1 [_root_.Geb.Kernel.leaf 37,
     _root_.Geb.Kernel.leaf 103,
@@ -17114,131 +17144,141 @@ def «Modules.elabDecl» :=
         _root_.Geb.Kernel.leaf 1).label ≠ 0 then
         _root_.GebBoot.«Modules.stFail»
       else
-        if (x10).label ≠ 0 then
-          let x21 : _root_.Geb.Kernel.Tree := _root_.GebBoot.«Modules.stPx» x19;
-          let x22 : _root_.Geb.Kernel.Tree := _root_.GebBoot.«Prelude.length»
-            x12;
-          let x23 : _root_.List
-            _root_.Geb.Kernel.Tree := _root_.GebBoot.«Modules.sortArgs» x12;
-          let x24 : _root_.List
-            _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.foldr
-            (α := _root_.Geb.Kernel.Tree)
-            (β := _root_.List _root_.Geb.Kernel.Tree)
-            (fun (x24 : _root_.Geb.Kernel.Tree)
-               (x25 : _root_.List _root_.Geb.Kernel.Tree) =>
-              ((_root_.GebBoot.«Modules.mkList»
-                (_root_.GebBoot.«Modules.aSort» ::
-                  (_root_.GebBoot.«Prelude.single» x24))) ::
-                x25))
-            ([] : _root_.List _root_.Geb.Kernel.Tree)
-            x23;
-          let x25 : _root_.Geb.Kernel.Tree := _root_.GebBoot.«Trie.put»
+        if (if (x10).label ≠ 0 then
+          _root_.GebBoot.«Modules.ctorClash»
+            (_root_.GebBoot.«Modules.stPolys» x19)
+            x1
             x16
-            (_root_.Geb.Kernel.Const.node
-              (_root_.Geb.Kernel.leaf 1)
-              (x22 ::
-                (x16 ::
-                  ((_root_.Geb.Kernel.Const.node
-                    (_root_.Geb.Kernel.leaf 0)
-                    (_root_.GebBoot.«Modules.atomNames» x12)) ::
-                    (x6 ::
-                      ((_root_.Geb.Kernel.Const.node (_root_.Geb.Kernel.leaf 0) x8) ::
-                        (x20 :: (_root_.GebBoot.«Prelude.single» x1))))))))
-            (_root_.Geb.Kernel.Const.foldr
+            x18
+        else
+          _root_.Geb.Kernel.leaf 0).label ≠ 0 then
+          _root_.GebBoot.«Modules.stFail»
+        else
+          if (x10).label ≠ 0 then
+            let x21 : _root_.Geb.Kernel.Tree := _root_.GebBoot.«Modules.stPx» x19;
+            let x22 : _root_.Geb.Kernel.Tree := _root_.GebBoot.«Prelude.length»
+              x12;
+            let x23 : _root_.List
+              _root_.Geb.Kernel.Tree := _root_.GebBoot.«Modules.sortArgs» x12;
+            let x24 : _root_.List
+              _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.foldr
               (α := _root_.Geb.Kernel.Tree)
-              (β := _root_.Geb.Kernel.Tree)
-              (fun (x25 : _root_.Geb.Kernel.Tree) (x26 : _root_.Geb.Kernel.Tree) =>
-                _root_.GebBoot.«Trie.put»
-                  (_root_.GebBoot.«Modules.qualify»
-                    x1
-                    (_root_.GebBoot.«Reader.nameOf»
-                      (_root_.Geb.Kernel.Const.child x25 (_root_.Geb.Kernel.leaf 0))))
-                  (_root_.GebBoot.«Reader.node2» (_root_.Geb.Kernel.leaf 0) x22 x16)
-                  x26)
-              (_root_.GebBoot.«Modules.pxPolys» x21)
-              x18);
-          let x26 : _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.node
-            (_root_.Geb.Kernel.leaf 3)
-            (x16 :: x23);
-          let x27 : _root_.Geb.Kernel.Tree ×
-            (_root_.Geb.Kernel.Tree ×
-              (_root_.List _root_.Geb.Kernel.Tree ×
-                (_root_.Geb.Kernel.Tree ×
-                  (_root_.List _root_.Geb.Kernel.Tree ×
-                    (_root_.List _root_.Geb.Kernel.Tree ×
-                      (_root_.List _root_.Geb.Kernel.Tree ×
-                        _root_.Geb.Kernel.Tree)))))) := _root_.GebBoot.«Modules.mkSt»
-            (_root_.GebBoot.«Modules.stVis» x19)
-            (_root_.GebBoot.«Modules.stOut» x19)
-            (_root_.GebBoot.«Modules.stReg» x19)
-            (_root_.GebBoot.«Modules.stEx» x19)
-            (_root_.GebBoot.«Modules.stMem» x19)
-            (_root_.GebBoot.«Modules.stMods» x19)
-            (_root_.GebBoot.«Modules.pxMk»
-              x25
-              (_root_.GebBoot.«Modules.pxInsts» x21)
-              (_root_.GebBoot.«Modules.pxAbbrs» x21)
-              (_root_.GebBoot.«Modules.pxGeneric» x21)
-              (_root_.GebBoot.«Modules.pxFound» x21));
-          if (_root_.GebBoot.«Modules.pxGeneric» x21).label ≠ 0 then
-            x0
+              (β := _root_.List _root_.Geb.Kernel.Tree)
+              (fun (x24 : _root_.Geb.Kernel.Tree)
+                 (x25 : _root_.List _root_.Geb.Kernel.Tree) =>
+                ((_root_.GebBoot.«Modules.mkList»
+                  (_root_.GebBoot.«Modules.aSort» ::
+                    (_root_.GebBoot.«Prelude.single» x24))) ::
+                  x25))
+              ([] : _root_.List _root_.Geb.Kernel.Tree)
+              x23;
+            let x25 : _root_.Geb.Kernel.Tree := _root_.GebBoot.«Trie.put»
+              x16
               (_root_.Geb.Kernel.Const.node
-                (_root_.Geb.Kernel.leaf 0)
-                ([] : _root_.List _root_.Geb.Kernel.Tree))
-              (_root_.GebBoot.«Modules.withOut»
-                x27
-                (_root_.GebBoot.«Prelude.append»
-                  (_root_.GebBoot.«Prelude.reverse» x24)
-                  (_root_.GebBoot.«Modules.stOut» x27)))
-              x26
-          else
-            let x28 : _root_.Geb.Kernel.Tree ×
+                (_root_.Geb.Kernel.leaf 1)
+                (x22 ::
+                  (x16 ::
+                    ((_root_.Geb.Kernel.Const.node
+                      (_root_.Geb.Kernel.leaf 0)
+                      (_root_.GebBoot.«Modules.atomNames» x12)) ::
+                      (x6 ::
+                        ((_root_.Geb.Kernel.Const.node (_root_.Geb.Kernel.leaf 0) x8) ::
+                          (x20 :: (_root_.GebBoot.«Prelude.single» x1))))))))
+              (_root_.Geb.Kernel.Const.foldr
+                (α := _root_.Geb.Kernel.Tree)
+                (β := _root_.Geb.Kernel.Tree)
+                (fun (x25 : _root_.Geb.Kernel.Tree) (x26 : _root_.Geb.Kernel.Tree) =>
+                  _root_.GebBoot.«Trie.put»
+                    (_root_.GebBoot.«Modules.qualify»
+                      x1
+                      (_root_.GebBoot.«Reader.nameOf»
+                        (_root_.Geb.Kernel.Const.child x25 (_root_.Geb.Kernel.leaf 0))))
+                    (_root_.GebBoot.«Reader.node2» (_root_.Geb.Kernel.leaf 0) x22 x16)
+                    x26)
+                (_root_.GebBoot.«Modules.pxPolys» x21)
+                x18);
+            let x26 : _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.node
+              (_root_.Geb.Kernel.leaf 3)
+              (x16 :: x23);
+            let x27 : _root_.Geb.Kernel.Tree ×
               (_root_.Geb.Kernel.Tree ×
                 (_root_.List _root_.Geb.Kernel.Tree ×
                   (_root_.Geb.Kernel.Tree ×
                     (_root_.List _root_.Geb.Kernel.Tree ×
                       (_root_.List _root_.Geb.Kernel.Tree ×
                         (_root_.List _root_.Geb.Kernel.Tree ×
-                          _root_.Geb.Kernel.Tree)))))) := x0
-              (_root_.Geb.Kernel.Const.node
-                (_root_.Geb.Kernel.leaf 0)
-                ([] : _root_.List _root_.Geb.Kernel.Tree))
-              (_root_.GebBoot.«Modules.mkSt»
-                (_root_.GebBoot.«Modules.stVis» x27)
-                ([] : _root_.List _root_.Geb.Kernel.Tree)
-                (_root_.GebBoot.«Modules.stReg» x27)
-                (_root_.GebBoot.«Modules.stEx» x27)
-                (_root_.GebBoot.«Modules.stMem» x27)
-                (_root_.GebBoot.«Modules.stMods» x27)
-                (_root_.GebBoot.«Modules.pxMk»
-                  x25
-                  (_root_.GebBoot.«Modules.pxInsts» x21)
-                  (_root_.GebBoot.«Modules.pxAbbrs» x21)
-                  (_root_.Geb.Kernel.leaf 1)
-                  (_root_.GebBoot.«Modules.pxFound» x21)))
-              x26;
-            if ((x28).1).label ≠ 0 then
-              _root_.GebBoot.«Modules.withOut»
-                x27
-                ((_root_.GebBoot.«Modules.mkList»
-                  (_root_.GebBoot.«Modules.aGeneric» ::
-                    (_root_.GebBoot.«Prelude.append»
-                      x24
-                      (_root_.GebBoot.«Prelude.reverse»
-                        (_root_.GebBoot.«Modules.stOut» x28))))) ::
-                  (_root_.GebBoot.«Modules.stOut» x27))
+                          _root_.Geb.Kernel.Tree)))))) := _root_.GebBoot.«Modules.mkSt»
+              (_root_.GebBoot.«Modules.stVis» x19)
+              (_root_.GebBoot.«Modules.stOut» x19)
+              (_root_.GebBoot.«Modules.stReg» x19)
+              (_root_.GebBoot.«Modules.stEx» x19)
+              (_root_.GebBoot.«Modules.stMem» x19)
+              (_root_.GebBoot.«Modules.stMods» x19)
+              (_root_.GebBoot.«Modules.pxMk»
+                x25
+                (_root_.GebBoot.«Modules.pxInsts» x21)
+                (_root_.GebBoot.«Modules.pxAbbrs» x21)
+                (_root_.GebBoot.«Modules.pxGeneric» x21)
+                (_root_.GebBoot.«Modules.pxFound» x21));
+            if (_root_.GebBoot.«Modules.pxGeneric» x21).label ≠ 0 then
+              x0
+                (_root_.Geb.Kernel.Const.node
+                  (_root_.Geb.Kernel.leaf 0)
+                  ([] : _root_.List _root_.Geb.Kernel.Tree))
+                (_root_.GebBoot.«Modules.withOut»
+                  x27
+                  (_root_.GebBoot.«Prelude.append»
+                    (_root_.GebBoot.«Prelude.reverse» x24)
+                    (_root_.GebBoot.«Modules.stOut» x27)))
+                x26
             else
-              _root_.GebBoot.«Modules.stFail»
-        else
-          _root_.GebBoot.«Modules.emitDecl»
-            x0
-            x19
-            x20
-            x6
-            x16
-            (fun (x21 : _root_.Geb.Kernel.Tree) =>
-              _root_.GebBoot.«Modules.qualify» x1 x21)
-            x8
+              let x28 : _root_.Geb.Kernel.Tree ×
+                (_root_.Geb.Kernel.Tree ×
+                  (_root_.List _root_.Geb.Kernel.Tree ×
+                    (_root_.Geb.Kernel.Tree ×
+                      (_root_.List _root_.Geb.Kernel.Tree ×
+                        (_root_.List _root_.Geb.Kernel.Tree ×
+                          (_root_.List _root_.Geb.Kernel.Tree ×
+                            _root_.Geb.Kernel.Tree)))))) := x0
+                (_root_.Geb.Kernel.Const.node
+                  (_root_.Geb.Kernel.leaf 0)
+                  ([] : _root_.List _root_.Geb.Kernel.Tree))
+                (_root_.GebBoot.«Modules.mkSt»
+                  (_root_.GebBoot.«Modules.stVis» x27)
+                  ([] : _root_.List _root_.Geb.Kernel.Tree)
+                  (_root_.GebBoot.«Modules.stReg» x27)
+                  (_root_.GebBoot.«Modules.stEx» x27)
+                  (_root_.GebBoot.«Modules.stMem» x27)
+                  (_root_.GebBoot.«Modules.stMods» x27)
+                  (_root_.GebBoot.«Modules.pxMk»
+                    x25
+                    (_root_.GebBoot.«Modules.pxInsts» x21)
+                    (_root_.GebBoot.«Modules.pxAbbrs» x21)
+                    (_root_.Geb.Kernel.leaf 1)
+                    (_root_.GebBoot.«Modules.pxFound» x21)))
+                x26;
+              if ((x28).1).label ≠ 0 then
+                _root_.GebBoot.«Modules.withOut»
+                  x27
+                  ((_root_.GebBoot.«Modules.mkList»
+                    (_root_.GebBoot.«Modules.aGeneric» ::
+                      (_root_.GebBoot.«Prelude.append»
+                        x24
+                        (_root_.GebBoot.«Prelude.reverse»
+                          (_root_.GebBoot.«Modules.stOut» x28))))) ::
+                    (_root_.GebBoot.«Modules.stOut» x27))
+              else
+                _root_.GebBoot.«Modules.stFail»
+          else
+            _root_.GebBoot.«Modules.emitDecl»
+              x0
+              x19
+              x20
+              x6
+              x16
+              (fun (x21 : _root_.Geb.Kernel.Tree) =>
+                _root_.GebBoot.«Modules.qualify» x1 x21)
+              x8
     else
       _root_.GebBoot.«Modules.stFail»
 

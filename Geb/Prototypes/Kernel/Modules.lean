@@ -697,7 +697,8 @@ its body renamed. A declaration with type parameters, {lit}`(kw (x A …) …)`,
 function or a datatype, is recorded with the names visible where it is declared and elaborated
 once at opaque arguments, a sort {lit}`(%sort S)` for each parameter: in a form
 {lit}`(%generic …)` that the stage-1 compiler checks and every reader drops, or, in a block that
-is itself elaborated at opaque arguments, among that block's forms. -/
+is itself elaborated at opaque arguments, among that block's forms. Its constructors take no
+name of another declaration with type parameters. -/
 def elabDecl (rec : ElabK) (pre : Ident) (st : ElabState) (e : SExp) : Elab ElabState := do
   match e.children with
   | kw :: x :: rest => do
@@ -723,6 +724,9 @@ def elabDecl (rec : ElabK) (pre : Ident) (st : ElabState) (e : SExp) : Elab Elab
     match params? with
     | none => emitDecl rec st2 scope kw fl (qualify pre) rest
     | some params => do
+      if ctors.any fun c ↦ qualify pre c.1 != fl && (st2.decls.lookup (qualify pre c.1)).isSome
+      then throw s!"a constructor of {String.ofList fl} takes the name of a declaration with \
+        type parameters"
       let ref : PolyRef := ⟨params.length, fl⟩
       let ctorRefs : Polys := ctors.map fun c ↦ (qualify pre c.1, ref)
       let st3 := { st2 with
