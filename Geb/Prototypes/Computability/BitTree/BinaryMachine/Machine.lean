@@ -178,7 +178,7 @@ theorem binaryHeads_move_eq (q : Fin 10) (input : Option (Fin 4))
 /-- A stationary or right-moving displacement cannot lower an input position. -/
 theorem le_moveInputPos {n : ℕ} (p : Fin (n + 2)) (d : SignType) (h : d ≠ -1) :
     p.val ≤ (moveInputPos p d).val := by
-  cases d with
+  cases d using SignType.casesOn with
   | neg => exact False.elim (h rfl)
   | zero =>
     unfold moveInputPos

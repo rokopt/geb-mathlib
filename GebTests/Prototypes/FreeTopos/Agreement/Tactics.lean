@@ -318,8 +318,8 @@ theorem byLiterals_eq (G : Internal.Globals) (E : Array Internal.Entry) (n bound
 
 /-- Iterations of two steps, the first at encoded states computing the encoding of the second. -/
 theorem repeat_enc {α β : Type} (e : β → α) {f : α → α} {g : β → β}
-    (h : ∀ b, f (e b) = e (g b)) (n : ℕ) (b : β) : Nat.repeat f n (e b) = e (Nat.repeat g n b) :=
-  Nat.rec rfl (fun _ ih ↦ by rw [Nat.repeat, ih, h]; rfl) n
+    (h : ∀ b, f (e b) = e (g b)) (n : ℕ) (b : β) : Nat.iterate f n (e b) = e (Nat.iterate g n b) :=
+  Nat.rec rfl (fun _ ih ↦ by rw [Nat.iterate, ih, h]; rfl) n
 
 /-- The encoding of the state of the search for a blocked datum. -/
 def encBlocked (b : Term × Option Term) : Tree × Tree := (encTerm b.1, encOpt (b.2.map encTerm))
@@ -525,7 +525,7 @@ theorem lazyRed_eq (G : Internal.Globals) (E : Array Internal.Entry) (n : ℕ)
         simp [encLS, encConv_node, convData, ruleData, «Prover.dNode», «Language.mNode»]]
   simp only [repeat_enc encLS (g := (·.bind (Tactics.lazyStep G E n rs Γ)))
     (lazyStep_eq G E n rs' rs hrs Γ)]
-  obtain ⟨S, hS⟩ : ∃ S, Nat.repeat (fun x ↦ x.bind (Tactics.lazyStep G E n rs Γ)) fuel
+  obtain ⟨S, hS⟩ : ∃ S, Nat.iterate (fun x ↦ x.bind (Tactics.lazyStep G E n rs Γ)) fuel
       (some (Φ, t, RoseTree.node .refl [], [], false)) = S := ⟨_, rfl⟩
   simp only [hS]
   rcases S with _ | ⟨Φ', w, dw, cs, b⟩
@@ -586,7 +586,7 @@ theorem funExts_eq (k : ℕ) (G : Internal.Globals)
     PRel («Tactics.funExts» (leaf k) (encGlobals G) p') (Tactics.funExts k G p) := by
   simp only [«Tactics.funExts», template, iter_leaf, Tactics.funExts]
   exact Nat.rec hp (fun k ih ↦ by
-    rw [Nat.repeat, List.replicate_succ, List.foldr_cons]
+    rw [Nat.iterate, List.replicate_succ, List.foldr_cons]
     exact byFunExt_eq G 0 _ _ ih) k
 
 /-- The mirror's proof by induction on a list in the form of the uniqueness of its fold, each
@@ -721,7 +721,7 @@ theorem byBits_eq (G : Internal.Globals) (p' : List Tree → List Tree → Tree 
   simp only [«Tactics.byBits», template, iter_leaf, Tactics.byBits]
   revert i
   exact Nat.rec (fun _ ↦ hp) (fun d ih i ↦ by
-    rw [Nat.repeat]
+    rw [Nat.iterate]
     exact byListSplit_eq G 0 i _ _ _ _ hp (bySplit2_eq 3 4 1 _ _ _ _ (ih 1) (ih 1))) d
 
 /-- The mirror's proof by case analysis of a list variable to three elements, at related
@@ -904,7 +904,7 @@ theorem byBitsIndHyp_eq (G : Internal.Globals) (E : Array Internal.Entry)
     «Tactics.rwFun» (leaf i) (leaf k) = encConv (Tactics.rwFun i k) := by
   simp only [«Tactics.rwFun», template, iter_leaf, Tactics.rwFun]
   exact Nat.rec (by tac_simp []; rfl) (fun k ih ↦ by
-    rw [Nat.repeat, ih]
+    rw [Nat.iterate, ih]
     tac_simp []) k
 
 /-- The mirror's equations of the applications of two encoded functions to encoded lists of
@@ -967,11 +967,11 @@ first first. -/
 /-- The mirror's element of a list of formulas at a position. -/
 @[simp] theorem nthOf_eq (X : Term) (p : ℕ) :
     «Tactics.nthOf» (encTerm X) (leaf p) = encTerm (Tactics.nthOf X p) := by
-  have h : ∀ p : ℕ, Nat.repeat (fun Y ↦ «Translation.call» (leaf 7) [omega] [Y]) p
+  have h : ∀ p : ℕ, Nat.iterate (fun Y ↦ «Translation.call» (leaf 7) [omega] [Y]) p
       (encTerm X) =
       encTerm (p.rec X fun _ Y ↦ Translation.call Translation.D.tail [omega] [Y]) :=
     Nat.rec rfl fun p ih ↦ by
-      rw [Nat.repeat, ih]
+      rw [Nat.iterate, ih]
       exact call_eq Translation.D.tail [omega] [_]
   simp only [«Tactics.nthOf», template, iter_leaf, single_eq, «Theory.l2», h,
     mStar_eq, mEq_eq, Tactics.nthOf, Theory.mirror_omega]
@@ -1279,15 +1279,15 @@ theorem openSubterms_eq (t : Term) :
     rw [← List.map_drop, ← List.map_drop, List.flatMap_map, List.map_flatMap]
     simp only [List.flatten_eq_flatMap, List.flatMap_map]
     exact List.flatMap_congr fun x hx' ↦ hx x (List.mem_of_mem_drop hx')
-  have hr : ∀ k : ℕ, Nat.repeat «Tactics.tailTss» (k + 1)
+  have hr : ∀ k : ℕ, Nat.iterate «Tactics.tailTss» (k + 1)
       (v :: xs.map fun x ↦ x.2.1) = (xs.map fun x ↦ x.2.1).drop k :=
-    Nat.rec rfl fun k ih ↦ by rw [Nat.repeat, ih, tailTss_eq, List.tail_drop]
+    Nat.rec rfl fun k ih ↦ by rw [Nat.iterate, ih, tailTss_eq, List.tail_drop]
   have h0 := hc 0
   simp only [List.drop_zero] at h0
   change «Tactics.subtermsStep» (encTerm (RoseTree.node l (xs.map Prod.fst))) _ = _
-  have h2 : Nat.repeat «Tactics.tailTss» 2 (v :: xs.map fun x ↦ x.2.1) =
+  have h2 : Nat.iterate «Tactics.tailTss» 2 (v :: xs.map fun x ↦ x.2.1) =
       (xs.map fun x ↦ x.2.1).drop 1 := hr 1
-  have h3 : Nat.repeat «Tactics.tailTss» 3 (v :: xs.map fun x ↦ x.2.1) =
+  have h3 : Nat.iterate «Tactics.tailTss» 3 (v :: xs.map fun x ↦ x.2.1) =
       (xs.map fun x ↦ x.2.1).drop 2 := hr 2
   simp only [«Tactics.subtermsStep», template]
   cases l <;> mirror_simp [labelData, label_encTerm, RoseTree.label_node, tailTss_eq,
@@ -1750,7 +1750,7 @@ theorem repeat_rel (step' : (List Tree → List Tree → Tree → Tree → Tree)
     (step : Internal.Prover → Internal.Prover) (base' : List Tree → List Tree → Tree → Tree → Tree)
     (base : Internal.Prover) (hb : PRel base' base)
     (hs : ∀ r' r, PRel r' r → PRel (step' r') (step r)) (d : ℕ) :
-    PRel (Nat.repeat step' d base') (d.rec base fun _ r ↦ step r) :=
+    PRel (Nat.iterate step' d base') (d.rec base fun _ r ↦ step r) :=
   d.rec hb fun _ ih ↦ hs _ _ ih
 
 /-- The mirror's proof by the instance search, or else by case analysis of a variable the sides'
@@ -2292,7 +2292,7 @@ theorem repeat_msRel
         List Tree → List Tree → Tree → Tree → Tree)
     (base : List NormRule → (List NormRule → Internal.Prover) → Internal.Prover)
     (hb : MSRel base' base) (hs : ∀ r' r, MSRel r' r → MSRel (step' r') (step r)) (n : ℕ) :
-    MSRel (Nat.repeat step' n base') (n.rec base fun _ r ↦ step r) :=
+    MSRel (Nat.iterate step' n base') (n.rec base fun _ r ↦ step r) :=
   n.rec hb fun _ ih ↦ hs _ _ ih
 
 /-- The mirror's proof by rewriting under masks by the hypotheses up to a number of times, and
@@ -2501,7 +2501,7 @@ theorem byChildren_eq (G : Internal.Globals)
   simp only [«Tactics.byChildren», template, iter_leaf, Tactics.byChildren]
   revert i
   exact Nat.rec hl (fun a ih i ↦ by
-    rw [Nat.repeat]
+    rw [Nat.iterate]
     exact byListSplit_eq G 0 i _ _ _ _ hs (ih 0)) a
 
 /-- The mirror's cases of the children of a constructor of a fixed number of fields, at related
@@ -2555,7 +2555,7 @@ theorem byLabels_eq (G : Internal.Globals)
   simp only [«Tactics.byLabels», template, iter_leaf, Tactics.byLabels]
   revert pos acc w c
   exact Nat.rec (fun _ _ _ _ ↦ hq) (fun d ih pos acc w c ↦ by
-    rw [Nat.repeat]
+    rw [Nat.iterate]
     exact byListSplit_eq G 0 pos _ _ _ _ (hp (acc - 1) c)
       (bySplit2_eq 3 4 1 _ _ _ _ (ih 1 (acc + w) (2 * w) (c + 3))
         (ih 1 (acc + 2 * w) (2 * w) (c + 3)))) d

@@ -443,10 +443,10 @@ except that collection does not descend into a constant of `stops`,
 whose contribution is empty. Results are memoised in `cache`, which
 must be used with one `stops` only. A constant the environment holds
 as an axiom contributes itself when it is one, its statement walked
-with the stops as any constant's is, and the axioms `Lean.collectAxioms`
-records for it when it is an imported theorem whose body an elaboration
-environment under the module system does not load; a stop beneath such
-a body is not seen. -/
+with the stops as any constant's is, and the axioms `lake collect-axioms` computes
+for it, from the imported modules' private data, when it is an imported
+theorem whose body an elaboration environment under the module system
+does not load; a stop beneath such a body is not seen. -/
 partial def collectAxiomsStopping (stops : NameSet) (cache : IO.Ref (NameMap (Array Name)))
     (c : Name) : CoreM (Array Name) := do
   if stops.contains c then return #[]
@@ -456,7 +456,7 @@ partial def collectAxiomsStopping (stops : NameSet) (cache : IO.Ref (NameMap (Ar
   let env ← getEnv
   let mut axs : NameSet := {}
   if let some (.axiomInfo _) := env.find? c then
-    let recorded ← collectAxioms c
+    let recorded ← collectAxioms c (onUnresolved := .interactive)
     -- an axiom is among its own recorded axioms, and its statement is walked below with the
     -- stops; an imported theorem held as an axiom contributes its recorded axioms
     if recorded.contains c then axs := axs.insert c

@@ -525,10 +525,10 @@ theorem machB_eq (P : Params) (fuel : ℕ) :
       js.map (machJ P fuel) := by
   simp only [«Machine.machB», iter_leaf]
   exact Nat.rec (fun js ↦ by
-      simp only [Nat.repeat, mapT_eq]
+      simp only [Nat.iterate, mapT_eq]
       rfl)
     (fun m ih js ↦ by
-      simp only [Nat.repeat]
+      simp only [Nat.iterate]
       exact machStepB_eq P _ _ ih js) fuel
 
 /-! States and their rounds. -/
@@ -577,7 +577,7 @@ theorem reach_done (m : ℕ) (R : Tree) : Reach P F m («Machine.msDone» R) R :
 theorem reach_step {m : ℕ} {s s' R : Tree} (h : advBy P F s = s') (hs : Reach P F m s' R) :
     Reach P F (m + 1) s R := by
   subst h
-  exact hs
+  exact (Function.iterate_succ_apply _ m s).trans hs
 
 /-- A state that reaches a result reaches it within more rounds. -/
 theorem reach_mono {m : ℕ} {s R : Tree} (h : Reach P F m s R) : Reach P F (m + 1) s R := by

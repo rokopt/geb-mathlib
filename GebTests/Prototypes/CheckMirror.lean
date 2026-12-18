@@ -125,9 +125,9 @@ theorem rrTrees_eq (rs : List (Tree × (List Tree → Tree))) :
 
 /-- Dropping the head of a list as many times as a label. -/
 theorem repeat_tail (rs : List (Tree × (List Tree → Tree))) :
-    ∀ i : ℕ, Nat.repeat gebMirror% "(Lists.tail (Prod T (Arrow (List T) T)))" i rs = rs.drop i :=
+    ∀ i : ℕ, Nat.iterate gebMirror% "(Lists.tail (Prod T (Arrow (List T) T)))" i rs = rs.drop i :=
   Nat.rec rfl fun i ih ↦ by
-    rw [Nat.repeat, ih, ← List.tail_drop]
+    rw [Nat.iterate, ih, ← List.tail_drop]
     cases rs.drop i <;> rfl
 
 /-- The mirror's result of a child at a position, applied to a context; nothing when the

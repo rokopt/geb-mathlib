@@ -50,7 +50,7 @@ namespace Geb.Kernel.SerializerTests
       checkImage (leaf a)
   checkImage (mk 7 ((List.range 4096).map fun i ↦ leaf (i % 256)))
   checkImage (leaf (2 ^ 8192 + 5))
-  checkImage (Nat.repeat (fun t ↦ mk 256 [leaf 0, t, leaf 65536]) 128 (leaf 7))
+  checkImage (Nat.iterate (fun t ↦ mk 256 [leaf 0, t, leaf 65536]) 128 (leaf 7))
 
 end Geb.Kernel.SerializerTests
 

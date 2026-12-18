@@ -253,9 +253,9 @@ theorem represents_cond {ρ : List relTopos.model.Val} {f : Tree} {S A : Type}
 theorem represents_iter {ρ : List relTopos.model.Val} {f : Tree} {S A : Type}
     {R : S → A → Prop}
     (h : Represents ρ f (Rep.prod (Rep.prod RBits (Rep.exp R R)) R) R
-      fun p ↦ Nat.repeat p.1.2 (rankB p.1.1) p.2) :
+      fun p ↦ Nat.iterate p.1.2 (rankB p.1.1) p.2) :
     Represents ρ f (Rep.prod (Rep.prod RN (Rep.exp R R)) R) R
-      fun p ↦ Nat.repeat p.1.2 p.1.1 p.2 :=
+      fun p ↦ Nat.iterate p.1.2 p.1.1 p.2 :=
   represents_change h (fun p ↦ ((ofNum p.1.1, p.1.2), p.2)) id
     (fun _ _ h ↦ ⟨⟨rbits_of_rn h.1.1, h.1.2⟩, h.2⟩) (fun _ _ h ↦ h) fun _ ↦ by simp
 
@@ -446,15 +446,15 @@ theorem const_arity (t : Kernel.Tree) : Kernel.Const.arity t = Kernel.leaf t.chi
   rfl
 
 /-- Repeating the tail drops as many elements. -/
-theorem repeat_tail {α : Type} : ∀ (n : ℕ) (l : List α), Nat.repeat List.tail n l = l.drop n :=
+theorem repeat_tail {α : Type} : ∀ (n : ℕ) (l : List α), Nat.iterate List.tail n l = l.drop n :=
   Nat.rec (fun _ ↦ rfl) fun n ih l ↦ by
-    change List.tail (Nat.repeat List.tail n l) = _
+    change List.tail (Nat.iterate List.tail n l) = _
     rw [ih, List.tail_drop]
 
 /-- The kernel's child by index is the head of the children after as many tails as the index's
 label, the leaf of label zero past their end. -/
 theorem const_child (t i : Kernel.Tree) :
-    Kernel.Const.child t i = (Nat.repeat List.tail i.label t.children).headD (Kernel.leaf 0) := by
+    Kernel.Const.child t i = (Nat.iterate List.tail i.label t.children).headD (Kernel.leaf 0) := by
   obtain ⟨l, cs, rfl⟩ : ∃ l cs, t = RoseTree.node l cs :=
     ⟨_, _, (RoseTree.node_label_children t).symm⟩
   rw [RoseTree.children_node, repeat_tail, List.headD_eq_head?_getD, List.head?_drop]

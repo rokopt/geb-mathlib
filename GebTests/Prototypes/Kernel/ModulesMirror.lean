@@ -537,7 +537,7 @@ theorem rkDrop_eq (n : ℕ) (rs : List (Tree → List Tree → Tree)) :
   unfold GebBoot.«Modules.rkDrop»
   rw [FreeTopos.Agreement.Base.iter_leaf]
   refine Nat.rec rfl (fun n ih ↦ ?_) n
-  rw [Nat.repeat, ih, ← List.tail_drop]
+  rw [Nat.iterate, ih, ← List.tail_drop]
   rcases rs.drop n with _ | ⟨x, xs⟩ <;> rfl
 
 theorem rkAt_eq (rs : List (Tree → List Tree → Tree)) (i : ℕ) (r : Tree) (b : List Tree) :

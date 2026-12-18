@@ -175,7 +175,7 @@ def paraVal (ap : Tree → Tree → Option Tree) (A f : Tree) : Tree → Option 
 
 /-- A step value applied a number of times to a value. -/
 def iterVal (ap : Tree → Tree → Option Tree) (s z : Tree) (n : ℕ) : Option Tree :=
-  Nat.repeat (fun acc ↦ acc.bind (ap s)) n (some z)
+  Nat.iterate (fun acc ↦ acc.bind (ap s)) n (some z)
 
 /-- The right fold of a list of values by a step value. -/
 def foldrVal (ap : Tree → Tree → Option Tree) (g z : Tree) (vs : List Tree) : Option Tree :=
@@ -278,7 +278,7 @@ def next (G : List Tree) (p : Fns) : Fns :=
 
 /-- The functions at a level of fuel, given the program's definitions; the level zero fails. -/
 def level (G : List Tree) (n : ℕ) : Fns :=
-  Nat.repeat (next G) n (fun _ _ ↦ none, fun _ _ ↦ none)
+  Nat.iterate (next G) n (fun _ _ ↦ none, fun _ _ ↦ none)
 
 /-- The value of a term in an environment at a level of fuel. -/
 def eval (G : List Tree) (n : ℕ) (env : List Tree) (t : Tree) : Option Tree :=
@@ -556,8 +556,8 @@ theorem next_mono (G : List Tree) {p p' : Fns} (h : RefinesFns p p') :
 /-- Each level refines the next. -/
 theorem level_succ (G : List Tree) : ∀ n, RefinesFns (level G n) (level G (n + 1)) :=
   Nat.rec (motive := fun n ↦ RefinesFns (level G n) (level G (n + 1)))
-    ⟨fun _ _ _ h ↦ by simp [level, Nat.repeat] at h,
-      fun _ _ _ h ↦ by simp [level, Nat.repeat] at h⟩
+    ⟨fun _ _ _ h ↦ by simp [level, Nat.iterate] at h,
+      fun _ _ _ h ↦ by simp [level, Nat.iterate] at h⟩
     fun _ ih ↦ next_mono G ih
 
 /-- Refinement of levels is transitive. -/
@@ -798,7 +798,7 @@ theorem apply_two {G : List Tree} {h : Tree} (hl : h.label ≠ Label.app)
 /-- Iteration computes at a step related to a step and a start related to a start. -/
 theorem iterVal_rel (G : List Tree) (A s z : Tree) (ds : Ty.den (tArrow A A)) (dz : Ty.den A)
     (hs : Rel G (tArrow A A) s ds) (hz : Rel G A z dz) :
-    ∀ k, ∃ n w, iterVal (apply G n) s z k = some w ∧ Rel G A w (Nat.repeat ds k dz) :=
+    ∀ k, ∃ n w, iterVal (apply G n) s z k = some w ∧ Rel G A w (Nat.iterate ds k dz) :=
   Nat.rec ⟨0, z, rfl, hz⟩ fun k ⟨n₁, w₁, hw₁, hr₁⟩ ↦ by
     obtain ⟨n₂, w₂, hw₂, hr₂⟩ := hs w₁ _ hr₁
     refine ⟨max n₁ n₂, w₂, ?_, hr₂⟩

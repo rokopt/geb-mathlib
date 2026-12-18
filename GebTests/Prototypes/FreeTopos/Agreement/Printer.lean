@@ -53,9 +53,9 @@ open scoped FinEnum
 
 /-- Iteration applies its step first. -/
 theorem repeat_succ' {α : Type} (f : α → α) :
-    ∀ (n : ℕ) (a : α), Nat.repeat f (n + 1) a = Nat.repeat f n (f a) :=
+    ∀ (n : ℕ) (a : α), Nat.iterate f (n + 1) a = Nat.iterate f n (f a) :=
   Nat.rec (fun _ ↦ rfl) fun n ih a ↦ by
-    change f (Nat.repeat f (n + 1) a) = f (Nat.repeat f n (f a))
+    change f (Nat.iterate f (n + 1) a) = f (Nat.iterate f n (f a))
     rw [ih]
 
 /-- No digits of zero. -/
@@ -102,7 +102,7 @@ def countStep (p : Tree × Tree) : Tree × Tree :=
 
 /-- The count of a number's digits within a number of steps. -/
 theorem repeat_countStep : ∀ (j c m : ℕ),
-    (Nat.repeat countStep j (leaf c, leaf m)).1 = leaf (c + (Csexp.digitsLEAux j m).length) :=
+    (Nat.iterate countStep j (leaf c, leaf m)).1 = leaf (c + (Csexp.digitsLEAux j m).length) :=
   Nat.rec (fun _ _ ↦ rfl) fun j ih c m ↦ by
     rw [repeat_succ', Csexp.digitsLEAux_succ]
     by_cases hm : m = 0
@@ -126,10 +126,10 @@ def msbStep (p : Tree × List Tree) : Tree × List Tree :=
 
 /-- The digits of a number taken in a number of steps, most significant first. -/
 theorem repeat_msbStep : ∀ (k q : ℕ) (ds : List Tree),
-    (Nat.repeat msbStep k (leaf q, ds)).2 = (lowDigits k q).reverse.map leaf ++ ds :=
+    (Nat.iterate msbStep k (leaf q, ds)).2 = (lowDigits k q).reverse.map leaf ++ ds :=
   Nat.rec (fun _ _ ↦ rfl) fun k ih q ds ↦ by
     rw [repeat_succ']
-    change (Nat.repeat msbStep k (leaf (q / 10), leaf (q % 10) :: ds)).2 = _
+    change (Nat.iterate msbStep k (leaf (q / 10), leaf (q % 10) :: ds)).2 = _
     rw [ih]
     simp [lowDigits]
 

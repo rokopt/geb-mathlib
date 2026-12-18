@@ -57,9 +57,9 @@ open Geb Geb.Kernel Geb.Packed
 /-! ## The prelude's lists -/
 
 theorem repeat_succ' {α : Type} (f : α → α) :
-    ∀ (n : ℕ) (a : α), Nat.repeat f (n + 1) a = Nat.repeat f n (f a) :=
+    ∀ (n : ℕ) (a : α), Nat.iterate f (n + 1) a = Nat.iterate f n (f a) :=
   Nat.rec (fun _ ↦ rfl) fun n ih a ↦ by
-    change f (Nat.repeat f (n + 1) a) = f (Nat.repeat f n (f a))
+    change f (Nat.iterate f (n + 1) a) = f (Nat.iterate f n (f a))
     rw [ih]
 
 theorem length_eq : ∀ xs : List Tree, GebBoot.«Prelude.length» xs = leaf xs.length :=
@@ -87,12 +87,12 @@ def revStep (s : List Tree × List Tree) : List Tree × List Tree :=
   Const.lcase s.1 s fun x r ↦ (r, x :: s.2)
 
 theorem repeat_revStep (xs acc : List Tree) : ∀ n : ℕ,
-    Nat.repeat revStep n (xs, acc) = (xs.drop n, (xs.take n).reverse ++ acc) := by
+    Nat.iterate revStep n (xs, acc) = (xs.drop n, (xs.take n).reverse ++ acc) := by
   intro n
   refine Nat.rec (by
     simp only [List.drop_zero, List.take_zero, List.reverse_nil, List.nil_append]; rfl)
     (fun n ih ↦ ?_) n
-  change revStep (Nat.repeat revStep n (xs, acc)) = _
+  change revStep (Nat.iterate revStep n (xs, acc)) = _
   rw [ih]
   rcases h : xs.drop n with _ | ⟨y, r⟩
   · have hl : xs.length ≤ n := List.drop_eq_nil_iff.mp h
@@ -107,9 +107,9 @@ theorem repeat_revStep (xs acc : List Tree) : ∀ n : ℕ,
     rfl
 
 theorem reverseIter_eq (xs : List Tree) : GebBoot.«Prelude.reverseIter» xs = xs.reverse := by
-  change (Nat.repeat revStep (GebBoot.«Prelude.length» xs).label (xs, [])).2 = _
+  change (Nat.iterate revStep (GebBoot.«Prelude.length» xs).label (xs, [])).2 = _
   rw [length_eq]
-  change (Nat.repeat revStep xs.length (xs, [])).2 = _
+  change (Nat.iterate revStep xs.length (xs, [])).2 = _
   rw [repeat_revStep, List.take_length, List.append_nil]
 
 /-! ## Digits -/
@@ -127,7 +127,7 @@ def msbStep (b : Tree) (s : Tree × List Tree) : Tree × List Tree :=
   (Const.div s.1 b, Const.mod s.1 b :: s.2)
 
 theorem repeat_msbStep (b : ℕ) : ∀ (k q : ℕ) (ds : List Tree),
-    Nat.repeat (msbStep (leaf b)) k (leaf q, ds) =
+    Nat.iterate (msbStep (leaf b)) k (leaf q, ds) =
       (leaf (q / b ^ k), (digs b k q).reverse.map leaf ++ ds) := by
   intro k
   refine Nat.rec (fun q ds ↦ ?_) (fun k ih q ds ↦ ?_) k
@@ -140,7 +140,7 @@ theorem repeat_msbStep (b : ℕ) : ∀ (k q : ℕ) (ds : List Tree),
 
 theorem digitsMsb_eq (b q k : ℕ) :
     GebBoot.«Prelude.digitsMsb» (leaf b) (leaf q) (leaf k) = (digs b k q).reverse.map leaf := by
-  change (Nat.repeat (msbStep (leaf b)) k (leaf q, [])).2 = _
+  change (Nat.iterate (msbStep (leaf b)) k (leaf q, [])).2 = _
   rw [repeat_msbStep, List.append_nil]
 
 theorem lowDigits_eq (b q k : ℕ) :
@@ -262,7 +262,7 @@ theorem bitsOf_work (a : ℕ) (cs ws acc : List Tree) : ((cs ++ ws).flatMap bits
 /-- Iterating the step of {lit}`treeBits` as many times as the work list has nodes writes the
 bits of the work list's trees, reversed. -/
 theorem repeat_workStep : ∀ (f : ℕ) (ws acc : List Tree), (ws.map cnt).sum ≤ f →
-    Nat.repeat workStep f (ws, acc) = ([], (ws.flatMap bitsOf).reverse ++ acc) := by
+    Nat.iterate workStep f (ws, acc) = ([], (ws.flatMap bitsOf).reverse ++ acc) := by
   intro f
   refine Nat.rec (fun ws acc h ↦ ?_) (fun f ih ws acc h ↦ ?_) f
   · rcases ws with _ | ⟨w, ws⟩
@@ -277,9 +277,9 @@ theorem repeat_workStep : ∀ (f : ℕ) (ws acc : List Tree), (ws.map cnt).sum �
 
 theorem treeBits_eq (t : Tree) : GebBoot.«Serialize.treeBits» t = bitsOf t := by
   change GebBoot.«Prelude.reverseIter»
-    (Nat.repeat workStep (GebBoot.«Serialize.nodeCount» t).label ([t], [])).2 = _
+    (Nat.iterate workStep (GebBoot.«Serialize.nodeCount» t).label ([t], [])).2 = _
   rw [nodeCount_eq]
-  change GebBoot.«Prelude.reverseIter» (Nat.repeat workStep (cnt t) ([t], [])).2 = _
+  change GebBoot.«Prelude.reverseIter» (Nat.iterate workStep (cnt t) ([t], [])).2 = _
   rw [repeat_workStep _ _ _ (by simp only [List.map_cons, List.map_nil, List.sum_cons,
     List.sum_nil, Nat.add_zero, Nat.le_refl]), reverseIter_eq, List.append_nil,
     List.reverse_reverse, List.flatMap_cons, List.flatMap_nil, List.append_nil]
@@ -380,9 +380,9 @@ theorem foldr_bytes : ∀ (L : List UInt8) (n : ℕ), L.length = (n + 7) / 8 →
           (by omega))
 
 theorem repeat_double : ∀ k : ℕ,
-    Nat.repeat (fun x ↦ Const.mul (leaf 2) x) k (leaf 1) = leaf (2 ^ k) :=
+    Nat.iterate (fun x ↦ Const.mul (leaf 2) x) k (leaf 1) = leaf (2 ^ k) :=
   Nat.rec rfl fun k ih ↦ by
-    change Const.mul (leaf 2) (Nat.repeat (fun x ↦ Const.mul (leaf 2) x) k (leaf 1)) = _
+    change Const.mul (leaf 2) (Nat.iterate (fun x ↦ Const.mul (leaf 2) x) k (leaf 1)) = _
     rw [ih, Nat.pow_succ, Nat.mul_comm]
     rfl
 
@@ -392,12 +392,12 @@ theorem packBits_lowBits (L : List UInt8) (n : ℕ) (hs : L.length = (n + 7) / 8
     GebBoot.«Serialize.packBits» ((lowBits (valOf L) n).map bitLeaf) =
       L.map fun x ↦ leaf x.toNat := by
   change (((lowBits (valOf L) n).map bitLeaf).foldr packStep (leaf 0,
-    Nat.repeat (fun x ↦ Const.mul (leaf 2) x) (Const.mod (Const.sub
+    Nat.iterate (fun x ↦ Const.mul (leaf 2) x) (Const.mod (Const.sub
       (GebBoot.«Prelude.length» ((lowBits (valOf L) n).map bitLeaf)) (leaf 1)) (leaf 8)).label
       (leaf 1), [])).2.2 = _
   rw [length_eq, List.length_map, lowBits_length]
   change (((lowBits (valOf L) n).map bitLeaf).foldr packStep (leaf 0,
-    Nat.repeat (fun x ↦ Const.mul (leaf 2) x) ((n - 1) % 8) (leaf 1), [])).2.2 = _
+    Nat.iterate (fun x ↦ Const.mul (leaf 2) x) ((n - 1) % 8) (leaf 1), [])).2.2 = _
   rw [repeat_double]
   rcases Nat.eq_zero_or_pos n with rfl | hn
   · rw [List.eq_nil_of_length_eq_zero hs]
