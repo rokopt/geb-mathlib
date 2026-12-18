@@ -378,7 +378,7 @@ def runGoal (timeout : UInt64) (d : Dev) (S : Sig) (g : Goal) (modulo select : B
   let usable := fun c ↦ !(modulo && redundantModRules.contains c) && (!select || rel c)
   let decl := problem g.name names S rs usable [] g.type
   let t₀ ← IO.monoMsNow
-  let r ← Canonical.canonical decl timeout 1 false
+  let r ← Canonical.canonical decl { timeout, count := 1, ai := false }
   let t₁ ← IO.monoMsNow
   let regime := (if modulo then "modulo rules" else "pure LF") ++
     (if select then ", relevant constants" else "")
