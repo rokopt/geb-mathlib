@@ -727,34 +727,44 @@
       ((and (form a (quote (0 lib)) 2) (Source.isAtom (child a 1)))
        (Source.lookupAbbrev (Source.nameOf (child a 1)) libTable))
       (else none)))
-  ; The table of a program's definitions: a trie from each definition's name to the position of
-  ; its first occurrence among them.
-  (defn defsTable ((defs Ts)) T
+  ; The table of a list of names: a trie from each name to the position of its first occurrence
+  ; in the list.
+  (defn positions ((xs Ts)) T
     (Names.putAll
       ((foldr T (Arrow T Ts)
          (lam ((x T) (k (Arrow T Ts)) (i T)) (cons (node 0 (l2 x i)) (k (add i 1))))
          (lam ((i T)) (nil T))
-         defs) 0)
+         xs) 0)
       Names.empty))
+  ; The tables a script is read with, (TABLE TABLE N): the table of the program's definitions, the
+  ; table of the development's theorems, and the number N of the theorems before the script's.
+  (defn tablesOf ((defs Ts) (thms Ts)) T
+    (node 0 (l3 (positions defs) (positions thms) (length thms))))
+  ; The position of a name among the theorems before a script's, of the tables it is read with.
+  (defn earlier ((dt T) (x T)) T
+    (let j T (Names.find x (child dt 1)) (if (and (isSome j) (lt (get j) (child dt 2))) j none)))
+  ; Whether no name of a list names a theorem before a script's, of the tables it is read with.
+  (defn newThms ((dt T) (xs Ts)) T (allT (lam ((x T)) (not (isSome (earlier dt x)))) xs))
   ; The definition a rule keeps folded, as {geb}`Authoring.foldedId` gives it, a definition of the
   ; program by its name found in the table of the program's definitions.
   (defn foldedIn ((defs Ts) (dt T) (a T)) T
     (if (Source.isAtom a)
-      (mapO (lam ((j T)) (add (Seq.length LDefn lib) j)) (Names.find (Source.nameOf a) dt))
+      (mapO (lam ((j T)) (add (Seq.length LDefn lib) j))
+        (Names.find (Source.nameOf a) (child dt 0)))
       (foldedId defs a)))
   (defn isFolded ((v T) (e T)) T (and (lt 2 v) (headed e (quote (0 folded)))))
   ; A rule (unfold NAME), of version 4, unfolds a definition that the development declares, which
   ; the unfolding of the definitions below an index leaves folded.
   (defn isUnfold ((e T)) T (and (form e (quote (0 unfold)) 2) (isDeclaredRef (child e 1))))
-  (defn ruleOk ((v T) (defs Ts) (dt T) (ovars Ts) (hyps Ts) (thms Ts) (e T)) T
+  (defn ruleOk ((v T) (defs Ts) (dt T) (ovars Ts) (hyps Ts) (e T)) T
     (cond ((isFolded v e) (allT (lam ((a T)) (isSome (foldedIn defs dt a))) (drop 1 (children e))))
       ((isUnfold e) 1)
-      ((Source.isAtom e) (or (has (Source.nameOf e) hyps) (has (Source.nameOf e) thms)))
+      ((Source.isAtom e) (or (has (Source.nameOf e) hyps) (isSome (earlier dt (Source.nameOf e)))))
       (else
         (and (lt 1 v)
           (and (Source.isList e)
             (and (Source.isAtom (child e 0))
-              (and (has (Source.nameOf (child e 0)) thms)
+              (and (isSome (earlier dt (Source.nameOf (child e 0))))
                 (allT (lam ((a T)) (isSome (itype ovars a))) (drop 1 (children e))))))))))
   (defn ruleOf ((eb T) (defs Ts) (ovars Ts) (hyps Ts) (thms Ts) (e T)) NormRule
     (let i T (if (Source.isAtom e) (Source.indexOf (Source.nameOf e) hyps) none)
@@ -813,9 +823,8 @@
       ((word e (quote (0 full))) (some 3))
       (else none)))
   ; The index of the declaration of a theorem a tactic cites as it is stated.
-  (defn lemmaOf ((eb T) (thms Ts) (e T)) T
-    (if (Source.isAtom e)
-      (mapO (lam ((i T)) (add eb (mul 2 i))) (Source.indexOf (Source.nameOf e) thms))
+  (defn lemmaOf ((eb T) (dt T) (e T)) T
+    (if (Source.isAtom e) (mapO (lam ((i T)) (add eb (mul 2 i))) (earlier dt (Source.nameOf e)))
       none))
   ; The instance of an earlier theorem that equates two functions, at objects and at terms for its
   ; variables, applied to arguments: where the goal's sides and the applications of the instance's
@@ -909,21 +918,21 @@
        (rd (Arrow T T) (lam ((e T)) (iterm v gt defs ovars e vars kts))))
       (cond
         ((headed nd (quote (0 pointwise)))
-         (let j T (lemmaOf eb thms at1)
+         (let j T (lemmaOf eb dt at1)
            (pair
              (and (lt 2 k)
                (and (isSome j)
                  (and (isSome (depthOf (at es 2)))
-                   (allT (ruleOk 2 defs dt ovars hyps thms) (drop 3 es)))))
+                   (allT (ruleOk 2 defs dt ovars hyps) (drop 3 es)))))
              (lam ((G Globals) (E (List Entry)) (base NRs))
                (byPointwise G E n (getD j 0)
                  (rulesIn E (rulesFrom eb defs ovars hyps thms (drop 3 es)) base)
                  (getD (depthOf (at es 2)) 0))))))
         ((form nd (quote (0 mask-rewrite)) 12)
          (let*
-           ((a T (itype ovars at1)) (b T (itype ovars (at es 2))) (ab T (lemmaOf eb thms (at es 3)))
+           ((a T (itype ovars at1)) (b T (itype ovars (at es 2))) (ab T (lemmaOf eb dt (at es 3)))
             (le T (at es 4))
-            (j T (lemmaOf eb thms (if (Source.isAtom le) le (child le 0))))
+            (j T (lemmaOf eb dt (if (Source.isAtom le) le (child le 0))))
             (th T
               (allSomeT
                 (mapT (itype ovars) (if (Source.isAtom le) (nil T) (drop 1 (children le))))))
@@ -1118,7 +1127,8 @@
        (at2 T (at es 2))
        (childR (Arrow T SR) (lam ((i T)) (Seq.atOr SR failSR rs i)))
        (rd (Arrow T T) (lam ((e T)) (iterm v gt defs ovars e vars kts)))
-       (fresh (Arrow Ts T) (lam ((xs Ts)) (distinctFrom (append vars (append hyps thms)) xs)))
+       (fresh (Arrow Ts T)
+         (lam ((xs Ts)) (and (newThms dt xs) (distinctFrom (append vars hyps) xs))))
        (hypAt (Arrow T T)
          (lam ((e T)) (if (Source.isAtom e) (Source.indexOf (Source.nameOf e) hyps) none)))
        (blanks (Arrow T Ts) (lam ((m T)) (mapT (lam ((q T)) unnamed) (range m))))
@@ -1126,7 +1136,7 @@
       (cond
         ((form nd (quote (0 have)) 6)
          (let*
-           ((j T (lemmaOf eb thms (if (Source.isAtom at2) at2 (child at2 0))))
+           ((j T (lemmaOf eb dt (if (Source.isAtom at2) at2 (child at2 0))))
             (th T
               (allSomeT
                 (mapT (itype ovars) (if (Source.isAtom at2) (nil T) (drop 1 (children at2))))))
@@ -1188,7 +1198,7 @@
               (mapT (lam ((a T)) (if (word a (quote (0 any))) none (some (getD (rd a) mStar))))
                 (drop 1 pat)))
             (rounds T (number at2))
-            (lk T (lemmaOf eb thms (at es 3)))
+            (lk T (lemmaOf eb dt (at es 3)))
             (trueAt (Arrow T (Prod T Tac))
               (lam ((j T))
                 (childR 4 (append (blanks (add (mul 3 j) 5)) vars)
@@ -1215,7 +1225,7 @@
                  (getD rounds 0))))))
         ((form nd (quote (0 mask-hypotheses)) 5)
          (let*
-           ((ab T (lemmaOf eb thms at1)) (cs T (lemmaOf eb thms at2)) (rounds T (number (at es 3)))
+           ((ab T (lemmaOf eb dt at1)) (cs T (lemmaOf eb dt at2)) (rounds T (number (at es 3)))
             (level (Arrow T (Prod T Tac))
               (lam ((j T)) (childR 4 vars kts (append hyps (blanks j))))))
            (pair
@@ -1229,11 +1239,11 @@
                    ((snd (level (Seq.length NormRule extra))) G E
                     (Seq.append NormRule extra base))))))))
         ((headed nd (quote (0 auto-conditions)))
-         (let lk T (lemmaOf eb thms at2)
+         (let lk T (lemmaOf eb dt at2)
            (pair
              (and (lt 2 k)
                (and (isSome (number at1))
-                 (and (isSome lk) (allT (ruleOk v defs dt ovars hyps thms) (drop 3 es)))))
+                 (and (isSome lk) (allT (ruleOk v defs dt ovars hyps) (drop 3 es)))))
              (lam ((G Globals) (E (List Entry)) (base NRs))
                (byAutoC G E n (getD lk 0)
                  (rulesIn E (rulesFrom eb defs ovars hyps thms (drop 3 es)) base)
@@ -1283,7 +1293,7 @@
            (pair
              (and (and (not (isEmpty vars)) (word at1 (at vars 0)))
                (and (namesOk v 3 (at es 2))
-                 (and (distinctFrom (append rest (append hyps thms)) ns)
+                 (and (and (newThms dt ns) (distinctFrom (append rest hyps) ns))
                    (and (isSome s) (and (fst r0) (fst r1))))))
              (lam ((G Globals) (E (List Entry)) (base NRs))
                (byListFold G n (getD s mStar) ((snd r0) G E base) ((snd r1) G E base))))))
@@ -1301,11 +1311,11 @@
              (and (and (eq (length vars) 1) (word at1 (at vars 0)))
                (and (isEmpty hyps)
                  (and (namesOk v 3 (at es 2))
-                   (and (distinctFrom thms ns) (and (isSome s) (fst r))))))
+                   (and (newThms dt ns) (and (distinctFrom (nil T) ns) (and (isSome s) (fst r)))))))
              (lam ((G Globals) (E (List Entry)) (base NRs))
                (byRoseIndWith G n (getD s mStar) ((snd r) G E base))))))
         ((form nd (quote (0 succ-pred)) 3)
-         (let* ((j T (lemmaOf eb thms at1)) (r (Prod T Tac) (childR 2 vars kts hyps)))
+         (let* ((j T (lemmaOf eb dt at1)) (r (Prod T Tac) (childR 2 vars kts hyps)))
            (pair (and (isSome j) (fst r))
              (lam ((G Globals) (E (List Entry)) (base NRs))
                (bySuccPred E (getD j 0) ((snd r) G E base))))))
@@ -1313,14 +1323,14 @@
          (let r (Prod T Tac) (childR 2 vars kts hyps)
            (pair
              (and (Source.isList at1)
-               (and (allT (ruleOk v defs dt ovars hyps thms) (children at1)) (fst r)))
+               (and (allT (ruleOk v defs dt ovars hyps) (children at1)) (fst r)))
              (lam ((G Globals) (E (List Entry)) (base NRs))
                ((snd r) G E
                 (rulesIn E (rulesFrom eb defs ovars hyps thms (children at1))
                   (languageRules base)))))))
         ((headed nd (quote (0 instance)))
          (let*
-           ((j T (lemmaOf eb thms (if (Source.isAtom at1) at1 (child at1 0))))
+           ((j T (lemmaOf eb dt (if (Source.isAtom at1) at1 (child at1 0))))
             (th T
               (allSomeT
                 (mapT (itype ovars) (if (Source.isAtom at1) (nil T) (drop 1 (children at1))))))
@@ -1335,7 +1345,7 @@
                        (and (Source.isList (at es 3))
                          (and (isSome al)
                            (and (isSome (depthOf (at es 4)))
-                             (allT (ruleOk v defs dt ovars hyps thms) (drop 5 es))))))))))
+                             (allT (ruleOk v defs dt ovars hyps) (drop 5 es))))))))))
              (lam ((G Globals) (E (List Entry)) (base NRs))
                (byInstance G E n (getD j 0) (children (getD th (node 0 (nil T))))
                  (children (getD sg (node 0 (nil T))))
@@ -1415,7 +1425,7 @@
     (case r ((nrBelow m old) (if (lt 0 m) (nrBelow m (terms (cons D.succ (termsOf old)))) r))
       (else r)))
   (defn scriptMembers
-    ((v T) (eb T) (n T) (o T) (thms Ts) (es Ts) (childR (Arrow T SR)) (vars Ts) (kts Ts) (hyps Ts))
+    ((v T) (eb T) (n T) (o T) (dt T) (es Ts) (childR (Arrow T SR)) (vars Ts) (kts Ts) (hyps Ts))
     (Prod T Tac)
     (let*
       ((k T (length es)) (m T (div (sub k 4) 2)) (sel T (at es 1))
@@ -1428,7 +1438,7 @@
              (and (lt 1 (length selected))
                (and (allT (bindable v) (children sel)) (distinctFrom (nil T) selected))))))
        (i T (if (Source.isAtom (at es 2)) (Source.indexOf (Source.nameOf (at es 2)) vars) none))
-       (lk T (lemmaOf eb thms (at es 3)))
+       (lk T (lemmaOf eb dt (at es 3)))
        (amp (Arrow T T) (lam ((e T)) (word e (quote (0 38)))))
        (bindersAt (Arrow T Ts) (lam ((c T)) (children (at es (add 4 (mul 2 c))))))
        (ampsAt (Arrow T T)
@@ -1472,7 +1482,7 @@
              (and (Source.isList e)
                (and (allT (lam ((b T)) (or (amp b) (bindable v b))) (children e))
                  (and (eq (ampsAt c) (if (restAt c) 1 0))
-                   (and (distinctFrom (append vars (append hyps thms)) (namesAt c))
+                   (and (and (newThms dt (namesAt c)) (distinctFrom (append vars hyps) (namesAt c)))
                      (fst (scopeAt c))))))))))
       (pair
         (and (lt 5 k)
@@ -1540,7 +1550,8 @@
        (at3 T (at es 3))
        (childR (Arrow T SR) (lam ((i T)) (Seq.atOr SR failSR rs i)))
        (rd (Arrow T T) (lam ((e T)) (iterm v gt defs ovars e vars kts)))
-       (fresh (Arrow Ts T) (lam ((xs Ts)) (distinctFrom (append vars (append hyps thms)) xs)))
+       (fresh (Arrow Ts T)
+         (lam ((xs Ts)) (and (newThms dt xs) (distinctFrom (append vars hyps) xs))))
        (hypAt (Arrow T T)
          (lam ((e T)) (if (Source.isAtom e) (Source.indexOf (Source.nameOf e) hyps) none)))
        (without (Arrow Ts Ts) (lam ((xs Ts)) (mapT (lam ((x T)) (if (has x xs) unnamed x)) hyps)))
@@ -1557,7 +1568,8 @@
            (pair
              (and (and (not (isEmpty vars)) (word at1 (at vars 0)))
                (and (isEmpty hyps)
-                 (and (namesOk v 3 at2) (and (distinctFrom (append rest thms) ns) (fst r)))))
+                 (and (namesOk v 3 at2)
+                   (and (newThms dt ns) (and (distinctFrom rest ns) (fst r))))))
              (lam ((G Globals) (E (List Entry)) (base NRs))
                (byRoseIndHyp 2 0 1 ((snd r) G E base))))))
         ((form nd (quote (0 child-hypotheses)) 5)
@@ -1644,7 +1656,7 @@
                    (if (isSome found) found ((snd r1) G E base g hs t u))))))))
         ((headed nd (quote (0 bits-cases))) (scriptBits n es childR vars kts hyps))
         ((and (lt 7 v) (headed nd (quote (0 member-cases))))
-         (scriptMembers v eb n o thms es childR vars kts hyps))
+         (scriptMembers v eb n o dt es childR vars kts hyps))
         (else (script5 v eb gt defs dt ovars thms nd rs vars kts hyps)))))
   ; The tactics version 2 adds. The uniqueness of a list's fold, (fold-induction x (y r) STEP FUEL
   ; RULE ...), proves the goal by induction on its innermost variable where both sides at a head y
@@ -1668,9 +1680,9 @@
        (ns Ts (mapT Source.nameOf (children (at es 2))))
        (childR (Arrow T SR) (lam ((i T)) (Seq.atOr SR failSR rs i)))
        (rulesAt (Arrow T NRs) (lam ((i T)) (rulesFrom eb defs ovars hyps thms (drop i es))))
-       (rulesOkAt (Arrow T T) (lam ((i T)) (allT (ruleOk 2 defs dt ovars hyps thms) (drop i es))))
+       (rulesOkAt (Arrow T T) (lam ((i T)) (allT (ruleOk 2 defs dt ovars hyps) (drop i es))))
        (fresh (Arrow Ts (Arrow Ts T))
-         (lam ((scope Ts) (xs Ts)) (distinctFrom (append scope (append hyps thms)) xs)))
+         (lam ((scope Ts) (xs Ts)) (and (newThms dt xs) (distinctFrom (append scope hyps) xs))))
        (i T (Source.indexOf (Source.nameOf at1) vars))
        (fuel T (number (at es 4))))
       (cond
@@ -1715,14 +1727,14 @@
          (let*
            ((r (Prod T Tac)
               (childR 4 (cons (at ns 1) (cons (at ns 0) vars)) (cons none (cons none kts)) hyps))
-            (lk T (lemmaOf eb thms (at es 3))))
+            (lk T (lemmaOf eb dt (at es 3))))
            (pair
              (and (isSome i)
                (and (namesOk v 2 (at es 2)) (and (fresh vars ns) (and (isSome lk) (fst r)))))
              (lam ((G Globals) (E (List Entry)) (base NRs))
                (byTreeSplit (getD lk 0) (getD i 0) ((snd r) G E base))))))
         ((headed nd (quote (0 auto-trees)))
-         (let lk T (lemmaOf eb thms (at es 3))
+         (let lk T (lemmaOf eb dt (at es 3))
            (pair
              (and (lt 3 k)
                (and (isSome (depthOf at1))
@@ -1785,9 +1797,10 @@
          (fresh (Arrow Ts T)
            (lam ((xs Ts))
              (and (allT (bindable v) xs)
-               (and (allT (lam ((x T)) (not (isSome (Names.find (Source.nameOf x) dt)))) xs)
-                 (distinctFrom (append ovars (append vars (append hyps thms)))
-                   (mapT Source.nameOf xs))))))
+               (and
+                 (allT (lam ((x T)) (not (isSome (Names.find (Source.nameOf x) (child dt 0))))) xs)
+                 (and (newThms dt (mapT Source.nameOf xs))
+                   (distinctFrom (append ovars (append vars hyps)) (mapT Source.nameOf xs)))))))
          (hi T (if (Source.isAtom a) (Source.indexOf (Source.nameOf a) hyps) none))
          (p FTac (deduction o (atR 1)))
          (q FTac (deduction o (atR 2))))
@@ -1868,7 +1881,7 @@
                  (F.unfoldHypothesis G E (length ovars) (getD hi 0) (deduction o r G E base))))))
           ((headed nd (quote (0 use)))
            (let*
-             ((j T (lemmaOf eb thms a)) (th T (allSomeT (mapT (itype ovars) (children b))))
+             ((j T (lemmaOf eb dt a)) (th T (allSomeT (mapT (itype ovars) (children b))))
               (sg T (allSomeT (mapT rd (reverse (children c)))))
               (ps Ts (drop 4 (range (length es)))))
              (logicalExact o
@@ -1894,7 +1907,7 @@
                  (and (fresh (single b))
                    (and (isSome (depthOf c))
                      (and (Source.isList rules)
-                       (and (allT (ruleOk v defs dt ovars hs thms) (children rules)) (fst r))))))
+                       (and (allT (ruleOk v defs dt ovars hs) (children rules)) (fst r))))))
                (lam ((G Globals) (E (List Entry)) (base NRs))
                  (F.reduceHypothesis G E (length ovars)
                    (rulesIn E (rulesFrom eb defs ovars hs thms (children rules)) base)
@@ -1910,7 +1923,7 @@
               (ok T
                 (and (lt 2 (length es))
                   (and (isSome hi)
-                    (and (isSome (depthOf b)) (allT (ruleOk v defs dt ovars hs thms) rules))))))
+                    (and (isSome (depthOf b)) (allT (ruleOk v defs dt ovars hs) rules))))))
              (if (headed nd (quote (0 matches)))
                (logicalExact o ok
                  (lam ((G Globals) (E (List Entry)) (base NRs))
@@ -1924,7 +1937,7 @@
            (logical o (fst (atR 1)) (lam ((G Globals) (E (List Entry)) (base NRs)) (p G E base))))
           ((and (lt 5 v) (headed nd (quote (0 obtain))))
            (let*
-             ((k T (length es)) (j T (lemmaOf eb thms b))
+             ((k T (length es)) (j T (lemmaOf eb dt b))
               (th T (allSomeT (mapT (itype ovars) (children c))))
               (sg T (allSomeT (mapT rd (reverse (children (at es 4))))))
               (ps Ts (drop 5 (range (sub k 1))))
@@ -1956,12 +1969,12 @@
       (lam ((vars Ts) (kts Ts) (hyps Ts))
         (let*
           ((rulesAt (Arrow T NRs) (lam ((i T)) (rulesFrom eb defs ovars hyps thms (drop i es))))
-           (rulesOkAt (Arrow T T)
-             (lam ((i T)) (allT (ruleOk v defs dt ovars hyps thms) (drop i es))))
+           (rulesOkAt (Arrow T T) (lam ((i T)) (allT (ruleOk v defs dt ovars hyps) (drop i es))))
            (fresh (Arrow Ts (Arrow Ts T))
              (lam ((scope Ts) (xs Ts))
                (and (allT (lam ((y T)) (if (lt 1 v) (bindable v y) (declared y))) xs)
-                 (distinctFrom (append scope (append hyps thms)) (mapT Source.nameOf xs))))))
+                 (and (newThms dt (mapT Source.nameOf xs))
+                   (distinctFrom (append scope hyps) (mapT Source.nameOf xs)))))))
           (cond ((not (Source.isList nd)) (pair 0 failTac))
             ((and (lt 3 v) (headed nd (quote (0 nat-induction))))
              (pair
@@ -2397,12 +2410,12 @@
   ; rules it rewrites by before those that unfold the definitions, which name the statement's
   ; hypotheses and the theorems before it. A theorem without the form has the companion of the
   ; weak normal form. A request keeps the form, where there is one.
-  (defn normalOk ((v T) (defs Ts) (dt T) (ovars Ts) (hyps Ts) (thms Ts) (spec T)) T
+  (defn normalOk ((v T) (defs Ts) (dt T) (ovars Ts) (hyps Ts) (spec T)) T
     (if (isSome spec)
       (let f T (get spec)
         (and (lt 1 (length (children f)))
           (and (isSome (depthOf (child f 1)))
-            (allT (ruleOk v defs dt ovars hyps thms) (drop 2 (children f))))))
+            (allT (ruleOk v defs dt ovars hyps) (drop 2 (children f))))))
       1))
   (defn normalDepth ((q Request)) T
     (case q ((request n s c w spec) (if (isSome spec) (getD (depthOf (child (get spec) 1)) 1) 1))))
@@ -2461,7 +2474,7 @@
                     (readScript v 0 gt defs dt (children os) thms script 0 (nil T) (children vs)
                       (children ks)
                       (children hs)))
-                  (normalOk v defs dt (children os) (children hs) thms spec))
+                  (normalOk v defs dt (children os) (children hs) spec))
                 (requestOk (request (Source.nameOf (child e 1)) st script v spec))
                 (requestBad 3)))))))
       (requestBad 2)))
@@ -2882,11 +2895,12 @@
   (defn readTheorems ((v T) (G Globals) (gt Ts) (defs Ts) (dd Results) (items (List TPair))) Read
     (let*
       ((names Ts (Map.map TPair T (lam ((p TPair)) (theoremName (p2 p))) items))
-       (dt T (defsTable defs)))
+       (dt T (positions defs))
+       (tt T (positions names)))
       (foldr T Read
         (lam ((i T) (acc Read))
           (let p TPair (Seq.atOr TPair (pr 0 0) items i)
-            (case (readRequest (p1 p) G gt defs dt names (take i names) (p2 p))
+            (case (readRequest (p1 p) G gt defs (node 0 (l3 dt tt i)) names (take i names) (p2 p))
               ((requestBad why) (readBad why (at names i)))
               ((requestOk q)
                (case acc ((readBad why name) acc)
@@ -2976,7 +2990,8 @@
                   ((terms & hyps)
                    (F.prove (connectivesAt defs)
                      ((snd
-                        (readScript w eb gt defs (defsTable defs) (children os) thms script manner
+                        (readScript w eb gt defs (tablesOf defs thms) (children os) thms script
+                          manner
                           (nil T)
                           (children vs)
                           (children ks)
