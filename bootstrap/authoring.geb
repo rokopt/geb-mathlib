@@ -3692,17 +3692,14 @@
                ((ldefns & xs)
                 (replayWith gs (children (child bundle 1)) xs (children sources) saved))))))))))
 
-  ; The version of the last document of a development that the program's statements read, which
-  ; fixes the layout of its certificate, the present tree, or the failure of its reading.
+  ; The version of the last document of a development, which fixes the layout of its certificate,
+  ; the present tree, or the failure of the reading of its documents. Its statements are read by
+  ; the run the version is for, so that a run reads them once: a development whose statements do
+  ; not read is the failure a proof reports ({geb}`Authoring.resume`), and one that no
+  ; certificate replays ({geb}`Authoring.replay`).
   (defn version ((bundle T) (sources T)) T
     (case (program (children (child bundle 0))) ((Option.nothing TrState) none)
       ((Option.just TrState st)
-       (case st
-         ((trState gt ds)
-          (case gt
-            ((ktys & gs)
-             (case ds
-               ((ldefns & xs)
-                (case (readSources gs (children (child bundle 1)) xs (children sources))
-                  ((readBad why name) (failure why name))
-                  ((readOk qs) (case qs ((requests v dd & ys) (some v)))))))))))))))
+       (case (readDocuments (children (child bundle 1)) 1 (children sources))
+         ((Option.nothing Forms) (failure 0 noNode))
+         ((Option.just Forms fs) (case fs ((formList v & items) (some v)))))))))

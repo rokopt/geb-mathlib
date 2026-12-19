@@ -728,7 +728,8 @@ structure Session where
 
 /-- Read a development, its documents already read and as written, against a compiled program
 and the text it was compiled from, with the state after its layers where one is kept; a
-development that does not read is the diagnostic of what rejects it. -/
+development whose documents do not read is the diagnostic of what rejects them, and its statements
+are read by the run it is read for. -/
 def Session.ofProgram (profile : Profile) (proofs : String)
     (docs : List (System.FilePath × Durable)) (written : List Compiler.Source) (text : ByteArray)
     (state : Option Layers.State) (b : Tree) : IO Session := do
