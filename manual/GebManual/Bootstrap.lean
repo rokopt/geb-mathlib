@@ -6541,8 +6541,8 @@ one object variable; the fold at one, whose step is a parameter of a
 family of functions, which no variable of the language is, is checked
 in LF alone. On an AArch64 host under WSL2 with sixteen logical
 processors exposed (Arm Cortex-A725), with Canonical at revision
-`9db8544` (tag `v4.37.0`) of the fork of CanonicalLean that
-`lake-manifest.json` pins, under Lean v4.37.0, the signature
+`2fbbf4a` (tag `v4.38.0-rc1`) of the fork of CanonicalLean that
+`lake-manifest.json` pins, under Lean v4.38.0-rc1, the signature
 with its list, rose-tree, congruence, coproduct and initial-object
 declarations, every declaration offered, and a timeout of 120 s, every
 term returned checked:
@@ -6554,40 +6554,40 @@ term returned checked:
   * Modulo the rules
 *
   * Symmetry and transitivity of equality
-  * Found, under 20 ms each, by substitution of equals
+  * Found, under 30 ms each, by substitution of equals
   * The same
 *
   * Congruence of `succ`
-  * Found, 4 ms, by congruence
-  * Found, 4 ms, by congruence
+  * Found, 3 ms, by congruence
+  * Found, 3 ms, by congruence
 *
   * `natRec C z s (succ zero) = s z`
-  * Found, 374 ms, by the fold's rules and substitution of equals
-  * Found, 3 ms, by reflexivity
+  * Found, 339 ms, by the fold's rules and substitution of equals
+  * Found, 4 ms, by reflexivity
 *
   * `n + 0 = n` and `m + succ n = succ (m + n)`
-  * Found, 4 ms or less each, by a rule of the fold
-  * Found, 4 ms or less each, by reflexivity
+  * Found, 6 ms or less each, by a rule of the fold
+  * Found, 2 ms or less each, by reflexivity
 *
   * `0 + n = n`
-  * Found, 731 ms, by induction
-  * Found, 7 ms, by induction and congruence
+  * Found, 647 ms, by induction
+  * Found, 6 ms, by induction and congruence
 *
   * `succ m + n = succ (m + n)`
   * Not found in 120 s
-  * Found, 27 ms, by induction and congruence
+  * Found, 23 ms, by induction and congruence
 *
   * `lam (λ x. x) = lam (λ x. app (lam (λ y. y)) x)`
-  * Found, 385 ms, by extensionality and β
+  * Found, 370 ms, by extensionality and β
   * Found, 2 ms, by reflexivity
 *
   * `foldr cons nil xs = xs`
-  * Found, 13.2 s, by induction
-  * Found, 45 ms, by induction and congruence
+  * Found, 6.3 s, by induction
+  * Found, 43 ms, by induction and congruence
 *
   * `foldr cons nil xs = xs` for every element type
-  * Found, 13.8 s, by induction
-  * Found, 48 ms, by induction and congruence
+  * Found, 14.3 s, by induction
+  * Found, 42 ms, by induction and congruence
 *
   * Uniqueness of the right fold, its hypothesis at a construction an
     equation of functions
@@ -6596,26 +6596,27 @@ term returned checked:
 *
   * Associativity of appending
   * Not found in 120 s
-  * Found, 8.2 s, by induction and congruence
+  * Found, 8.7 s, by induction and congruence
 *
   * `foldr cons nil (foldr cons nil xs) = xs`, the theorem
     `foldr cons nil xs = xs` for every element type declared past the
     signature
-  * Found, 152 ms, by the theorem at `nat` twice and substitution of
+  * Found, 290 ms, by the theorem at `nat` twice and substitution of
     equals
-  * Found, 154 ms, the same
+  * Found, 356 ms, the same
 *
   * `foldr cons nil (foldr cons nil xs) = xs` for every element type,
     with the same theorem
-  * Found, 157 ms, by the theorem at the object variable twice and
+  * Found, 520 ms, by the theorem at the object variable twice and
     substitution of equals
-  * Found, 148 ms, the same
+  * Found, 242 ms, the same
 :::
 
 The times of this table and of the table of the quotient's goals below
 are those of one run of every goal; a second run, with a timeout of
-60 s, found the same goals, each within a factor of 2.2 of its time in
-the first. A term found may apply congruence by the identity function to
+60 s, found the same goals, each taking 100 ms or more in both runs
+within a factor of 3.1 of its time in the first, shorter times varying
+more. A term found may apply congruence by the identity function to
 a proof in one run and not in the other, which the descriptions leave
 out.
 Every term found for a goal of the internal fragment decoded to a
@@ -6646,8 +6647,8 @@ every declaration other than a type former whose type mentions only
 declarations so reached, which are the rules and term formers that speak
 of the goal's types. Offered only those, every goal found before was
 found again, most in less time, modulo the rules
-`succ m + n = succ (m + n)` in 8 ms rather than 27 ms, and the
-associativity in 2.4 s rather than 8.2 s.
+`succ m + n = succ (m + n)` in 10 ms rather than 23 ms, and the
+associativity in 5.9 s rather than 8.7 s.
 
 Addition is the fold of its second argument from the first by the
 successor, a fold with a parameter. The measurements agree with the
@@ -6674,18 +6675,18 @@ timeout of 120 s, every term returned checking in LF:
 *
   * The descent of the sum at the image of `(m, 0)` is `m`
   * Not found in 120 s
-  * Found, 8 ms, by substitution of equals into the computation of the
+  * Found, 7 ms, by substitution of equals into the computation of the
     descent along the unfolding of addition
 *
   * A pair and the pair whose second component has zero added have one
     image
-  * Found, 2090 ms, by congruence of the projection and the computation of
+  * Found, 3164 ms, by congruence of the projection and the computation of
     the fold substituted into the unfolding of addition
-  * Found, 5 ms, by congruence of the projection and the unfolding
+  * Found, 6 ms, by congruence of the projection and the unfolding
 *
   * The two descents agree on every element of the quotient
   * Not found in 120 s
-  * Found, in 13.4 s and in 14.7 s in two runs, by induction on the quotient,
+  * Found, in 23.8 s and in 15.4 s in two runs, by induction on the quotient,
     its premise the two
     computations of the descents and the unfolding of addition
 :::
