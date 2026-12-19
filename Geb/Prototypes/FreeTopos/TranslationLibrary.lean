@@ -266,7 +266,7 @@ scoped macro (name := sideGoals) "side_goals" : tactic =>
 /-- Repeating a function the sum of two numbers of times repeats it the second number of times
 and then the first. -/
 theorem repeat_add {α : Type} (f : α → α) (n : ℕ) (x : α) :
-    ∀ m, Nat.repeat f (m + n) x = Nat.repeat f m (Nat.repeat f n x) :=
+    ∀ m, Nat.iterate f (m + n) x = Nat.iterate f m (Nat.iterate f n x) :=
   Nat.rec (by rw [Nat.zero_add]; rfl) fun m ih ↦ by
     rw [Nat.succ_add]
     exact congrArg f ih
@@ -274,7 +274,7 @@ theorem repeat_add {α : Type} (f : α → α) (n : ℕ) (x : α) :
 /-- Repeating a function twice a number of times and then some repeats it the number of times,
 again, and then the rest. -/
 theorem repeat_two_mul_add {α : Type} (f : α → α) (n k : ℕ) (x : α) :
-    Nat.repeat f (2 * n + k) x = Nat.repeat f k (Nat.repeat f n (Nat.repeat f n x)) := by
+    Nat.iterate f (2 * n + k) x = Nat.iterate f k (Nat.iterate f n (Nat.iterate f n x)) := by
   rw [Nat.add_comm, repeat_add, Nat.two_mul, repeat_add]
 
 /-- A list fold computes each function whose value at the empty list is the start and at each
@@ -1336,7 +1336,7 @@ index, at every representation of the values. -/
 theorem rep_iter (hF : compileDefs (globals defs) = some ds) {fk : Tree}
     (hdk : ds[D.iter]? = some ⟨[obj], arr, fk⟩) {A S : Type} (R : S → A → Prop) :
     Represents (objs [A]) (unfoldTerm sig ds fk) (Rep.prod (Rep.prod RBits (Rep.exp R R)) R) R
-      fun p ↦ Nat.repeat p.1.2 (rankB p.1.1) p.2 := by
+      fun p ↦ Nat.iterate p.1.2 (rankB p.1.1) p.2 := by
   let RV := Rep.exp (Rep.exp R R) (Rep.exp R R)
   refine rep_def (τ' := [A]) hF
     (d := mkDefn 1 [bitsTy, exp X₀ X₀, X₀] X₀
@@ -1367,7 +1367,7 @@ theorem rep_iter (hF : compileDefs (globals defs) = some ds) {fk : Tree}
       (repC_var (envRep_std₃ ?_ ?_ ?_ RBits (Rep.exp R R) R) rfl) ?_ ?_) ?hc hdk
   case hc =>
     rintro ⟨⟨n, f⟩, x⟩
-    refine congrFun (congrFun (foldr_eq _ _ (fun n f x ↦ Nat.repeat f (rankB n) x) ?_ ?_ n) f) x
+    refine congrFun (congrFun (foldr_eq _ _ (fun n f x ↦ Nat.iterate f (rankB n) x) ?_ ?_ n) f) x
     · rfl
     · rintro (⟨⟨⟩⟩ | ⟨⟨⟩⟩) l
       · funext f x

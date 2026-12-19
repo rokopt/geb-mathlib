@@ -190,7 +190,7 @@ theorem normal_of_equations_eq_nil (s : System arity) (c : Config arity)
 
 /-- Run at most the given number of reductions, retaining a normal result once reached. -/
 def run (s : System arity) (n : ℕ) (c : Config arity) : Config arity :=
-  Nat.repeat (fun d ↦ (s.step d).getD d) n c
+  Nat.iterate (fun d ↦ (s.step d).getD d) n c
 
 /-- The result is obtained after a finite number of reductions. -/
 def Reaches (s : System arity) (c d : Config arity) : Prop := ∃ n, s.run n c = d

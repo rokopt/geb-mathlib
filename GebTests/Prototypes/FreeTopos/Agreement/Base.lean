@@ -134,7 +134,7 @@ where there is none, is its third child. -/
 
 /-- Iteration as many times as a leaf's label. -/
 @[simp] theorem iter_leaf {α : Type} (s : α → α) (z : α) (n : ℕ) :
-    Const.iter s z (leaf n) = Nat.repeat s n z := rfl
+    Const.iter s z (leaf n) = Nat.iterate s n z := rfl
 
 /-- A list's length is zero exactly when it is empty. -/
 @[simp] theorem length_beq_zero {α : Type} (xs : List α) : (xs.length == 0) = xs.isEmpty := by
@@ -218,7 +218,7 @@ theorem get_eq (t : Tree) : «Prelude.get» (encOpt (some t)) = t := by
   cases a <;> rfl
 
 /-- No repetition of a function. -/
-@[simp] theorem repeat_zero {α : Type} (f : α → α) (a : α) : Nat.repeat f 0 a = a := rfl
+@[simp] theorem repeat_zero {α : Type} (f : α → α) (a : α) : Nat.iterate f 0 a = a := rfl
 
 /-- The mirror's length of a list. -/
 @[simp] theorem length_eq (xs : List Tree) : «Prelude.length» xs = leaf xs.length :=
@@ -249,7 +249,7 @@ theorem get_eq (t : Tree) : «Prelude.get» (encOpt (some t)) = t := by
 @[simp] theorem replicate_eq (n : ℕ) (x : Tree) :
     «Prelude.replicate» (leaf n) x = List.replicate n x := by
   simp only [«Prelude.replicate», iter_leaf]
-  exact Nat.rec rfl (fun n ih ↦ by rw [Nat.repeat, ih]; rfl) n
+  exact Nat.rec rfl (fun n ih ↦ by rw [Nat.iterate, ih]; rfl) n
 
 /-- The mirror's element of a list at a position, the leaf of label zero when out of range. -/
 @[simp] theorem at_eq (xs : List Tree) (i : ℕ) :
@@ -287,7 +287,7 @@ theorem get_eq (t : Tree) : «Prelude.get» (encOpt (some t)) = t := by
 @[simp] theorem drop_eq (n : ℕ) (xs : List Tree) :
     «Prelude.drop» (leaf n) xs = xs.drop n := by
   simp only [«Prelude.drop», iter_leaf]
-  exact Nat.rec rfl (fun n ih ↦ by rw [Nat.repeat, ih, tail_eq, List.tail_drop]) n
+  exact Nat.rec rfl (fun n ih ↦ by rw [Nat.iterate, ih, tail_eq, List.tail_drop]) n
 
 /-- The mirror's image of a list. -/
 @[simp] theorem mapT_eq (f : Tree → Tree) (xs : List Tree) :
@@ -434,11 +434,11 @@ theorem take_foldr (L n : ℕ) : ∀ ys : List Tree, ys.length ≤ L →
 /-- The mirror's labels below a number, in order. -/
 @[simp] theorem range_eq (n : ℕ) :
     «Base.range» (leaf n) = (List.range n).map leaf := by
-  have h : ∀ n : ℕ, Nat.repeat (fun (s : Tree × List Tree) ↦ (Const.add s.1 (leaf 1),
+  have h : ∀ n : ℕ, Nat.iterate (fun (s : Tree × List Tree) ↦ (Const.add s.1 (leaf 1),
       «Prelude.append» s.2 («Prelude.single» s.1))) n (leaf 0, []) =
       (leaf n, (List.range n).map leaf) :=
     Nat.rec rfl fun n ih ↦ by
-      rw [Nat.repeat, ih]
+      rw [Nat.iterate, ih]
       simp [List.range_succ]
   simp only [«Base.range», iter_leaf]
   rw [h]

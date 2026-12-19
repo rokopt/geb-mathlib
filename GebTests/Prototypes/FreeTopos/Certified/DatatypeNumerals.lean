@@ -51,7 +51,7 @@ open scoped FinEnum
 
 /-- Iterations from two states that one step makes equal agree after any further steps. -/
 theorem repeat_succ_congr {α : Type} (s : α → α) {a b : α} (h : s a = s b) (k : ℕ) :
-    Nat.repeat s (k + 1) a = Nat.repeat s (k + 1) b := by
+    Nat.iterate s (k + 1) a = Nat.iterate s (k + 1) b := by
   rw [repeat_succ', repeat_succ', h]
 
 /-- The typing's digits of a tree are those of the leaf of its label: the comparison, the
@@ -66,18 +66,18 @@ theorem decimalChars_label (t : Tree) :
       (ite_eq_right hc).trans (ite_eq_right hc').symm
     have hn := congrArg Prod.fst (repeat_succ_congr countStep hs t.label.log2)
     have hm : ∀ k : ℕ,
-        (Nat.repeat msbStep k (t, [])).2 = (Nat.repeat msbStep k (leaf t.label, [])).2 :=
+        (Nat.iterate msbStep k (t, [])).2 = (Nat.iterate msbStep k (leaf t.label, [])).2 :=
       Nat.rec rfl fun k _ ↦ congrArg Prod.snd
         (repeat_succ_congr msbStep (a := (t, [])) (b := (leaf t.label, [])) rfl k)
     have e₁ : «Typing.decimalChars» t =
         Const.foldr (fun x2 x3 ↦ Const.add x2 (leaf 48) :: x3) []
-          (Nat.repeat msbStep (Nat.repeat countStep (t.label.log2 + 1) (leaf 0, t)).1.label
+          (Nat.iterate msbStep (Nat.iterate countStep (t.label.log2 + 1) (leaf 0, t)).1.label
             (t, [])).2 :=
       ite_eq_right hc
     have e₂ : «Typing.decimalChars» (leaf t.label) =
         Const.foldr (fun x2 x3 ↦ Const.add x2 (leaf 48) :: x3) []
-          (Nat.repeat msbStep
-            (Nat.repeat countStep (t.label.log2 + 1) (leaf 0, leaf t.label)).1.label
+          (Nat.iterate msbStep
+            (Nat.iterate countStep (t.label.log2 + 1) (leaf 0, leaf t.label)).1.label
             (leaf t.label, [])).2 :=
       ite_eq_right hc'
     rw [e₁, e₂, hn, hm]

@@ -86,7 +86,7 @@ theorem corecApprox_step_succ (e : Expr 1 0) : ∀ (n : Geb.MType.Depth) (k : �
       rw [WConstruction.corecApprox_succ, WConstruction.corecApprox_succ]
       simp only [step, valueAt_tailExpr]
       cases valueAt e (k + 1) with
-      | nil => rfl
+      | nil => simp only [Option.map_none]
       | cons b v => exact congrArg (fun t ↦ some (b, t)) (ih (k + 1))
 
 /-- The corecursion from a successor depth is the corecursion of the

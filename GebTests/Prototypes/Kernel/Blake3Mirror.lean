@@ -186,10 +186,10 @@ theorem mod_two_pow_succ (x k : ℕ) : x % 2 ^ (k + 1) = x % 2 ^ k + 2 ^ k * (x 
 /-- The mirror's exclusive or after a number of steps: the numbers shifted by it, and the
 exclusive or of their bits below it. -/
 theorem repeat_xorStep (a b : ℕ) (k : ℕ) :
-    Nat.repeat xorStep k (leaf a, leaf b, leaf 0, leaf 1) =
+    Nat.iterate xorStep k (leaf a, leaf b, leaf 0, leaf 1) =
       (leaf (a / 2 ^ k), leaf (b / 2 ^ k), leaf ((a ^^^ b) % 2 ^ k), leaf (2 ^ k)) :=
-  Nat.rec (by simp [Nat.repeat, Nat.mod_one]) (fun k ih ↦ by
-    rw [Nat.repeat, ih]
+  Nat.rec (by simp [Nat.iterate, Nat.mod_one]) (fun k ih ↦ by
+    rw [Nat.iterate, ih]
     simp only [xorStep, Const.div, Const.add, Const.mul, Const.mod, label_leaf]
     refine Prod.ext ?_ (Prod.ext ?_ (Prod.ext ?_ ?_))
     · simp [Nat.pow_succ, Nat.div_div_eq_div_mul]
@@ -201,7 +201,7 @@ theorem repeat_xorStep (a b : ℕ) (k : ℕ) :
 /-- The mirror's exclusive or of two words, the exclusive or of their values modulo
 {lit}`2^32`. -/
 theorem xor_eq (a b : ℕ) : «Blake3.xor» (leaf a) (leaf b) = leaf (a % 2 ^ 32 ^^^ b % 2 ^ 32) := by
-  change (Nat.repeat xorStep 32 (leaf a, leaf b, leaf 0, leaf 1)).2.2.1 = _
+  change (Nat.iterate xorStep 32 (leaf a, leaf b, leaf 0, leaf 1)).2.2.1 = _
   rw [repeat_xorStep, Nat.xor_mod_two_pow]
 
 /-- The mirror's exclusive or of trees related to words is the leaf of the words' exclusive or. -/
@@ -351,12 +351,12 @@ theorem round_rel {xs : List Tree} {st : List UInt32} (h : RL xs st) (m : List U
 /-- Iterations of two steps keep a relation that each step keeps. -/
 theorem repeat_rel {α β : Type} (R : α → β → Prop) {f : α → α} {g : β → β}
     (h : ∀ x y, R x y → R (f x) (g y)) (n : ℕ) {x : α} {y : β} (hxy : R x y) :
-    R (Nat.repeat f n x) (Nat.repeat g n y) :=
+    R (Nat.iterate f n x) (Nat.iterate g n y) :=
   Nat.rec hxy (fun _ ih ↦ h _ _ ih) n
 
 /-- A left fold over a range whose step ignores the element is an iteration. -/
 theorem foldl_range {α : Type} (f : α → α) (n : ℕ) (x : α) :
-    (List.range n).foldl (fun p _ ↦ f p) x = Nat.repeat f n x :=
+    (List.range n).foldl (fun p _ ↦ f p) x = Nat.iterate f n x :=
   Nat.rec rfl (fun n ih ↦ by
     rw [List.range_succ, List.foldl_append, ih]
     rfl) n
@@ -422,7 +422,7 @@ theorem compress_eq (cv m : List UInt32) (counter len : ℕ) (flags : UInt32) :
   have hfold : (List.range 7).foldl (fun p (_ : ℕ) ↦ (Blake3.round p.1 p.2, Blake3.permute p.2))
       (cv ++ Blake3.iv.take 4 ++
         [(counter % 2 ^ 32).toUInt32, (counter / 2 ^ 32).toUInt32, len.toUInt32, flags], m) =
-      Nat.repeat roundStepL 7 (cv ++ Blake3.iv.take 4 ++
+      Nat.iterate roundStepL 7 (cv ++ Blake3.iv.take 4 ++
         [(counter % 2 ^ 32).toUInt32, (counter / 2 ^ 32).toUInt32, len.toUInt32, flags], m) :=
     foldl_range roundStepL 7 _
   simp only [«Blake3.compress», Blake3.compress, hiv, hfold, append_eq, single_eq]
@@ -434,10 +434,10 @@ theorem compress_eq (cv m : List UInt32) (counter len : ℕ) (flags : UInt32) :
     exact rl_append (rl_Ws cv) (rl_append (rl_Ws _) (rl_cons (rw_nat _) (rl_cons (rw_nat _)
       (rl_cons (rw_nat _) (rl_cons (rw_W _) ⟨rfl, fun i ↦ by
         simpa [List.getD_eq_getElem?_getD] using rw_zero⟩)))))
-  have hrep : RL (Nat.repeat roundStep 7 (Ws cv ++ (Ws (Blake3.iv.take 4) ++
+  have hrep : RL (Nat.iterate roundStep 7 (Ws cv ++ (Ws (Blake3.iv.take 4) ++
       [Const.mod (leaf counter) (leaf 4294967296), Const.div (leaf counter) (leaf 4294967296),
         leaf len, W flags]), Ws m)).1
-      (Nat.repeat roundStepL 7 (cv ++ Blake3.iv.take 4 ++
+      (Nat.iterate roundStepL 7 (cv ++ Blake3.iv.take 4 ++
         [(counter % 2 ^ 32).toUInt32, (counter / 2 ^ 32).toUInt32, len.toUInt32, flags], m)).1 :=
     (repeat_rel (fun x y ↦ RL x.1 y.1 ∧ x.2 = Ws y.2) (f := roundStep) (g := roundStepL)
       (fun x y ⟨h, he⟩ ↦ ⟨by
@@ -446,10 +446,10 @@ theorem compress_eq (cv m : List UInt32) (counter len : ℕ) (flags : UInt32) :
         rw [roundStep_snd, roundStepL_snd, he, permute_W]⟩) 7 ⟨h0, rfl⟩).1
   have hM : ∀ X, Const.iter (fun x5 : List Tree × List Tree ↦
       («Blake3.round» x5.1 x5.2, «Blake3.pick» x5.2 «Blake3.msgPermutation»)) X (leaf 7) =
-      Nat.repeat roundStep 7 X := fun _ ↦ rfl
+      Nat.iterate roundStep 7 X := fun _ ↦ rfl
   rw [hM]
-  generalize Nat.repeat roundStep 7 _ = P at hrep ⊢
-  generalize Nat.repeat roundStepL 7 _ = Q at hrep ⊢
+  generalize Nat.iterate roundStep 7 _ = P at hrep ⊢
+  generalize Nat.iterate roundStepL 7 _ = Q at hrep ⊢
   simp only [Const.foldr, List.foldr_cons_eq_append, List.append_nil, List.map_map, Ws,
     List.map_append, range8_eq]
   congr 1
@@ -778,10 +778,10 @@ prefix of the list numbered by position. -/
 theorem repeat_zipIdx {β σ : Type} (E : σ → List Tree) (L : List β) (d : β) (F : σ → β × ℕ → σ)
     {g : Tree × List Tree → Tree × List Tree}
     (h : ∀ k s, g (leaf k, E s) = (leaf (k + 1), E (F s (L.getD k d, k)))) (s : σ) (m : ℕ) :
-    m ≤ L.length → Nat.repeat g m (leaf 0, E s) = (leaf m, E ((L.take m).zipIdx.foldl F s)) :=
+    m ≤ L.length → Nat.iterate g m (leaf 0, E s) = (leaf m, E ((L.take m).zipIdx.foldl F s)) :=
   Nat.rec (fun _ ↦ rfl) (fun m ih hm ↦ by
     have hlt : m < L.length := hm
-    rw [Nat.repeat, ih (Nat.le_of_lt hm), h, List.take_add_one, List.getElem?_eq_getElem hlt,
+    rw [Nat.iterate, ih (Nat.le_of_lt hm), h, List.take_add_one, List.getElem?_eq_getElem hlt,
       Option.toList_some, List.zipIdx_append, List.foldl_append, List.length_take,
       Nat.min_eq_left (Nat.le_of_lt hm), List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hlt,
       Option.getD_some]
@@ -789,7 +789,7 @@ theorem repeat_zipIdx {β σ : Type} (E : σ → List Tree) (L : List β) (d : �
 
 /-- Iteration by a tree. -/
 @[simp] theorem iter_leaf {α : Type} (f : α → α) (z : α) (k : ℕ) :
-    Const.iter f z (leaf k) = Nat.repeat f k z := rfl
+    Const.iter f z (leaf k) = Nat.iterate f k z := rfl
 
 /-- The difference of two labels' leaves. -/
 @[simp] theorem sub_leaf (a b : ℕ) : Const.sub (leaf a) (leaf b) = leaf (a - b) := rfl
@@ -841,8 +841,8 @@ theorem children_Sn (cv : List UInt32) : Const.children (Sn cv) = Ws cv :=
 
 /-- Iterations of two steps, the first at encoded states computing the encoding of the second. -/
 theorem repeat_enc {α β : Type} (e : β → α) {g : α → α} {f : β → β} (h : ∀ y, g (e y) = e (f y))
-    (n : ℕ) (y : β) : Nat.repeat g n (e y) = e (Nat.repeat f n y) :=
-  Nat.rec rfl (fun _ ih ↦ by rw [Nat.repeat, ih, h]; rfl) n
+    (n : ℕ) (y : β) : Nat.iterate g n (e y) = e (Nat.iterate f n y) :=
+  Nat.rec rfl (fun _ ih ↦ by rw [Nat.iterate, ih, h]; rfl) n
 
 /-- The state of the mirror's merging of subtrees: the stack, the chaining value and the number
 of chunks still to merge by. -/
@@ -866,7 +866,7 @@ theorem push_eq (stack : List (List UInt32)) (cv : List UInt32) (total : ℕ) :
     «Blake3.push» (stack.map Sn) (Ws cv) (leaf total) = (Blake3.push stack cv total).map Sn := by
   simp only [«Blake3.push», Blake3.push, iter_leaf]
   generalize hL : List.foldl _ (stack, cv, total) (List.range 64) = q
-  generalize hM : Nat.repeat _ 64 (stack.map Sn, Ws cv, leaf total) = q'
+  generalize hM : Nat.iterate _ 64 (stack.map Sn, Ws cv, leaf total) = q'
   have hq : q' = eP q := by
     rw [← hL, ← hM, foldl_range]
     refine repeat_enc eP (y := (stack, cv, total)) (fun ⟨st, c, k⟩ ↦ ?_) 64

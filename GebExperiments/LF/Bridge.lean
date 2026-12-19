@@ -101,7 +101,7 @@ def relevant (sig : Sig) (tpc : ℕ) (core : List ℕ) (goal : Expr) : ℕ → B
   let former (c : ℕ) : Bool := (sig[c]?.map fun T ↦ (Expr.headDepth T).1) == some (some tpc)
   let step (S : List ℕ) : List ℕ := (S ++ S.flatMap typeConsts ++ (List.range sig.length).filter
     fun c ↦ !former c && (typeConsts c).all S.contains).eraseDups
-  (Nat.repeat step sig.length (core ++ consts goal)).contains
+  (Nat.iterate step sig.length (core ++ consts goal)).contains
 
 /-- The name of a rule's pattern variable. -/
 def patName (i : ℕ) : String := s!"p{i}"
@@ -151,7 +151,7 @@ partial def fromTerm (names : List String) (scope : List String) (t : Canonical.
     | some i => some (Head.var i)
     | none => (names.idxOf? t.spine.head).map Head.const
   let args ← t.spine.args.toList.mapM (fromTerm names scope')
-  pure (Nat.repeat Expr.lam t.params.size (Expr.app h args))
+  pure (Nat.iterate Expr.lam t.params.size (Expr.app h args))
 
 end GebExperiments.LF
 

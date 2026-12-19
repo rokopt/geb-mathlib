@@ -118,7 +118,7 @@ def blockedStep (r : Term × Option Term) : Term × Option Term := match r with
 
 /-- The datum a term's weak head normal form is blocked on: below the applications' functions and
 the projections, the datum of a fold of lists or of natural numbers. -/
-def blockedDatum (t : Term) : Option Term := (Nat.repeat blockedStep 64 (t, none)).2
+def blockedDatum (t : Term) : Option Term := (Nat.iterate blockedStep 64 (t, none)).2
 
 /-- The rewriting rules of the equations among the hypotheses, but those of a term with itself,
 which would rewrite it to itself without end. -/
@@ -160,7 +160,7 @@ equations cut in with their proofs. -/
 def lazyRed (G : Internal.Globals) (E : Array Entry) (n : ℕ) (rs : List NormRule)
     (Γ : List Tree) (fuel : ℕ) (Φ : List Term) (t : Term) :
     Option (List Term × Term × ConvDeriv × List (Term × ConvDeriv)) :=
-  (Nat.repeat (·.bind (lazyStep G E n rs Γ)) fuel (some (Φ, t, RoseTree.node .refl [], [], false))
+  (Nat.iterate (·.bind (lazyStep G E n rs Γ)) fuel (some (Φ, t, RoseTree.node .refl [], [], false))
     ).bind fun (Φ', w, dw, cs, _) ↦ do
       let (r, dr, _) ← Internal.evalC G E n (rs ++ eqRules Φ') 4096 .full Γ Φ' w
       pure (Φ', r, RoseTree.node .trans [dw, dr], cs)

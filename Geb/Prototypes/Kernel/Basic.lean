@@ -377,7 +377,7 @@ theorem para_node {α : Type} (f : Tree → List α → α) (a : ℕ) (cs : List
   rfl
 
 /-- Iteration: the step applied as many times as the label of the tree. -/
-def iter {α : Type} (s : α → α) (z : α) (n : Tree) : α := Nat.repeat s n.label z
+def iter {α : Type} (s : α → α) (z : α) (n : Tree) : α := Nat.iterate s n.label z
 
 /-- The right fold of lists. -/
 def foldr {α β : Type} (g : α → β → β) (z : β) (xs : List α) : β := xs.foldr g z

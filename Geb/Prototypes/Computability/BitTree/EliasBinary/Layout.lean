@@ -80,7 +80,7 @@ theorem cell_zero (lsb : ℤ) (d : SignType) : cell lsb d 0 = lsb := by
 /-- Distinct significances occupy distinct cells in a nonzero direction. -/
 theorem cell_injective (lsb : ℤ) (d : SignType) (hd : d ≠ 0) (i j : ℕ)
     (h : cell lsb d i = cell lsb d j) : i = j := by
-  cases d with
+  cases d using SignType.casesOn with
   | zero => exact (hd rfl).elim
   | neg => simp only [cell, SignType.cast] at h; omega
   | pos => simp only [cell, SignType.cast] at h; omega

@@ -76,10 +76,10 @@ def cutStep (s : List Tree × List Tree) : List Tree × List Tree :=
   Const.lcase s.1 ([], leaf 0 :: s.2) fun y r ↦ (r, y :: s.2)
 
 theorem repeat_cutStep (xs : List Tree) : ∀ i : ℕ,
-    Nat.repeat cutStep i (xs, []) = (xs.drop i, (pad xs i).reverse) := by
+    Nat.iterate cutStep i (xs, []) = (xs.drop i, (pad xs i).reverse) := by
   intro i
   refine Nat.rec rfl (fun i ih ↦ ?_) i
-  change cutStep (Nat.repeat cutStep i (xs, [])) = (xs.drop (i + 1), (pad xs (i + 1)).reverse)
+  change cutStep (Nat.iterate cutStep i (xs, [])) = (xs.drop (i + 1), (pad xs (i + 1)).reverse)
   rw [ih]
   unfold pad
   rw [List.range_succ, List.map_append, List.reverse_append, List.map_cons, List.map_nil,
@@ -110,8 +110,8 @@ theorem tail_eq (xs : List Tree) : GebBoot.«Prelude.tail» xs = xs.tail := by
 /-- {lit}`setAt` replaces a list's element at a position. -/
 theorem setAt_eq (xs : List Tree) (i : ℕ) (x : Tree) :
     GebBoot.«Trie.setAt» xs (leaf i) x = pad xs i ++ x :: xs.drop (i + 1) := by
-  change (Nat.repeat cutStep i (xs, [])).2.foldr (β := List Tree → List Tree) _ _
-    (x :: GebBoot.«Prelude.tail» (Nat.repeat cutStep i (xs, [])).1) = _
+  change (Nat.iterate cutStep i (xs, [])).2.foldr (β := List Tree → List Tree) _ _
+    (x :: GebBoot.«Prelude.tail» (Nat.iterate cutStep i (xs, [])).1) = _
   rw [repeat_cutStep, foldr_revApp, List.reverse_reverse, tail_eq,
     List.tail_drop]
 
@@ -149,7 +149,7 @@ def tabStep (f : Tree → Tree) (s : Tree × List Tree) : Tree × List Tree :=
   (Const.sub s.1 (leaf 1), f (Const.sub s.1 (leaf 1)) :: s.2)
 
 theorem repeat_tabStep (f : Tree → Tree) (m : ℕ) : ∀ (k : ℕ) (l : List Tree),
-    Nat.repeat (tabStep f) k (leaf (m + k), l) =
+    Nat.iterate (tabStep f) k (leaf (m + k), l) =
       (leaf m, (List.range' m k).map (fun i ↦ f (leaf i)) ++ l) := by
   intro k
   refine Nat.rec (fun l ↦ rfl) (fun k ih l ↦ ?_) k
@@ -160,7 +160,7 @@ theorem repeat_tabStep (f : Tree → Tree) (m : ℕ) : ∀ (k : ℕ) (l : List T
 theorem child_tabulated (f : Tree → Tree) (c : Tree) :
     Const.child (GebBoot.«Trie.tabulated» f) c =
       if c.label < 256 then f (leaf c.label) else leaf 0 := by
-  change Const.child (Const.node (leaf 0) (Nat.repeat (tabStep f) 256 (leaf (0 + 256), [])).2) c
+  change Const.child (Const.node (leaf 0) (Nat.iterate (tabStep f) 256 (leaf (0 + 256), [])).2) c
     = _
   rw [repeat_tabStep, List.append_nil, child_eq, Const.node, RoseTree.children_node,
     List.getD_eq_getElem?_getD, List.getElem?_map]

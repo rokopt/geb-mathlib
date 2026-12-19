@@ -231,11 +231,11 @@ theorem primT_eq (k : ℕ) :
 /-- The iteration of the mirror's low digits in base two: after {lit}`k` steps, the quotient by
 {lit}`2 ^ k` and the low {lit}`k` digits, the most significant first. -/
 theorem digits_repeat (m : ℕ) : ∀ k : ℕ,
-    Nat.repeat (fun s : Tree × List Tree ↦ (Const.div s.1 (leaf 2), Const.mod s.1 (leaf 2) :: s.2))
+    Nat.iterate (fun s : Tree × List Tree ↦ (Const.div s.1 (leaf 2), Const.mod s.1 (leaf 2) :: s.2))
         k (leaf m, []) =
       (leaf (m / 2 ^ k), ((List.range k).map fun i ↦ leaf (m / 2 ^ i % 2)).reverse) :=
-  Nat.rec (by simp [Nat.repeat]) fun k ih ↦ by
-    rw [Nat.repeat, ih]
+  Nat.rec (by simp [Nat.iterate]) fun k ih ↦ by
+    rw [Nat.iterate, ih]
     simp only [Const.div, Const.mod, label_leaf, List.range_succ, List.map_append,
       List.reverse_append, List.map_cons, List.map_nil, List.reverse_cons, List.reverse_nil,
       List.nil_append, List.singleton_append, Nat.div_div_eq_div_mul, Nat.pow_succ]
@@ -411,9 +411,9 @@ theorem trTail_eq (rs : List Tree) :
 /-- The optional translation of a child at a position, nothing out of range. -/
 @[simp] theorem trAt_eq (ys : List Tree) (i : ℕ) :
     «Translation.trAt» ys (leaf i) = ys[i]?.getD «Prelude.none» := by
-  have hr : ∀ i : ℕ, Nat.repeat
+  have hr : ∀ i : ℕ, Nat.iterate
       gebMirror% "(Lists.tail 29:(Option.Maybe Language.TPair))" i ys = ys.drop i :=
-    Nat.rec rfl fun i ih ↦ by rw [Nat.repeat, ih, trTail_eq, List.tail_drop]
+    Nat.rec rfl fun i ih ↦ by rw [Nat.iterate, ih, trTail_eq, List.tail_drop]
   simp only [«Translation.trAt», iter_leaf, hr]
   cases h : ys.drop i with
   | nil =>

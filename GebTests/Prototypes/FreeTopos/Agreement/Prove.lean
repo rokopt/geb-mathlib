@@ -904,10 +904,10 @@ theorem normB_eq (G' : Tree) (E' : List Tree) (n' : Tree)
     ∀ js, «Prover.normB» G' E' n' rs' (leaf fuel) js = js.map (normJ G' E' n' rs' fuel) := by
   simp only [«Prover.normB», iter_leaf]
   exact Nat.rec (fun js ↦ by
-      simp only [Nat.repeat, template, mapT_eq, List.map_map, Function.comp_def]
+      simp only [Nat.iterate, template, mapT_eq, List.map_map, Function.comp_def]
       rfl)
     (fun m ih js ↦ by
-      simp only [Nat.repeat]
+      simp only [Nat.iterate]
       exact normStepB_eq _ _ _ _ _ _ ih js) fuel
 
 /-- The mirror's level of normalization of a job, at related rules and a function of jobs related
@@ -1565,11 +1565,11 @@ theorem prepareHyps_eq (Φ : List Term) :
 /-- The mirror's prepared hypothesis at a position, absent out of range. -/
 theorem phAt_eq (xs : List (Tree × Tree × Tree × ((Tree → Tree) → Tree → Tree))) (i : ℕ) :
     «Prover.phAt» xs (leaf i) = xs.getD i «Prover.ph0» := by
-  have hr : ∀ i : ℕ, Nat.repeat
+  have hr : ∀ i : ℕ, Nat.iterate
       gebMirror% "(Lists.tail (Prod T (Prod T (Prod T (Arrow (Arrow T T) (Arrow T T))))))"
       i xs = xs.drop i :=
     Nat.rec rfl fun i ih ↦ by
-      rw [Nat.repeat, ih]
+      rw [Nat.iterate, ih]
       cases h : xs.drop i
       · rw [List.drop_eq_nil_iff] at h
         rw [List.drop_eq_nil_of_le (by omega)]
@@ -1825,10 +1825,10 @@ theorem evalB_eq (G' n' : Tree) (rw' : List Tree → Tree → List Tree → Tree
     ∀ js, «Prover.evalB» G' n' rw' (leaf fuel) js = js.map (evalJ G' n' rw' fuel) := by
   simp only [«Prover.evalB», iter_leaf]
   exact Nat.rec (fun js ↦ by
-      simp only [Nat.repeat, template, mapT_eq, List.map_map, Function.comp_def]
+      simp only [Nat.iterate, template, mapT_eq, List.map_map, Function.comp_def]
       rfl)
     (fun m ih js ↦ by
-      simp only [Nat.repeat]
+      simp only [Nat.iterate]
       exact evalStepB_eq _ _ _ _ _ ih js) fuel
 
 /-- A state's reaching a result within a number of rounds. -/
@@ -1852,7 +1852,7 @@ theorem reach_done (m : ℕ) (R : Tree) : Reach G' n' rw' F m («Prover.stDone»
 theorem reach_step {m : ℕ} {s s' R : Tree} (h : advBy G' n' rw' F s = s')
     (hs : Reach G' n' rw' F m s' R) : Reach G' n' rw' F (m + 1) s R := by
   subst h
-  exact hs
+  exact (Function.iterate_succ_apply _ m s).trans hs
 
 /-- A state that reaches a result reaches it within more rounds. -/
 theorem reach_mono {m : ℕ} {s R : Tree} (h : Reach G' n' rw' F m s R) :
