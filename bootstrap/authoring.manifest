@@ -14,6 +14,7 @@
     free-topos/tactics.geb
     free-topos/logic.geb
     formula.geb
+    trie.geb
     authoring.geb)
   (entries Authoring.prove Authoring.resume Authoring.replay Authoring.version Authoring.transport
     Authoring.typed))

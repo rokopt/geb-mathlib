@@ -63,6 +63,7 @@
 
 (module Authoring (export prove resume replay version transport typed) (import Prelude)
   (import Base)
+  (import Trie as Names)
   (import Theory)
   (import Language)
   (import PartialHorn)
@@ -726,12 +727,27 @@
       ((and (form a (quote (0 lib)) 2) (Source.isAtom (child a 1)))
        (Source.lookupAbbrev (Source.nameOf (child a 1)) libTable))
       (else none)))
+  ; The table of a program's definitions: a trie from each definition's name to the position of
+  ; its first occurrence among them.
+  (defn defsTable ((defs Ts)) T
+    (Names.putAll
+      ((foldr T (Arrow T Ts)
+         (lam ((x T) (k (Arrow T Ts)) (i T)) (cons (node 0 (l2 x i)) (k (add i 1))))
+         (lam ((i T)) (nil T))
+         defs) 0)
+      Names.empty))
+  ; The definition a rule keeps folded, as {geb}`Authoring.foldedId` gives it, a definition of the
+  ; program by its name found in the table of the program's definitions.
+  (defn foldedIn ((defs Ts) (dt T) (a T)) T
+    (if (Source.isAtom a)
+      (mapO (lam ((j T)) (add (Seq.length LDefn lib) j)) (Names.find (Source.nameOf a) dt))
+      (foldedId defs a)))
   (defn isFolded ((v T) (e T)) T (and (lt 2 v) (headed e (quote (0 folded)))))
   ; A rule (unfold NAME), of version 4, unfolds a definition that the development declares, which
   ; the unfolding of the definitions below an index leaves folded.
   (defn isUnfold ((e T)) T (and (form e (quote (0 unfold)) 2) (isDeclaredRef (child e 1))))
-  (defn ruleOk ((v T) (defs Ts) (ovars Ts) (hyps Ts) (thms Ts) (e T)) T
-    (cond ((isFolded v e) (allT (lam ((a T)) (isSome (foldedId defs a))) (drop 1 (children e))))
+  (defn ruleOk ((v T) (defs Ts) (dt T) (ovars Ts) (hyps Ts) (thms Ts) (e T)) T
+    (cond ((isFolded v e) (allT (lam ((a T)) (isSome (foldedIn defs dt a))) (drop 1 (children e))))
       ((isUnfold e) 1)
       ((Source.isAtom e) (or (has (Source.nameOf e) hyps) (has (Source.nameOf e) thms)))
       (else
@@ -886,7 +902,7 @@
   ; variables equates with OLD under the same test and against OTHER; ABSORB names the theorem
   ; that a conditional on the test of a branch is its first branch there.
   (defn script3
-    ((v T) (eb T) (gt Ts) (defs Ts) (ovars Ts) (thms Ts) (nd T) (vars Ts) (kts Ts) (hyps Ts))
+    ((v T) (eb T) (gt Ts) (defs Ts) (dt T) (ovars Ts) (thms Ts) (nd T) (vars Ts) (kts Ts) (hyps Ts))
     (Prod T Tac)
     (let*
       ((es Ts (children nd)) (k T (length es)) (n T (length ovars)) (at1 T (at es 1))
@@ -898,7 +914,7 @@
              (and (lt 2 k)
                (and (isSome j)
                  (and (isSome (depthOf (at es 2)))
-                   (allT (ruleOk 2 defs ovars hyps thms) (drop 3 es)))))
+                   (allT (ruleOk 2 defs dt ovars hyps thms) (drop 3 es)))))
              (lam ((G Globals) (E (List Entry)) (base NRs))
                (byPointwise G E n (getD j 0)
                  (rulesIn E (rulesFrom eb defs ovars hyps thms (drop 3 es)) base)
@@ -1093,7 +1109,8 @@
   ; scripts of the two searches by rounds are read at each number of rounds, in the variables
   ; and hypotheses they add, none of them named.
   (defn script6
-    ((v T) (eb T) (gt Ts) (defs Ts) (ovars Ts) (thms Ts) (nd T) (rs (List SR)) (vars Ts) (kts Ts)
+    ((v T) (eb T) (gt Ts) (defs Ts) (dt T) (ovars Ts) (thms Ts) (nd T) (rs (List SR)) (vars Ts)
+     (kts Ts)
      (hyps Ts))
     (Prod T Tac)
     (let*
@@ -1216,12 +1233,12 @@
            (pair
              (and (lt 2 k)
                (and (isSome (number at1))
-                 (and (isSome lk) (allT (ruleOk v defs ovars hyps thms) (drop 3 es)))))
+                 (and (isSome lk) (allT (ruleOk v defs dt ovars hyps thms) (drop 3 es)))))
              (lam ((G Globals) (E (List Entry)) (base NRs))
                (byAutoC G E n (getD lk 0)
                  (rulesIn E (rulesFrom eb defs ovars hyps thms (drop 3 es)) base)
                  (getD (number at1) 0))))))
-        (else (script3 v eb gt defs ovars thms nd vars kts hyps)))))
+        (else (script3 v eb gt defs dt ovars thms nd vars kts hyps)))))
   ; The uniqueness of a fold with premises that scripts prove, the instance of a theorem, and the
   ; argument that is a successor, which version 3 adds. The uniqueness of a list's fold,
   ; (fold-uniqueness x (y ys r) STEP SCRIPT SCRIPT), proves the goal by induction on its innermost
@@ -1242,7 +1259,8 @@
   ; instances among them, rewrites by them. A rule (folded NAME ...) keeps folded the definitions
   ; it names, of the program by their names and of the translation's library as (lib NAME).
   (defn script5
-    ((v T) (eb T) (gt Ts) (defs Ts) (ovars Ts) (thms Ts) (nd T) (rs (List SR)) (vars Ts) (kts Ts)
+    ((v T) (eb T) (gt Ts) (defs Ts) (dt T) (ovars Ts) (thms Ts) (nd T) (rs (List SR)) (vars Ts)
+     (kts Ts)
      (hyps Ts))
     (Prod T Tac)
     (let*
@@ -1295,7 +1313,7 @@
          (let r (Prod T Tac) (childR 2 vars kts hyps)
            (pair
              (and (Source.isList at1)
-               (and (allT (ruleOk v defs ovars hyps thms) (children at1)) (fst r)))
+               (and (allT (ruleOk v defs dt ovars hyps thms) (children at1)) (fst r)))
              (lam ((G Globals) (E (List Entry)) (base NRs))
                ((snd r) G E
                 (rulesIn E (rulesFrom eb defs ovars hyps thms (children at1))
@@ -1317,14 +1335,14 @@
                        (and (Source.isList (at es 3))
                          (and (isSome al)
                            (and (isSome (depthOf (at es 4)))
-                             (allT (ruleOk v defs ovars hyps thms) (drop 5 es))))))))))
+                             (allT (ruleOk v defs dt ovars hyps thms) (drop 5 es))))))))))
              (lam ((G Globals) (E (List Entry)) (base NRs))
                (byInstance G E n (getD j 0) (children (getD th (node 0 (nil T))))
                  (children (getD sg (node 0 (nil T))))
                  (children (getD al (node 0 (nil T))))
                  (rulesIn E (rulesFrom eb defs ovars hyps thms (drop 5 es)) base)
                  (getD (depthOf (at es 4)) 0))))))
-        (else (script6 v eb gt defs ovars thms nd rs vars kts hyps)))))
+        (else (script6 v eb gt defs dt ovars thms nd rs vars kts hyps)))))
   ; The case analysis of a bitstring to a number of bits, (bits-cases x BITS SCRIPT (LABEL ...)
   ; SCRIPT ...): the goal at each bitstring of fewer bits for the variable x, and at each of that
   ; number of bits before a bitstring, by the first script; and at the bitstring of each label
@@ -1512,7 +1530,8 @@
   ; the list, none of them named.
   ; The connectives' rules are the first entries of a development of version 3.
   (defn script4
-    ((v T) (eb T) (gt Ts) (defs Ts) (ovars Ts) (thms Ts) (nd T) (rs (List SR)) (vars Ts) (kts Ts)
+    ((v T) (eb T) (gt Ts) (defs Ts) (dt T) (ovars Ts) (thms Ts) (nd T) (rs (List SR)) (vars Ts)
+     (kts Ts)
      (hyps Ts))
     (Prod T Tac)
     (let*
@@ -1626,7 +1645,7 @@
         ((headed nd (quote (0 bits-cases))) (scriptBits n es childR vars kts hyps))
         ((and (lt 7 v) (headed nd (quote (0 member-cases))))
          (scriptMembers v eb n o thms es childR vars kts hyps))
-        (else (script5 v eb gt defs ovars thms nd rs vars kts hyps)))))
+        (else (script5 v eb gt defs dt ovars thms nd rs vars kts hyps)))))
   ; The tactics version 2 adds. The uniqueness of a list's fold, (fold-induction x (y r) STEP FUEL
   ; RULE ...), proves the goal by induction on its innermost variable where both sides at a head y
   ; before a list are STEP at their values r at the list. The uniqueness of a tree's fold,
@@ -1640,7 +1659,8 @@
   ; (generalize (y A) TERM SCRIPT) proves the goal with a new variable y for the occurrences of a
   ; term of the type A.
   (defn script2
-    ((v T) (eb T) (gt Ts) (defs Ts) (ovars Ts) (thms Ts) (nd T) (rs (List SR)) (vars Ts) (kts Ts)
+    ((v T) (eb T) (gt Ts) (defs Ts) (dt T) (ovars Ts) (thms Ts) (nd T) (rs (List SR)) (vars Ts)
+     (kts Ts)
      (hyps Ts))
     (Prod T Tac)
     (let*
@@ -1648,7 +1668,7 @@
        (ns Ts (mapT Source.nameOf (children (at es 2))))
        (childR (Arrow T SR) (lam ((i T)) (Seq.atOr SR failSR rs i)))
        (rulesAt (Arrow T NRs) (lam ((i T)) (rulesFrom eb defs ovars hyps thms (drop i es))))
-       (rulesOkAt (Arrow T T) (lam ((i T)) (allT (ruleOk 2 defs ovars hyps thms) (drop i es))))
+       (rulesOkAt (Arrow T T) (lam ((i T)) (allT (ruleOk 2 defs dt ovars hyps thms) (drop i es))))
        (fresh (Arrow Ts (Arrow Ts T))
          (lam ((scope Ts) (xs Ts)) (distinctFrom (append scope (append hyps thms)) xs)))
        (i T (Source.indexOf (Source.nameOf at1) vars))
@@ -1719,8 +1739,8 @@
            (pair (and (ibinder v ovars at1) (and (fresh vars (single y)) (and (isSome c) (fst r))))
              (lam ((G Globals) (E (List Entry)) (base NRs))
                (byGeneralize (getD a one) (getD c mStar) ((snd r) G E base))))))
-        ((lt 2 v) (script4 v eb gt defs ovars thms nd rs vars kts hyps))
-        (else (script3 v eb gt defs ovars thms nd vars kts hyps)))))
+        ((lt 2 v) (script4 v eb gt defs dt ovars thms nd rs vars kts hyps))
+        (else (script3 v eb gt defs dt ovars thms nd vars kts hyps)))))
   ; Formula scripts compose the checked connective rules. The adapter adds one anonymous
   ; truth hypothesis, which is reflected in every child script's scope.
   (deftype FTac (Arrow Globals (Arrow (List Entry) (Arrow NRs F.Deducer))))
@@ -1750,7 +1770,9 @@
   ; within a reduction proves by an equation's sides where the formula is one.
   (def reductionScripts
     (children (quote (0 (0 reduce-hypothesis) (0 matches) (0 absurd) (0 obtain) (0 formula)))))
-  (defn scriptLogic ((v T) (eb T) (gt Ts) (defs Ts) (ovars Ts) (thms Ts) (nd T) (rs (List SR))) SR
+  (defn scriptLogic
+    ((v T) (eb T) (gt Ts) (defs Ts) (dt T) (ovars Ts) (thms Ts) (nd T) (rs (List SR)))
+    SR
     (lam ((vars Ts) (kts Ts) (hyps Ts))
       (let*
         ((es Ts (children nd)) (o T (connectivesAt defs)) (hs Ts (append hyps (single unnamed)))
@@ -1763,8 +1785,9 @@
          (fresh (Arrow Ts T)
            (lam ((xs Ts))
              (and (allT (bindable v) xs)
-               (distinctFrom (append defs (append ovars (append vars (append hyps thms))))
-                 (mapT Source.nameOf xs)))))
+               (and (allT (lam ((x T)) (not (isSome (Names.find (Source.nameOf x) dt)))) xs)
+                 (distinctFrom (append ovars (append vars (append hyps thms)))
+                   (mapT Source.nameOf xs))))))
          (hi T (if (Source.isAtom a) (Source.indexOf (Source.nameOf a) hyps) none))
          (p FTac (deduction o (atR 1)))
          (q FTac (deduction o (atR 2))))
@@ -1871,7 +1894,7 @@
                  (and (fresh (single b))
                    (and (isSome (depthOf c))
                      (and (Source.isList rules)
-                       (and (allT (ruleOk v defs ovars hs thms) (children rules)) (fst r))))))
+                       (and (allT (ruleOk v defs dt ovars hs thms) (children rules)) (fst r))))))
                (lam ((G Globals) (E (List Entry)) (base NRs))
                  (F.reduceHypothesis G E (length ovars)
                    (rulesIn E (rulesFrom eb defs ovars hs thms (children rules)) base)
@@ -1887,7 +1910,7 @@
               (ok T
                 (and (lt 2 (length es))
                   (and (isSome hi)
-                    (and (isSome (depthOf b)) (allT (ruleOk v defs ovars hs thms) rules))))))
+                    (and (isSome (depthOf b)) (allT (ruleOk v defs dt ovars hs thms) rules))))))
              (if (headed nd (quote (0 matches)))
                (logicalExact o ok
                  (lam ((G Globals) (E (List Entry)) (base NRs))
@@ -1924,7 +1947,8 @@
                      ps)
                    (deduction o r G E base))))))
           (else (pair 0 failTac))))))
-  (defn equationScript ((v T) (eb T) (gt Ts) (defs Ts) (ovars Ts) (thms Ts) (nd T) (rs (List SR)))
+  (defn equationScript
+    ((v T) (eb T) (gt Ts) (defs Ts) (dt T) (ovars Ts) (thms Ts) (nd T) (rs (List SR)))
     SR
     (let*
       ((es Ts (children nd)) (k T (length es)) (n T (length ovars)) (at1 T (at es 1))
@@ -1932,7 +1956,8 @@
       (lam ((vars Ts) (kts Ts) (hyps Ts))
         (let*
           ((rulesAt (Arrow T NRs) (lam ((i T)) (rulesFrom eb defs ovars hyps thms (drop i es))))
-           (rulesOkAt (Arrow T T) (lam ((i T)) (allT (ruleOk v defs ovars hyps thms) (drop i es))))
+           (rulesOkAt (Arrow T T)
+             (lam ((i T)) (allT (ruleOk v defs dt ovars hyps thms) (drop i es))))
            (fresh (Arrow Ts (Arrow Ts T))
              (lam ((scope Ts) (xs Ts))
                (and (allT (lam ((y T)) (if (lt 1 v) (bindable v y) (declared y))) xs)
@@ -1969,7 +1994,7 @@
                 (exc Ts (if folded (drop 1 (children mask)) (nil T))))
                (pair
                  (and (and (lt 1 k) (isSome (number at1)))
-                   (and (allT (lam ((a T)) (isSome (foldedId defs a))) exc)
+                   (and (allT (lam ((a T)) (isSome (foldedIn defs dt a))) exc)
                      (and (rulesOkAt start) (not (anyT (isFolded v) (drop start es))))))
                  (lam ((G Globals) (E (List Entry)) (base NRs))
                    (byMachine G E n (getD (number at1) 0) (connectivesAt defs)
@@ -2043,15 +2068,17 @@
                            (mapT (lam ((x T)) (getD (Source.indexOf x hyps) 0)) hns)
                            (lam ((extra NRs)) ((snd r) G E base))
                            (getD (depthOf at1) 0))))))
-                  ((lt 1 v) (script2 v eb gt defs ovars thms nd rs vars kts hyps))
+                  ((lt 1 v) (script2 v eb gt defs dt ovars thms nd rs vars kts hyps))
                   (else (pair 0 failTac))))))))))
-  (defn scriptStep ((v T) (eb T) (gt Ts) (defs Ts) (ovars Ts) (thms Ts) (nd T) (rs (List SR))) SR
+  (defn scriptStep
+    ((v T) (eb T) (gt Ts) (defs Ts) (dt T) (ovars Ts) (thms Ts) (nd T) (rs (List SR)))
+    SR
     (if
       (and (Source.isList nd)
         (or (and (lt 4 v) (has (Source.nameOf (child nd 0)) logicalScripts))
           (and (lt 5 v) (has (Source.nameOf (child nd 0)) reductionScripts))))
-      (scriptLogic v eb gt defs ovars thms nd rs)
-      (equationScript v eb gt defs ovars thms nd rs)))
+      (scriptLogic v eb gt defs dt ovars thms nd rs)
+      (equationScript v eb gt defs dt ovars thms nd rs)))
   ; Obligations. A hole, ?NAME, the form (hole NAME), stands where a script stands, in version 3.
   ; It proves nothing: the derivation its tactic returns is a leaf of no rule of the checker, which
   ; keeps the goal the tactic is given, the context, the hypotheses and the sides of the equation,
@@ -2116,7 +2143,8 @@
   ; The scripts within it are read in its manner, but the first script of an alternative, read in
   ; the manner 0, since the alternative's second script answers its failure.
   (deftype SRP (Arrow T (Arrow Ts SR)))
-  (defn located ((v T) (eb T) (gt Ts) (defs Ts) (ovars Ts) (thms Ts) (nd T) (rs (List SRP))) SRP
+  (defn located ((v T) (eb T) (gt Ts) (defs Ts) (dt T) (ovars Ts) (thms Ts) (nd T) (rs (List SRP)))
+    SRP
     (lam ((manner T) (path Ts))
       (if (and (lt 2 v) (and (form nd Source.kwHole 2) (Source.isAtom (child nd 1))))
         (lam ((vars Ts) (kts Ts) (hyps Ts))
@@ -2132,7 +2160,7 @@
                   (cons (r (if (and alternative (eq i 1)) 0 manner) (cons i path)) (k (add i 1))))
                 (lam ((i T)) (nil SR))
                 rs) 0))
-           (sr SR (scriptStep v eb gt defs ovars thms nd kids)))
+           (sr SR (scriptStep v eb gt defs dt ovars thms nd kids)))
           (if (eq manner 0) sr
             (lam ((vars Ts) (kts Ts) (hyps Ts))
               (let r (Prod T Tac) (sr vars kts hyps)
@@ -2150,8 +2178,8 @@
                             hs
                             t
                             u)))))))))))))
-  (defn readScript ((v T) (eb T) (gt Ts) (defs Ts) (ovars Ts) (thms Ts) (s T)) SRP
-    (para SRP (located v eb gt defs ovars thms) s))
+  (defn readScript ((v T) (eb T) (gt Ts) (defs Ts) (dt T) (ovars Ts) (thms Ts) (s T)) SRP
+    (para SRP (located v eb gt defs dt ovars thms) s))
   ; Whether a script holds a hole.
   (defn holed ((s T)) T
     (para T (lam ((nd T) (rs Ts)) (or (form nd Source.kwHole 2) (anyT (lam ((r T)) r) rs))) s))
@@ -2369,12 +2397,12 @@
   ; rules it rewrites by before those that unfold the definitions, which name the statement's
   ; hypotheses and the theorems before it. A theorem without the form has the companion of the
   ; weak normal form. A request keeps the form, where there is one.
-  (defn normalOk ((v T) (defs Ts) (ovars Ts) (hyps Ts) (thms Ts) (spec T)) T
+  (defn normalOk ((v T) (defs Ts) (dt T) (ovars Ts) (hyps Ts) (thms Ts) (spec T)) T
     (if (isSome spec)
       (let f T (get spec)
         (and (lt 1 (length (children f)))
           (and (isSome (depthOf (child f 1)))
-            (allT (ruleOk v defs ovars hyps thms) (drop 2 (children f))))))
+            (allT (ruleOk v defs dt ovars hyps thms) (drop 2 (children f))))))
       1))
   (defn normalDepth ((q Request)) T
     (case q ((request n s c w spec) (if (isSome spec) (getD (depthOf (child (get spec) 1)) 1) 1))))
@@ -2409,7 +2437,8 @@
   (defn theoremName ((e T)) T
     (if (and (Source.isList e) (lt 1 (length (children e)))) (Source.nameOf (child e 1))
       (node 0 (nil T))))
-  (defn readRequest ((v T) (G Globals) (gt Ts) (defs Ts) (names Ts) (thms Ts) (e T)) ReadRequest
+  (defn readRequest ((v T) (G Globals) (gt Ts) (defs Ts) (dt T) (names Ts) (thms Ts) (e T))
+    ReadRequest
     (if
       (and
         (or (form e (quote (0 theorem)) 4)
@@ -2429,10 +2458,10 @@
               (if
                 (and
                   (fst
-                    (readScript v 0 gt defs (children os) thms script 0 (nil T) (children vs)
+                    (readScript v 0 gt defs dt (children os) thms script 0 (nil T) (children vs)
                       (children ks)
                       (children hs)))
-                  (normalOk v defs (children os) (children hs) thms spec))
+                  (normalOk v defs dt (children os) (children hs) thms spec))
                 (requestOk (request (Source.nameOf (child e 1)) st script v spec))
                 (requestBad 3)))))))
       (requestBad 2)))
@@ -2851,11 +2880,13 @@
   ; declared before it; and the theorems are then read with the constants of all the
   ; definitions.
   (defn readTheorems ((v T) (G Globals) (gt Ts) (defs Ts) (dd Results) (items (List TPair))) Read
-    (let names Ts (Map.map TPair T (lam ((p TPair)) (theoremName (p2 p))) items)
+    (let*
+      ((names Ts (Map.map TPair T (lam ((p TPair)) (theoremName (p2 p))) items))
+       (dt T (defsTable defs)))
       (foldr T Read
         (lam ((i T) (acc Read))
           (let p TPair (Seq.atOr TPair (pr 0 0) items i)
-            (case (readRequest (p1 p) G gt defs names (take i names) (p2 p))
+            (case (readRequest (p1 p) G gt defs dt names (take i names) (p2 p))
               ((requestBad why) (readBad why (at names i)))
               ((requestOk q)
                (case acc ((readBad why name) acc)
@@ -2945,7 +2976,8 @@
                   ((terms & hyps)
                    (F.prove (connectivesAt defs)
                      ((snd
-                        (readScript w eb gt defs (children os) thms script manner (nil T)
+                        (readScript w eb gt defs (defsTable defs) (children os) thms script manner
+                          (nil T)
                           (children vs)
                           (children ks)
                           (children hs))) G E rs)
