@@ -12,6 +12,15 @@ on:
 permissions:
   contents: read
 
+# One run at a time, on any branch: a run resumes from the proof caches the
+# runs before it left as artifacts, which any branch's run reads, so a run
+# beside another would resume from the same caches and repeat its stages. A
+# run waits for the one in progress; GitHub keeps one waiting run per group,
+# the latest.
+concurrency:
+  group: slow-checks
+  cancel-in-progress: false
+
 jobs:
   bench:
     name: Run the benchmarks
