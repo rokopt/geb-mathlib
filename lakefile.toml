@@ -426,7 +426,8 @@ text = true
 [[lean_lib]]
 name = "GebManual"
 srcDir = "manual"
-needs = ["@/referencesBib", "@/authoringExample", "@/languageExample", "@/library"]
+needs = ["@/referencesBib", "@/authoringExample", "@/languageExample", "@/tutorialExample",
+  "@/library"]
 moreLeanArgs = [
   "-Dweak.verso.code.warnLineLength=100",
   "-Dweak.linter.hashCommand=false",
@@ -514,6 +515,13 @@ filter = {extension = ["geb", "manifest", "cert"]}
 [[input_dir]]
 name = "languageExample"
 path = "examples/language"
+filter = {extension = ["geb", "manifest"]}
+
+# The tutorial prints these files, checks their programs and proves their theorems during
+# elaboration.
+[[input_dir]]
+name = "tutorialExample"
+path = "examples/tutorial"
 filter = {extension = ["geb", "manifest"]}
 
 # The manual includes the shared library's modules and proves its theorems from these files

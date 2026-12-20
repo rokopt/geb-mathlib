@@ -1,0 +1,55 @@
+; The solutions of the tutorial's exercises, a definition to an exercise, each with the examples
+; that check it.
+
+(module Exercises
+  (export lower snake third sumTo powerFn largest countDigits leaves swapped Bin tip fork tips)
+  (import Lists)
+  (import Upper)
+  (import Folds)
+  (import Arith)
+  ; The lower-case letter of an upper-case ASCII letter, and any other byte unchanged.
+  (note (example (Exercises.lower 65) 97) (example (Exercises.lower 48) 48))
+  (defn lower ((c T)) T (if (lt 64 c) (if (lt c 91) (add c 32) c) c))
+  ; The bytes of a file in upper case, each space replaced by an underscore.
+  (note (example (Exercises.snake (quote (0 a 32 b))) (quote (0 A 95 B))))
+  (defn snake ((f T)) T (node 0 (map T T (lam ((c T)) (if (eq c 32) 95 (upper c))) (children f))))
+  ; The label of the third child of a tree, zero where it has fewer children.
+  (note (example (Exercises.third (quote (0 4 5 6 7))) 6) (example (Exercises.third 9) 0))
+  (defn third ((t T)) T (label (child t 2)))
+  ; The sum of the numbers from zero to a number.
+  (note (example (Exercises.sumTo 4) 10) (example (Exercises.sumTo 0) 0))
+  (defn sumTo ((n T)) T
+    (fst
+      (iter (Prod T T) (lam ((p (Prod T T))) (pair (add (fst p) (add (snd p) 1)) (add (snd p) 1)))
+        (pair 0 0)
+        n)))
+  ; The power of a base, by iteration at a type of functions: the function after e steps
+  ; multiplies its argument by the e-th power of the base.
+  (note (example (Exercises.powerFn 2 10) 1024) (example (Exercises.powerFn 7 0) 1))
+  (defn powerFn ((b T) (e T)) T
+    ((iter (Arrow T T) (lam ((g (Arrow T T))) (lam ((x T)) (mul b (g x)))) (lam ((x T)) x) e) 1))
+  ; The largest label of a list, zero for the empty list.
+  (note (example (Exercises.largest (cons 3 (cons 9 (cons 4 (nil T))))) 9)
+    (example (Exercises.largest (nil T)) 0))
+  (defn largest ((xs (List T))) T (foldr T T (lam ((x T) (m T)) (if (lt m x) x m)) 0 xs))
+  ; The number of the decimal digits of a file's bytes, each byte adding the value of the test.
+  (note (example (Exercises.countDigits (quote (0 a1b22))) 3))
+  (defn countDigits ((f T)) T (foldr T T (lam ((c T) (n T)) (add n (isDigit c))) 0 (children f)))
+  ; The number of the leaves of a tree.
+  (note (example (Exercises.leaves (quote (0 1 (2 3 4)))) 3) (example (Exercises.leaves 5) 1))
+  (defn leaves ((t T)) T
+    (fold T
+      (lam ((l T) (rs (List T)))
+        (lcase T T rs 1
+          (lam ((r T) (rest (List T))) (foldr T T (lam ((x T) (a T)) (add x a)) r rest))))
+      t))
+  ; An expression with the operands of every sum and product exchanged, which has the same value.
+  (note (example (Arith.eval (Exercises.swapped Arith.sample)) 14)
+    (example (rep (Exercises.swapped Arith.sample)) (quote (1 (2 (0 4) (0 3)) (0 2)))))
+  (defn swapped ((e Expr)) Expr
+    (cata Expr Expr e ((num n) (num n)) ((plus a b) (plus b a)) ((times a b) (times b a))))
+  ; Binary trees with values of a type at their tips.
+  (data (Bin A) (tip A) (fork (Bin A) (Bin A)))
+  ; The number of the tips of a binary tree.
+  (note (example (Exercises.tips T (Exercises.fork T (Exercises.tip T 1) (Exercises.tip T 2))) 2))
+  (defn (tips A) ((b (Bin A))) T (cata (Bin A) T b ((tip A _) 1) ((fork A l r) (add l r)))))

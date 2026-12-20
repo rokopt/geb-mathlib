@@ -95,6 +95,13 @@ import-direction rules above are enforced by
   mathematics written in Geb, and the hosts and machines other than
   Lean's, the second host and the continuation of the interaction-net
   development among them.
+- [Tutorial](../manual/GebManual/Tutorial.lean) — a Verso manual part
+  introducing Geb by programs, a chapter to a topic: installation from a
+  release or a checkout, a first program, trees and types, definitions
+  and the recursors, lists, datatypes, modules and the library, notes and
+  documentation, holes and search, programs that make requests, a first
+  proof, the editors (VS Code, Neovim, Emacs and Helix), and the records
+  of a development, with exercises whose solutions the manual checks.
 - [bitstring-metalogic.md](bitstring-metalogic.md) — recognized and
   quotient types over bitstrings, syntactic proof checking, simultaneous
   polynomial-time and linear-space bounds, and single-step reduction.

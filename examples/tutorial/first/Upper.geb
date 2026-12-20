@@ -1,0 +1,10 @@
+; The letters of a file in upper case. {geb}`Upper.run` is the program's entry point.
+
+(module Upper (export upper run)
+  ; The upper-case letter of a lower-case ASCII letter, and any other byte unchanged.
+  (note (example (Upper.upper 97) 65) (example (Upper.upper 33) 33))
+  (defn upper ((c T)) T (if (lt 96 c) (if (lt c 123) (sub c 32) c) c))
+  ; The bytes of a file, each lower-case letter in upper case.
+  (note (example (Upper.run (quote (0 hi))) (quote (0 HI))))
+  (defn run ((f T)) T
+    (node 0 (foldr T (List T) (lam ((c T) (r (List T))) (cons (upper c) r)) (nil T) (children f)))))

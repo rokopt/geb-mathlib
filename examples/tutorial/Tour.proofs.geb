@@ -1,0 +1,15 @@
+; Theorems about the tour's lists: two equations that normalization proves, and one that needs
+; induction on a list.
+
+(proofs 3 (program tour)
+  ; The sum of the empty list, a closed computation.
+  (theorem total-nil (equal (Folds.total (nil T)) 0) (by (normalize 64)))
+  ; The sum of a list with a head, at every head and tail: normalization computes the fold at
+  ; the constructor.
+  (theorem total-cons
+    (forall ((x T) (xs (List T))) (equal (Folds.total (cons x xs)) (add x (Folds.total xs))))
+    (by (normalize 64)))
+  ; The fold whose steps are the constructors is the identity, by induction on the list: at the
+  ; empty list by reduction, and at a head and a tail by rewriting with the induction hypothesis.
+  (theorem copy-id (forall ((xs (List T))) (equal (Folds.copy xs) xs))
+    (by (induction xs (y ys ih) (reduce weak) (reduce-hypotheses weak (ih) (reduce weak ih))))))

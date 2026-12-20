@@ -1,0 +1,7 @@
+; The tutorial's tour of the language after the shared library: the first program, trees and
+; types, definitions, lists and folds, a datatype, a program that makes requests, and the
+; solutions of the exercises.
+(program tour (edition 0) (document (syntax authoring 0) (schema 0) (prose verso 0))
+  (layers (library (manifest library/library.manifest))
+    (application first/Upper.geb Basics.geb Defs.geb Folds.geb Arith.geb Shout.geb Exercises.geb))
+  (entries Folds.digits Shout.step))

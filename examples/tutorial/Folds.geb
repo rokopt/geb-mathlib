@@ -1,0 +1,30 @@
+; Lists and their folds, and the generic functions of the library's module {geb}`Lists`.
+
+(module Folds (export total copy firstOr isDigit digits firstDigit) (import Optional) (import Lists)
+  ; The sum of a list of labels, by the right fold of lists from zero.
+  (note (example (Folds.total (cons 1 (cons 2 (cons 3 (nil T))))) 6)
+    (example (Folds.total (nil T)) 0))
+  (defn total ((xs (List T))) T (foldr T T (lam ((x T) (acc T)) (add x acc)) 0 xs))
+  ; The list of the elements of a list: the fold whose steps are the constructors.
+  (note (example (node 0 (Folds.copy (cons 7 (cons 8 (nil T))))) (quote (0 7 8))))
+  (defn copy ((xs (List T))) (List T)
+    (foldr T (List T) (lam ((x T) (r (List T))) (cons x r)) (nil T) xs))
+  ; The first element of a list, or a default where the list is empty, by the case analysis of
+  ; lists.
+  (note (example (Folds.firstOr 0 (cons 7 (nil T))) 7) (example (Folds.firstOr 5 (nil T)) 5))
+  (defn firstOr ((d T) (xs (List T))) T (lcase T T xs d (lam ((x T) (r (List T))) x)))
+  ; Whether a byte is a decimal digit.
+  (defn isDigit ((c T)) T (if (lt 47 c) (lt c 58) 0))
+  ; The values of the decimal digits of a file's bytes in the opposite order, the other bytes
+  ; omitted, by the library's {geb}`Lists.map` and {geb}`Lists.reverse`.
+  (note (example (Folds.digits (quote (0 x1y23))) (quote (0 3 2 1))))
+  (defn digits ((f T)) T
+    (let kept (List T)
+      (foldr T (List T) (lam ((c T) (r (List T))) (if (isDigit c) (cons c r) r)) (nil T)
+        (children f))
+      (node 0 (map T T (lam ((c T)) (sub c 48)) (reverse T kept)))))
+  ; The first digit of a file's bytes, or zero where it has none, by the library's
+  ; {geb}`Lists.find` and {geb}`Optional.orElse`.
+  (note (example (Folds.firstDigit (quote (0 ab7c9))) 55)
+    (example (Folds.firstDigit (quote (0 ab))) 0))
+  (defn firstDigit ((f T)) T (orElse T 0 (find T isDigit (children f)))))

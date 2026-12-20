@@ -1,0 +1,22 @@
+; Trees, the primitives on them and the types of the kernel. Each example of a note compares the
+; trees of two closed expressions.
+
+(module Basics (export sample swap both)
+  ; A tree of label 3 over two children, a leaf of label 1 and a node of label 2 over a leaf.
+  ; A numeral is the leaf of that label, and an atom within a quoted datum, such as {lit}`hi`,
+  ; stands for the leaves of the codes of its characters.
+  (note (example (label Basics.sample) 3) (example (arity Basics.sample) 2)
+    (example (child Basics.sample 1) (quote (2 5)))
+    (example (child Basics.sample 7) 0)
+    (example (node 4 (children Basics.sample)) (quote (4 1 (2 5))))
+    (example (equal Basics.sample (quote (3 (1) (2 (5))))) 1)
+    (example (eq Basics.sample (quote (3 9))) 1)
+    (example (quote (0 hi)) (quote (0 104 105))))
+  (def sample (quote (3 1 (2 5))))
+  ; The components of a pair, exchanged.
+  (note (example (fst (Basics.swap (pair 1 2))) 2))
+  (defn swap ((p (Prod T T))) (Prod T T) (pair (snd p) (fst p)))
+  ; Whether both of two trees have labels other than zero: a test is a tree, and
+  ; {lit}`if` takes its second argument where the test's label is not zero.
+  (note (example (Basics.both 1 2) 1) (example (Basics.both 1 0) 0))
+  (defn both ((a T) (b T)) T (if a (if b 1 0) 0)))

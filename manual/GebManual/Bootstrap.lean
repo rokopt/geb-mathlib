@@ -453,8 +453,8 @@ order of the work that proceeded alongside the client.
     ({ref "files-editions"}[Files, editions and the host boundary]). The
     forms of programs, modules and their imports, datatypes, definitions,
     case analysis and patterns, the representation and the decoding,
-    notes and entries, are illustrated in {ref "program-language"}[Writing a Geb program],
-    whose manifest, sources and examples are checked by the manual's build.
+    notes and entries, are illustrated in the tutorial ({ref "tutorial"}[Tutorial]), whose
+    manifests, sources and examples are checked by the manual's build.
     {ref "first-authoring"}[Writing a first Geb development] covers proof documents.
     For release acceptance, a fresh clone of a client made from the template fetches the
     published release, installs its Geb and patched Paredit extensions in VS Code Insiders,
