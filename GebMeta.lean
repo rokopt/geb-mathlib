@@ -148,6 +148,7 @@ def classicalAllowedModules : NameSet :=
    `Geb.Prototypes.BitStream.Oitavem.Machine,
    `Geb.Prototypes.BitStream.Oitavem.Tree,
    `GebTests.Prototypes.BitStream.Oitavem,
+   `GebManual.AfterBootstrap,
    `GebManual.BibTeX,
    `GebManual.Authoring,
    `GebManual.Geb,

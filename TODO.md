@@ -135,28 +135,19 @@ chapter's status lines are updated as they are made.
 
 ### Bootstrap
 
-The manual chapter `manual/GebManual/Bootstrap.lean` is the list of this
-workstream's follow-ups: its Road map marks every item of the bootstrap
-and of the work written in Geb after it with its state, its section
-Status gives the state of each phase, and its sections Improvements and
-The next phase record the known limitations with their fixes and where
-work resumes. The chapter `manual/GebManual/CheckingCost.lean` records
-where the time of the checks and of the searches goes, and its section
-The searches' remaining time the measurements that locate the next
-change to a search's speed.
-
-The bootstrap has one host, Lean, and ends at a complete development
-process for Geb implemented in Lean and for Geb implemented in Geb. The
-Bootstrap chapter's section After the bootstrap lists what is deferred
-until then: the second host, the comparison of the machines that stand
-behind the interface its section The choice of machine fixes, the
-inhabitation of a type, the interaction-net stages after the first with
-their benchmark and their compilation target, and what remains of the
-elementary-affine decorations. The chapter's end point names what of the
-bootstrap remains: `slow-checks.yml` passing and `scripts/proofs.sh`
-proving every root. The proofs its section The verification boundary
-requires and the fillings of holes searched against specifications are
-complete.
+The bootstrap is complete. The manual chapter
+`manual/GebManual/Bootstrap.lean` records it: the road map of the
+bootstrap, its decisions, its survey and its plan, each section with
+its acceptance met. The chapter `manual/GebManual/AfterBootstrap.lean`
+is the list of this workstream's follow-ups, in the order of their
+priority: the slow checks, the remainders of the further requirements,
+the Geb-native refinement search, the soundness of the datatype language
+at every source and the proofs of the steps the verification boundary
+leaves tested, the languages and the mathematics written in Geb, and the
+hosts and machines other than Lean's. The chapter
+`manual/GebManual/CheckingCost.lean` records where the time of the
+checks and of the searches goes, and its section The searches' remaining
+time the measurements that locate the next change to a search's speed.
 
 The first authoring milestone is documented in
 `manual/GebManual/Authoring.lean`: `examples/authoring/` contains a
@@ -313,8 +304,9 @@ induction on the forms. Its last documents,
 `bootstrap/proofs/datatype-program-sound.proofs.geb` and
 `bootstrap/proofs/datatype-program-closed.proofs.geb`, prove the soundness of
 a whole program, with hypotheses and as one formula without them.
-The Bootstrap chapter's authoring table states what of the proof syntax,
-holes and editor acceptance remains.
+The Bootstrap chapter's section Authoring across bootstrap revisions
+lists what of the proof syntax, holes and editor acceptance is
+constructed, and the chapter After the bootstrap what remains.
 
 Among the first work written in Geb after the bootstrap, after the setoid
 language, come the internal universes: the datatypes' codes in `2^T` and
@@ -1449,15 +1441,6 @@ others are under `Geb/Prototypes/` and `GebTests/Prototypes/`.
   which point the script, its call in `scripts/pre-push.sh`, its check in
   `scripts/tests/test-lake-shake.sh` and its sentence in
   `docs/rules/ci-and-workflow.md` are removed.
-- **The checker of shared certificates**: the Bootstrap chapter's section
-  The next phase requires two stronger checkers, the conversion step and
-  the checker of holes, and makes the checker of the shared certificates,
-  admitted by unsharing, a requirement only if measurement shows the
-  checking or storage of cached certificates to need it. Trigger: such a
-  measurement during the bootstrap, at which point it becomes a
-  requirement of the bootstrap; or the bootstrap's completion without
-  one, at which point it becomes an early item of the work after the
-  bootstrap in the chapter's road map.
 - **Noncomputable Turing machines**: CSLib derives a deterministic
   machine's transition function `Turing.MultiTapeTM.tr`, and from it
   `step` and `runFrom`, by choice from its transition relation, so the

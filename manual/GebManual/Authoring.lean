@@ -1458,7 +1458,7 @@ datum and a type. Pairing, the projections, the conditional and list
 construction assume soundness at their operands. A binding assumes
 soundness at the bound expression and the body and instantiates the latter
 in the extended context. The proof runner proves and replays the list
-document together with its imports ({ref "the-next-phase"}[The next phase]).
+document together with its imports ({ref "the-next-phase"}[The phase of the client]).
 On one machine, proving the list development took 328 minutes from scratch
 and 242 minutes with the imported theorems cached. Both runs checked and
 wrote the same 18.7-megabyte certificate. A separate replay took 64 minutes.

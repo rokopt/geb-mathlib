@@ -29,7 +29,7 @@ goes, the factors that compose it, how the architecture of the
 metalogic's checker bears on them, and the changes that remove each
 factor, in the order of their effect against their cost. Its figures
 are those that {ref "logic"}[The logic] and
-{ref "the-next-phase"}[The next phase] record, those of the runs of
+{ref "the-next-phase"}[The phase of the client] record, those of the runs of
 `slow-checks.yml` on GitHub's hosted runners, whose limit on a job's
 time is six hours, and those of {ref "measurements"}[The measurements]
 at its end.
@@ -81,7 +81,7 @@ each step of the arithmetic of numerals are nodes of a derivation
 ({name}`Geb.FreeTopos.Internal.Rule`), and the checker recomputes, by
 substitution, the term each node rewrites to. A proof about a program
 by its symbolic evaluation therefore has the size of the evaluation's
-trace. At the measurement of the next phase, 99 in 100 of the stored
+trace. At the measurement of the phase of the client, 99 in 100 of the stored
 derivations' nodes lay in rewritings and 69 in 100 were compositions,
 congruences and identities; the terms the rules name, counted as trees,
 had ten times the derivations' nodes; and one step of conversion in

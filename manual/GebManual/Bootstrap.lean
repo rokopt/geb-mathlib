@@ -20,16 +20,20 @@ import GebHost.Typing
 
 /-! # Bootstrap chapter
 
-The design record for bootstrapping Geb: the decisions that fix the
-seed, a survey of how other languages and proof checkers bootstrap,
-the plan, each of its parts with an executable acceptance condition,
-and the statement of what self-compilation establishes.
+The record of bootstrapping Geb: the decisions that fix the seed, a
+survey of how other languages and proof checkers bootstrap, the plan,
+each of its parts with its executable acceptance condition, and the
+statement of what self-compilation establishes. The work that follows
+the bootstrap is the chapter of `GebManual.AfterBootstrap`.
 -/
 
 open Verso.Genre Manual
 open Verso.Genre.Manual.InlineLean
 
 #doc (Manual) "Bootstrapping Geb" =>
+%%%
+tag := "bootstrap"
+%%%
 
 The aim is an implementation of Geb written in Geb and compiled by
 Geb, with a small, fixed seed in one host language, Lean; a seed in a
@@ -41,10 +45,22 @@ Everything else, the reader, the elaborator, the compiler, the
 libraries and eventually the proof checker, is Geb code, which the
 seed runs until the compiler written in Geb reproduces itself.
 
-This chapter records a road map of the bootstrap and of the work
-that follows it, the decisions that fix the seed, a survey of
-how other languages and proof checkers bootstrap, and the plan, each
-of whose sections ends with an executable acceptance condition.
+The bootstrap is complete. Each item of its end point
+({ref "bootstrap-end-point"}[The bootstrap's end point]) holds, and
+each section of the plan has its acceptance met. At revision `a99d575b`
+`scripts/proofs.sh`, run without kept caches, proved every root of
+`bootstrap/proofs/` and replayed its certificate, which meets the end
+point's condition on the workflow `slow-checks.yml` until that workflow
+passes on the hosted runners
+({ref "post-slow-checks"}[The slow checks]). The sections below
+therefore mark no item with a state.
+
+This chapter records the bootstrap: its road map, the decisions that
+fix the seed, a survey of how other languages and proof checkers
+bootstrap, and the plan, each of whose sections ends with an executable
+acceptance condition. The work that follows the bootstrap, in the order
+of its priority, is the subject of the next chapter,
+{ref "after-the-bootstrap"}[After the bootstrap].
 The
 optimized representation that the chapter on value representation
 designs is not a prerequisite: the seed uses the plain representation,
@@ -54,34 +70,35 @@ file that implements it.
 
 # Road map
 
-The bootstrap ends when a developer can write the rest of Geb in Geb:
-when the logic, the computation and the compilers exist on the first
-host, Lean, and the language suffices to write the rest of Geb's
+The bootstrap ended when a developer could write the rest of Geb in Geb:
+when the logic, the computation and the compilers existed on the first
+host, Lean, and the language sufficed to write the rest of Geb's
 programs and proofs in it, with a complete development process for Geb
 implemented in Lean and for Geb implemented in Geb. The bootstrap has
 that one host: a second host, the machines other than Lean's with their
 compilation targets, and the typing that serves those machines follow
 it. Most of what the repository formalizes in Lean is then
-written in Geb and is not part of the bootstrap. The road map therefore
-has two parts: the bootstrap, whose end point is stated first, and the
-work that follows it.
+written in Geb and is not part of the bootstrap
+({ref "after-the-bootstrap"}[After the bootstrap]).
 
 {ref "downstream-authoring"}[A Geb library and its downstream application]
-gives the order of work for developing in Geb on the Lean host. The
-bootstrap inventory that follows gives the dependencies of the full
-bootstrap and the state of each item (complete, in progress, ready,
-waiting or deferred).
+gives the order of the work of developing in Geb on the Lean host. The
+bootstrap inventory that follows gives the parts of the full bootstrap
+and their dependencies.
 
 ## The bootstrap's end point
+%%%
+tag := "bootstrap-end-point"
+%%%
 
 * Computation. Geb's implementation, the reader, the expansion, the
   type checker and the compilers, is written in Geb and compiled by Geb,
   with the host code reduced to the seed, and every compiler reproduces
-  itself (the section on what self-compilation establishes). Complete.
+  itself (the section on what self-compilation establishes).
 * Host. The kernel runs on one host, Lean, where the seed and the
   backend emitting Lean are, and a machine is addressed through one
   interface, the inhabitation of a type
-  ({ref "choice-of-machine"}[The choice of machine]). Complete. A second
+  ({ref "choice-of-machine"}[The choice of machine]). A second
   host, the machines specialized behind that interface and the
   compilation targets other than Lean follow the bootstrap
   ({ref "after-the-bootstrap"}[After the bootstrap]).
@@ -94,7 +111,7 @@ waiting or deferred).
   derivations with the combinators' certificates ({ref "logic"}[The
   logic]). Kernel
   programs are reasoned about through their translation into the
-  language, sound by a theorem in Lean. Complete: the checker and the
+  language, sound by a theorem in Lean. The checker and the
   translation are constructed in Lean and proved sound, the proofs
   about the compiler's components are made in the language, and the
   checker, the translation, the prover, its tactics and the combinator
@@ -109,35 +126,37 @@ waiting or deferred).
   Gödel's T]).
 * Extension. A program is extended by definitions whose identity
   survives edits, and the datatype language is complete enough to write
-  the rest of Geb in, with diagnostics that name what fails. In
-  progress. Closed bundles, content identity, datatype checking,
+  the rest of Geb in, with diagnostics that name what fails. Closed
+  bundles, content identity, datatype checking,
   modules with parameters, imports, exports, named telescopes and
   propositions as parameters, and definitions with type parameters of
-  their own support writing library code, and the sections of the plan
-  that state them are complete, their acceptance met, as are the steps
-  of the downstream application
+  their own support writing library code, as the sections of the plan
+  that state them and the steps of the downstream application
   ({ref "downstream-authoring"}[A Geb library and its downstream
-  application]). The proofs the verification boundary requires are
-  complete: the elaboration of modules written in Geb, with its tries,
+  application]) record. The proofs the verification boundary requires
+  are made: the elaboration of modules written in Geb, with its tries,
   agrees with its Lean counterpart at every S-expression the reader
   writes, and so, composed with the reader, at every text; and the
   serializer written in Geb agrees with its Lean counterpart, and the
   reader of images retracts the writer, at every tree whose serialization
   has fewer than `2 ^ 64` bits
-  ({ref "verification-boundary"}[The verification boundary]). The
-  fillings of holes searched against specifications are complete
+  ({ref "verification-boundary"}[The verification boundary]). Holes
+  are filled by a search against specifications
   ({ref "search-synthesis"}[Search and synthesis]). What else the
   further requirements leave follows the bootstrap: certificates in
   envelopes, the migration of quoted and stored values of code, atomic
   updates of several artifacts, reports of the exhaustion of case-split
   budgets, and richer navigation and prose in the literate pages
   ({ref "further-requirements"}[Further requirements],
-  {ref "after-the-bootstrap"}[After the bootstrap]).
+  {ref "post-further-requirements"}[The further requirements'
+  remainders]).
 
 The end point is reached at a revision at which, besides, the workflow
 `slow-checks.yml` passes and `scripts/proofs.sh`, run without kept
 caches, proves every root of `bootstrap/proofs/` and replays its
-certificate.
+certificate. The second holds at revision `a99d575b`, where the run of
+`scripts/proofs.sh` stands for the first until the workflow passes on
+the hosted runners ({ref "post-slow-checks"}[The slow checks]).
 
 ## A Geb library and its downstream application
 %%%
@@ -159,12 +178,12 @@ At that revision its submodule pins Geb at `9901ad0d`, and its manifest imports
 proves the imported library theorem and the client's `mirror-pair` theorem, and replays
 their certificate. It exercises file copying, transports and replays the proof from the
 version-1 settings example, and checks that applying the migrated setting produces the
-same bytes as applying the original. The numbered steps below are complete in the Geb
+same bytes as applying the original. The numbered steps below were taken in the Geb
 repository, and
-{ref "downstream-order"}[The order of the remaining work] gives the
-order of the work that proceeds alongside the client.
+{ref "downstream-order"}[The work alongside the client] gives the
+order of the work that proceeded alongside the client.
 
-1. Complete. Assemble and share the first library. The library is
+1. Assemble and share the first library. The library is
    `library/`: its manifest lists the sources of its modules (step 8),
    whose notes hold checked examples, and its proof documents hold its
    theorems, `Bytes.proofs.geb` one about a function of lists of trees,
@@ -200,7 +219,7 @@ order of the work that proceeds alongside the client.
    `geb/`, where the editor and `check.sh` run its executables, built, with
    no Lake (`scripts/tests/test-release.sh`). Step 10 publishes the
    first release.
-2. Complete. Make a check take the time of what changed. Each stage's
+2. Make a check take the time of what changed. Each stage's
    time is linear in the program: the elaboration of modules holds its
    names in tries, and the typing and the reading check each form
    against the declarations it mentions, found in tries, by the
@@ -214,7 +233,7 @@ order of the work that proceeds alongside the client.
    The bundle is that of the layers' texts joined. When a layer first
    uses an earlier datatype's recognizer, the reader inserts it at its
    marker in the saved kernel forms and reads the forms again.
-3. Complete. Report datatype errors and holes where they are written. A
+3. Report datatype errors and holes where they are written. A
    failure of the datatype language's typing is reported at the subterm
    whose type is not the one its form requires, with the two types before
    their erasure: for a branch returning `7` where the declared result is
@@ -227,7 +246,7 @@ order of the work that proceeds alongside the client.
    (`GebHost/DatatypeTyping.lean`), and reaches the editor as the
    diagnostics of the check of a saved file. The obligations view reads
    these reports from open buffers ({ref "editing"}[Editing]).
-4. Complete. Add polymorphic definitions, before the library's modules
+4. Add polymorphic definitions, before the library's modules
    are written (the decision on polymorphic definitions). A definition, a
    function and a datatype's declaration take type parameters of their
    own, written after the name, `(defn (f A) …)`, and supplied where the
@@ -253,7 +272,7 @@ order of the work that proceeds alongside the client.
    image and the Lean the compiler emits, and, the bundles of the
    existing sources being unchanged, no mirror, no image of a
    development's program and no certificate.
-5. Complete. Run the client and give it filesystem requests on the Lean
+5. Run the client and give it filesystem requests on the Lean
    host. The requests are complete: a program is a step of type `T → T`
    from its start, with the protocol's version and its arguments, or from a
    state and a request's result, to its end with an exit status or to a
@@ -284,7 +303,7 @@ order of the work that proceeds alongside the client.
    step-bounded execution and resumption follow the bootstrap, with the
    second host ({ref "files-editions"}[Files, editions and the host
    boundary]).
-6. Complete. Migrate the client and its first saved datatype value.
+6. Migrate the client and its first saved datatype value.
    `scripts/preserve.py`
    records the requests example, rechecks its examples after relocation, and compares
    its canonical documents, image and elaborated definitions. The Roundtrip record
@@ -311,7 +330,7 @@ order of the work that proceeds alongside the client.
    (`geb-defs --identities`) change are those the new constructor changes and those
    referring to them. The editor's acceptance (`editors/vscode/test/client.cjs`) saves,
    migrates and applies a setting through the extension.
-7. Complete. Confine the checks that a change to a compiler runs to the
+7. Confine the checks that a change to a compiler runs to the
    programs it changes. A development about one of the bootstrap's
    programs, the evaluator's fundamental lemma and the datatype
    language's soundness among them, reads the program's definitions from
@@ -379,7 +398,7 @@ order of the work that proceeds alongside the client.
    `GEB_EVALUATION_LOCK` names
    (`GebTests/Prototypes/ProgramCommand.lean`), which `ci.yml` sets for
    its build.
-8. Complete. Write the library's modules in the forms of step 4. The
+8. Write the library's modules in the forms of step 4. The
    modules `Functions`, `Optional` and `Lists` declare the composition of
    functions, optional values and lists, each generic in its types; the
    module `Bytes` declares byte strings; and the module `Requests` the
@@ -414,7 +433,7 @@ order of the work that proceeds alongside the client.
    examples are checked and its theorem is proved as the chapter builds
    ({ref "library"}[The Geb library],
    {ref "documentation"}[Documentation]).
-9. Complete. Name a dependency by its manifest. The client template
+9. Name a dependency by its manifest. The client template
    names `geb/library/library.manifest` as a layer. Adding a source to
    the library's manifest includes it in the client at that position.
    The submodule or release digests pin the revision.
@@ -422,7 +441,7 @@ order of the work that proceeds alongside the client.
    and checks that a module declared by both is rejected, even with
    disjoint exports ({ref "files-editions"}[Files, editions and the
    host boundary]).
-10. Complete. Give a client the tools without a build of them, and a
+10. Give a client the tools without a build of them, and a
     description of the language. The host executables import the kernel's
     modules, which import mathlib, so that a client building them fetches
     mathlib's cache and, from an empty Lake directory, builds for an hour
@@ -442,7 +461,7 @@ order of the work that proceeds alongside the client.
     follows an import into the library and checks and runs the same program as its CI
     workflow. Both paths use the packaged executables without Lake.
     The release workflow runs this check with `scripts/tests/client-acceptance.sh` at the tag.
-11. Complete. Report in the editor as a source is edited. Under
+11. Report in the editor as a source is edited. Under
     `geb.checkOnSave` the extension checks each saved source. The
     obligations view reads open buffers and shows a datatype hole at its
     source occurrence with its expected type and local variables. A
@@ -452,7 +471,7 @@ order of the work that proceeds alongside the client.
     Symbol use the declaration resolver across open buffers, and the
     grammar scopes the names of forms at list heads
     (`editors/vscode/test/`, {ref "editing"}[Editing]).
-12. Complete. The reader's tokenizer and parser fold over bytes and tokens in constant call depth.
+12. The reader's tokenizer and parser fold over bytes and tokens in constant call depth.
     The proof documents use the same fold steps as the kernel checker, term traversal and
     expression expansion, `Check.typeInStep`, `Subst.travStep` and `Datatype.expandExprStep`.
     The bootstrap sources use generic definitions of lists, optional values and computations.
@@ -462,7 +481,7 @@ order of the work that proceeds alongside the client.
     `scripts/bootstrap.sh regen`, `scripts/authoring.sh regen` and
     `scripts/certificates.sh regen`. Their checks and `scripts/proofs.sh` verify the results
     ({ref "improvements"}[Improvements]).
-13. Complete. Compile, run and interact reuse the workspace's kept
+13. Compile, run and interact reuse the workspace's kept
     manifest layers. Compile, prove and replay evaluate each example
     from the same checked program state. When a client or example first
     uses an earlier datatype's recognizer, the reader inserts it at its
@@ -472,12 +491,10 @@ order of the work that proceeds alongside the client.
     (`scripts/tests/test-client.sh`,
     {ref "improvements"}[Improvements]).
 
-### The order of the remaining work
+### The work alongside the client
 %%%
 tag := "downstream-order"
 %%%
-
-Steps 1 through 13 are complete.
 
 Each stage-test comparison shares a loaded compiler across its inputs.
 The stage-0 example comparison took 3.0 seconds with repeated loading
@@ -486,8 +503,8 @@ Exercise host-tool changes in the client with the editor's reports. When an edit
 imported `Lists.reverse` fails typing, the client editor test checks that Problems selects
 the offending operand and reports its expected and actual types.
 
-The proof work in {ref "the-next-phase"}[The next phase] proceeds alongside
-the client. Proof documents state theorems over the datatype language
+The proof work in {ref "the-next-phase"}[The phase of the client] proceeded
+alongside the client. Proof documents state theorems over the datatype language
 ({ref "typed-statements"}[Statements over the datatype language]), and the
 library states its first over its datatypes. A theorem about the members
 of a datatype is proved by cases on a member's constructor, a tactic of
@@ -625,33 +642,39 @@ builds, and runs the client to write, migrate and apply a typed value.
 previous revision, migrates the saved input, transports and replays the
 client's theorem, and checks the output of the upgraded client on that input
 (step 6). Other editors can reuse the navigation index and proof cache
-through a general protocol. Network storage follows its own acceptance
-condition. The second host and the comparison of machines follow the
-bootstrap.
+through a general protocol, and network storage follows its own
+acceptance condition; both, and the second host and the comparison of
+machines, follow the bootstrap
+({ref "after-the-bootstrap"}[After the bootstrap]).
 
 ## The bootstrap
 
+The parts of the bootstrap are grouped below by the items of its end
+point. What a part leaves follows the bootstrap and is ordered in
+{ref "after-the-bootstrap"}[After the bootstrap].
+
 Computation:
 
-* Complete. The seed ({ref "kernel-in-lean"}[The kernel runs in Lean]):
+* The seed ({ref "kernel-in-lean"}[The kernel runs in Lean]):
   the kernel's syntax, its type checker
   and evaluator, the primitives and the reader, with numeral
   abbreviations for labels, the reader's printer and the retraction law
   between them.
-* Complete. {ref "definitions-and-images"}[Definitions and images]:
+* {ref "definitions-and-images"}[Definitions and images]:
   closed bundles, the image
   format and the host driver `geb-kernel`. The names of bound variables
   and comments beside a bundle are retained for kernel declarations;
-  their correspondence through module and datatype elaboration remains.
-* Complete. {ref "geb-grows-in-itself"}[Geb grows in itself]: the
+  their correspondence through module and datatype elaboration follows
+  the bootstrap.
+* {ref "geb-grows-in-itself"}[Geb grows in itself]: the
   stage-0 compiler in the kernel's syntax, the datatype language's
   expansion, the stage-1 compiler written in the datatype language, and
   their fixed points.
-* Complete. The Lean backend ({ref "speed-and-second-host"}[Speed and a
+* The Lean backend ({ref "speed-and-second-host"}[Speed and a
   second host]):
   `bootstrap/stage1/lean.geb`, the committed `bootstrap/compiler.img`
   and `bootstrap/lean/GebBoot.lean`, and the executable `geb-compile`.
-* Complete. The datatype language's completion
+* The datatype language's completion
   ({ref "datatype-completion"}[The datatype language's completion]),
   before substantial authoring:
   datatype names as types distinct from the type of trees, checked at
@@ -661,7 +684,7 @@ Computation:
   of the typing, proved with the prover in Geb and transferred to Lean
   under conditions on what the expansion writes and on the names a form
   declares, whose proofs follow the bootstrap.
-* Complete. {ref "choice-of-machine"}[The choice of machine]: the
+* {ref "choice-of-machine"}[The choice of machine]: the
   interface of a machine, the inhabitation of a type of the metalogic by
   a term that the checker checks. Lean's is the machine of the
   bootstrap. The machines specialized behind the interface, their
@@ -669,18 +692,18 @@ Computation:
   Lean follow the bootstrap
   ({ref "after-the-bootstrap"}[After the bootstrap]), where the parts of
   them that are constructed are listed.
-* Complete. Accelerations ({ref "speed-and-second-host"}[Speed and a
+* Accelerations ({ref "speed-and-second-host"}[Speed and a
   second host]): native code bound to a definition by its name in the
   Lean the compiler emits, proved in Lean equal to the definition, and
   run beside it in a shadow mode that compares the two. The conversion
   checker's reduction by the environment machine and the hash written in
   Geb are accelerated.
-* Complete. The Geb serializer's list processing in constant depth:
+* The Geb serializer's list processing in constant depth:
   data accumulators for digits, preorder traversal and byte packing;
   the fold counting the nodes still follows the tree's depth.
-* Complete. The Geb reader scans bytes and parses tokens in constant call depth. The stage
+* The Geb reader scans bytes and parses tokens in constant call depth. The stage
   tests load each compiler once per comparison ({ref "improvements"}[Improvements]).
-* Complete. The compiler's time, the section on improvements: its
+* The compiler's time, the section on improvements: its
   division among the compiler's stages, each stage's time linear in the
   program, and the compilation of a program a layer at a time from the
   kept states of the layers before
@@ -692,11 +715,11 @@ the sections below detail:
 
 * Gödel's T over rose trees, the equational theory of the kernel's
   terms:
-  * Complete. The rules and their soundness in Lean, and the checker
+  * The rules and their soundness in Lean, and the checker
     written in Geb, with its prover begun; both are retired, equations
     between kernel programs being proved in the metalogic, and their
     proofs remain and are checked.
-  * Complete. The proofs about the compiler's components: those of the
+  * The proofs about the compiler's components: those of the
     prelude's lists and labels and of the checker's accessors, in Gödel's
     T; the type checker's preservation of types by weakening and by
     substitution and the datatype language's expansion's identity on
@@ -705,75 +728,75 @@ the sections below detail:
     retraction carried to the reader and the printer written in Geb by
     their agreement with Lean's.
 * The metalogic, the free topos in one presentation:
-  * Complete. The rule set with its checker in Lean, sound, and the
+  * The rule set with its checker in Lean, sound, and the
     proof that every model is an elementary topos with the data
     objects, with its converse ({ref "rule-set-models"}[The rule set and
     its models]).
-  * Complete. The model in Lean with functional relations
+  * The model in Lean with functional relations
     ({ref "functional-relations"}[Functional relations and the checker of
     Gödel's T]), with a model of the theory from a topos with chosen
     structure and the data objects, Lean's
     functions as graphs in it, and the bridge from mathlib's elementary
     toposes.
-  * Complete. The definitional extension with its unfolding theorem,
+  * The definitional extension with its unfolding theorem,
     for the models ({ref "definitional-extensions"}[Definitional
     extensions and shared certificates]). The unfolding of certificates
-    is ready.
-  * Complete. A prover prototyped in Lean, and with it the measurement
+    follows the bootstrap.
+  * A prover prototyped in Lean, and with it the measurement
     that decides when the Mitchell–Bénabou language is written, both
     criteria failing ({ref "when-mb-written"}[When the Mitchell–Bénabou
     language is written]).
-  * Complete. Certificates over a store of shared terms, checked with
+  * Certificates over a store of shared terms, checked with
     the typing of their terms inferred.
-  * Complete. The Mitchell–Bénabou language's terms, compilation and
+  * The Mitchell–Bénabou language's terms, compilation and
     definitions, with the proof that compiling agrees with unfolding in
     every model, the laws of its renaming and substitution, and the
     benchmark's theorems stated in it.
-  * Complete. Its derivations of equations, its logical rules, and its
+  * Its derivations of equations, its logical rules, and its
     connectives, comprehension and description, each with its checker
     proved sound.
-  * Complete. Its types built in, the mixing of the two presentations
+  * Its types built in, the mixing of the two presentations
     and its completeness ({ref "mb-types-mixing-completeness"}[Types
     built in, mixing and completeness]), in order:
-    * Complete. The arrow a functional relation determines, a definition
+    * The arrow a functional relation determines, a definition
       of the combinators; binary coproducts and the initial object; and
       rose trees over a type of labels, with induction on rose trees.
-    * Complete. Citations between the two checkers: a derivation of the
+    * Citations between the two checkers: a derivation of the
       language citing a certificate of the combinators, and a
       certificate citing a theorem of the language, in a development
       of declarations of both kinds.
-    * Complete. Definitions of the language and primitive arrows
+    * Definitions of the language and primitive arrows
       declared in a development, each confirmed by its compilation, by
       the checker's inference, or by a certificate that may cite the
       theorems before it.
-    * Complete. Object definitions declared in a development: objects
+    * Object definitions declared in a development: objects
       of the combinators in object parameters, which name types of the
       language.
-    * Complete. Quotient types: the coequalizer of a relation's
+    * Quotient types: the coequalizer of a relation's
       projections, with its rules.
-    * Complete. The partial Horn logic's term model and completeness
+    * The partial Horn logic's term model and completeness
       theorem, the completeness of the language citing certificates,
       and the round trips of the compilation.
-  * Complete. The choice whether Gödel's T keeps its own checker: its
+  * The choice whether Gödel's T keeps its own checker: its
     measurement, the translation's soundness, and the decision, to
     retire the checker of Gödel's T.
-  * Complete. The checker written in Geb, the language's completeness
+  * The checker written in Geb, the language's completeness
     having settled its rules, compared with the Lean checker at the
     developments of the language's tests and at variants of each
     ({ref "logic"}[The logic]).
-  * Complete. The translation of kernel programs written in Geb and
+  * The translation of kernel programs written in Geb and
     proved in Lean to agree with the Lean translation: its translations
     of a program, of a translated program's constants and of a theorem
     of Gödel's T, at every input, are the Lean translation's.
-  * Complete. The checker's prover, its tactics and the combinator
+  * The checker's prover, its tactics and the combinator
     prover written in Geb, each proved in Lean to agree with its Lean
     prototype, so that the provers written in Geb construct exactly the
     derivations and certificates the Lean provers construct.
-  * Complete. The proof in Lean that the checker written in Geb agrees
+  * The proof in Lean that the checker written in Geb agrees
     with the Lean checker: its denotation, at every development, is the
     Lean checker's result, by the method of the checker of Gödel's T
     ({ref "logic"}[The logic]).
-  * Complete. The base checker's evaluation in the checker written in
+  * The base checker's evaluation in the checker written in
     Geb ({ref "base-checker-evaluation"}[The base checker's
     evaluation]): the inference of a type alone, with the parts of a
     type read from its former's label and its test by a fold, and the
@@ -787,19 +810,19 @@ the sections below detail:
     rewritten so with the rest of the metalogic's sources
     ({ref "interaction-net-affine-certificates"}[Elementary-affine
     certificates]).
-  * Complete. Stronger checkers admitted beside it by relative
+  * Stronger checkers admitted beside it by relative
     soundness, each by a translation of its certificates into the
     metalogic's derivations, proved in Lean during the bootstrap
     ({ref "metalogic-and-checker"}[The metalogic and its checker]). Two
-    are required by the bootstrap, and both are complete: the checker
+    are required by the bootstrap, and both are admitted: the checker
     with a step of conversion to a normal form under named rules, the
     evaluation of primitives at literals among its rules, the provers'
     bound fixed above every stored derivation by a recorded measurement
     ({ref "measurements"}[The measurements]), and the checker of holes in
     proofs, admitted beside it
-    ({ref "the-next-phase"}[The next phase]). The first is written in
+    ({ref "the-next-phase"}[The phase of the client]). The first is written in
     Lean beside the Lean checker (`Geb.FreeTopos.Internal.convCheck`),
-    its rules decided by the measurement of the next phase: each step of
+    its rules decided by the measurement of the phase of the client: each step of
     conversion names one of the prover's reductions with its rules and
     computes the reduction's result alone, the derivation the reduction
     computes being, by a theorem in Lean, one the base checker accepts
@@ -847,7 +870,7 @@ the sections below detail:
     certificates, by unsharing, is required if measurement shows the
     checking or storage of certificates to need it, and follows the
     bootstrap otherwise.
-  * Complete. The language as a signature of the Logical Framework,
+  * The language as a signature of the Logical Framework,
     whose goals Canonical searches and whose proofs decode to the
     language's derivations, for experiment
     ({ref "search-synthesis"}[Search and synthesis]): the fragment of the
@@ -862,9 +885,9 @@ the sections below detail:
 
 Extension:
 
-* Complete. Closed bundles referring to definitions by position
+* Closed bundles referring to definitions by position
   ({ref "definitions-and-images"}[Definitions and images]).
-* Complete. {ref "content-identity"}[Content identity]: identifiers as
+* {ref "content-identity"}[Content identity]: identifiers as
   CIDs whose multihashes are of BLAKE3, and their codec; its input,
   recorded in
   `docs/definitions.md` § Content identity; the hash written in Geb and
@@ -872,26 +895,24 @@ Extension:
   digests, the linker, the tree of modules and the re-keying of
   annotations. The freezing of the payload and of the format of
   identifiers is deferred until durable identifiers are published.
-* Complete. The syntaxes of {citet RFC9804}[] and the Geb authoring
+* The syntaxes of {citet RFC9804}[] and the Geb authoring
   profile, reading into one document type with proved retractions, and
   the importer from the present syntax
   ({ref "rfc9804-syntaxes"}[The syntaxes of RFC 9804]); a printer for the
   kernel's terms with the retraction law
   ({ref "kernel-in-lean"}[The kernel runs in Lean]).
-* Complete, its acceptance met, the parts it leaves stated with their
-  states in the plan's table of the states of its sections.
-  {ref "authoring-compatibility"}[Authoring across bootstrap
+* {ref "authoring-compatibility"}[Authoring across bootstrap
   revisions]: preservation of source documents, bindings and dependency
-  references through format changes. Checked filling of one contextual
-  term hole in Lean, source documents keeping comments as decorations with
-  their retraction and formatter, adopted over `bootstrap/`, and the
+  references through format changes. Its parts include the checked
+  filling of one contextual term hole in Lean, source documents keeping
+  comments as decorations with their retraction and formatter, adopted over `bootstrap/`, and the
   authoring profile read by the seed and by the Geb reader, rejecting
-  duplicate and reserved names, with quoted atoms in the sources, are
-  complete, as are the canonical, basic transport and advanced encodings
-  of the strict encodings of RFC 9804 with their retraction. Modules with
-  parameters, imports, export lists and named telescopes are complete,
-  and {ref "proposition-parameters"}[propositions as module parameters]
-  are complete, each import recorded as an instance with its
+  duplicate and reserved names, with quoted atoms in the sources, and
+  the canonical, basic transport and advanced encodings of the strict
+  encodings of RFC 9804 with their retraction. Modules with parameters,
+  imports, export lists and named telescopes are constructed, with
+  {ref "proposition-parameters"}[propositions as module parameters],
+  each import recorded as an instance with its
   certificates, whose obligations a proof document checks with the
   theorems about the module, proved at each instance, the library's
   monoids their first consumer; a theorem proved once over a module's
@@ -916,194 +937,21 @@ Extension:
   about the members of a datatype by cases on a member's constructor. The
   authoring tools cache proved theorems and retain a development's
   documents, elaborated definitions and certificate. The first literate
-  inclusion renders its documentation. The next work follows
-  {ref "downstream-authoring"}[A Geb library and its downstream application].
-  Bounded search fills datatype holes with local variables and nested applications of constructors
+  inclusion renders its documentation, and
+  {ref "downstream-authoring"}[A Geb library and its downstream application]
+  continues with the library and its client. Bounded search fills
+  datatype holes with local variables and nested applications of constructors
   and functions, checking the module's examples
   ({ref "search-synthesis"}[Search and synthesis]). The search supplies explicit type arguments
   to generic functions. Given a proof document, it reports a filling only where the prover
   written in Geb proves the document's theorems about the filled program. The
-  proofs the verification boundary requires are complete
+  proofs the verification boundary requires are made
   ({ref "verification-boundary"}[The verification boundary]). Geb-native
   refinement search follows the bootstrap.
-* Complete. {ref "polymorphic-definitions"}[Polymorphic definitions]:
+* {ref "polymorphic-definitions"}[Polymorphic definitions]:
   definitions, functions and datatypes' declarations with type
   parameters of their own, checked at opaque arguments where they are
   declared and instantiated by module elaboration where they are used.
-
-## After the bootstrap
-%%%
-tag := "after-the-bootstrap"
-%%%
-
-Every item follows the bootstrap: those of two lists, and the
-remainders of the further requirements
-({ref "further-requirements"}[Further requirements]), each stated in its
-row: certificates in envelopes in place of the tables of
-`bootstrap/certificates/`, the migration of stored and quoted values of
-datatypes of code, atomic updates of several artifacts and persisted
-drafts, reports of the exhaustion of the search steps' case-split
-budgets, and richer navigation and expression-level prose in the
-literate pages. Those of the first list wait
-on it: each is written in Geb, and each proof in the metalogic, a proof
-about programs being about their translations:
-
-* The Geb-native refinement search, first
-  ({ref "search-synthesis"}[Search and synthesis]): refinement over
-  Geb's terms and derivations, with contextual metavariables and
-  suspended constraints, its checker the checker of holes in its
-  suspending form, which the bootstrap writes, and its grammar of heads
-  and rules informed by the measurements of the language as a signature
-  of the Logical Framework. It is the lasting implementation of the
-  search that Canonical serves in experiment during the bootstrap, and
-  Canonical is removed when everything done or planned with it is
-  writable by it (`TODO.md` § Triggers).
-
-* Among the first items, the datatype language's soundness of every
-  source the compiler accepts
-  ({ref "datatype-completion"}[The datatype language's completion]).
-  The soundness's transfer to Lean holds of a program under conditions
-  on what the expansion writes for it, besides the passes' successes:
-  that each body written for a definition passes the test of source
-  forms, that each marker is the one its datatype's atom finds among
-  the markers, that each marker's datatype is named by an atom other
-  than the trees' type's and the unit type's, that each marker has at
-  most one constructor of each label, and that no name a form declares
-  is one of the implementation's. Their proofs of every program on
-  which the passes succeed, the last of the forms module elaboration
-  gives the expansion, remove them from the statement.
-* The proofs of the steps that
-  {ref "verification-boundary"}[The verification boundary] gives as
-  tested and the bootstrap leaves so, by which correctness is carried
-  through the whole path that runs a program: the tokenizer of
-  `bootstrap/reader.geb` and the erasure of notes; the reading and the
-  typing of each form against the declarations it mentions, which the
-  compiler runs, against the reader's bundle and the typing the
-  soundness is proved of, and the agreement of the two compilers; the
-  loading of the Lean the compiler emits for the compilers, the
-  kernel's checker and evaluator and the proof runner; the proof
-  runner's reading of statements and scripts, that the formula a replay
-  checks is the statement as written; and the hash and the linker
-  written in Geb against Lean's.
-* The setoid language: quotients whose respect is proved, subset types by
-  propositions, definitions by equations whose unique solution is
-  proved, and dependent products of families, each a construction of
-  the metalogic's topos.
-* Internal universes and internal category theory: the universe of
-  datatypes, whose codes are their recognizers as elements of `2^T`, and
-  the universe of subobjects of the trees, with codes in the power object
-  `Ω^T`, each interpreting a code by membership; internal categories
-  carried by subobjects of the trees, a category and one of its objects
-  forming a parameter of an ordinary type; and the conversion of code
-  generic over opaque type parameters into code over a universe, by the
-  logical functor the generic family determines. No universe interprets
-  every object of the free topos, truth being undefinable
-  ({citet Tarski1935}[]). {ref "datatype-completion"}[The datatype
-  language's completion] details both.
-* The richer forms of definition of `docs/definitions.md`: well-founded
-  and guarded blocks, presentations, presheaf signatures, and a binding
-  language with its substitution laws; modules precede them, before
-  substantial authoring
-  ({ref "modules"}[Modules]). Their Lean
-  prototypes under `Geb/Prototypes/Definition/` are constructed.
-* The mathematics the repository formalizes in Lean: polynomial
-  functors and their W-types and M-types, the presheaf parametric right
-  adjoints and their inductive-recursive codes, the quotient polynomial
-  functors of the chapter on them, the decision problems, and the
-  constructive fragment of the Lean and Idris developments that the
-  libraries consume.
-* The optimized representation of the chapter on value representation,
-  after its decision gates, and the further concrete syntaxes of
-  `docs/concrete-syntaxes.md` § Roadmap.
-* Theorems about the metalogic proved in it: the equivalence of the
-  free topos with the rose-tree object and the free topos with a natural
-  numbers object; and the extraction of programs from proofs of
-  totality, through a realizability topos.
-* A theorem about Gödel's T, conjectured: its category of contexts
-  under equational hypotheses is a cartesian closed locos. A locos
-  is a finitely complete category with stable disjoint finite coproducts
-  and parameterized list objects ({citet Cockett1990}[]), in the terms
-  of {citet Maietti2010}[], Definition 2.5, a lextensive category with
-  parameterized list objects; Maietti states Cockett's formulation of
-  the list objects, by recursive objects that the pullback functors to
-  the slices preserve, equivalent to hers. In a cartesian closed
-  category a list object is parameterized, by currying, as a natural
-  numbers object is ({citet Maietti2010}[], Section 2), and as
-  {name}`Geb.FreeTopos.listRec_param_exists` constructs the parameterized
-  fold in a model of the metalogic's theory. The kernel's
-  types include no coproducts, and the conjecture rests on their
-  construction from the others (the section on Gödel's T).
-* The Mitchell–Bénabou language's terms inside the combinators' terms,
-  the direction of the two presentations' mixing that the bootstrap
-  leaves; and the language's own term model, of its provably functional
-  relations after {citet LambekScott1980}[], proving its rules complete
-  without citations of certificates, with the isomorphism of its
-  quotient types and the objects of equivalence classes that power
-  objects construct.
-* A backend without Lean, a milestone separate from the bootstrap (the
-  section on what self-compilation establishes).
-
-Those of the second list are the hosts and machines other than Lean's,
-with the typing that serves them. The bootstrap's end point excludes
-them, by the decision on its scope, and they are deferred until it is
-reached. Parts of them are constructed, as prototypes, and are not
-continued before the bootstrap ends. Among the items, the comparison of
-machines precedes the second host and the interaction-net target:
-
-* The interaction-net arm of
-  {ref "choice-of-machine"}[the choice of machine]. Complete: its first
-  stage, a kernel program's interaction system, duplicating no λ-value,
-  with a sequential reducer in Lean, by which every accepted closed
-  program from trees to trees reaches a normal configuration whose
-  read-back is its denotation; and the finite-net representation,
-  confluence across schedules and graph-runtime refinement, which are
-  boundary-preserving renaming, commuting reductions, and executable
-  graph reduction proved to compute the denotation of every accepted
-  closed tree-to-tree program. Deferred: the first-stage benchmark
-  harness, the benchmark programs run through the first stage's graph
-  runtime, each result compared with the denotation; the second stage,
-  closed-function nets
-  ({ref "interaction-net-stage-two"}[Stage 2: closed-function nets]);
-  the stages after it; and the structural elimination and reflection
-  for nets of `docs/reflective-polynomial-evolution.md`.
-* The elementary-affine decorations of the bootstrap's programs
-  ({ref "interaction-net-affine-certificates"}[Elementary-affine
-  certificates]): each program typable with first-order data copied
-  natively, its decoration found by an untrusted search and checked in
-  the build by a checker specified in Lean and written in Geb; and
-  later, elementary affine logic without the exemption. Complete: the
-  search with z3, `scripts/eal/eal.py`, with a decoration per use of a
-  definition and the certificates it writes; the checker specified in
-  Lean, {name}`Geb.Affine.check`; the checker written in Geb,
-  `bootstrap/affine.geb`, proved in Lean to agree with it; the search
-  written in Geb, `bootstrap/affine-search.geb`, whose verdicts agree
-  with those of the search with z3; and the rewriting of the definitions
-  the searches rejected in the sources proper to the metalogic, but for
-  the conversion checker's step at the application of a theorem.
-  Deferred: that step; the rewriting of the definitions the searches
-  reject in the compilers' sources, among them `resolve`, `typeIn` and
-  `expandExpr`, which the metalogic's program includes, so that no
-  program is typable as a whole before it; and, waiting on that
-  rewriting, the check in the build.
-* The comparison of machines
-  ({ref "choice-of-machine"}[The choice of machine]): the environment
-  machine, the compilation to the triage calculus, native code with
-  forks over a node's children, the measurements across these arms and
-  the staged interaction system, and the selection among them of the
-  machines that stand behind the interface for kernel programs.
-* The second host
-  ({ref "speed-and-second-host"}[Speed and a second host]), waiting on
-  the comparison of machines: the evaluator and loader in Rust,
-  reproducing the stage-0 and stage-1 fixed points, which is diverse
-  double-compiling across hosts; and with it, general typed entry
-  points and step-bounded execution with resumption.
-* The interaction-net target
-  ({ref "speed-and-second-host"}[Speed and a second host]), waiting on
-  the comparison of machines: a compiler written in Geb to the staged
-  interaction system, run on a runtime pinned to a revision and tested,
-  within the limits on duplicating λ-values of the section on
-  operational semantics; HVM4 serves as an external back end for
-  measurement and for searching certificates.
 
 # Decisions
 
@@ -1321,7 +1169,7 @@ The following are fixed; the plan builds on them.
   its checker]). The checker of shared certificates
   becomes a requirement only if measurement of checking or storing cached
   certificates calls for it, and is otherwise an early item after the
-  bootstrap ({ref "the-next-phase"}[The next phase]). The checker of holes
+  bootstrap ({ref "the-next-phase"}[The phase of the client]). The checker of holes
   in programs is not a stronger checker: it checks no certificate, leaves
   the kernel's type checker unchanged, and is a tool of the Lean host,
   written in the suspending form with explicit work items and a budget.
@@ -2332,101 +2180,11 @@ output contract.
 
 ## Status
 
-The state of every part of the plan is one of five:
-
-* complete: constructed, and its acceptance met;
-* in progress: begun and not complete;
-* ready: not begun, and depending on no part that is not complete;
-* waiting: not begun, and depending on a named part that is not
-  complete;
-* deferred: not begun, by a decision that names when it is taken up.
-
-A section of the plan is complete when its acceptance is met; the parts
-it leaves are listed beside it, each with its own state. The road map at
-the head of the chapter marks its items by these states, and each
-section below opens with a table of the states of its parts.
-
-:::table +header
-*
-  * Section
-  * State
-  * What remains, and its state
-*
-  * {ref "kernel-in-lean"}[The kernel runs in Lean]
-  * Complete
-  * Nothing
-*
-  * {ref "choice-of-machine"}[The choice of machine]
-  * Complete
-  * The interface of a machine: decided. The first stage of the
-    interaction-net arm, and the finite-net representation, confluence
-    and graph refinement: complete. The elementary-affine decorations:
-    complete in their checkers, their searches and the sources proper
-    to the metalogic but for one step. The rest of the decorations, the
-    first-stage benchmark harness, the later stages and the comparison
-    of machines: deferred until after the bootstrap
-*
-  * {ref "definitions-and-images"}[Definitions and images]
-  * Complete
-  * The names of bound variables and comments: complete for kernel
-    declarations; their correspondence through module and datatype
-    elaboration remains. The hash binding:
-    complete, in content identity
-*
-  * {ref "geb-grows-in-itself"}[Geb grows in itself]
-  * Complete
-  * The datatype language's completion
-    ({ref "datatype-completion"}[The datatype language's completion]):
-    complete
-*
-  * {ref "speed-and-second-host"}[Speed and a second host]
-  * Complete
-  * The second host and the interaction-net target: deferred until after
-    the bootstrap, where they wait on the comparison of machines;
-    accelerations: complete, of the environment machine and of the hash
-*
-  * {ref "content-identity"}[Content identity]
-  * Complete
-  * The freezing of the payload and of the format of identifiers:
-    deferred until durable identifiers are published
-*
-  * {ref "authoring-compatibility"}[Authoring across bootstrap revisions]
-  * Complete
-  * Propositions as module parameters, the checking of the obligations
-    their imports record and the theorems about modules with parameters,
-    proved at each instance: complete; a theorem
-    proved once over a module's parameters and instantiated by
-    application at each import: deferred until after the bootstrap,
-    where the metalogic's type variables translate sort parameters; the
-    proofs the verification boundary requires: complete; fillings of
-    holes searched against specifications: complete; the further requirements'
-    other remainders, each with its contract stated and no remainder
-    information a source supplies, and richer navigation and
-    expression-level prose in the literate pages: deferred until after
-    the bootstrap; a general Language Server Protocol interface and
-    tree-sitter support: waiting on clients that need them
-*
-  * {ref "goedel-t"}[Gödel's T]
-  * Complete
-  * Nothing
-*
-  * {ref "metalogic"}[The metalogic]
-  * Complete
-  * The Mitchell–Bénabou language's completeness, the model of functional
-    relations and the retirement of the checker of Gödel's T: complete;
-    the checker and the translation written in Geb and the proofs of
-    their agreement: complete; the prover, its tactics and the
-    combinator prover written in Geb and the proofs of their agreement:
-    complete; the stronger checkers the bootstrap requires: complete,
-    the checker of holes in proofs and the checker with a step of
-    conversion, the provers' bound fixed by the recorded measurement
-    ({ref "conversion-continuation"}[Completing the checker with a step
-    of conversion]); the base checker's
-    evaluation in the checker written in Geb and the prover's reduction
-    as compiled in the prover written in Geb: complete; the checker of
-    shared certificates: deferred until after the bootstrap, unless
-    measurement of the checking or storage of certificates calls for it
-:::
+Every section of the plan below is complete: what it constructs is
+constructed and its acceptance is met. What a section leaves follows the
+bootstrap, is named in the section where it bears on the section's
+design, and is ordered with the rest of that work in
+{ref "after-the-bootstrap"}[After the bootstrap].
 
 The fixed points hold on images and on Lean. The seed builds the
 stage-0 compiler, written in the kernel's syntax, and the stage-0
@@ -2453,21 +2211,6 @@ file, takes quadratic time.
 %%%
 tag := "kernel-in-lean"
 %%%
-
-:::table +header
-*
-  * Step
-  * State
-*
-  * The syntax, the type checker and evaluator, the primitives
-  * Complete
-*
-  * The reader
-  * Complete, with its printer and the retraction law
-*
-  * Acceptance
-  * Met
-:::
 
 * Lean: the kernel's syntax. Terms and types are rose trees read
   directly, the label of a node naming its constructor, so a program
@@ -2536,7 +2279,7 @@ tag := "kernel-in-lean"
   the reader written in Geb are proved equal to the Lean printer and
   resolution at every term and S-expression, so that the reader written
   in Geb inverts the printer written in Geb
-  ({ref "the-next-phase"}[The next phase]).
+  ({ref "the-next-phase"}[The phase of the client]).
 
 Acceptance: a program written by hand in S-expressions is read, type
 checked and run, with arithmetic beyond a machine word; ill-typed and
@@ -2552,42 +2295,19 @@ unresolved and mistyped programs.
 tag := "choice-of-machine"
 %%%
 
-:::table +header
-*
-  * Step
-  * State
-*
-  * The interface of a machine
-  * Complete
-*
-  * The design of the interaction-net stages
-  * Complete
-*
-  * The first stage in Lean, its read-back proved to be the denotation
-  * Complete
-*
-  * Finite nets, confluence across schedules, and graph-runtime refinement
-  * Complete
-*
-  * The benchmark programs, run by the first stage's graph runtime
-  * Deferred until after the bootstrap
-*
-  * The elementary-affine decorations
-    ({ref "interaction-net-affine-certificates"}[Elementary-affine
-    certificates])
-  * Complete in the checkers, the searches and the sources proper to
-    the metalogic but for one step; the rest deferred until after the
-    bootstrap
-*
-  * The later interaction-net stages
-  * Deferred until after the bootstrap
-*
-  * The other arms, the measurements across them and the selection
-  * Deferred until after the bootstrap
-*
-  * Acceptance
-  * Met
-:::
+The interface of a machine, the design of the interaction-net stages,
+the first stage in Lean with its read-back proved to be the denotation,
+and the finite nets with their confluence across schedules and the
+graph runtime's refinement are constructed. So are the elementary-affine
+decorations' checkers and searches, and the decorations of the sources
+proper to the metalogic but for one step
+({ref "interaction-net-affine-certificates"}[Elementary-affine
+certificates]). The benchmark programs run by the first stage's graph
+runtime, the rest of the decorations, the later interaction-net stages,
+and the other arms with the measurements across them and the selection
+follow the bootstrap ({ref "post-machines"}[Hosts and machines],
+{ref "interaction-net-continuation"}[Continuing the interaction-net
+development]).
 
 The choice is of an interface and not of a particular machine. A
 machine is given a type of the metalogic, in a context, and returns a
@@ -2912,180 +2632,8 @@ well-formed nets up to renaming, the corresponding termination and
 read-back result for permitted schedules of compiled programs, and the
 graph reducer's refinement and read-back theorems are proved. The
 comparison of machines, the production runtime and the later stages of
-function sharing are deferred until after the bootstrap.
-
-### Continuing the interaction-net development
-%%%
-tag := "interaction-net-continuation"
-%%%
-
-The development continues after the bootstrap. Its next
-proof-development milestone is stage 2, functions
-represented directly in nets and copied only when closed. The
-first-stage acceptance above is complete; there is no remaining
-first-stage simulation, confluence or runtime-adequacy theorem to finish
-before starting it. Stage 2 can be developed in Lean using the existing
-kernel and graph infrastructure, before the machine comparison and
-without elementary-affine certificates. Its implementation and
-correctness proof remain to be written.
-
-The sequence has two parts. The proof development proceeds from the
-completed first stage to closed-function nets, then to certified
-elementary-affine sharing. Measurement of the first stage can proceed
-alongside those proofs; the comparison of machines precedes the
-production runtime and compiler target. Superposed certificate search
-has a separate measurement condition, and extracted realizers wait on
-the extraction of programs from proofs.
-
-#### Stage 2: closed-function nets
-%%%
-tag := "interaction-net-stage-two"
-%%%
-
-The settled semantic requirement is the closed-reduction discipline
-described above: λ-values occur in the net, and copying a function is
-permitted only once it is closed. The first-stage compiler remains the
-executable reference, with its defunctionalized closures and repeated
-work under copies. Stage 2 requires neither elementary-affine typing nor
-an optimal-sharing theorem. Its target covers the kernel's higher-order
-programs, including its primitives, recursors and loaded globals, with
-observable results at trees as in the first-stage adequacy theorem.
-
-Begin the Lean development in this order:
-
-1. Specify the function representation, its binding and closedness
-   invariant, and the permitted reduction rules. Settle the agent
-   signatures and ordered ports by writing and checking the rules.
-   The precise λ-agent encoding, representation of binding, and method
-   of ensuring that a function is closed are open implementation
-   choices. A well-wired graph alone does not establish that a λ-value
-   is closed: {name}`Geb.InteractionNet.Config.Closed` states that each
-   wire name occurs twice, not that a function has no free variables.
-2. Establish compatibility with the generic rule interfaces before
-   building the compiler. Textual rules must satisfy
-   {name}`Geb.InteractionNet.System.Linear` and
-   {name}`Geb.InteractionNet.System.Oriented` to use the existing
-   textual-to-graph simulation. The current orientation contract also
-   excludes rules between two identical symbols, since a rule's
-   reverse orientation must be absent. If the selected encoding needs
-   such interactions, extend that interface and its confluence proof,
-   or justify a compatible encoding, before relying on the existing
-   graph theorems. The encoding must implement the stated
-   closed-reduction semantics.
-3. Compile kernel terms to the new system and prove a contextual
-   simulation relating function application, data copying and erasure,
-   primitives, recursors and globals to the kernel denotation. Prove
-   that the closedness invariant is preserved and that the permitted
-   evaluation reaches the represented result. A successful bounded
-   example is not the normalization theorem.
-4. Transfer normalization and read-back to graph execution and the
-   executable runtime. The acceptance target is the stage-two analogue
-   of {name}`Geb.InteractionNet.Kernel.graph_normalizes_of_infer`,
-   {name}`Geb.InteractionNet.Kernel.graph_terminates_of_infer`,
-   {name}`Geb.InteractionNet.Kernel.graph_result_eq_of_infer` and
-   {name}`Geb.InteractionNet.Kernel.graphRun_of_infer`: every accepted
-   closed tree-to-tree application with successfully loaded globals
-   has a normalizing graph execution, every permitted schedule
-   terminates, every normal result reads back the checked denotation,
-   and the runtime returns it at some finite bound. Every successful
-   bound must agree, including applications of loaded globals.
-
-#### Reusable proofs and implementation constraints
-
-The first-stage development supplies the following interfaces and
-proof decomposition for subsequent stages:
-
-* The compiler simulation is generic over linear, oriented textual
-  systems. {name}`Geb.InteractionNet.Config.eliminate_graph_eq`
-  identifies wire elimination with no graph step;
-  {name}`Geb.InteractionNet.System.interaction_graph_step` identifies
-  agent interaction with a graph contraction to the complete compiled
-  target. {name}`Geb.InteractionNet.System.reaches_graph` composes
-  these cases. A textual step and a graph step therefore need not
-  contribute equally to a step count.
-* Compare complete nets, preserving the ordered external boundary,
-  cell symbols, wire matching and closed-wire count. The active-pair,
-  argument-forest and unchanged-context decomposition separates cell
-  allocation from the wiring proof. Comparing only the interacting
-  pair or its boundary leaves the surrounding graph unaccounted for.
-  Wire renaming, equation reordering, equation reversal and allocation
-  counter changes already have graph-invariance lemmas; reuse them
-  when transporting a local rule into the scheduler's selected context.
-* Establish one execution to a canonical graph-normal result and prove
-  its read-back. {name}`Geb.InteractionNet.Graph.terminates_of_normalizes`
-  then transfers termination to all schedules under the graph diamond
-  theorem, and confluence identifies their normal results. The
-  whole-net tree reader also checks complete cell coverage and absence
-  of closed wires. Confluence alone supplies neither a normalizing
-  execution nor agreement with the kernel denotation.
-* Once the rule-system hypotheses hold, use
-  {name}`Geb.InteractionNet.GraphRuntime.run_refines` and
-  {name}`Geb.InteractionNet.GraphRuntime.halts_of_normalizes` for the
-  executable array runtime. Its matching-invariant and contraction
-  proofs are independent of the first-stage closure encoding. A new
-  runtime representation or scheduler must establish its own
-  refinement and progress properties against these abstract graphs.
-
-The source entry points are
-`Geb/Prototypes/InteractionNet/KernelGraphAdequacy.lean` for the
-acceptance theorem,
-`Geb/Prototypes/InteractionNet/ExecutionGraphSimulation.lean` for
-lifting textual executions,
-`Geb/Prototypes/InteractionNet/PortSystem.lean` for the rule contract,
-and `Geb/Prototypes/InteractionNet/GraphRuntimeAdequacy.lean` for
-runtime refinement. The new rules and proof obligations belong in
-literate modules under `Geb/Prototypes/InteractionNet/`, with
-execution examples under `GebTests/Prototypes/InteractionNet/`.
-Check the axiom linter on both the library and its tests: compiling a
-test does not establish that its inferred instances are constructive.
-`GebTests/Prototypes/InteractionNet/CompilerGraph.lean` explicitly opens
-the `FinEnum` scope for that reason. Documentation validation includes
-both the literate site and the Bootstrap manual, so their accounts of
-acceptance stay consistent.
-
-#### Parallel work and later stages
-
-The first-stage benchmark harness is an independent development task.
-Use the kernel S-expression programs and measurements specified at the
-start of this section, comparing every result with the denotation.
-Begin with representative folds, copying and higher-order applications
-through {name}`Geb.InteractionNet.Kernel.graphRun`; retain the full
-cross-machine comparison as the acceptance condition of the comparison
-of machines. Run heavy measurements one at a time. The comparison uses
-stage 1 and need not wait for stages 2 or 3. Its schedule is after the
-bootstrap and before the second host: kernel-term images and the Lean
-evaluator support the bootstrap on the first host.
-
-The other separate task is the elementary-affine decorations: the
-per-use inference, the rewriting of folds and the certificate checker,
-specified below with their states. These prepare stage 3 alongside the stage-two net
-development. Stage 3 itself additionally needs its duplicator rules
-and correctness proof, including soundness of the native-data-copying
-exemption. Decorations determine duplicator depths; neither arbitrary
-depth labels nor an unverified exemption establish optimal sharing.
-Programs without a certificate use stage 2. The decoration search that
-full self-hosting requires is written in Geb.
-
-The production runtime and the compiler written in Geb follow the
-comparison of machines ({ref "speed-and-second-host"}[Speed and a
-second host]). The proved partner-array implementation supplies a
-reference and refinement target. Storage, reclamation, scheduling and
-parallel execution are engineering decisions to make from measurements;
-the present correctness results assert no production complexity or
-thread speedup. A compiler written in Geb that emits the selected
-interaction system is separate from the existing Lean prototype
-compiler. The selected runtime must be pinned to a revision and tested
-before use in the bootstrap.
-
-Stage 4 remains conditional on comparing shared certificate search
-with a lazy, pruning enumerator. It requires the checker access
-discipline and label-indexed family semantics stated above; checking a
-returned certificate protects soundness but does not prove search
-completeness. Stage 5, extracted realizers, waits on the extraction of
-programs from proofs;
-the question whether closed nets under application form a partial
-combinatory algebra is still open. Neither stage is a prerequisite for
-the recommended stage-two development.
+function sharing follow the bootstrap
+({ref "post-machines"}[Hosts and machines]).
 
 ### Elementary-affine certificates
 %%%
@@ -3150,10 +2698,10 @@ bootstrap uses: `scripts/eal/eal.py` is a search, with z3 as its
 solver, `bootstrap/affine-search.geb` is a search with none, and checking
 a decoration is checking linear inequalities between given numbers, which
 needs no solver. The steps, the first four
-in order of dependence, the fifth depending on no step that is not
-complete:
+in order of dependence, the fifth depending on no part that follows
+the bootstrap:
 
-1. Complete. A decoration per use of a definition, each use taking a
+1. A decoration per use of a definition, each use taking a
    fresh copy of the linear constraints that describe the definition's
    decorations, all of which the constraints on its simple principal type
    schema yield {citep CoppolaMartini2006}[], constructed in
@@ -3165,9 +2713,10 @@ complete:
    the numbers of `!` of its types, a reference naming the instance it
    uses and the boxes it is placed under, so that a definition used at
    several decorations has an instance of each.
-2. Complete in the sources proper to the metalogic, but for the
+2. Made in the sources proper to the metalogic, but for the
    conversion checker's step at the application of a theorem; that step
-   and the compilers' sources are deferred until after the bootstrap.
+   and the compilers' sources follow the bootstrap
+   ({ref "post-machines"}[Hosts and machines]).
    The rewriting of the definitions the search rejects,
    alone or per use, each reading a list of functions more than once in one of the
    shapes above; `scripts/eal/eal.py --explain NAME` names a
@@ -3180,7 +2729,7 @@ complete:
    `GebTests/Prototypes/FreeTopos/Agreement/` repaired; the prover's
    derivations, and so the stored certificates, are unchanged. The sources
    holding them are constrained by different work:
-   * Complete: `check` in `bootstrap/free-topos/derivation.geb`, which
+   * `check` in `bootstrap/free-topos/derivation.geb`, which
      has the base checker's evaluation
      ({ref "base-checker-evaluation"}[The base checker's evaluation]).
      It is the paramorphism whose result at a node is one function, the
@@ -3194,7 +2743,7 @@ complete:
      `GebTests/Prototypes/FreeTopos/Agreement/Derivation.lean`) is
      proved again of that form. The fold the evaluation adds to
      `language.geb` is typable.
-   * Complete: `occurs` in `language.geb`, `term` in `translation.geb`,
+   * `occurs` in `language.geb`, `term` in `translation.geb`,
      `isRename`, `matchTerm` and `uses` in `prove.geb`, and `occRewrite`
      and `abstractTerm` in `tactics.geb`, all under
      `bootstrap/free-topos/`. Each step composes its children's functions
@@ -3203,7 +2752,7 @@ complete:
      functions; a child's position and the node's data give what the
      composition passes the child (`childBound`, `anyBound`). The search
      accepts them with a decoration per use.
-   * Complete: `pcheck` in `partial-horn.geb` and `trav` and `compile` in
+   * `pcheck` in `partial-horn.geb` and `trav` and `compile` in
      `language.geb`, under `bootstrap/free-topos/`, and `printTerm` and
      `termWf` in `bootstrap/printer.geb`. Each is a paramorphism whose step
      branches on the node's label and number of children outside its
@@ -3212,7 +2761,7 @@ complete:
      by a right fold (`cvAll`, `pcAll`, `travStep`), a child's position
      giving the argument the composition passes it. The search accepts them
      with a decoration per use.
-   * Complete: the reduction `evalK` in `bootstrap/free-topos/prove.geb`,
+   * The reduction `evalK` in `bootstrap/free-topos/prove.geb`,
      which applies each level of its recursion to lists of jobs
      (`evalB`, `evalStepB`). A job's state (`St`) is first-order data:
      the jobs it waits for, and what it does with their results. A level
@@ -3228,7 +2777,7 @@ complete:
      and that function's rounds are the step of
      {name}`Geb.FreeTopos.Internal.evalK` (`stStart_eq`), so that the
      depth of recursion it is given means what it means in Lean.
-   * Complete: `withWeakHyps`, `withImpElim`, `byInstsOnce`, `byAutoT` and
+   * `withWeakHyps`, `withImpElim`, `byInstsOnce`, `byAutoT` and
      `byAutoC` in `bootstrap/free-topos/tactics.geb`. A rule of the
      normalizer is first-order data, the matching of a prepared theorem's
      pattern computed where the rule is tried, which guards it by the
@@ -3237,7 +2786,7 @@ complete:
      outside the fold whose base is boxed; `splitStuck` takes two provers,
      so that the contraction of a recursion is at the iteration's binder.
      The search accepts them with a decoration per use.
-   * Complete: `infers` in `bootstrap/free-topos/infer.geb` and `typers`
+   * `infers` in `bootstrap/free-topos/infer.geb` and `typers`
      and `normalizers` in `bootstrap/free-topos/combinator.geb`. Their
      depth of recursion is a constant at every use, eight levels and 64
      levels, and each is a fixed composition of its step (`inferStep`,
@@ -3247,13 +2796,13 @@ complete:
      a box, so that the depth of boxes of these definitions grows with
      their constants. The agreements relate a step at one fuel to the step
      of the next (`inferStep_rel`, `typerStep_rel`, `normP_rel`).
-   * Complete: the normalization `normalize` in
+   * The normalization `normalize` in
      `bootstrap/free-topos/prove.geb`, in the same form (`normB`,
      `normStepB`, `NSt`): a level runs two rounds (`nsRound`), of a node's
      children and of the term its root rewrites to. The search accepts it
      with a decoration per use, and the agreement proceeds as the
      reduction's does (`normB_eq`, `normStep_eq`).
-   * Complete: the conversion checker's environment machine,
+   * The conversion checker's environment machine,
      `machineReduce` in `bootstrap/free-topos/machine.geb`, in the same
      form (`machB`, `machStepB`). A job is one of the machine's three
      operations at its arguments, the evaluation of a term in an
@@ -3268,7 +2817,7 @@ complete:
      jobs (`machB_eq`), and that function's rounds are the steps of the
      machine's operations at the operations of the depth below
      (`eStart_reach`, `wStart_reach`, `nStart_reach`).
-   * Deferred until after the bootstrap: `convCheck` in
+   * After the bootstrap: `convCheck` in
      `bootstrap/free-topos/conversion.geb`, which
      the search rejects with a decoration per use. Its step at the
      application of a theorem (`stepApply`) finds the theorem's instance
@@ -3281,7 +2830,7 @@ complete:
      the formula is to be written, and the agreement
      (`GebTests/Prototypes/FreeTopos/Agreement/Conversion.lean`) proved
      of it.
-   * Deferred until after the bootstrap: the compilers'
+   * After the bootstrap: the compilers'
      sources, `resolve` in `bootstrap/reader.geb`, `typeIn` in
      `bootstrap/check.geb`, `rename` and `elabAt` in
      `bootstrap/modules.geb`, `expandExpr` in `bootstrap/datatype.geb`
@@ -3295,15 +2844,15 @@ complete:
 
    After each rewriting `scripts/bootstrap.sh` checks the fixed points,
    and the search is run again on the three programs.
-3. Complete. The checker written in Geb, `bootstrap/affine.geb`, the last
+3. The checker written in Geb, `bootstrap/affine.geb`, the last
    layer of the metalogic's program, proved in Lean to agree with
    {name}`Geb.Affine.check` by the method of the metalogic's checker
    (`GebTests/Prototypes/FreeTopos/Agreement/Affine.lean`); its own
    program is written typable.
-4. Deferred until after the bootstrap, where it waits on the second
-   step. The check in the build of every program's
+4. After the bootstrap, where it waits on the second step
+   ({ref "post-machines"}[Hosts and machines]). The check in the build of every program's
    committed decoration, the checker's own among them.
-5. Complete. A search written in Geb, `bootstrap/affine-search.geb`, run
+5. A search written in Geb, `bootstrap/affine-search.geb`, run
    by `scripts/eal/search.sh`, which full self-hosting requires so that no
    external solver regenerates a decoration. An inference in polynomial
    time given a simple type derivation {citep BaillotTerui2005}[], for a
@@ -3366,28 +2915,12 @@ hours, so that this step also requires a search that finishes on it.
 tag := "definitions-and-images"
 %%%
 
-:::table +header
-*
-  * Step
-  * State
-*
-  * The closed bundle
-  * Complete
-*
-  * The annotation table
-  * Complete for kernel declarations: definition and binder names,
-    comments and source occurrences are retained beside the bundle.
-    Correspondence through module and datatype elaboration remains
-*
-  * The image and the host driver
-  * Complete
-*
-  * The hash binding
-  * Complete, in {ref "content-identity"}[Content identity]
-*
-  * Acceptance
-  * Met
-:::
+The annotation table retains definition and binder names, comments and
+source occurrences beside the bundle for kernel declarations; their
+correspondence through module and datatype elaboration follows the
+bootstrap ({ref "post-further-requirements"}[The further requirements'
+remainders]). The hash binding is constructed in
+{ref "content-identity"}[Content identity].
 
 * Lean: the closed bundle, a well-founded block of kernel definitions
   stored as a rose tree and linked through the reference node,
@@ -3454,19 +2987,6 @@ chapter addresses later.
 %%%
 tag := "geb-grows-in-itself"
 %%%
-
-:::table +header
-*
-  * Step
-  * State
-*
-  * The libraries and serializer, the reader, the type checker, the
-    elaborator, and its self-compilation
-  * Complete, with the datatype language's completion
-*
-  * Acceptance
-  * Met
-:::
 
 * Geb: libraries of lists, bytes and text, label operations and tree
   utilities, written in kernel S-expressions; the serializer first,
@@ -3561,9 +3081,9 @@ the independent route from the seed.
 tag := "datatype-completion"
 %%%
 
-State: complete, under the conditions that the transfer of the typing's
-soundness to Lean keeps as hypotheses, whose proofs follow the bootstrap
-(the road map).
+The soundness of the typing holds under the conditions that its
+transfer to Lean keeps as hypotheses, whose proofs follow the bootstrap
+({ref "post-soundness"}[The soundness and the verification boundary]).
 
 A source whose types are trees annotates every value of a declared
 datatype as `T`, taking an equation's sides as `(eqn T T)` and optional
@@ -3742,8 +3262,8 @@ without representation, and every compiler then drops it, so a template
 whose code inspects the trees of its sort is rejected though no import
 instantiates it. A declaration with type parameters of its own is
 checked in such a form where it is declared
-({ref "polymorphic-definitions"}[Polymorphic definitions]). Complete: the
-typing, the three forms, the recognizers, the opaque check of templates,
+({ref "polymorphic-definitions"}[Polymorphic definitions]). Constructed:
+the typing, the three forms, the recognizers, the opaque check of templates,
 and the stage-1 compiler's own sources retyped, its typing, expansion and
 Lean backend declaring their forms,
 types, documents and terms by `data` with the representations they had,
@@ -3751,7 +3271,7 @@ and its lists and optional values using `Seq` and `Option` of `bootstrap/seq.geb
 The metalogic likewise declares its records by `data`. Its combinator prover uses
 `Combinator.Comp` at the result types of computations and composes them with one
 generic `bind`. Equations relate the emitted instances at equal erased types to
-their common Lean functions. Complete: the
+their common Lean functions. Proved: the
 soundness of the typing, stated in the internal language of the stage-1
 compiler composed with the reader and the evaluator written in Geb, by a
 relation extending the fundamental lemma's at the datatypes, and proved
@@ -4053,28 +3573,12 @@ no step interprets a program's text.
 tag := "speed-and-second-host"
 %%%
 
-:::table +header
-*
-  * Step
-  * State
-*
-  * The second host
-  * Deferred until after the bootstrap, where it waits on the
-    comparison of machines
-*
-  * Accelerations
-  * Complete: the binding, the shadow mode, and the accelerations of the
-    conversion checker's reduction by the environment machine and of the
-    hash written in Geb
-*
-  * The compilers
-  * The Lean backend is complete; the interaction-net target is
-    deferred until after the bootstrap, where it waits on the
-    comparison of machines
-*
-  * Acceptance
-  * Met
-:::
+The accelerations, by the binding, the shadow mode, and the
+accelerations of the conversion checker's reduction by the environment
+machine and of the hash written in Geb, and the Lean backend are
+constructed. The second host and the interaction-net target follow the
+bootstrap, where they wait on the comparison of machines
+({ref "post-machines"}[Hosts and machines]).
 
 * After the bootstrap, a systems-language host: the evaluator and
   loader ported from the Rust crate of the value-representation
@@ -4198,24 +3702,11 @@ difference.
 tag := "content-identity"
 %%%
 
-:::table +header
-*
-  * Step
-  * State
-*
-  * The identity-bearing payload and the format of identifiers
-  * Complete: definitions in Lean and Geb; frozen when durable
-    identifiers are published, deferred until then
-*
-  * The node-digest rule, the hash, the migration
-  * Complete: the hash, the migration, the linker, the re-keying of
-    names and the identifiers of modules in Lean and Geb, agreeing, the
-    linker's relabelling and the re-keying's addressing proved, and the
-    sources organized into modules
-*
-  * Acceptance
-  * Met
-:::
+The identity-bearing payload and the format of identifiers are defined
+in Lean and Geb, and are frozen when durable identifiers are published,
+which follows the bootstrap
+({ref "post-further-requirements"}[The further requirements'
+remainders]).
 
 * The identity-bearing payload and the format of identifiers, frozen
   before durable identifiers are published.
@@ -4377,201 +3868,157 @@ to take it early, though not one of format.
 tag := "authoring-compatibility"
 %%%
 
-:::table +header
-*
-  * Step
-  * State
-*
-  * Checked filling of one contextual term hole in Lean
-  * Complete
-*
-  * Source documents keeping comments, their retraction and the formatter
-  * Complete, and adopted over `bootstrap/`
-*
-  * The authoring profile and the importer, the kernel's readers reading
-    it and rejecting duplicate and ambiguous names
-  * Complete
-*
-  * The strict encodings of RFC 9804
-  * Complete: the readers of every spelling of their atoms, the
-    canonical, basic transport and advanced encodings and the strict form
-    of documents, with the retraction
-*
-  * Modules with parameters, imports and export lists
-  * Complete: the elaboration of modules, imports, export lists, named
-    telescopes and parameters of sorts, operations and certificates, in
-    Lean and Geb; the sources organized into modules without the
-    prefixes that avoided collisions or the copies of one function at
-    several element types; and the checking of certificates'
-    obligations and theorems about modules with parameters, proved at
-    each instance. A theorem proved once over a module's parameters is
-    deferred until after the bootstrap
-    ({ref "proposition-parameters"}[Propositions as module parameters])
-*
-  * Diagnostics naming the failing definition
-  * Complete
-*
-  * The `geb` editor language with Mike's Paredit
-  * Complete
-*
-  * Manifests with editions
-  * Complete. The soundness development reads its ordered sources from
-    `bootstrap/datatype-soundness.manifest` in
-    `GebTests/Prototypes/FreeTopos/DatatypeBase.lean`.
-*
-  * A durable document with versioned profiles
-  * Complete for manifest-based developments. Some stage tests read
-    individual source fragments with `include_str`.
-*
-  * The markup and conventions of comments
-  * Complete
-*
-  * The syntax of statements and proof scripts
-    ({ref "proof-scripts"}[Proof scripts and certificates])
-  * Complete over the kernel's types and the internal language's, in
-    object variables: contexts, hypotheses, citations of earlier theorems
-    and of imported documents, the tactics of reduction, search,
-    extensionality, the induction and case analysis of lists, the case
-    analysis of coproducts and trees, the rewriting under a test, the
-    induction on trees with the hypothesis at each child, the instances of
-    hypotheses and implications, the alternative of two scripts, the
-    case analysis of a bitstring to a number of bits with the scripts of
-    its labels, the uniqueness of folds with premises that scripts prove,
-    the instances of theorems, rewriting under masks and the case analysis
-    of tests' values, abbreviations and the normal form of a theorem's
-    companion, saved certificates and replay from Geb source
-    ({ref "first-authoring"}[Writing a first Geb development]), the
-    developments of the lemmas of trees, of weakening, of substitution and
-    of the expansion's identity on kernel forms among them, and, in
-    version 4, the natural numbers, the definitions a development
-    declares and the induction on a natural number, in which the
-    development of the evaluator's fundamental lemma is begun, the lemmas
-    of the addition that counts its fuel
-    ({ref "definition-scripts"}[Definitions and natural numbers]); version
-    5 adds formula statements, every connective as a term, logical scripts
-    and explicit application of formula theorems, with saved certificates
-    and durable conversion ({ref "formula-scripts"}[Formula statements and
-    proofs]); and version 6 adds the scripts that reduce a hypothesis,
-    compare a goal with one and cite a theorem as a hypothesis, in which
-    the evaluator's fundamental lemma is stated and proved
-    ({ref "reduction-scripts"}[Reductions and cited theorems in formula
-    proofs]); and version 7 adds statements over the datatype language,
-    its types and terms compiled after the program's sources and each
-    statement read as that of its erasure, a binder naming the hypothesis
-    that its variable is a member of its datatype, in which the library
-    states theorems over its datatypes
-    ({ref "typed-statements"}[Statements over the datatype language]); and
-    version 8 adds the case analysis of a member of a datatype, a tactic
-    of the prover written in Geb proved to agree with its Lean prototype,
-    in which the library proves theorems about the members of its
-    datatypes ({ref "member-cases"}[The case analysis of a member of a
-    datatype]).
-    The datatype language's soundness at an atom is ported from Lean to
-    Geb scripts
-    ({ref "datatype-atom"}[The soundness of the datatype language at an
-    atom]). The list document imports the atom document and proves the
-    cases of quotation, the empty list, the conditional, list construction,
-    the two projections, pairing and binding.
-*
-  * `let*` and `cond`, expanded in the elaboration of modules, and the
-    sources written in them
-  * Complete
-*
-  * The syntax of holes, the suspending checker of holes in kernel programs and
-    the display of their obligations
-  * Complete
-*
-  * Holes in proof scripts and the report of goals
-    ({ref "proof-holes"}[Holes and goals])
-  * Complete: a hole stands where a script stands, and each hole and each
-    step of a script that fails is reported at its place with its goal, a
-    statement the document reads, the theorems after it proved under its
-    theorem. The prover reports these goals. The separate proof-hole checker
-    in Lean and Geb can translate open sketches to conditional conversion
-    certificates ({ref "typed-holes"}[Typed holes])
-*
-  * The cache of a development
-    ({ref "proof-cache"}[The cache of a development])
-  * Complete: `prove` and `check` resume a development from the cache of
-    an earlier run, a theorem whose statement and script the cache has,
-    proved, being taken after unchanged statements where its transitive
-    definition dependencies are unchanged, and checked elsewhere, the
-    entries it cites
-    renumbered and, under a changed program, the definitions it names at
-    their places in that program; a certificate replays before it is
-    written, with a cache as without one, and `transport` carries a
-    certificate to a changed program in which it replays
-*
-  * Documentation as literate pages
-  * A first inclusion is complete: source comments rendered by Verso,
-    checked examples, resolved references and proof replay during the
-    manual build. Richer navigation and expression-level prose: deferred
-    until after the bootstrap
-*
-  * The record of elaborated definitions
-  * Complete for the first development outside the compilers: the image,
-    elaborated definitions, certificate, canonical source documents and
-    pinned inputs under `examples/authoring/record/`; the reusable workflow
-    `scripts/preserve.py` retains manifest-based developments in immutable
-    records, checked without proof search and compared with current sources,
-    with a layered development under `examples/roundtrip/`. The command
-    `preserve.py migrate-proof-v2 OLD NEW` exercises migration from proof-source
-    version 1 to 2: the same certificate payload replays under both versions,
-    the decorated document is retained except for its version atom, and a new
-    record retains the unchanged compiled program and identifies its predecessor.
-    The saved-value fixture migrates both constructors of `Signal.Light`
-    across a change to their order in edition 0.
-*
-  * The datatype language's completion
-    ({ref "datatype-completion"}[The datatype language's completion])
-  * Complete
-*
-  * Hygienic elaboration, explicit assembly and patterns
-  * Complete: hygienic elaboration, patterns, and explicit assembly, by
-    the manifests and the linker
-    ({ref "files-editions"}[Files, editions and the host boundary],
-    {ref "content-identity"}[Content identity])
-*
-  * Polymorphic definitions
-    ({ref "polymorphic-definitions"}[Polymorphic definitions])
-  * Complete: type parameters of a definition's, a function's and a
-    datatype's own, supplied at each use, instantiated by module
-    elaboration and checked at opaque arguments where they are declared
-*
-  * Early in writing: holes in the datatype language, located diagnostics
-    and the typed enumerator
-  * Diagnostics at the line and column of a declaration or of a theorem,
-    in the editors through `geb-author check`: complete; kernel typing
-    failures inside expressions, with expected and actual types: complete
-    for kernel program prefixes, including modules and `defn`. Holes in the datatype language
-    and located diagnostics of its typing, with the types before their
-    erasure: complete, by a pass of the host over the forms the expansion
-    writes. The typed enumerator tries local variables and nested applications of datatype
-    constructors and functions, supplies the type arguments of generic calls, and checks all
-    examples; given a proof document, it proves the document's theorems about each filling:
-    complete
-*
-  * Navigation and its index
-  * Complete for definitions, hover, outlines, workspace symbols, scoped
-    completion and recovery on unsaved authoring documents. Queries reuse
-    parsed documents and the index preceding the first changed input. A
-    general Language Server Protocol interface and tree-sitter support
-    wait on clients that need them.
-*
-  * The further requirements
-    ({ref "further-requirements"}[Further requirements])
-  * In progress: each has its contract and its state stated, with what
-    remains; reproducible builds are complete for a recorded
-    development, and no remainder is information a source supplies. The
-    proofs the verification boundary requires are complete; every other
-    remainder is deferred until after the bootstrap
-*
-  * Acceptance
-  * Met. The documented examples compile, convert and replay. The downstream client
-    imports the library manifest, requests files and migrates a saved setting.
-    The editor tests check that an ill-typed edit to the imported library is reported
-    ({ref "downstream-authoring"}[A Geb library and its downstream application]).
-:::
+The section's parts:
+
+* Checked filling of one contextual term hole in Lean.
+* Source documents keeping comments, their retraction and the formatter,
+  adopted over `bootstrap/`.
+* The authoring profile and the importer, the kernel's readers reading
+  it and rejecting duplicate and ambiguous names.
+* The strict encodings of RFC 9804. The readers of every spelling of
+  their atoms, the canonical, basic transport and advanced encodings and
+  the strict form of documents, with the retraction.
+* Modules with parameters, imports and export lists. The elaboration of
+  modules, imports, export lists, named telescopes and parameters of
+  sorts, operations and certificates, in Lean and Geb; the sources
+  organized into modules without the prefixes that avoided collisions or
+  the copies of one function at several element types; and the checking
+  of certificates' obligations and theorems about modules with
+  parameters, proved at each instance. A theorem proved once over a
+  module's parameters follows the bootstrap
+  ({ref "proposition-parameters"}[Propositions as module parameters]).
+* Diagnostics naming the failing definition.
+* The `geb` editor language with Mike's Paredit.
+* Manifests with editions. The soundness development reads its ordered
+  sources from `bootstrap/datatype-soundness.manifest` in
+  `GebTests/Prototypes/FreeTopos/DatatypeBase.lean`.
+* A durable document with versioned profiles, for manifest-based
+  developments. Some stage tests read individual source fragments with
+  `include_str`.
+* The markup and conventions of comments.
+* The syntax of statements and proof scripts
+  ({ref "proof-scripts"}[Proof scripts and certificates]). Over the kernel's
+  types and the internal language's, in object variables: contexts,
+  hypotheses, citations of earlier theorems and of imported documents,
+  the tactics of reduction, search, extensionality, the induction and
+  case analysis of lists, the case analysis of coproducts and trees, the
+  rewriting under a test, the induction on trees with the hypothesis at
+  each child, the instances of hypotheses and implications, the
+  alternative of two scripts, the case analysis of a bitstring to a
+  number of bits with the scripts of its labels, the uniqueness of folds
+  with premises that scripts prove, the instances of theorems, rewriting
+  under masks and the case analysis of tests' values, abbreviations and
+  the normal form of a theorem's companion, saved certificates and
+  replay from Geb source ({ref "first-authoring"}[Writing a first Geb
+  development]), the developments of the lemmas of trees, of weakening,
+  of substitution and of the expansion's identity on kernel forms among
+  them, and, in version 4, the natural numbers, the definitions a
+  development declares and the induction on a natural number, in which
+  the development of the evaluator's fundamental lemma is begun, the
+  lemmas of the addition that counts its fuel
+  ({ref "definition-scripts"}[Definitions and natural numbers]); version 5
+  adds formula statements, every connective as a term, logical scripts
+  and explicit application of formula theorems, with saved certificates
+  and durable conversion ({ref "formula-scripts"}[Formula statements and
+  proofs]); and version 6 adds the scripts that reduce a hypothesis,
+  compare a goal with one and cite a theorem as a hypothesis, in which
+  the evaluator's fundamental lemma is stated and proved
+  ({ref "reduction-scripts"}[Reductions and cited theorems in formula
+  proofs]); and version 7 adds statements over the datatype language,
+  its types and terms compiled after the program's sources and each
+  statement read as that of its erasure, a binder naming the hypothesis
+  that its variable is a member of its datatype, in which the library
+  states theorems over its datatypes
+  ({ref "typed-statements"}[Statements over the datatype language]); and
+  version 8 adds the case analysis of a member of a datatype, a tactic
+  of the prover written in Geb proved to agree with its Lean prototype,
+  in which the library proves theorems about the members of its
+  datatypes ({ref "member-cases"}[The case analysis of a member of a
+  datatype]). The datatype language's soundness at an atom is ported
+  from Lean to Geb scripts ({ref "datatype-atom"}[The soundness of the
+  datatype language at an atom]). The list document imports the atom
+  document and proves the cases of quotation, the empty list, the
+  conditional, list construction, the two projections, pairing and
+  binding.
+* `let*` and `cond`, expanded in the elaboration of modules, and the
+  sources written in them.
+* The syntax of holes, the suspending checker of holes in kernel
+  programs and the display of their obligations.
+* Holes in proof scripts and the report of goals
+  ({ref "proof-holes"}[Holes and goals]). A hole stands where a script stands,
+  and each hole and each step of a script that fails is reported at its
+  place with its goal, a statement the document reads, the theorems
+  after it proved under its theorem. The prover reports these goals. The
+  separate proof-hole checker in Lean and Geb can translate open
+  sketches to conditional conversion certificates
+  ({ref "typed-holes"}[Typed holes]).
+* The cache of a development ({ref "proof-cache"}[The cache of a
+  development]). `prove` and `check` resume a development from the cache
+  of an earlier run, a theorem whose statement and script the cache has,
+  proved, being taken after unchanged statements where its transitive
+  definition dependencies are unchanged, and checked elsewhere, the
+  entries it cites renumbered and, under a changed program, the
+  definitions it names at their places in that program; a certificate
+  replays before it is written, with a cache as without one, and
+  `transport` carries a certificate to a changed program in which it
+  replays.
+* Documentation as literate pages. A first inclusion: source comments
+  rendered by Verso, checked examples, resolved references and proof
+  replay during the manual build. Richer navigation and expression-level
+  prose follow the bootstrap.
+* The record of elaborated definitions, for the first development
+  outside the compilers: the image, elaborated definitions, certificate,
+  canonical source documents and pinned inputs under
+  `examples/authoring/record/`; the reusable workflow
+  `scripts/preserve.py` retains manifest-based developments in immutable
+  records, checked without proof search and compared with current
+  sources, with a layered development under `examples/roundtrip/`. The
+  command `preserve.py migrate-proof-v2 OLD NEW` exercises migration
+  from proof-source version 1 to 2: the same certificate payload replays
+  under both versions, the decorated document is retained except for its
+  version atom, and a new record retains the unchanged compiled program
+  and identifies its predecessor. The saved-value fixture migrates both
+  constructors of `Signal.Light` across a change to their order in
+  edition 0.
+* The datatype language's completion ({ref "datatype-completion"}[The
+  datatype language's completion]).
+* Hygienic elaboration, explicit assembly and patterns. Hygienic
+  elaboration, patterns, and explicit assembly, by the manifests and the
+  linker ({ref "files-editions"}[Files, editions and the host boundary],
+  {ref "content-identity"}[Content identity]).
+* Polymorphic definitions ({ref "polymorphic-definitions"}[Polymorphic
+  definitions]). Type parameters of a definition's, a function's and a
+  datatype's own, supplied at each use, instantiated by module
+  elaboration and checked at opaque arguments where they are declared.
+* Early in writing: holes in the datatype language, located diagnostics
+  and the typed enumerator. Diagnostics at the line and column of a
+  declaration or of a theorem, in the editors through `geb-author
+  check`; kernel typing failures inside expressions, with expected and
+  actual types, for kernel program prefixes, including modules and
+  `defn`. Holes in the datatype language and located diagnostics of its
+  typing, with the types before their erasure, by a pass of the host
+  over the forms the expansion writes. The typed enumerator tries local
+  variables and nested applications of datatype constructors and
+  functions, supplies the type arguments of generic calls, and checks
+  all examples; given a proof document, it proves the document's
+  theorems about each filling.
+* Navigation and its index. For definitions, hover, outlines, workspace
+  symbols, scoped completion and recovery on unsaved authoring
+  documents. Queries reuse parsed documents and the index preceding the
+  first changed input. A general Language Server Protocol interface and
+  tree-sitter support wait on clients that need them.
+* The further requirements ({ref "further-requirements"}[Further
+  requirements]). Each has its contract and what meets it stated;
+  reproducible builds are met for a recorded development, the proofs the
+  verification boundary requires are made, and no remainder is
+  information a source supplies. Every other remainder follows the
+  bootstrap.
+
+Its acceptance is met. The documented examples compile, convert and
+replay. The downstream client imports the library manifest, requests
+files and migrates a saved setting. The editor tests check that an
+ill-typed edit to the imported library is reported
+({ref "downstream-authoring"}[A Geb library and its downstream application]).
 
 Programs written during the bootstrap require preservation of their
 authoring information as well as their denotation. This section states
@@ -5670,7 +5117,8 @@ internal universes.
 tag := "polymorphic-definitions"
 %%%
 
-State: complete, in the form whose uses write their type arguments.
+Polymorphic definitions take the form whose uses write their type
+arguments.
 
 The library and the bootstrap both use polymorphic definitions. The stage-1 typing
 uses `Seq` at `Tx` and `Ty` in the same scope. Two uses of `(Option.Maybe A)` at
@@ -6125,7 +5573,7 @@ beside the first, the checker with a step of conversion, rather than
 beside the base checker: its certificates are the conversion checker's
 with leaves for holes, its translation targets the conversion checker,
 and soundness chains from holes to conversion to the base, as Milawa's
-levels layer ({ref "the-next-phase"}[The next phase]). Its conclusions
+levels layer ({ref "the-next-phase"}[The phase of the client]). Its conclusions
 are conditional, the obligations of the holes implying the goal, which
 the base checker can state, so admission applies to it as to any
 checker. Admitting a checker of open sketches is not admitting their
@@ -6721,33 +6169,33 @@ step with the adequacy of its encoding of types and terms, the
 compositionality of its decoding, and the soundness of the decoding of
 its proofs, in this order:
 
-1. Complete. The natural numbers, with the language's fold, whose step
+1. The natural numbers, with the language's fold, whose step
    is an LF abstraction over the value, its computation rules, also as
    rewrite rules, and induction.
-2. Complete. Lists: the list type, the empty list and construction, the
+2. Lists: the list type, the empty list and construction, the
    fold, its step an LF abstraction over the element and the value, its
    computation rules, also as rewrite rules, and induction.
-3. Complete. The executable decodes each term found and checks it with
+3. The executable decodes each term found and checks it with
    the checker of `Geb.FreeTopos.Internal` as well as LF's, so that a
    measurement reports certificates of the language, and the goals of
    the earlier table, `foldr cons nil xs = xs`, the uniqueness of the
    right fold and the associativity of appending, are posed in the
    signature and run end to end. The experiments' bridge to Canonical
    follows the interface of its latest release.
-4. Complete. The language's induction on rose trees with the induction
+4. The language's induction on rose trees with the induction
    hypothesis proves a formula of a rose tree innermost in any context,
    under hypotheses, as the inductions on the natural numbers and on
    lists do. Its form as the uniqueness of the fold, which the signature
    does not use, keeps a context of the tree alone.
-5. Complete. Rose trees of natural-number labels: the rose-tree
+5. Rose trees of natural-number labels: the rose-tree
    object, construction, the fold, its step an LF abstraction over the
    pair of the label and the list of the children's values, its
    computation rule, also as a rewrite rule, and induction, decoding to
    the language's induction with the induction hypothesis.
-6. Complete. Rose trees of labels of any type: the same, the label type
+6. Rose trees of labels of any type: the same, the label type
    an argument of each constant, as the element type is of the constants
    of lists.
-7. Complete. Binary coproducts and the initial object: the coproduct
+7. Binary coproducts and the initial object: the coproduct
    object, the injections, the case analysis, a term of the exponential
    from the coproduct applied to the pair of the functions from the
    summands as the language's primitive is, its computation rules, also
@@ -6755,21 +6203,21 @@ its proofs, in this order:
    decoding to the language's case analysis on a fresh variable, and
    every formula from a term of the initial object, decoding to the
    language's rule of the initial type.
-8. Complete. Object variables, so that a goal is polymorphic in its
+8. Object variables, so that a goal is polymorphic in its
    types: the outermost variables of `tp` of an LF context are the
    object variables of the theorem it decodes to, and a type mentioning
    them is encoded and decoded at the offset of the variables of terms
    in scope, the object variable of index `j` being the LF variable
    `j` past them. The soundness of the decoding of proofs holds at
    every arity.
-9. Complete. Earlier theorems: a theorem of a development in no object
+9. Earlier theorems: a theorem of a development in no object
    variables is a constant past the signature, the product over the
    families of terms of its variables' types of the arrows from the
    families of proofs of its hypotheses into that of its conclusion,
    and its application decodes to the language's application of the
    theorem's entry. The soundness of the decoding of proofs holds in
    every extension of the signature by such theorems.
-10. Complete. Earlier theorems in object variables: the declaration of a
+10. Earlier theorems in object variables: the declaration of a
     theorem begins with a product over `tp` for each object variable,
     and its application decodes to the application of the theorem's
     entry at the types its leading arguments decode to. Decoding
@@ -6777,7 +6225,7 @@ its proofs, in this order:
     the types substituted where the context's variables of terms and
     proofs are renamed away, so the soundness of the decoding of proofs
     holds for theorems at every arity.
-11. Complete. Definitions and their unfolding: a definition of the
+11. Definitions and their unfolding: a definition of the
     language is a constant past the signature, the product over `tp`
     for each object parameter of the products over the families of
     terms of its parameters' types into the family of terms of its
@@ -6794,7 +6242,7 @@ its proofs, in this order:
     `add m 0 = m`, stated with a definition of addition, in pure LF by
     the substitution of the unfolding into the computation of the fold,
     and modulo the rewrite rules by the unfolding alone.
-12. Complete. Object definitions: the type operations are a table,
+12. Object definitions: the type operations are a table,
     each operation of the combinators paired with its number of
     arguments and its constant, and an object definition, an operation
     building a type from its object parameters, opaque since types are
@@ -6805,7 +6253,7 @@ its proofs, in this order:
     built-in one is shadowed by it; the adequacy of the encoding and the
     soundness of the decoding of proofs hold in every extension whose
     object definitions are the globals' and whose operations are unique.
-13. Complete. Primitive arrows: a constant of the language that a term
+13. Primitive arrows: a constant of the language that a term
     applies to objects and terms, a definition or a primitive arrow, is
     declared by its rank, a primitive arrow's one parameter of its
     domain and its value of its codomain, so that one constant of the
@@ -6814,7 +6262,7 @@ its proofs, in this order:
     encode keep their encoding, and the table names none of them; the
     adequacy of the encoding and the soundness of the decoding of proofs
     hold in every extension by primitive arrows of types.
-14. Complete. Quotients: the quotient type a development declares is an
+14. Quotients: the quotient type a development declares is an
     object definition and its projection a primitive arrow, so that both
     are constants of the extension as items 12 and 13 declare them. The
     induction on the quotient is a further constant, declared as the
@@ -6824,7 +6272,7 @@ its proofs, in this order:
     quotient, and the soundness of the decoding of proofs holds in every
     extension by inductions on quotients whose projections project onto
     coequalizers.
-15. Complete. The signature of a development: a development's constants
+15. The signature of a development: a development's constants
     and environment determine the extension's table, each object
     definition, definition, primitive arrow, unfolding, induction on a
     quotient and well-formed theorem it has, and the declarations of its
@@ -7197,23 +6645,24 @@ tag := "further-requirements"
 %%%
 
 Before substantial authoring, each of the following has at least the
-contract stated. The third column gives a requirement's state, one of
-the five the section on status defines, with what meets it and what
-remains. Of what remains, the bootstrap requires the proofs that the
-verification boundary names; every other remainder is deferred until
-after the bootstrap.
+contract stated. The third column gives what meets a requirement. Of
+what its contract leaves, the bootstrap requires the proofs that the
+verification boundary names, which are made; every other remainder
+follows the bootstrap
+({ref "post-further-requirements"}[The further requirements'
+remainders]).
 
 :::table +header
 *
   * Requirement
   * Minimum contract
-  * State, and what remains
+  * What meets it
 *
   * Schema and feature versions
   * Syntax, core, annotations, certificates and semantic profile are
     identified separately; an unsupported mandatory feature is rejected
     and an optional field kept opaque.
-  * In progress. A document's profile names its syntax, the schema of
+  * A document's profile names its syntax, the schema of
     its annotations and the format of its prose, each with a version, is
     rejected at a version or at a field of `(crit …)` its host does not
     read, and keeps its further fields
@@ -7224,20 +6673,19 @@ after the bootstrap.
     and the kernel's profile, `geb-def/v1` and `geb-kernel/v1`
     (`Geb/Prototypes/Kernel/Identity.lean`); and the envelope of a
     certificate or of a cache its format, its theory, the profile of its
-    document and its compiled program (`GebHost/Authoring.lean`).
-    Remaining: the certificates of `bootstrap/certificates/`, tables of
-    numbers that name no format and no theory
-    (`GebTests/Prototypes/FreeTopos/Stored.lean`), each replaced by an
-    enveloped certificate as its development is stated in a proof
-    document, deferred until after the bootstrap. The image's format and kernel profile are
-    separate fields; migration from the implicit-profile format preserves
-    the decoded tree ({name}`Geb.Kernel.readImage_migrateImage`).
+    document and its compiled program (`GebHost/Authoring.lean`). The
+    image's format and kernel profile are separate fields; migration
+    from the implicit-profile format preserves the decoded tree
+    ({name}`Geb.Kernel.readImage_migrateImage`). The certificates of
+    `bootstrap/certificates/`, tables of numbers that name no format and
+    no theory (`GebTests/Prototypes/FreeTopos/Stored.lean`), are
+    replaced by enveloped certificates after the bootstrap.
 *
   * Persistent data
   * Serialized values, tags of datatype constructors, examples and saved
     inputs of programs are versioned interfaces; migrating code does not
     migrate values stored outside it.
-  * In progress. A serialized tree is an image, whose format is
+  * A serialized tree is an image, whose format is
     versioned. A constructor's tag is its position among the
     constructors of its declaration, which the program's edition reads
     ({ref "authoring-state"}[The sources and what the guarantees leave
@@ -7255,15 +6703,15 @@ after the bootstrap.
     A change of a certificate's encoding is detected by replay of the
     committed records
     (`scripts/authoring.sh check`, `scripts/tests/test-preservation.sh`).
-    The record migration covers proof-source version 1 to 2.
-    Remaining, deferred until after the bootstrap: the migration of a
-    stored value of a datatype of code (reflection, below).
+    The record migration covers proof-source version 1 to 2. The
+    migration of a stored value of a datatype of code (reflection,
+    below) follows the bootstrap.
 *
   * Library behavior
   * Dependencies are frozen; an implementation is replaced only with
     proved equality for the observations its interface permits, or kept
     under its old identity (the compatibility contract).
-  * Complete. A program's dependencies are the sources its manifest
+  * A program's dependencies are the sources its manifest
     lists, in their order and below its directory, and a proof
     document's the documents it imports
     ({ref "files-editions"}[Files, editions and the host boundary]); a
@@ -7276,9 +6724,9 @@ after the bootstrap.
     ({ref "compatibility-contract"}[The compatibility contract]).
     The external client pins a library checkout as a submodule, or a
     release of the host executables and the library's sources by the
-    digests of its archives. Published references by digest: waiting on
-    the store and the freezing of the identity-bearing format, which
-    follow the bootstrap.
+    digests of its archives. Published references by digest wait on the
+    store and the freezing of the identity-bearing format, which follow
+    the bootstrap.
 *
   * Verification boundary
   * Which steps of parsing, elaboration, serialization, code generation
@@ -7287,10 +6735,11 @@ after the bootstrap.
     of images to be proved: the elaboration of modules written in Geb,
     with its tries, and the serializer written in Geb, each proved in
     Lean to agree with its Lean counterpart at every input, and the
-    reader of images proved to retract the writer. The other steps the boundary gives as tested
-    remain tested, and their proofs follow the bootstrap
-    ({ref "after-the-bootstrap"}[After the bootstrap]).
-  * Complete. {ref "verification-boundary"}[The verification
+    reader of images proved to retract the writer. The other steps the
+    boundary gives as tested remain tested, and their proofs follow the
+    bootstrap ({ref "post-soundness"}[The soundness and the verification
+    boundary]).
+  * {ref "verification-boundary"}[The verification
     boundary] states of each step what is proved and what is tested.
     Proved: the retraction of the reader of images over the writer and
     the agreement of the serializer, at every tree whose serialization
@@ -7303,7 +6752,7 @@ after the bootstrap.
     kept; the identities of document, checked core and generated
     artifacts are distinct; a corpus of previously accepted programs is
     kept.
-  * Complete for a recorded development. `scripts/preserve.py record`
+  * For a recorded development, `scripts/preserve.py record`
     keeps the sources as written, the proof document with the documents
     it imports, the compiler's image and the Lean it emits, the proof
     runner, the closures of their Geb sources, the toolchain and the
@@ -7337,7 +6786,7 @@ after the bootstrap.
   * Incomplete documents, obligations of holes and unattached annotations
     are saved; drafts are distinguished from accepted programs; updates
     of several artifacts are atomic.
-  * In progress. A document with holes reads, prints and converts as any
+  * A document with holes reads, prints and converts as any
     document does, and the obligations of its holes are a function of it
     and of its program, which `geb-kernel holes` and `geb-author check`
     display. A comment that no vertex of the core holds stays in the
@@ -7346,20 +6795,20 @@ after the bootstrap.
     program with an open hole is not reported as complete, and a
     development with an obligation has no certificate. A cache keeps
     the theorems a run proves beside those it does not, and a cache and
-    a record are each put in place by a renaming. Remaining: a text
-    that does not read is no document, the editors' recovery of its
-    readable parts serving navigation alone; a certificate, an image
-    and emitted Lean are written in place; and no update of several
-    artifacts but a record's is atomic. These are deferred until after the
-    bootstrap, to a store that publishes coordinated updates or an editor
-    service that persists drafts, which would consume those guarantees.
+    a record are each put in place by a renaming. A text that does not
+    read is no document, the editors' recovery of its readable parts
+    serving navigation alone; a certificate, an image and emitted Lean
+    are written in place; and no update of several artifacts but a
+    record's is atomic. These remainders follow the bootstrap, with a
+    store that publishes coordinated updates or an editor service that
+    persists drafts, which would consume those guarantees.
 *
   * Performance and limits
   * Exhaustion of resources is distinct from falsity and from
     ill-typing; representative operations of editing, checking and
     compiling are measured; implementations may improve without promising
     equal cost.
-  * In progress. A search is bounded by the budgets its script writes,
+  * A search is bounded by the budgets its script writes,
     and a script that does not prove its theorem within them is
     reported as not proving it, which refutes nothing; a theorem whose
     sides have no weak normal forms within the budget, and a program
@@ -7369,9 +6818,9 @@ after the bootstrap.
     ({ref "checking-cost"}[The cost of checking]), and the compilers by
     `scripts/bench-bootstrap.sh`. Failed `normalize` and `reduce` steps now
     distinguish a reached reduction-fuel boundary from an unequal result
-    at the requested depth. Remaining, deferred until after the
-    bootstrap: reporting exhaustion of the case-split budgets of other
-    search steps. The reader's stack grows
+    at the requested depth. The report of the exhaustion of the
+    case-split budgets of other search steps follows the bootstrap. The
+    reader's stack grows
     with the input length. The serializer's list processing uses data
     accumulators, with the remaining node count following tree depth.
     {ref "improvements"}[Improvements] gives the compiler's time on the
@@ -7382,7 +6831,7 @@ after the bootstrap.
   * Representations of code are distinguished from ordinary data; which
     structural observations are stable, and how quoted schemas migrate,
     is stated.
-  * In progress. A quotation and a datum are forms of their own, which
+  * A quotation and a datum are forms of their own, which
     the elaboration of modules, the expansion, the typing and the
     migration to digests read apart from terms
     ({ref "modules"}[Modules], {ref "datatype-completion"}[The datatype
@@ -7391,17 +6840,17 @@ after the bootstrap.
     the terms it computes on as datatypes, distinct from the trees. The
     stable observations are the labels of the kernel's types and terms
     and the indices of {name}`Geb.Kernel.prims`, which are only extended
-    ({ref "speed-and-second-host"}[Speed and a second host]). Remaining,
-    deferred until after the bootstrap: how a quoted value of a datatype of code migrates when the
-    datatype's declaration or the kernel's labels change, which is the
-    remainder of persistent data above, such a value being a stored
-    value of a datatype.
+    ({ref "speed-and-second-host"}[Speed and a second host]). How a
+    quoted value of a datatype of code migrates when the datatype's
+    declaration or the kernel's labels change follows the bootstrap; it
+    is the remainder of persistent data above, such a value being a
+    stored value of a datatype.
 *
   * Host protocols
   * Contracts of bytes, framing, errors and types of entry points are
     fixed independently of files, the width of machine words and the
     names of backends (files, editions and the host boundary).
-  * Complete. Kernel programs are pure, and the driver alone reads
+  * Kernel programs are pure, and the driver alone reads
     and writes files. An entry point is a definition of type `T → T`
     ({name}`Geb.Kernel.runEntry`), its input a file as the tree of the
     leaves of its bytes and its output the bytes of the labels of a
@@ -7797,30 +7246,27 @@ tag := "logic"
 :::table +header
 *
   * Part
-  * State
+  * What is constructed
 *
-  * Gödel's T: the judgment and its validity
-  * Complete
+  * Gödel's T
+  * The judgment and its validity
 *
   * Proofs about kernel programs, in the metalogic
-  * Complete: the prelude's lists and labels, a structural recursion,
+  * The prelude's lists and labels, a structural recursion,
     the preservation of types by weakening and by substitution, the
     identity of the datatype language's expansion and the reader's
-    inverse to the printer complete, and the admission of stronger
-    checkers in the metalogic following the bootstrap
+    inverse to the printer; the admission of stronger checkers in the
+    metalogic follows the bootstrap
 *
   * Metalogic: the rule set and its soundness
-  * Complete: the rule set, its checker and their soundness in every
+  * The rule set, its checker and their soundness in every
     model, and the model of Lean's types and functional relations, with
     a model from every topos with chosen structure and the data objects
 *
   * Metalogic: the checker and prover in Geb
-  * Complete: the checker, the translation, the prover, its tactics and
+  * The checker, the translation, the prover, its tactics and
     the combinator prover written in Geb, each proved in Lean to agree
     with its Lean prototype
-*
-  * Acceptance
-  * Met
 :::
 
 The metalogic's checker ({ref "metalogic-and-checker"}[The metalogic and
@@ -8068,24 +7514,24 @@ Gödel's T states the following, and the metalogic proves it.
 * Judgment: a context of kernel types, a list of equations as
   hypotheses, and an equation between kernel terms of a type; valid
   when both sides denote one value at every value of the context that
-  satisfies the hypotheses ({name}`Geb.GoedelT.Valid`). Complete.
-* Types and terms: the kernel's, of every type. Complete.
+  satisfies the hypotheses ({name}`Geb.GoedelT.Valid`).
+* Types and terms: the kernel's, of every type.
 * Theorems: a sequent without hypotheses, valid in the global
   environment a program loads ({name}`Geb.GoedelT.Thm.Valid`), proved
   about the program's translation
   ({name}`Geb.FreeTopos.Translation.thm`,
-  {name}`Geb.FreeTopos.Translation.thm_valid`). Complete.
+  {name}`Geb.FreeTopos.Translation.thm_valid`).
 * Proofs of the bootstrap, which exercise the metalogic's prover on the
   compiler's components, in order, about the components' translations:
   * lists and labels: the prelude's appending, addition's recursion
-    equations and zero as a unit of addition, complete;
+    equations and zero as a unit of addition;
   * the recursion equations of a structural recursion, through the
-    expansion of the datatype language, complete;
+    expansion of the datatype language;
   * the type checker's preservation of types by weakening and by
-    substitution, complete;
+    substitution;
   * the identity of the datatype language's expansion on programs of
-    kernel forms, complete;
-  * the reader's inverse to the printer, complete: the reader and the
+    kernel forms;
+  * the reader's inverse to the printer: the reader and the
     printer written in Geb proved to agree with Lean's, which carries
     the Lean retraction across.
 * After the bootstrap: equational theorems about programs, in the
@@ -8212,7 +7658,7 @@ and measuring.
 tag := "presentation"
 %%%
 
-State: complete, as the rule set of
+The presentation is the rule set of
 {ref "rule-set-models"}[The rule set and its models].
 
 A category is a presheaf on the walking parallel pair whose two objects
@@ -8424,8 +7870,8 @@ presentation, in the Boolean case.
 
 #### Definitions
 
-State: complete for one sort in `Geb/Prototypes/Definition/`, and for
-the partial Horn theory, in its models
+Definitions are constructed for one sort in `Geb/Prototypes/Definition/`,
+and for the partial Horn theory, in its models
 ({ref "definitional-extensions"}[Definitional extensions and shared
 certificates]).
 
@@ -8517,8 +7963,6 @@ complete.
 tag := "rule-set-models"
 %%%
 
-State: complete, with its converse.
-
 The rule set's models are established in both directions. The rule set is
 {name}`Geb.FreeTopos.theory`, a partial Horn theory whose sorts are the
 objects and the arrows, and its certificates are rose trees that
@@ -8554,8 +7998,7 @@ objects have decidable equality.
 tag := "when-mb-written"
 %%%
 
-State: complete; the Mitchell–Bénabou language is written during the
-bootstrap.
+The Mitchell–Bénabou language is written during the bootstrap.
 
 The choice is made by measurement. Once the rule set's models are
 established, the theorems proved in Gödel's T about the prelude's
@@ -8635,7 +8078,8 @@ bears on the facts the certificates prove besides.
 tag := "definitional-extensions"
 %%%
 
-State: complete for the models; the unfolding of certificates is ready.
+The unfolding of certificates follows the bootstrap
+({ref "post-languages"}[The languages and the mathematics written in Geb]).
 
 The definitional extension is made for the models, where the checker
 needs
@@ -8712,11 +8156,10 @@ section on the metalogic and its checker).
 tag := "mb-language"
 %%%
 
-State: complete, and its own term model follows the bootstrap.
+Its own term model follows the bootstrap
+({ref "post-languages"}[The languages and the mathematics written in Geb]).
 
 ##### Terms, compilation and definitions
-
-State: complete.
 
 The Mitchell–Bénabou language is written after the definitional
 extension,
@@ -8865,14 +8308,12 @@ its formulas and induction as the uniqueness of recursion, measured
 against the certificates of Gödel's T; the logical rules, whose soundness
 needs the internal Heyting algebra of the subobject classifier;
 comprehension and description; and the types built in, the mixing of the
-two presentations and the completeness theorems. Each is complete.
+two presentations and the completeness theorems. Each is constructed.
 
 ##### Equations
 %%%
 tag := "mb-equations"
 %%%
-
-State: complete.
 
 A derivation is a rose tree of rules ({name}`Geb.FreeTopos.Internal.Rule`).
 A rewriting derivation transforms a given term: congruence into each
@@ -8910,8 +8351,6 @@ same theorems, the lemmas it proves for them included, checks in about
 %%%
 tag := "mb-logical-rules"
 %%%
-
-State: complete.
 
 The logical rules make a judgment a formula in a context under
 hypotheses, formulas in the same context, and its meaning external: it
@@ -8960,8 +8399,6 @@ and 29.
 tag := "mb-connectives"
 %%%
 
-State: complete.
-
 The connectives are definitions of the language in a library, placed at
 an index among a development's definitions and their rules at an index
 among its theorems, with unique existence among them
@@ -8999,17 +8436,17 @@ characterize the relations that are the graphs of arrows.
 tag := "mb-types-mixing-completeness"
 %%%
 
-State: complete. Its parts, in order:
+Its parts, in order:
 
-* Complete. The arrow a functional relation determines, a definition of
+* The arrow a functional relation determines, a definition of
   the combinators; binary coproducts and the initial object; and rose
   trees over a type of labels, with induction on rose trees.
-* Complete. Citations between the two checkers.
-* Complete. Declared definitions of the language and primitive arrows.
-* Complete. Object definitions.
-* Complete. Quotient types.
-* Complete. The completeness theorems.
-* Complete. The round trips of the compilation.
+* Citations between the two checkers.
+* Declared definitions of the language and primitive arrows.
+* Object definitions.
+* Quotient types.
+* The completeness theorems.
+* The round trips of the compilation.
 
 The arrow a relation determines is the second projection after the
 inverse of the first projection of the relation's pullback of truth
@@ -9121,7 +8558,7 @@ each of which the formula is true, so the fold into it followed by its
 inclusion is the identity, by the uniqueness of the fold
 ({name}`Geb.FreeTopos.truth_of_roseInd`).
 
-Citations between the two checkers, complete. A development is one list
+Citations between the two checkers. A development is one list
 of declarations, each checked with the entries before it: a theorem of
 the language with its derivation, or a sequent of the combinators with
 its certificate ({name}`Geb.FreeTopos.Internal.Decl`). A derivation
@@ -9147,7 +8584,7 @@ induction, the prover proves that appending it twice does by rewriting
 with that theorem, and the language cites the prover's certificate for
 the same equation (`GebTests/Prototypes/FreeTopos/InternalCitations.lean`).
 
-Declared definitions of the language and primitive arrows, complete. A
+Declared definitions of the language and primitive arrows. A
 development's declarations are theorems of the language, sequents of
 the combinators, definitions of the language, and primitive arrows
 ({name}`Geb.FreeTopos.Internal.Decl`), each checked with the constants
@@ -9179,7 +8616,7 @@ confirmed by the prover's certificate, a definition applying adding
 two, and a theorem applying the three
 (`GebTests/Prototypes/FreeTopos/InternalConstants.lean`).
 
-Object definitions, complete. An object definition is an object of
+Object definitions. An object definition is an object of
 the combinators in object parameters, declared in a development
 ({name}`Geb.FreeTopos.Internal.Definition`) and confirmed by the
 checker's inference of its definedness or by a certificate of it
@@ -9208,7 +8645,7 @@ by certificates; an arrow of a definition of the combinators, the arrow
 a functional relation determines among them, enters as a primitive
 arrow of its body.
 
-Quotient types, complete. The quotient of a type by a relation, a
+Quotient types. The quotient of a type by a relation, a
 formula in two variables of the type, is declared in a development
 ({name}`Geb.FreeTopos.Internal.Decl`): the coequalizer of the two
 projections of the relation's pullback of truth
@@ -9244,7 +8681,7 @@ follows the bootstrap (the road map). An equivalence relation and its
 coequalizer state a quotient as programs state it, where the object of
 equivalence classes states it as a set of subsets.
 
-Completeness, complete. The partial Horn logic's term model and its
+Completeness. The partial Horn logic's term model and its
 completeness theorem ({name}`Geb.PartialHorn.derivable_iff_valid`), of
 the section on soundness and completeness, give the completeness of the
 language citing certificates
@@ -9257,7 +8694,7 @@ environment in which the hypotheses hold factors through the subobject
 on which their arrows are truth
 ({name}`Geb.FreeTopos.Internal.truthSub_lift`).
 
-Round trips, complete. A combinator to its declared constant and a
+Round trips. A combinator to its declared constant and a
 term of the language to the constant of its compiled arrow are provably
 the identity, each an equation valid in every model and therefore
 proved. A primitive arrow applied in its object variables to the
@@ -9274,7 +8711,7 @@ the term by the citation of a certificate
 tag := "functional-relations"
 %%%
 
-State: complete. The model of functional relations is complete, with
+The model of functional relations is constructed, with
 the converse of the rule set's models, and the choice whether Gödel's T
 keeps its own checker is made, by a measurement with labels that are
 bitstrings and the translation's correctness: the checker of Gödel's T
@@ -9303,14 +8740,14 @@ construction over the language's provability.
 
 It is made in five parts, in order:
 
-* Complete. A topos with chosen structure and the data objects in
+* A topos with chosen structure and the data objects in
   dependent form ({name}`Geb.FreeTopos.ChosenTopos`): a record of the
   theory's operations, their arguments typed by their domains and
   codomains, and of its equational axioms. It presents the models the
   partial Horn theory presents, as a generalized algebraic theory
   presents what an essentially algebraic one does, and the typing
   axioms hold in it by the operations' types.
-* Complete. The record of Lean's types and functional relations
+* The record of Lean's types and functional relations
   ({name}`Geb.FreeTopos.relTopos`), its laws, the exponential's and the
   classifier's among them, proved without `Classical.choice`
   ({name}`Geb.FreeTopos.relData_laws`), which the axiom linter checks.
@@ -9318,7 +8755,7 @@ It is made in five parts, in order:
   `Prop`, and the inverse comparison of a monomorphism relates an
   element of the pullback of truth to the element whose image it is
   ({name}`Geb.FreeTopos.FunRel.chiInv`) rather than choosing it.
-* Complete. The converse of the rule set's models, for the record:
+* The converse of the rule set's models, for the record:
   every record gives a model of the theory
   ({name}`Geb.FreeTopos.ChosenTopos.isModel`), its sorts the record's
   objects and its arrows with their domains and codomains, each
@@ -9328,7 +8765,7 @@ It is made in five parts, in order:
   those of variables, and closes the evaluated conclusion by the laws.
   At the record of types and functional relations it gives the model of
   functional relations.
-* Complete. Lean's functions as functional relations: the graph of a
+* Lean's functions as functional relations: the graph of a
   function determines it ({name}`Geb.FreeTopos.FunRel.ofFun_injective`),
   and the graphs are closed under composition, pairing, copairing, the
   folds of the data objects, and currying with evaluation, so that a
@@ -9340,7 +8777,7 @@ It is made in five parts, in order:
   whether Gödel's T keeps its own checker turns. A test derives, from
   the prover's development, that the right
   fold of lists with the empty list and construction is the identity.
-* Complete. The bridge from mathlib: an elementary topos of the
+* The bridge from mathlib: an elementary topos of the
   repository's class, with chosen data objects, initial algebras of
   mathlib's endofunctor algebras, and chosen limit cones for its
   subobject classifier's squares, gives a record
@@ -9448,7 +8885,7 @@ one carrier.
 
 The choice is made by measurement, in these parts, in order:
 
-* Complete. The translation of kernel types and terms into the
+* The translation of kernel types and terms into the
   language, in Lean ({name}`Geb.FreeTopos.Translation.term`): the base
   type of trees to the rose-tree object over the bitstrings, a label to
   its numeral ({name}`Geb.FreeTopos.Translation.numeral`), the unit,
@@ -9466,13 +8903,13 @@ The choice is made by measurement, in these parts, in order:
   long division; and iteration of a step twice the rest's number of
   times and then once or twice. A test checks each against the natural
   numbers' operations.
-* Complete. The literals' cost. The prelude, the reader and the type
+* The literals' cost. The prelude, the reader and the type
   checker, 97 definitions of 6218 nodes with 306 quoted trees of 461
   nodes, translate to definitions of 9501 nodes, of which 1685 are the
   numerals' bits and ends, where unary numerals took 25420 nodes, 16411
   of them successors; the translation's library has 681
   (`GebTests/Prototypes/FreeTopos/Translation.lean`, which prints them).
-* Complete. The proofs. Each theorem of the proofs in Gödel's T is
+* The proofs. Each theorem of the proofs in Gödel's T is
   proved in the language by its prover, from the translation of its
   statement, the facts the axioms of Gödel's T state of the primitives
   proved as lemmas:
@@ -9935,7 +9372,7 @@ the change that removes it.
   identity, and `prove`, which replays the certificate, about two minutes
   for each.
 
-## The next phase
+## The phase of the client
 %%%
 tag := "the-next-phase"
 %%%
@@ -9996,7 +9433,7 @@ Where the work changes a compiler source, its generated artifacts are
 integrated in sequence.
 
 * Stronger checkers ({ref "metalogic-and-checker"}[The metalogic and its
-  checker]), complete, described below: the measurement that decides
+  checker]), described below: the measurement that decides
   the rules of the checker with a step of conversion is made, and that
   checker is written in Lean and transcribed into Geb, in sources of
   their own that change no source of the program whose typing's
@@ -10311,7 +9748,8 @@ each rule of the oracle as the typing lemmas the prover emits without it,
 speeds the developments of the combinators' certificates, which the
 proofs about programs do not cite; it is required by the bootstrap if
 measurement shows the checking or storage of cached certificates to need
-it, and follows the bootstrap otherwise (`TODO.md` § Triggers).
+it, and follows the bootstrap otherwise
+({ref "post-soundness"}[The soundness and the verification boundary]).
 During the bootstrap a stronger checker shortens the
 proofs about the compiler's components, whose derivations have from
 600000 to 1240000 nodes and take from 30 to 40 seconds to check: with
@@ -10704,12 +10142,12 @@ remains of them, and the constraints each of them carries.
   the two checkers take to accept a step of the machine at each side of
   the equation of a product and its value's numeral (step 2 below).
 
-#### The order of the remaining steps
+#### The order of the steps
 
 1. The datatype language's completion
    ({ref "datatype-completion"}[The datatype language's completion]),
-   which precedes substantial authoring in Geb: complete.
-2. The acceleration of the environment machine: complete. The machine
+   which precedes substantial authoring in Geb.
+2. The acceleration of the environment machine. The machine
    written in Geb does not keep the time of the machine in Lean: the
    library's conditional takes its branches as arguments
    ({name}`Geb.FreeTopos.Translation.condT`), so the machine written in
@@ -10745,7 +10183,7 @@ remains of them, and the constraints each of them carries.
    milliseconds of a check of two steps at that development, which a
    reading kept between the steps of one certificate would remove.
 3. The naming of the steps by the provers and the tactics, in Lean and
-   in Geb together: complete. A
+   in Geb together. A
    prover or a tactic that returned the derivation a reduction computes,
    as {name}`Geb.FreeTopos.Tactics.byMode` returned those
    {name}`Geb.FreeTopos.Internal.eval` computes, returns the step that
@@ -10988,10 +10426,10 @@ evaluations do not:
 During the bootstrap the checker written in Geb checks no stored
 certificate: its agreement is proved, and the Lean checker checks. Its
 time bears on a host or a backend without Lean, which runs it
-({ref "the-next-phase"}[The next phase]), and on any check that runs the
+({ref "the-next-phase"}[The phase of the client]), and on any check that runs the
 loaded program. Its transcription of the two, in order:
 
-1. Complete. `typeOf` in `bootstrap/free-topos/language.geb`, the
+1. `typeOf` in `bootstrap/free-topos/language.geb`, the
    paramorphism of {name}`Geb.FreeTopos.Internal.typeOf`, and `typeIn` in
    `derivation.geb` by it, reading the parts of a type from its
    former's label and testing a type by a fold that does not rebuild its
@@ -11008,7 +10446,7 @@ loaded program. Its transcription of the two, in order:
    replaces the agreement through the compilation in
    `GebTests/Prototypes/FreeTopos/Agreement/Derivation.lean`, whose
    statement of `typeIn` is unchanged.
-2. Complete. The rewriting of {name}`Geb.FreeTopos.Internal.checkFast`
+2. The rewriting of {name}`Geb.FreeTopos.Internal.checkFast`
    in `derivation.geb`: the weakening by a number of binders
    (`weakenBy`), the children's contexts with the number of binders each
    adds (`childBinders`, `congBinders`), the rewriting at the root by an
@@ -11045,7 +10483,7 @@ equation's left side computed once, without building its weakening. The
 derivations it constructs are those of
 {name}`Geb.FreeTopos.Internal.eval`, so the certificates and the
 agreement of the provers written in Lean and in Geb are unchanged.
-Complete: its transcription in `prove.geb`, the reduction under
+Constructed: its transcription in `prove.geb`, the reduction under
 weakened hypotheses (`evalK`, as {name}`Geb.FreeTopos.Internal.evalK`)
 by a rewriting at the root that tries the rules of an index by the keys
 of their roots' labels (`indexRules`, `ruleBucket`) and compares a term

@@ -73,10 +73,8 @@ import-direction rules above are enforced by
   functors and mathlib's `QPF`. Each claim is marked constructed, argued or
   conjectured, and the last section lists the constructions that remain.
 - [Bootstrapping Geb](../manual/GebManual/Bootstrap.lean) — a Verso
-  manual chapter recording the bootstrap: a road map of the bootstrap,
-  whose one host is Lean, and of the work that follows it, the second
-  host and the machines other than Lean's among it, each item with its
-  state;
+  manual chapter recording the bootstrap, which is complete: a road map
+  of the bootstrap, whose one host is Lean;
   Gödel's T over rose trees, the equational theory of kernel terms, whose
   checker is retired; and the metalogic, the free topos presented as the initial
   model of one partial Horn theory, with the Mitchell–Bénabou language,
@@ -89,6 +87,14 @@ import-direction rules above are enforced by
   semantics, proof checkers for the free topos and content addressing,
   and the plan in phases with executable acceptance conditions and the
   statement of what self-compilation establishes.
+- [After the bootstrap](../manual/GebManual/AfterBootstrap.lean) — a
+  Verso manual chapter ordering the work that follows the bootstrap by
+  priority: the slow checks, the further requirements' remainders, the
+  Geb-native refinement search, the soundness at every source and the
+  proofs of the verification boundary's tested steps, the languages and
+  mathematics written in Geb, and the hosts and machines other than
+  Lean's, the second host and the continuation of the interaction-net
+  development among them.
 - [bitstring-metalogic.md](bitstring-metalogic.md) — recognized and
   quotient types over bitstrings, syntactic proof checking, simultaneous
   polynomial-time and linear-space bounds, and single-step reduction.
@@ -127,8 +133,9 @@ import-direction rules above are enforced by
   the checked denotation. [Graph adequacy](../Geb/Prototypes/InteractionNet/KernelGraphAdequacy.lean)
   transfers these results to the executable runtime and loaded globals;
   [Bootstrapping Geb](../manual/GebManual/Bootstrap.lean) records their
-  place in the choice of machine and the development's continuation
-  after the bootstrap.
+  place in the choice of machine, and
+  [After the bootstrap](../manual/GebManual/AfterBootstrap.lean) the
+  development's continuation.
 - `Geb/Prototypes/SuccinctTree.lean` — balanced-parenthesis block
   summaries, associative composition, prefix-sum recognition, and an
   equivalent accumulator scan. Its adjacent experiment directory
