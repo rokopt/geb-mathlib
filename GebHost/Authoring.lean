@@ -790,7 +790,7 @@ file that is absent, does not read, or is of another format, theory or profile i
 no program. -/
 def readCache (path : System.FilePath) (profile : Profile) : IO (Tree × Tree) := do
   unless ← path.pathExists do return (leaf 0, leaf 0)
-  let some saved := readImage (← IO.FS.readBinFile path) | return (leaf 0, leaf 0)
+  let some saved := readImageShared (← IO.FS.readBinFile path) | return (leaf 0, leaf 0)
   match saved.children with
   | [format, theory, header, source, cache] =>
     if saved.label == 0 && decide (format = cacheFormat) && readsTheory theory &&
@@ -807,7 +807,7 @@ def writeCache (dir path : System.FilePath) (profile : Profile) (program cache :
   IO.FS.createDirAll dir
   -- The saved-file check and Prove Statements can write the same development concurrently.
   let tmp : System.FilePath := ⟨s!"{path}.{← IO.Process.getPID}.tmp"⟩
-  IO.FS.writeBinFile tmp (writeImage (mk 0 [cacheFormat, theoryName,
+  IO.FS.writeBinFile tmp (writeImageStreamed (mk 0 [cacheFormat, theoryName,
     nameTree (canonOf profile.toSExp), program, cache]))
   IO.FS.rename tmp path
 
@@ -871,7 +871,7 @@ def execute (mode manifest proofs certificate : String)
   match mode with
   | "prove" =>
     let cert ← s.prove proofs caches (verify := !stage) (unchecked := stage)
-    IO.FS.writeBinFile certificate (writeImage (envelope s.format s.profile s.program cert))
+    IO.FS.writeBinFile certificate (writeImageStreamed (envelope s.format s.profile s.program cert))
   | "replay" =>
     let some saved := readImage (← IO.FS.readBinFile certificate)
       | throw <| IO.userError s!"{certificate}: malformed certificate image"

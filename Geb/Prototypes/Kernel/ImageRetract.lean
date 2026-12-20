@@ -92,7 +92,8 @@ theorem readImage_writeImage (t : Tree) (h : (encode t).nbits < 2 ^ 64) :
     readImage (writeImage t) = some t := by
   have hfit : LabelsFit t := labelsFit_of_length t (by rwa [← nbits_encode])
   have hg := (encode_spec t hfit).1
-  rw [readImage, writeImage_eq, imageBody_header, Option.bind_some, readImageBody]
+  rw [readImage, writeImage_eq, imageBody_header, Option.bind_some, readImageBody,
+    readImageBodyWith]
   simp only [List.take_left' (length_natBytes _), List.drop_left' (length_natBytes _),
     bytesNat_eq_valOf, valOf_natBytes _ h]
   have hs : (encode t).bytes.data.toList.length = ((encode t).nbits + 7) / 8 := by

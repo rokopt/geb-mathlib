@@ -22233,6 +22233,16 @@ def «Authoring.transportForms» :=
                                                   x2)))));
     x2
 
+def «Authoring.keptIf» :=
+  fun (x0 : _root_.Geb.Kernel.Tree) (x1 : _root_.Geb.Kernel.Tree) =>
+    let x2 : _root_.Geb.Kernel.Tree := (if (_root_.Geb.Kernel.Const.equal
+      x1
+      x0).label ≠ 0 then
+      x0
+    else
+      x1);
+    x2
+
 def «Authoring.itemsFor» :=
   fun (x0 : _root_.Geb.Kernel.Tree)
     (x1 : _root_.Geb.Kernel.Tree)
@@ -22288,11 +22298,15 @@ def «Authoring.itemsFor» :=
                                        x14
                                      else
                                        if (_root_.GebMirror.Metalogic.«Base.isEmpty» x8).label ≠ 0 then
-                                         _root_.GebMirror.Metalogic.«Authoring.transportItem» x10 x14
+                                         _root_.GebMirror.Metalogic.«Authoring.keptIf»
+                                           x14
+                                           (_root_.GebMirror.Metalogic.«Authoring.transportItem» x10 x14)
                                        else
-                                         _root_.GebMirror.Metalogic.«Authoring.transportForms»
-                                           x9
-                                           (_root_.GebMirror.Metalogic.«Authoring.transportItem» x10 x14));
+                                         _root_.GebMirror.Metalogic.«Authoring.keptIf»
+                                           x14
+                                           (_root_.GebMirror.Metalogic.«Authoring.transportForms»
+                                             x9
+                                             (_root_.GebMirror.Metalogic.«Authoring.transportItem» x10 x14)));
                                      _root_.Geb.Kernel.Const.node
                                        (_root_.Geb.Kernel.leaf 0)
                                        (_root_.GebMirror.Metalogic.«Prelude.append»

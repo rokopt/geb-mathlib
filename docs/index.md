@@ -3750,7 +3750,13 @@ import-direction rules above are enforced by
   `PackedDecode.lean` the reader's steps through them
   (`Geb.Packed.foldl_treeBits`), and `PackedWords.lean` the reader by
   words as the reader by bits (`Geb.Packed.run_eq`), so that the decoder
-  retracts the serialization (`Geb.Packed.decode_encode`). The
+  retracts the serialization (`Geb.Packed.decode_encode`).
+  `PackedShared.lean` reads the same bits keeping one copy of each
+  distinct subtree (`Geb.Packed.decodeShared`), as the runner reads a
+  cache (`Geb.Kernel.readImageShared`), and writes them a node at a time
+  from a stack (`Geb.Packed.encodeStreamed`), as the runner writes a cache
+  and a certificate (`Geb.Kernel.writeImageStreamed`); each is tested
+  against the decoder or the encoder. The
   executable `rosebench` (`RoseBenchMain.lean`) times the operations, and
   `prototypes/rust/rosetree/` is the same serialization and a pointer tree
   in Rust, tested against byte vectors of the Lean encoder, with its own
