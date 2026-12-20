@@ -790,7 +790,7 @@ file that is absent, does not read, or is of another format, theory or profile i
 no program. -/
 def readCache (path : System.FilePath) (profile : Profile) : IO (Tree × Tree) := do
   unless ← path.pathExists do return (leaf 0, leaf 0)
-  let some saved := readImage (← IO.FS.readBinFile path) | return (leaf 0, leaf 0)
+  let some saved := readImageShared (← IO.FS.readBinFile path) | return (leaf 0, leaf 0)
   match saved.children with
   | [format, theory, header, source, cache] =>
     if saved.label == 0 && decide (format = cacheFormat) && readsTheory theory &&

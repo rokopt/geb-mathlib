@@ -14,7 +14,8 @@ public meta import Geb.Prototypes.RoseTree  -- shake: keep; #guard needs it
 The word-level serialization `Geb.Packed.encode` is tested against the list
 form `Geb.RoseTree.wire` it is stated to agree with, its recognizer against
 `Geb.BitTree.Elias.validBool` on every word of a small length, and its decoder
-on the round trip, since none of the three is proved.
+on the round trip, since none of the three is proved; and the decoder that shares equal subtrees,
+`Geb.Packed.decodeShared`, against the decoder.
 
 ## Main definitions
 
@@ -61,6 +62,15 @@ def bitsOf (n k : ℕ) : List Bool := (List.range k).map fun i ↦ n.testBit i
 #guard (Packed.decode (Packed.encode wide)).map wire = some (wire wide)
 #guard (Packed.decode (Packed.encode long)).map wire = some (wire long)
 #guard (Packed.decode (Packed.encode (node 0 []))).map wire = some (wire (node 0 []))
+
+-- The decoder that shares equal subtrees agrees with the decoder on every word of length at most
+-- twelve, serialized trees and malformed words alike, and on the trees above.
+#guard (List.range 13).all fun k ↦ (List.range (2 ^ k)).all fun n ↦
+  Packed.decodeShared (Buf.ofList (bitsOf n k)) == Packed.decode (Buf.ofList (bitsOf n k))
+#guard [sample, deep, wide, long, node 0 [], node 4 [sample, sample, deep, sample]].all fun t ↦
+  Packed.decodeShared (Packed.encode t) == some t
+#guard Packed.decodeShared (Buf.ofList (wire sample ++ [true])) = none
+#guard Packed.decodeShared (Buf.ofList (wire long).dropLast) = none
 
 -- The word-level recognizer accepts serialized trees and rejects a trailing
 -- bit, a truncation, and the empty word.

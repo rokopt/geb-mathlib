@@ -7,6 +7,7 @@ module
 
 public import Geb.Prototypes.Kernel.Reader
 public import Geb.Prototypes.RoseTree.Packed
+public import Geb.Prototypes.RoseTree.PackedShared
 
 set_option doc.verso true
 
@@ -34,6 +35,7 @@ byte and denotes {lit}`geb-kernel/v1` implicitly. Both formats are read; writers
 
 * {lit}`bundle`, {lit}`unbundle` — a program's definitions as a tree, and back.
 * {lit}`writeImage`, {lit}`readImage` — the image of a tree, and the tree of an image.
+* {lit}`readImageShared` — the tree of an image, each distinct subtree held once.
 * {lit}`migrateImage` — validate an image and give it the explicit-profile header.
 * {lit}`runEntry` — the application of a bundle's named definition to an input tree.
 * {lit}`ofBytes`, {lit}`toBytes` — a file's bytes as a tree, and a tree's children as bytes.
@@ -127,18 +129,27 @@ def imageBody (img : ByteArray) : Option (List UInt8) :=
   else if bs.take 6 == imageHeader then some (bs.drop 6)
   else none
 
-/-- Decode an image's bit count and payload, checking its length, padding and tree encoding. -/
-def readImageBody (bs : List UInt8) : Option Tree :=
+/-- Decode an image's bit count and payload by a decoder, checking its length, padding and tree
+encoding. -/
+def readImageBodyWith (decode : Packed.Buf → Option Tree) (bs : List UInt8) : Option Tree :=
   let nbits := bytesNat (bs.take 8)
   let payload := bs.drop 8
   let slack := 8 * payload.length - nbits
   if 8 ≤ bs.length && payload.length == (nbits + 7) / 8 &&
       payload.getLast?.all (fun b ↦ b.toNat / 2 ^ (8 - slack) == 0) then
-    Packed.decode ⟨⟨payload.toArray⟩, nbits⟩
+    decode ⟨⟨payload.toArray⟩, nbits⟩
   else none
+
+/-- Decode an image's bit count and payload, checking its length, padding and tree encoding. -/
+def readImageBody (bs : List UInt8) : Option Tree := readImageBodyWith Packed.decode bs
 
 /-- The tree of a well-formed image with a supported format and kernel profile. -/
 def readImage (img : ByteArray) : Option Tree := (imageBody img).bind readImageBody
+
+/-- The tree of a well-formed image, as {name}`readImage` reads it, each of its distinct
+subtrees held once ({name}`Packed.decodeShared`). -/
+def readImageShared (img : ByteArray) : Option Tree :=
+  (imageBody img).bind (readImageBodyWith Packed.decodeShared)
 
 /-- Validate an image and replace its header with the explicit-profile header, retaining its
 bit count and payload bytes. Malformed images and unsupported profiles are rejected. -/
