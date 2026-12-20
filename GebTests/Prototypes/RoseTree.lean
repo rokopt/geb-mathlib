@@ -15,7 +15,8 @@ The word-level serialization `Geb.Packed.encode` is tested against the list
 form `Geb.RoseTree.wire` it is stated to agree with, its recognizer against
 `Geb.BitTree.Elias.validBool` on every word of a small length, and its decoder
 on the round trip, since none of the three is proved; and the decoder that shares equal subtrees,
-`Geb.Packed.decodeShared`, against the decoder.
+`Geb.Packed.decodeShared`, against the decoder, and the encoder a node at a time,
+`Geb.Packed.encodeStreamed`, against the encoder.
 
 ## Main definitions
 
@@ -69,6 +70,9 @@ def bitsOf (n k : ℕ) : List Bool := (List.range k).map fun i ↦ n.testBit i
   Packed.decodeShared (Buf.ofList (bitsOf n k)) == Packed.decode (Buf.ofList (bitsOf n k))
 #guard [sample, deep, wide, long, node 0 [], node 4 [sample, sample, deep, sample]].all fun t ↦
   Packed.decodeShared (Packed.encode t) == some t
+#guard [sample, deep, wide, long, node 0 [], node 4 [sample, sample, deep, sample]].all fun t ↦
+  (Packed.encodeStreamed t).bytes.data == (Packed.encode t).bytes.data &&
+    (Packed.encodeStreamed t).nbits == (Packed.encode t).nbits
 #guard Packed.decodeShared (Buf.ofList (wire sample ++ [true])) = none
 #guard Packed.decodeShared (Buf.ofList (wire long).dropLast) = none
 

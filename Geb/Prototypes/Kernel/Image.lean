@@ -35,7 +35,8 @@ byte and denotes {lit}`geb-kernel/v1` implicitly. Both formats are read; writers
 
 * {lit}`bundle`, {lit}`unbundle` — a program's definitions as a tree, and back.
 * {lit}`writeImage`, {lit}`readImage` — the image of a tree, and the tree of an image.
-* {lit}`readImageShared` — the tree of an image, each distinct subtree held once.
+* {lit}`readImageShared`, {lit}`writeImageStreamed` — the tree of an image, each distinct
+  subtree held once, and the image of a tree, written a node at a time.
 * {lit}`migrateImage` — validate an image and give it the explicit-profile header.
 * {lit}`runEntry` — the application of a bundle's named definition to an input tree.
 * {lit}`ofBytes`, {lit}`toBytes` — a file's bytes as a tree, and a tree's children as bytes.
@@ -119,6 +120,12 @@ def bytesNat (bs : List UInt8) : ℕ := bs.foldr (fun b n ↦ b.toNat + 256 * n)
 /-- The image of a tree. -/
 def writeImage (t : Tree) : ByteArray :=
   let b := Packed.encode t
+  ⟨(imageHeader ++ natBytes b.nbits).toArray⟩ ++ b.bytes
+
+/-- The image of a tree, as {name}`writeImage` writes it, serialized a node at a time
+({name}`Packed.encodeStreamed`). -/
+def writeImageStreamed (t : Tree) : ByteArray :=
+  let b := Packed.encodeStreamed t
   ⟨(imageHeader ++ natBytes b.nbits).toArray⟩ ++ b.bytes
 
 /-- The bit count and payload after a supported header. Format {lit}`1` denotes profile

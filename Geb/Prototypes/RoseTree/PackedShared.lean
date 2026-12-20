@@ -10,7 +10,7 @@ public import Geb.Prototypes.RoseTree.Packed
 set_option doc.verso true
 
 /-!
-# The decoder that shares equal subtrees
+# Reading and writing trees that share equal subtrees
 
 The serialization at word level writes a tree whole, so that a subtree occurring many times is
 written, and read by {name}`Geb.Packed.decode`, once for each occurrence. This module reads the
@@ -19,12 +19,15 @@ by its label and the numbers of its children among the distinct subtrees read be
 table of those subtrees (hash-consing), and a node already in the table is the table's copy.
 The tree is the same, and the memory it holds is that of its distinct subtrees. The reader
 keeps a cursor into the buffer and a stack of the nodes open, as {name}`Geb.Packed.run` does;
-it agrees with {name}`Geb.Packed.decode` by test, not by proof.
+it agrees with {name}`Geb.Packed.decode` by test, not by proof. The serialization of a tree held
+so is written from a stack of the trees still to write, a node at a time, rather than through a
+closure for each occurrence of each node, and agrees with {name}`Geb.Packed.encode` by test.
 
 ## Main definitions
 
 * {lit}`Packed.decodeShared` — the tree a buffer holds, when it holds exactly one, each of its
   distinct subtrees held once.
+* {lit}`Packed.encodeStreamed` — the serialization, a node at a time from a stack.
 
 ## Tags
 
@@ -149,6 +152,18 @@ def decodeShared (b : Buf) : Option (Geb.RoseTree ℕ) := Id.run do
           stack := { f with remaining := f.remaining - 1, done := t :: f.done } :: rest
           break
   return none
+
+/-- The serialization of trees from a stack of them, appended to a buffer: each tree's node
+written before its children and the trees after it, as {name}`Geb.Packed.encodeInto` writes
+them, a node at a time. -/
+partial def encodeStack (b : Buf) : List (Geb.RoseTree ℕ) → Buf
+  | [] => b
+  | t :: rest => encodeStack (writeNode b t.children.length t.label) (t.children ++ rest)
+
+/-- The serialization into a buffer, as {name}`Geb.Packed.encode` writes it, holding no more than
+the stack of the trees still to write: the encoder of {name}`Geb.Packed.encodeInto` builds a
+closure for each node, of a memory that of the tree written whole. -/
+def encodeStreamed (t : Geb.RoseTree ℕ) : Buf := encodeStack Buf.empty [t]
 
 end Geb.Packed
 
