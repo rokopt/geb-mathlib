@@ -3368,6 +3368,9 @@
         (append (take 2 cs)
           (cons (transportRefs places (at cs 2))
             (cons (transportRefs places (at cs 3)) (drop 4 cs)))))))
+  ; A cache's item as it stands where its transport is equal to it, so that the item read shares
+  ; the cache's tree, and the transport is dropped as soon as it is compared.
+  (defn keptIf ((it T) (moved T)) T (if (equal moved it) it moved))
   ; The items of a cache as a development of the present program reads them: those of a cache
   ; of the present program and of the same globals as they stand, and the others with the
   ; definitions they name at their places in the present development: the program's by the
@@ -3393,8 +3396,8 @@
         (lam ((it T))
           (let moved T
             (cond ((and same (equal before (rep G))) it)
-              ((isEmpty oldDeclared) (transportItem f it))
-              (else (transportForms dplaces (transportItem f it))))
+              ((isEmpty oldDeclared) (keptIf it (transportItem f it)))
+              (else (keptIf it (transportForms dplaces (transportItem f it)))))
             (node 0
               (append (take 10 (children moved))
                 (single
