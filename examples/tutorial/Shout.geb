@@ -1,0 +1,38 @@
+; A program that makes requests of its host. Run by {lit}`geb-author interact` with the paths of
+; an input and an output, it reads the input and writes its bytes to the output with the
+; lower-case letters in upper case ({geb}`Upper.upper`). It exits with status 0 when it has
+; written the output, 1 when a request fails, 2 without the two arguments and 3 when the host's
+; protocol is not version 0.
+
+(module Shout (export step) (import Optional) (import Lists) (import Bytes) (import Requests)
+  (import Upper)
+  ; The state the program resumes in: the output's path while it reads, then the write.
+  (data State (reading Path) (writing))
+  ; A byte string with its lower-case letters in upper case.
+  (defn shout ((b Bytes)) Bytes (case b ((bytes & cs) (bytes (map T T upper cs)))))
+  ; The read of the input, the output's path kept in the state.
+  (defn begin ((args (List Bytes))) Action
+    (case (nth Bytes args 0) ((none Bytes) (done 2))
+      ((some Bytes input)
+       (case (nth Bytes args 1) ((none Bytes) (done 2))
+         ((some Bytes out) (call (read input) (rep (reading out))))))))
+  ; The action after a request's result: the write after the read, and the end after the write.
+  (defn after ((st State) (r Result)) Action
+    (case st
+      ((reading out)
+       (case r ((failed f) (done 1))
+         ((succeeded & xs) (call (write out (shout (contents xs))) (rep writing)))))
+      ((writing) (case r ((failed f) (done 1)) ((succeeded & xs) (done 0))))))
+  ; The program's step. At the start, with the arguments {lit}`a` and {lit}`b`, it reads
+  ; {lit}`a`; given the bytes {lit}`hi`, it writes {lit}`HI` to {lit}`b`; after the write it
+  ; ends with status 0.
+  (note (example (Shout.step (quote (0 0 (0 a) (0 b)))) (quote (1 (0 (0 a)) (0 (0 b)))))
+    (example (Shout.step (quote (1 (0 (0 b)) (1 (0 hi))))) (quote (1 (1 (0 b) (0 HI)) 1)))
+    (example (Shout.step (quote (1 1 (1)))) (quote (0 0))))
+  (defn step ((e T)) T
+    (rep
+      (decode Event e
+        (lam ((ev Event))
+          (case ev ((start v & args) (if (eq v 0) (begin args) (done 3)))
+            ((resume s r) (decode State s (lam ((st State)) (after st r)) (done 2)))))
+        (done 2)))))

@@ -179,7 +179,7 @@ repository's checkout in place of the submodule.
 
 ## References
 
-- [Writing a Geb program](https://rokopt.github.io/geb-mathlib/Writing-a-Geb-program/)
+- [The Geb tutorial](https://rokopt.github.io/geb-mathlib/Tutorial/)
 - [The Geb extension for VS Code](../../editors/vscode/README.md)
 - [Writing a first Geb development](../../manual/GebManual/Authoring.lean)
 - [Git submodules](https://git-scm.com/book/en/v2/Git-Tools-Submodules)

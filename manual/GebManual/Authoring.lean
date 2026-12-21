@@ -1458,7 +1458,7 @@ datum and a type. Pairing, the projections, the conditional and list
 construction assume soundness at their operands. A binding assumes
 soundness at the bound expression and the body and instantiates the latter
 in the extended context. The proof runner proves and replays the list
-document together with its imports ({ref "the-next-phase"}[The next phase]).
+document together with its imports ({ref "the-next-phase"}[The phase of the client]).
 On one machine, proving the list development took 328 minutes from scratch
 and 242 minutes with the imported theorems cached. Both runs checked and
 wrote the same 18.7-megabyte certificate. A separate replay took 64 minutes.
@@ -2399,6 +2399,9 @@ ways, the renumbering of entries and the places of definitions are in
 exercises them.
 
 # Keeping the source
+%%%
+tag := "keeping-source"
+%%%
 
 The authoring spelling and the canonical, advanced and basic transport
 encodings hold the same source document, including comments, names,
@@ -2462,6 +2465,9 @@ proof documents of the datatype language's soundness
 are developed apart from this record.
 
 # Preserving a development
+%%%
+tag := "preserving-development"
+%%%
 
 The preservation workflow compiles a program manifest, checks its examples
 and converts its documents. When supplied a proof document it also replays
@@ -2554,6 +2560,9 @@ corrupt records and failed creation. Continuous integration runs this test.
 The Pair development's earlier record remains in its original format.
 
 ## Migrating a proof document
+%%%
+tag := "migrating-proof"
+%%%
 
 The migration from proof-source version `1` to `2` enables the latter's
 document imports while retaining the existing statements and scripts.
@@ -2595,6 +2604,9 @@ development. It is neither a general preservation theorem nor a migration
 between semantic editions or datatype representations.
 
 ## Migrating a saved datatype
+%%%
+tag := "migrating-datatype"
+%%%
 
 In `examples/value-migration/`, each manifest selects a revision of
 `Signal.Light` pinned by SHA-256 in `SHA256SUMS`. A saved file has three

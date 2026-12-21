@@ -1,0 +1,22 @@
+; Arithmetic expressions: a datatype, its case analysis, its structural recursion, and the
+; decoding of a tree supplied at run time.
+
+(module Arith (export Expr num plus times sample eval isNum evalTree)
+  ; An expression: a numeral, a sum or a product of two expressions.
+  (data Expr (num T) (plus Expr Expr) (times Expr Expr))
+  ; The sum of 2 and the product of 3 and 4, given by its tree.
+  (def sample (datum Expr (1 (0 2) (2 (0 3) (0 4)))))
+  ; The value of an expression, by structural recursion: the clause of a constructor receives
+  ; the values of its fields of type {geb}`Arith.Expr`.
+  (note (example (Arith.eval Arith.sample) 14)
+    (example (Arith.eval (Arith.times (Arith.num 6) (Arith.num 7))) 42))
+  (defn eval ((e Expr)) T
+    (cata Expr T e ((num n) n) ((plus a b) (add a b)) ((times a b) (mul a b))))
+  ; Whether an expression is a numeral, by case analysis.
+  (note (example (Arith.isNum (Arith.num 1)) 1) (example (Arith.isNum Arith.sample) 0))
+  (defn isNum ((e Expr)) T (case e ((num _) 1) (else 0)))
+  ; The value of the expression a tree encodes, or zero where it encodes none.
+  (note (example (Arith.evalTree (quote (2 (0 6) (0 7)))) 42)
+    (example (Arith.evalTree (quote (3 (0 6)))) 0)
+    (example (Arith.evalTree (rep Arith.sample)) 14))
+  (defn evalTree ((t T)) T (decode Expr t (lam ((e Expr)) (eval e)) 0)))

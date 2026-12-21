@@ -1,0 +1,11 @@
+; The solutions of the exercises of the tutorial's chapter on proofs, after the theorems of the
+; tour's proof document, which this document imports.
+
+(proofs 3 (program tour) (import Tour.proofs.geb)
+  ; A function applied twice, at every function and argument, by normalization.
+  (theorem twice-at (forall ((f (Arrow T T)) (x T)) (equal (Defs.twice f x) (f (f x))))
+    (by (normalize 64)))
+  ; The sum of a copy is the sum, by rewriting with the theorem copy-id.
+  (theorem total-copy
+    (forall ((xs (List T))) (equal (Folds.total (Folds.copy xs)) (Folds.total xs)))
+    (by (reduce weak copy-id))))

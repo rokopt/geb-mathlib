@@ -1,0 +1,4 @@
+; The first program of the tutorial: a file with its lower-case ASCII letters in upper case.
+(program upper (edition 0) (document (syntax authoring 0) (schema 0) (prose verso 0))
+  (sources Upper.geb)
+  (entries Upper.run))

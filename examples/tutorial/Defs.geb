@@ -1,0 +1,37 @@
+; Definitions, functions and the recursion of the kernel: iteration and the fold of trees.
+
+(module Defs (export square twice classify power factorial nodes depth)
+  ; The square of a label.
+  (note (example (Defs.square 7) 49))
+  (defn square ((n T)) T (mul n n))
+  ; A function applied twice; its first argument is a function.
+  (note (example (Defs.twice (lam ((x T)) (add x 3)) 1) 7) (example (Defs.twice Defs.square 3) 81))
+  (defn twice ((f (Arrow T T)) (x T)) T (f (f x)))
+  ; The class of a byte: 1 for a digit, 2 for a lower-case letter, 0 otherwise.
+  (note (example (Defs.classify 55) 1) (example (Defs.classify 120) 2)
+    (example (Defs.classify 32) 0))
+  (defn classify ((c T)) T
+    (let* ((digit T (if (lt 47 c) (lt c 58) 0)) (lower T (if (lt 96 c) (lt c 123) 0)))
+      (cond (digit 1) (lower 2) (else 0))))
+  ; The power of a base: the multiplication by the base iterated as many times as the exponent.
+  (note (example (Defs.power 2 10) 1024) (example (Defs.power 5 0) 1))
+  (defn power ((b T) (e T)) T (iter T (lam ((x T)) (mul x b)) 1 e))
+  ; The factorial of a number, by iteration on the pair of a counter and a product.
+  (note (example (Defs.factorial 5) 120))
+  (defn factorial ((n T)) T
+    (snd
+      (iter (Prod T T) (lam ((p (Prod T T))) (let k T (add (fst p) 1) (pair k (mul (snd p) k))))
+        (pair 0 1)
+        n)))
+  ; The number of the nodes of a tree, by the fold of trees: the step receives the leaf of a
+  ; node's label and the list of its children's results.
+  (note (example (Defs.nodes (quote (0 1 (2 3)))) 4))
+  (defn nodes ((t T)) T
+    (fold T (lam ((l T) (rs (List T))) (foldr T T (lam ((r T) (acc T)) (add r acc)) 1 rs)) t))
+  ; The depth of a tree, a leaf's being 1.
+  (note (example (Defs.depth 7) 1) (example (Defs.depth (quote (0 1 (2 3)))) 3))
+  (defn depth ((t T)) T
+    (fold T
+      (lam ((l T) (rs (List T)))
+        (add 1 (foldr T T (lam ((r T) (acc T)) (if (lt acc r) r acc)) 0 rs)))
+      t)))
