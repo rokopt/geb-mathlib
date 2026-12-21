@@ -73,6 +73,9 @@ def bitsOf (n k : ℕ) : List Bool := (List.range k).map fun i ↦ n.testBit i
 #guard [sample, deep, wide, long, node 0 [], node 4 [sample, sample, deep, sample]].all fun t ↦
   (Packed.encodeStreamed t).bytes.data == (Packed.encode t).bytes.data &&
     (Packed.encodeStreamed t).nbits == (Packed.encode t).nbits
+-- The copy that the table gives is the tree, so that the tree kept is the copy.
+#guard [sample, deep, wide, long, node 0 [], node 4 [sample, sample, deep, sample]].all fun t ↦
+  Packed.Shared.empty.copyFrom t.label t.children [] [] == some t
 #guard Packed.decodeShared (Buf.ofList (wire sample ++ [true])) = none
 #guard Packed.decodeShared (Buf.ofList (wire long).dropLast) = none
 

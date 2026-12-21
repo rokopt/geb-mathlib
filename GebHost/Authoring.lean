@@ -811,6 +811,13 @@ def writeCache (dir path : System.FilePath) (profile : Profile) (program cache :
     nameTree (canonOf profile.toSExp), program, cache]))
   IO.FS.rename tmp path
 
+/-- The resumption that holds the equal subtrees of the items it moves once is the resumption. -/
+theorem resumeSharing_sharing :
+    GebMirror.Metalogic.«Authoring.resumeSharing» Packed.sharing =
+      GebMirror.Metalogic.«Authoring.resume» := by
+  rw [show Packed.sharing = fun t ↦ t from funext Packed.sharing_eq]
+  rfl
+
 /-- The certificate the runner finds for a development, or the diagnostics of its failures. With
 a directory of caches the development is resumed from the cache of its proof document there
 ({lit}`Authoring.resume`), which the runner is given with the compiled program it is of: the
@@ -832,8 +839,8 @@ def Session.run (s : Session) (proofs : String) (caches : Option System.FilePath
   | some dir =>
     let path ← cachePath dir proofs
     let (cache, old) ← readCache path s.profile
-    let out := GebMirror.Metalogic.«Authoring.resume» s.program s.input cache old
-      (leaf (if unchecked then 1 else 0))
+    let out := GebMirror.Metalogic.«Authoring.resumeSharing» Packed.sharing s.program s.input
+      cache old (leaf (if unchecked then 1 else 0))
     match out.children with
     | [result, cache', uses] =>
       -- A development that does not read reports no theorem, and its cache is left as it is.

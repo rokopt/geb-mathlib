@@ -5,6 +5,8 @@ Authors: Terence Rokop
 -/
 module
 
+public import Geb.Mathlib.Data.FinEnum
+public import Geb.Mathlib.Data.W.Basic
 public import Geb.Prototypes.RoseTree.Packed
 
 set_option doc.verso true
@@ -21,12 +23,15 @@ The tree is the same, and the memory it holds is that of its distinct subtrees. 
 keeps a cursor into the buffer and a stack of the nodes open, as {name}`Geb.Packed.run` does;
 it agrees with {name}`Geb.Packed.decode` by test, not by proof. The serialization of a tree held
 so is written from a stack of the trees still to write, a node at a time, rather than through a
-closure for each occurrence of each node, and agrees with {name}`Geb.Packed.encode` by test.
+closure for each occurrence of each node, and agrees with {name}`Geb.Packed.encode` by test. A tree
+computed from a tree held so need not itself be held so; {lit}`Packed.sharing` gives it as a copy
+from the same table, compared with the tree, so that it is equal to it by proof.
 
 ## Main definitions
 
 * {lit}`Packed.decodeShared` — the tree a buffer holds, when it holds exactly one, each of its
   distinct subtrees held once.
+* {lit}`Packed.sharing` — a tree as itself, each of its distinct subtrees held once.
 * {lit}`Packed.encodeStreamed` — the serialization, a node at a time from a stack.
 
 ## Tags
@@ -39,6 +44,7 @@ serialization, decoder, sharing, hash-consing
 namespace Geb.Packed
 
 open Geb.RoseTree (node)
+open scoped FinEnum
 
 /-- A tree read, with its number among the distinct subtrees read. -/
 abbrev Numbered := ℕ × Geb.RoseTree ℕ
@@ -74,7 +80,44 @@ def insert (t : Shared) (key : ℕ × List ℕ) (v : Numbered) : Shared :=
   let bs := if t.buckets.size ≤ t.size then spread t.buckets (2 * t.buckets.size) else t.buckets
   ⟨t.size + 1, bs.modify (bucket bs.size key) ((key, v) :: ·)⟩
 
+/-- The table's copy of the node of a label over subtrees it holds, with its number, and the
+table, which holds the node added where it did not. -/
+def place (t : Shared) (label : ℕ) (cs : List Numbered) : Numbered × Shared :=
+  let key := (label, cs.map (·.1))
+  match t.find? key with
+  | some n => (n, t)
+  | none =>
+    let n := (t.size, node label (cs.map (·.2)))
+    (n, t.insert key n)
+
+/-- The copy of a node, its children those done, most recent first, and those still to copy, for
+the open nodes above it, each a label, its children still to copy and those done. -/
+partial def copyFrom (t : Shared) (label : ℕ) (todo : List (Geb.RoseTree ℕ))
+    (done : List Numbered) (stack : List (ℕ × List (Geb.RoseTree ℕ) × List Numbered)) :
+    Option (Geb.RoseTree ℕ) :=
+  match todo with
+  | c :: cs => copyFrom t c.label c.children [] ((label, cs, done) :: stack)
+  | [] =>
+    let (n, t) := t.place label done.reverse
+    match stack with
+    | [] => some n.2
+    | (l, cs, ds) :: rest => copyFrom t l cs (n :: ds) rest
+
 end Shared
+
+/-- A tree as itself, each of its distinct subtrees held once: the copy that a table of its
+subtrees gives, kept where it is equal to the tree. -/
+def sharing (t : Geb.RoseTree ℕ) : Geb.RoseTree ℕ :=
+  match Shared.empty.copyFrom t.label t.children [] [] with
+  | some copy => if copy = t then copy else t
+  | none => t
+
+/-- Sharing changes no tree. -/
+@[simp] theorem sharing_eq (t : Geb.RoseTree ℕ) : sharing t = t := by
+  unfold sharing
+  split
+  · exact ite_eq_right_iff.mpr id
+  · rfl
 
 /-- A node open on the reader's stack: its label, the number of its children still to read,
 and those read, most recent first. -/
@@ -139,9 +182,8 @@ def decodeShared (b : Buf) : Option (Geb.RoseTree ℕ) := Id.run do
       continue
     let mut cur : ℕ × List Numbered := (label, [])
     for _ in [0:stack.length + 1] do
-      let key := (cur.1, cur.2.map (·.1))
-      let t : Numbered := (tbl.find? key).getD (tbl.size, node cur.1 (cur.2.map (·.2)))
-      if t.1 = tbl.size then tbl := tbl.insert key t
+      let (t, tbl') := tbl.place cur.1 cur.2
+      tbl := tbl'
       match stack with
       | [] => return if i = b.nbits then some t.2 else none
       | f :: rest =>

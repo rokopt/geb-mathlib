@@ -3380,7 +3380,10 @@
   ; the names in its items' forms as they stand.
   ; Equal nameless globals do not suffice when the program's names have changed.
   ; The last field is a reuse decision for this run alone; it is never saved in the cache.
-  (defn itemsFor ((G Globals) (v T) (cache T) (oldNames Ts) (names Ts) (same T) (declared Ts)) Ts
+  (defn itemsFor
+    ((share (Arrow T T)) (G Globals) (v T) (cache T) (oldNames Ts) (names Ts) (same T)
+     (declared Ts))
+    Ts
     (let*
       ((items Ts (cacheItems v cache))
        (oldDeclared Ts (if (lt 3 (arity cache)) (children (child cache 3)) (nil T)))
@@ -3396,8 +3399,8 @@
         (lam ((it T))
           (let moved T
             (cond ((and same (equal before (rep G))) it)
-              ((isEmpty oldDeclared) (keptIf it (transportItem f it)))
-              (else (keptIf it (transportForms dplaces (transportItem f it)))))
+              ((isEmpty oldDeclared) (keptIf it (share (transportItem f it))))
+              (else (keptIf it (share (transportForms dplaces (transportItem f it))))))
             (node 0
               (append (take 10 (children moved))
                 (single
@@ -3551,7 +3554,8 @@
           items
           uses))))
   (defn advance
-    ((G Globals) (rs NRs) (gt Ts) (defs Ts) (dn Ts) (v T) (old Ts) (unchecked T) (q Request)
+    ((share (Arrow T T)) (G Globals) (rs NRs) (gt Ts) (defs Ts) (dn Ts) (v T) (old Ts) (unchecked T)
+     (q Request)
      (st Progress))
     Progress
     (case st ((stuck why name fs items uses) st)
@@ -3568,10 +3572,11 @@
                  (let*
                    ((known T (findItem old q)) (oldNames Ts (mapT (lam ((it T)) (child it 0)) old))
                     (d0 T
-                      (if (isSome known) (recite (entryMap v oldNames thms) (child (get known) 7))
+                      (if (isSome known)
+                        (share (recite (entryMap v oldNames thms) (child (get known) 7)))
                         none)))
                    (if (and unchecked (and (isSome known) (eq (child (get known) 10) 1)))
-                     (taken v q ns ds E fs (recited v oldNames thms q (get known))
+                     (taken v q ns ds E fs (share (recited v oldNames thms q (get known)))
                        (keptAligned aligned here q (child (get known) 5))
                        items
                        uses)
@@ -3605,7 +3610,8 @@
   ; checked with the entries of the items before it, or, in a run that takes unchecked, those
   ; its certificate holds, which a replay checks.
   (defn resumeWith
-    ((gt Ts) (names Ts) (ds (List LDefn)) (sources Ts) (cache T) (oldNames Ts) (same T)
+    ((share (Arrow T T)) (gt Ts) (names Ts) (ds (List LDefn)) (sources Ts) (cache T) (oldNames Ts)
+     (same T)
      (unchecked T))
     T
     (case (readSources gt names ds sources)
@@ -3618,11 +3624,11 @@
              (o T (add (Seq.length LDefn lib) (Seq.length LDefn ds)))
              (rs NRs (rulesOf v o))
              (dn Ts (declaredNames dd))
-             (old Ts (itemsFor G v cache oldNames names same dn)))
+             (old Ts (itemsFor share G v cache oldNames names same dn)))
             (case
               ((foldr Request (Arrow Progress Progress)
                  (lam ((q Request) (k (Arrow Progress Progress)) (st Progress))
-                   (k (advance G rs gt names dn v old unchecked q st)))
+                   (k (advance share G rs gt names dn v old unchecked q st)))
                  (lam ((st Progress)) st)
                  xs) (begin G v o 1))
               ((stuck why name fs items uses)
@@ -3645,7 +3651,9 @@
   ; names. A run that takes unchecked, where the flag given is 1, takes the derivations of an
   ; item with unchanged dependencies at any position without checking them
   ; ({geb}`Authoring.advance`). One proved from no cache is its certificate or its failures alone.
-  (defn resume ((bundle T) (sources T) (cache T) (old T) (unchecked T)) T
+  ; The function given is one whose values equal its arguments, applied to each item of the
+  ; cache that is moved or renumbered, by which a host holds equal subtrees once.
+  (defn resumeSharing ((share (Arrow T T)) (bundle T) (sources T) (cache T) (old T) (unchecked T)) T
     (case (program (children (child bundle 0)))
       ((Option.nothing TrState) (node 0 (l3 none cache noNode)))
       ((Option.just TrState st)
@@ -3655,10 +3663,12 @@
             ((ktys & gs)
              (case ds
                ((ldefns & xs)
-                (resumeWith gs (children (child bundle 1)) xs (children sources) cache
+                (resumeWith share gs (children (child bundle 1)) xs (children sources) cache
                   (children (child old 1))
                   (equal old bundle)
                   unchecked))))))))))
+  (defn resume ((bundle T) (sources T) (cache T) (old T) (unchecked T)) T
+    (resumeSharing (lam ((t T)) t) bundle sources cache old unchecked))
   (defn prove ((bundle T) (sources T)) T (child (resume bundle sources none none 0) 0))
 
   ; A saved development of another compiled program as one of the present program: each

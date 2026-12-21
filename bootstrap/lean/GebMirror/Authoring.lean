@@ -22244,87 +22244,91 @@ def «Authoring.keptIf» :=
     x2
 
 def «Authoring.itemsFor» :=
-  fun (x0 : _root_.Geb.Kernel.Tree)
+  fun (x0 : _root_.Geb.Kernel.Tree → _root_.Geb.Kernel.Tree)
     (x1 : _root_.Geb.Kernel.Tree)
     (x2 : _root_.Geb.Kernel.Tree)
-    (x3 : _root_.List _root_.Geb.Kernel.Tree)
+    (x3 : _root_.Geb.Kernel.Tree)
     (x4 : _root_.List _root_.Geb.Kernel.Tree)
-    (x5 : _root_.Geb.Kernel.Tree)
-    (x6 : _root_.List _root_.Geb.Kernel.Tree) =>
-    let x7 : _root_.List
-      _root_.Geb.Kernel.Tree := (let x7 : _root_.List
+    (x5 : _root_.List _root_.Geb.Kernel.Tree)
+    (x6 : _root_.Geb.Kernel.Tree)
+    (x7 : _root_.List _root_.Geb.Kernel.Tree) =>
+    let x8 : _root_.List
+      _root_.Geb.Kernel.Tree := (let x8 : _root_.List
                                    _root_.Geb.Kernel.Tree := _root_.GebMirror.Metalogic.«Authoring.cacheItems»
-                                   x1
-                                   x2;
-                                 let x8 : _root_.List
+                                   x2
+                                   x3;
+                                 let x9 : _root_.List
                                    _root_.Geb.Kernel.Tree := (if (_root_.Geb.Kernel.Const.lt
                                    (_root_.Geb.Kernel.leaf 3)
-                                   (_root_.Geb.Kernel.Const.arity x2)).label ≠ 0 then
+                                   (_root_.Geb.Kernel.Const.arity x3)).label ≠ 0 then
                                    _root_.Geb.Kernel.Const.children
-                                     (_root_.Geb.Kernel.Const.child x2 (_root_.Geb.Kernel.leaf 3))
+                                     (_root_.Geb.Kernel.Const.child x3 (_root_.Geb.Kernel.leaf 3))
                                  else
                                    ([] : _root_.List _root_.Geb.Kernel.Tree));
-                                 let x9 : _root_.Geb.Kernel.Tree := _root_.GebMirror.Metalogic.«Authoring.declaredPlaces»
-                                   x8
-                                   x6;
-                                 let x10 : _root_.Geb.Kernel.Tree →
+                                 let x10 : _root_.Geb.Kernel.Tree := _root_.GebMirror.Metalogic.«Authoring.declaredPlaces»
+                                   x9
+                                   x7;
+                                 let x11 : _root_.Geb.Kernel.Tree →
                                    _root_.Geb.Kernel.Tree := _root_.GebMirror.Metalogic.«Authoring.placeIn»
                                    (_root_.GebMirror.Metalogic.«$285365712e6c656e677468204c616e67756167652e4c4465666e29»
                                      _root_.GebMirror.Metalogic.«Translation.lib»)
-                                   (_root_.GebMirror.Metalogic.«Authoring.placesOf» x3 x4)
-                                   (_root_.GebMirror.Metalogic.«Prelude.length» x4)
-                                   x9;
-                                 let x11 : _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.child
-                                   x2
+                                   (_root_.GebMirror.Metalogic.«Authoring.placesOf» x4 x5)
+                                   (_root_.GebMirror.Metalogic.«Prelude.length» x5)
+                                   x10;
+                                 let x12 : _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.child
+                                   x3
                                    (_root_.Geb.Kernel.leaf 2);
-                                 let x12 : _root_.Geb.Kernel.Tree := (if (_root_.GebMirror.Metalogic.«Prelude.and»
-                                   x5
-                                   (_root_.Geb.Kernel.Const.equal x11 x0)).label ≠ 0 then
+                                 let x13 : _root_.Geb.Kernel.Tree := (if (_root_.GebMirror.Metalogic.«Prelude.and»
+                                   x6
+                                   (_root_.Geb.Kernel.Const.equal x12 x1)).label ≠ 0 then
                                    _root_.GebMirror.Metalogic.«Authoring.noNode»
                                  else
-                                   _root_.GebMirror.Metalogic.«Authoring.unchangedDefs» x10 x11 x0);
-                                 let x13 : _root_.Geb.Kernel.Tree := _root_.GebMirror.Metalogic.«Prelude.and»
+                                   _root_.GebMirror.Metalogic.«Authoring.unchangedDefs» x11 x12 x1);
+                                 let x14 : _root_.Geb.Kernel.Tree := _root_.GebMirror.Metalogic.«Prelude.and»
                                    (_root_.Geb.Kernel.Const.equal
-                                     (_root_.Geb.Kernel.Const.child x11 (_root_.Geb.Kernel.leaf 0))
-                                     (_root_.Geb.Kernel.Const.child x0 (_root_.Geb.Kernel.leaf 0)))
+                                     (_root_.Geb.Kernel.Const.child x12 (_root_.Geb.Kernel.leaf 0))
+                                     (_root_.Geb.Kernel.Const.child x1 (_root_.Geb.Kernel.leaf 0)))
                                    (_root_.Geb.Kernel.Const.equal
-                                     (_root_.Geb.Kernel.Const.child x11 (_root_.Geb.Kernel.leaf 2))
-                                     (_root_.Geb.Kernel.Const.child x0 (_root_.Geb.Kernel.leaf 2)));
+                                     (_root_.Geb.Kernel.Const.child x12 (_root_.Geb.Kernel.leaf 2))
+                                     (_root_.Geb.Kernel.Const.child x1 (_root_.Geb.Kernel.leaf 2)));
                                  _root_.GebMirror.Metalogic.«Base.mapT»
-                                   (fun (x14 : _root_.Geb.Kernel.Tree) =>
-                                     let x15 : _root_.Geb.Kernel.Tree := (if (_root_.GebMirror.Metalogic.«Prelude.and»
-                                       x5
-                                       (_root_.Geb.Kernel.Const.equal x11 x0)).label ≠ 0 then
-                                       x14
+                                   (fun (x15 : _root_.Geb.Kernel.Tree) =>
+                                     let x16 : _root_.Geb.Kernel.Tree := (if (_root_.GebMirror.Metalogic.«Prelude.and»
+                                       x6
+                                       (_root_.Geb.Kernel.Const.equal x12 x1)).label ≠ 0 then
+                                       x15
                                      else
-                                       if (_root_.GebMirror.Metalogic.«Base.isEmpty» x8).label ≠ 0 then
+                                       if (_root_.GebMirror.Metalogic.«Base.isEmpty» x9).label ≠ 0 then
                                          _root_.GebMirror.Metalogic.«Authoring.keptIf»
-                                           x14
-                                           (_root_.GebMirror.Metalogic.«Authoring.transportItem» x10 x14)
+                                           x15
+                                           (x0 (_root_.GebMirror.Metalogic.«Authoring.transportItem» x11 x15))
                                        else
                                          _root_.GebMirror.Metalogic.«Authoring.keptIf»
-                                           x14
-                                           (_root_.GebMirror.Metalogic.«Authoring.transportForms»
-                                             x9
-                                             (_root_.GebMirror.Metalogic.«Authoring.transportItem» x10 x14)));
+                                           x15
+                                           (x0
+                                             (_root_.GebMirror.Metalogic.«Authoring.transportForms»
+                                               x10
+                                               (_root_.GebMirror.Metalogic.«Authoring.transportItem»
+                                                 x11
+                                                 x15))));
                                      _root_.Geb.Kernel.Const.node
                                        (_root_.Geb.Kernel.leaf 0)
                                        (_root_.GebMirror.Metalogic.«Prelude.append»
                                          (_root_.GebMirror.Metalogic.«Base.take»
                                            (_root_.Geb.Kernel.leaf 10)
-                                           (_root_.Geb.Kernel.Const.children x15))
+                                           (_root_.Geb.Kernel.Const.children x16))
                                          (_root_.GebMirror.Metalogic.«Prelude.single»
                                            (_root_.GebMirror.Metalogic.«Prelude.and»
-                                             x13
+                                             x14
                                              (_root_.GebMirror.Metalogic.«Prelude.or»
                                                (_root_.GebMirror.Metalogic.«Prelude.and»
-                                                 x5
-                                                 (_root_.Geb.Kernel.Const.equal x11 x0))
+                                                 x6
+                                                 (_root_.Geb.Kernel.Const.equal x12 x1))
                                                (_root_.GebMirror.Metalogic.«Authoring.sameDependencies»
-                                                 x12
-                                                 x14))))))
-                                   x7);
-    x7
+                                                 x13
+                                                 x15))))))
+                                   x8);
+    x8
 
 def «Authoring.begin» :=
   fun (x0 : _root_.Geb.Kernel.Tree)
@@ -22920,401 +22924,404 @@ def «Authoring.search» :=
     x16
 
 def «Authoring.advance» :=
-  fun (x0 : _root_.Geb.Kernel.Tree)
-    (x1 : _root_.List _root_.Geb.Kernel.Tree)
+  fun (x0 : _root_.Geb.Kernel.Tree → _root_.Geb.Kernel.Tree)
+    (x1 : _root_.Geb.Kernel.Tree)
     (x2 : _root_.List _root_.Geb.Kernel.Tree)
     (x3 : _root_.List _root_.Geb.Kernel.Tree)
     (x4 : _root_.List _root_.Geb.Kernel.Tree)
-    (x5 : _root_.Geb.Kernel.Tree)
-    (x6 : _root_.List _root_.Geb.Kernel.Tree)
-    (x7 : _root_.Geb.Kernel.Tree)
+    (x5 : _root_.List _root_.Geb.Kernel.Tree)
+    (x6 : _root_.Geb.Kernel.Tree)
+    (x7 : _root_.List _root_.Geb.Kernel.Tree)
     (x8 : _root_.Geb.Kernel.Tree)
-    (x9 : _root_.Geb.Kernel.Tree) =>
-    let x10 : _root_.Geb.Kernel.Tree := (let x10 : _root_.Geb.Kernel.Tree := x9;
+    (x9 : _root_.Geb.Kernel.Tree)
+    (x10 : _root_.Geb.Kernel.Tree) =>
+    let x11 : _root_.Geb.Kernel.Tree := (let x11 : _root_.Geb.Kernel.Tree := x10;
                                          if (_root_.Geb.Kernel.Const.eq
-                                           (_root_.Geb.Kernel.Const.label x10)
+                                           (_root_.Geb.Kernel.Const.label x11)
                                            (_root_.Geb.Kernel.leaf 1)).label ≠ 0 then
-                                           let x11 : _root_.List
+                                           let x12 : _root_.List
                                              _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.children
-                                             x10;
+                                             x11;
                                            let _ : _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.lcase
                                              (α := _root_.Geb.Kernel.Tree)
                                              (β := _root_.Geb.Kernel.Tree)
-                                             x11
+                                             x12
                                              (_root_.Geb.Kernel.leaf 0)
-                                             (fun (x12 : _root_.Geb.Kernel.Tree)
+                                             (fun (x13 : _root_.Geb.Kernel.Tree)
                                                 (_ : _root_.List _root_.Geb.Kernel.Tree) =>
-                                               x12);
-                                           let x13 : _root_.List
+                                               x13);
+                                           let x14 : _root_.List
                                              _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.lcase
                                              (α := _root_.Geb.Kernel.Tree)
                                              (β := _root_.List _root_.Geb.Kernel.Tree)
-                                             x11
+                                             x12
                                              ([] : _root_.List _root_.Geb.Kernel.Tree)
                                              (fun (_ : _root_.Geb.Kernel.Tree)
-                                                (x14 : _root_.List _root_.Geb.Kernel.Tree) =>
-                                               x14);
+                                                (x15 : _root_.List _root_.Geb.Kernel.Tree) =>
+                                               x15);
                                            let _ : _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.lcase
                                              (α := _root_.Geb.Kernel.Tree)
                                              (β := _root_.Geb.Kernel.Tree)
-                                             x13
+                                             x14
                                              (_root_.Geb.Kernel.leaf 0)
-                                             (fun (x14 : _root_.Geb.Kernel.Tree)
+                                             (fun (x15 : _root_.Geb.Kernel.Tree)
                                                 (_ : _root_.List _root_.Geb.Kernel.Tree) =>
-                                               x14);
-                                           let x15 : _root_.List
+                                               x15);
+                                           let x16 : _root_.List
                                              _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.lcase
                                              (α := _root_.Geb.Kernel.Tree)
                                              (β := _root_.List _root_.Geb.Kernel.Tree)
-                                             x13
+                                             x14
                                              ([] : _root_.List _root_.Geb.Kernel.Tree)
                                              (fun (_ : _root_.Geb.Kernel.Tree)
-                                                (x16 : _root_.List _root_.Geb.Kernel.Tree) =>
-                                               x16);
+                                                (x17 : _root_.List _root_.Geb.Kernel.Tree) =>
+                                               x17);
                                            let _ : _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.lcase
                                              (α := _root_.Geb.Kernel.Tree)
                                              (β := _root_.Geb.Kernel.Tree)
-                                             x15
+                                             x16
                                              (_root_.Geb.Kernel.leaf 0)
-                                             (fun (x16 : _root_.Geb.Kernel.Tree)
+                                             (fun (x17 : _root_.Geb.Kernel.Tree)
                                                 (_ : _root_.List _root_.Geb.Kernel.Tree) =>
-                                               x16);
-                                           let x17 : _root_.List
+                                               x17);
+                                           let x18 : _root_.List
                                              _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.lcase
                                              (α := _root_.Geb.Kernel.Tree)
                                              (β := _root_.List _root_.Geb.Kernel.Tree)
-                                             x15
+                                             x16
                                              ([] : _root_.List _root_.Geb.Kernel.Tree)
                                              (fun (_ : _root_.Geb.Kernel.Tree)
-                                                (x18 : _root_.List _root_.Geb.Kernel.Tree) =>
-                                               x18);
+                                                (x19 : _root_.List _root_.Geb.Kernel.Tree) =>
+                                               x19);
                                            let _ : _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.lcase
                                              (α := _root_.Geb.Kernel.Tree)
                                              (β := _root_.Geb.Kernel.Tree)
-                                             x17
-                                             (_root_.Geb.Kernel.leaf 0)
-                                             (fun (x18 : _root_.Geb.Kernel.Tree)
-                                                (_ : _root_.List _root_.Geb.Kernel.Tree) =>
-                                               x18);
-                                           let x19 : _root_.List
-                                             _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.lcase
-                                             (α := _root_.Geb.Kernel.Tree)
-                                             (β := _root_.List _root_.Geb.Kernel.Tree)
-                                             x17
-                                             ([] : _root_.List _root_.Geb.Kernel.Tree)
-                                             (fun (_ : _root_.Geb.Kernel.Tree)
-                                                (x20 : _root_.List _root_.Geb.Kernel.Tree) =>
-                                               x20);
-                                           let _ : _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.lcase
-                                             (α := _root_.Geb.Kernel.Tree)
-                                             (β := _root_.Geb.Kernel.Tree)
-                                             x19
-                                             (_root_.Geb.Kernel.leaf 0)
-                                             (fun (x20 : _root_.Geb.Kernel.Tree)
-                                                (_ : _root_.List _root_.Geb.Kernel.Tree) =>
-                                               x20);
-                                           let _ : _root_.List
-                                             _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.lcase
-                                             (α := _root_.Geb.Kernel.Tree)
-                                             (β := _root_.List _root_.Geb.Kernel.Tree)
-                                             x19
-                                             ([] : _root_.List _root_.Geb.Kernel.Tree)
-                                             (fun (_ : _root_.Geb.Kernel.Tree)
-                                                (x22 : _root_.List _root_.Geb.Kernel.Tree) =>
-                                               x22);
-                                           x9
-                                         else
-                                           let x11 : _root_.List
-                                             _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.children
-                                             x10;
-                                           let x12 : _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.lcase
-                                             (α := _root_.Geb.Kernel.Tree)
-                                             (β := _root_.Geb.Kernel.Tree)
-                                             x11
-                                             (_root_.Geb.Kernel.leaf 0)
-                                             (fun (x12 : _root_.Geb.Kernel.Tree)
-                                                (_ : _root_.List _root_.Geb.Kernel.Tree) =>
-                                               x12);
-                                           let x13 : _root_.List
-                                             _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.lcase
-                                             (α := _root_.Geb.Kernel.Tree)
-                                             (β := _root_.List _root_.Geb.Kernel.Tree)
-                                             x11
-                                             ([] : _root_.List _root_.Geb.Kernel.Tree)
-                                             (fun (_ : _root_.Geb.Kernel.Tree)
-                                                (x14 : _root_.List _root_.Geb.Kernel.Tree) =>
-                                               x14);
-                                           let x14 : _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.lcase
-                                             (α := _root_.Geb.Kernel.Tree)
-                                             (β := _root_.Geb.Kernel.Tree)
-                                             x13
-                                             (_root_.Geb.Kernel.leaf 0)
-                                             (fun (x14 : _root_.Geb.Kernel.Tree)
-                                                (_ : _root_.List _root_.Geb.Kernel.Tree) =>
-                                               x14);
-                                           let x15 : _root_.List
-                                             _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.lcase
-                                             (α := _root_.Geb.Kernel.Tree)
-                                             (β := _root_.List _root_.Geb.Kernel.Tree)
-                                             x13
-                                             ([] : _root_.List _root_.Geb.Kernel.Tree)
-                                             (fun (_ : _root_.Geb.Kernel.Tree)
-                                                (x16 : _root_.List _root_.Geb.Kernel.Tree) =>
-                                               x16);
-                                           let x16 : _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.lcase
-                                             (α := _root_.Geb.Kernel.Tree)
-                                             (β := _root_.Geb.Kernel.Tree)
-                                             x15
-                                             (_root_.Geb.Kernel.leaf 0)
-                                             (fun (x16 : _root_.Geb.Kernel.Tree)
-                                                (_ : _root_.List _root_.Geb.Kernel.Tree) =>
-                                               x16);
-                                           let x17 : _root_.List
-                                             _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.lcase
-                                             (α := _root_.Geb.Kernel.Tree)
-                                             (β := _root_.List _root_.Geb.Kernel.Tree)
-                                             x15
-                                             ([] : _root_.List _root_.Geb.Kernel.Tree)
-                                             (fun (_ : _root_.Geb.Kernel.Tree)
-                                                (x18 : _root_.List _root_.Geb.Kernel.Tree) =>
-                                               x18);
-                                           let x18 : _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.lcase
-                                             (α := _root_.Geb.Kernel.Tree)
-                                             (β := _root_.Geb.Kernel.Tree)
-                                             x17
-                                             (_root_.Geb.Kernel.leaf 0)
-                                             (fun (x18 : _root_.Geb.Kernel.Tree)
-                                                (_ : _root_.List _root_.Geb.Kernel.Tree) =>
-                                               x18);
-                                           let x19 : _root_.List
-                                             _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.lcase
-                                             (α := _root_.Geb.Kernel.Tree)
-                                             (β := _root_.List _root_.Geb.Kernel.Tree)
-                                             x17
-                                             ([] : _root_.List _root_.Geb.Kernel.Tree)
-                                             (fun (_ : _root_.Geb.Kernel.Tree)
-                                                (x20 : _root_.List _root_.Geb.Kernel.Tree) =>
-                                               x20);
-                                           let x20 : _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.lcase
-                                             (α := _root_.Geb.Kernel.Tree)
-                                             (β := _root_.Geb.Kernel.Tree)
-                                             x19
-                                             (_root_.Geb.Kernel.leaf 0)
-                                             (fun (x20 : _root_.Geb.Kernel.Tree)
-                                                (_ : _root_.List _root_.Geb.Kernel.Tree) =>
-                                               x20);
-                                           let x21 : _root_.List
-                                             _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.lcase
-                                             (α := _root_.Geb.Kernel.Tree)
-                                             (β := _root_.List _root_.Geb.Kernel.Tree)
-                                             x19
-                                             ([] : _root_.List _root_.Geb.Kernel.Tree)
-                                             (fun (_ : _root_.Geb.Kernel.Tree)
-                                                (x22 : _root_.List _root_.Geb.Kernel.Tree) =>
-                                               x22);
-                                           let x22 : _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.lcase
-                                             (α := _root_.Geb.Kernel.Tree)
-                                             (β := _root_.Geb.Kernel.Tree)
-                                             x21
-                                             (_root_.Geb.Kernel.leaf 0)
-                                             (fun (x22 : _root_.Geb.Kernel.Tree)
-                                                (_ : _root_.List _root_.Geb.Kernel.Tree) =>
-                                               x22);
-                                           let _ : _root_.List
-                                             _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.lcase
-                                             (α := _root_.Geb.Kernel.Tree)
-                                             (β := _root_.List _root_.Geb.Kernel.Tree)
-                                             x21
-                                             ([] : _root_.List _root_.Geb.Kernel.Tree)
-                                             (fun (_ : _root_.Geb.Kernel.Tree)
-                                                (x24 : _root_.List _root_.Geb.Kernel.Tree) =>
-                                               x24);
-                                           let x24 : _root_.Geb.Kernel.Tree := x12;
-                                           let x25 : _root_.List
-                                             _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.children
-                                             x24;
-                                           let x26 : _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.lcase
-                                             (α := _root_.Geb.Kernel.Tree)
-                                             (β := _root_.Geb.Kernel.Tree)
-                                             x25
-                                             (_root_.Geb.Kernel.leaf 0)
-                                             (fun (x26 : _root_.Geb.Kernel.Tree)
-                                                (_ : _root_.List _root_.Geb.Kernel.Tree) =>
-                                               x26);
-                                           let x27 : _root_.List
-                                             _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.lcase
-                                             (α := _root_.Geb.Kernel.Tree)
-                                             (β := _root_.List _root_.Geb.Kernel.Tree)
-                                             x25
-                                             ([] : _root_.List _root_.Geb.Kernel.Tree)
-                                             (fun (_ : _root_.Geb.Kernel.Tree)
-                                                (x28 : _root_.List _root_.Geb.Kernel.Tree) =>
-                                               x28);
-                                           let x28 : _root_.List _root_.Geb.Kernel.Tree := x27;
-                                           let x29 : _root_.Geb.Kernel.Tree := x14;
-                                           let x30 : _root_.List
-                                             _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.children
-                                             x29;
-                                           let x31 : _root_.List _root_.Geb.Kernel.Tree := x30;
-                                           let x32 : _root_.List
-                                             _root_.Geb.Kernel.Tree := _root_.GebMirror.Metalogic.«Authoring.sourceNames»
-                                             x5
-                                             (_root_.Geb.Kernel.Const.children x26);
-                                           let x33 : _root_.Geb.Kernel.Tree := _root_.GebMirror.Metalogic.«Prelude.at»
-                                             x6
-                                             (_root_.GebMirror.Metalogic.«Prelude.length» x32);
-                                           if (_root_.GebMirror.Metalogic.«Prelude.and»
                                              x18
+                                             (_root_.Geb.Kernel.leaf 0)
+                                             (fun (x19 : _root_.Geb.Kernel.Tree)
+                                                (_ : _root_.List _root_.Geb.Kernel.Tree) =>
+                                               x19);
+                                           let x20 : _root_.List
+                                             _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.lcase
+                                             (α := _root_.Geb.Kernel.Tree)
+                                             (β := _root_.List _root_.Geb.Kernel.Tree)
+                                             x18
+                                             ([] : _root_.List _root_.Geb.Kernel.Tree)
+                                             (fun (_ : _root_.Geb.Kernel.Tree)
+                                                (x21 : _root_.List _root_.Geb.Kernel.Tree) =>
+                                               x21);
+                                           let _ : _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.lcase
+                                             (α := _root_.Geb.Kernel.Tree)
+                                             (β := _root_.Geb.Kernel.Tree)
+                                             x20
+                                             (_root_.Geb.Kernel.leaf 0)
+                                             (fun (x21 : _root_.Geb.Kernel.Tree)
+                                                (_ : _root_.List _root_.Geb.Kernel.Tree) =>
+                                               x21);
+                                           let _ : _root_.List
+                                             _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.lcase
+                                             (α := _root_.Geb.Kernel.Tree)
+                                             (β := _root_.List _root_.Geb.Kernel.Tree)
+                                             x20
+                                             ([] : _root_.List _root_.Geb.Kernel.Tree)
+                                             (fun (_ : _root_.Geb.Kernel.Tree)
+                                                (x23 : _root_.List _root_.Geb.Kernel.Tree) =>
+                                               x23);
+                                           x10
+                                         else
+                                           let x12 : _root_.List
+                                             _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.children
+                                             x11;
+                                           let x13 : _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.lcase
+                                             (α := _root_.Geb.Kernel.Tree)
+                                             (β := _root_.Geb.Kernel.Tree)
+                                             x12
+                                             (_root_.Geb.Kernel.leaf 0)
+                                             (fun (x13 : _root_.Geb.Kernel.Tree)
+                                                (_ : _root_.List _root_.Geb.Kernel.Tree) =>
+                                               x13);
+                                           let x14 : _root_.List
+                                             _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.lcase
+                                             (α := _root_.Geb.Kernel.Tree)
+                                             (β := _root_.List _root_.Geb.Kernel.Tree)
+                                             x12
+                                             ([] : _root_.List _root_.Geb.Kernel.Tree)
+                                             (fun (_ : _root_.Geb.Kernel.Tree)
+                                                (x15 : _root_.List _root_.Geb.Kernel.Tree) =>
+                                               x15);
+                                           let x15 : _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.lcase
+                                             (α := _root_.Geb.Kernel.Tree)
+                                             (β := _root_.Geb.Kernel.Tree)
+                                             x14
+                                             (_root_.Geb.Kernel.leaf 0)
+                                             (fun (x15 : _root_.Geb.Kernel.Tree)
+                                                (_ : _root_.List _root_.Geb.Kernel.Tree) =>
+                                               x15);
+                                           let x16 : _root_.List
+                                             _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.lcase
+                                             (α := _root_.Geb.Kernel.Tree)
+                                             (β := _root_.List _root_.Geb.Kernel.Tree)
+                                             x14
+                                             ([] : _root_.List _root_.Geb.Kernel.Tree)
+                                             (fun (_ : _root_.Geb.Kernel.Tree)
+                                                (x17 : _root_.List _root_.Geb.Kernel.Tree) =>
+                                               x17);
+                                           let x17 : _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.lcase
+                                             (α := _root_.Geb.Kernel.Tree)
+                                             (β := _root_.Geb.Kernel.Tree)
+                                             x16
+                                             (_root_.Geb.Kernel.leaf 0)
+                                             (fun (x17 : _root_.Geb.Kernel.Tree)
+                                                (_ : _root_.List _root_.Geb.Kernel.Tree) =>
+                                               x17);
+                                           let x18 : _root_.List
+                                             _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.lcase
+                                             (α := _root_.Geb.Kernel.Tree)
+                                             (β := _root_.List _root_.Geb.Kernel.Tree)
+                                             x16
+                                             ([] : _root_.List _root_.Geb.Kernel.Tree)
+                                             (fun (_ : _root_.Geb.Kernel.Tree)
+                                                (x19 : _root_.List _root_.Geb.Kernel.Tree) =>
+                                               x19);
+                                           let x19 : _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.lcase
+                                             (α := _root_.Geb.Kernel.Tree)
+                                             (β := _root_.Geb.Kernel.Tree)
+                                             x18
+                                             (_root_.Geb.Kernel.leaf 0)
+                                             (fun (x19 : _root_.Geb.Kernel.Tree)
+                                                (_ : _root_.List _root_.Geb.Kernel.Tree) =>
+                                               x19);
+                                           let x20 : _root_.List
+                                             _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.lcase
+                                             (α := _root_.Geb.Kernel.Tree)
+                                             (β := _root_.List _root_.Geb.Kernel.Tree)
+                                             x18
+                                             ([] : _root_.List _root_.Geb.Kernel.Tree)
+                                             (fun (_ : _root_.Geb.Kernel.Tree)
+                                                (x21 : _root_.List _root_.Geb.Kernel.Tree) =>
+                                               x21);
+                                           let x21 : _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.lcase
+                                             (α := _root_.Geb.Kernel.Tree)
+                                             (β := _root_.Geb.Kernel.Tree)
+                                             x20
+                                             (_root_.Geb.Kernel.leaf 0)
+                                             (fun (x21 : _root_.Geb.Kernel.Tree)
+                                                (_ : _root_.List _root_.Geb.Kernel.Tree) =>
+                                               x21);
+                                           let x22 : _root_.List
+                                             _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.lcase
+                                             (α := _root_.Geb.Kernel.Tree)
+                                             (β := _root_.List _root_.Geb.Kernel.Tree)
+                                             x20
+                                             ([] : _root_.List _root_.Geb.Kernel.Tree)
+                                             (fun (_ : _root_.Geb.Kernel.Tree)
+                                                (x23 : _root_.List _root_.Geb.Kernel.Tree) =>
+                                               x23);
+                                           let x23 : _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.lcase
+                                             (α := _root_.Geb.Kernel.Tree)
+                                             (β := _root_.Geb.Kernel.Tree)
+                                             x22
+                                             (_root_.Geb.Kernel.leaf 0)
+                                             (fun (x23 : _root_.Geb.Kernel.Tree)
+                                                (_ : _root_.List _root_.Geb.Kernel.Tree) =>
+                                               x23);
+                                           let _ : _root_.List
+                                             _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.lcase
+                                             (α := _root_.Geb.Kernel.Tree)
+                                             (β := _root_.List _root_.Geb.Kernel.Tree)
+                                             x22
+                                             ([] : _root_.List _root_.Geb.Kernel.Tree)
+                                             (fun (_ : _root_.Geb.Kernel.Tree)
+                                                (x25 : _root_.List _root_.Geb.Kernel.Tree) =>
+                                               x25);
+                                           let x25 : _root_.Geb.Kernel.Tree := x13;
+                                           let x26 : _root_.List
+                                             _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.children
+                                             x25;
+                                           let x27 : _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.lcase
+                                             (α := _root_.Geb.Kernel.Tree)
+                                             (β := _root_.Geb.Kernel.Tree)
+                                             x26
+                                             (_root_.Geb.Kernel.leaf 0)
+                                             (fun (x27 : _root_.Geb.Kernel.Tree)
+                                                (_ : _root_.List _root_.Geb.Kernel.Tree) =>
+                                               x27);
+                                           let x28 : _root_.List
+                                             _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.lcase
+                                             (α := _root_.Geb.Kernel.Tree)
+                                             (β := _root_.List _root_.Geb.Kernel.Tree)
+                                             x26
+                                             ([] : _root_.List _root_.Geb.Kernel.Tree)
+                                             (fun (_ : _root_.Geb.Kernel.Tree)
+                                                (x29 : _root_.List _root_.Geb.Kernel.Tree) =>
+                                               x29);
+                                           let x29 : _root_.List _root_.Geb.Kernel.Tree := x28;
+                                           let x30 : _root_.Geb.Kernel.Tree := x15;
+                                           let x31 : _root_.List
+                                             _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.children
+                                             x30;
+                                           let x32 : _root_.List _root_.Geb.Kernel.Tree := x31;
+                                           let x33 : _root_.List
+                                             _root_.Geb.Kernel.Tree := _root_.GebMirror.Metalogic.«Authoring.sourceNames»
+                                             x6
+                                             (_root_.Geb.Kernel.Const.children x27);
+                                           let x34 : _root_.Geb.Kernel.Tree := _root_.GebMirror.Metalogic.«Prelude.at»
+                                             x7
+                                             (_root_.GebMirror.Metalogic.«Prelude.length» x33);
+                                           if (_root_.GebMirror.Metalogic.«Prelude.and»
+                                             x19
                                              (_root_.GebMirror.Metalogic.«Prelude.and»
                                                (_root_.Geb.Kernel.Const.eq
                                                  (_root_.Geb.Kernel.Const.child
-                                                   x33
+                                                   x34
                                                    (_root_.Geb.Kernel.leaf 10))
                                                  (_root_.Geb.Kernel.leaf 1))
                                                (_root_.GebMirror.Metalogic.«Prelude.and»
-                                                 (_root_.GebMirror.Metalogic.«Authoring.sameRequest» x33 x8)
+                                                 (_root_.GebMirror.Metalogic.«Authoring.sameRequest» x34 x9)
                                                  (_root_.GebMirror.Metalogic.«Authoring.itemProved»
-                                                   x33)))).label ≠ 0 then
+                                                   x34)))).label ≠ 0 then
                                              _root_.GebMirror.Metalogic.«Authoring.taken»
-                                               x5
-                                               x8
-                                               x26
-                                               x28
-                                               x31
-                                               x16
+                                               x6
+                                               x9
+                                               x27
+                                               x29
+                                               x32
+                                               x17
                                                (_root_.Geb.Kernel.Const.node
                                                  (_root_.Geb.Kernel.leaf 0)
                                                  (_root_.GebMirror.Metalogic.«Base.take»
                                                    (_root_.Geb.Kernel.leaf 10)
-                                                   (_root_.Geb.Kernel.Const.children x33)))
+                                                   (_root_.Geb.Kernel.Const.children x34)))
                                                (_root_.Geb.Kernel.leaf 1)
-                                               x20
-                                               x22
+                                               x21
+                                               x23
                                            else
-                                             let x34 : _root_.Geb.Kernel.Tree := _root_.GebMirror.Metalogic.«Authoring.findItem»
-                                               x6
-                                               x8;
-                                             let x35 : _root_.List
+                                             let x35 : _root_.Geb.Kernel.Tree := _root_.GebMirror.Metalogic.«Authoring.findItem»
+                                               x7
+                                               x9;
+                                             let x36 : _root_.List
                                                _root_.Geb.Kernel.Tree := _root_.GebMirror.Metalogic.«Base.mapT»
-                                               (fun (x35 : _root_.Geb.Kernel.Tree) =>
+                                               (fun (x36 : _root_.Geb.Kernel.Tree) =>
                                                  _root_.Geb.Kernel.Const.child
-                                                   x35
+                                                   x36
                                                    (_root_.Geb.Kernel.leaf 0))
-                                               x6;
-                                             let x36 : _root_.Geb.Kernel.Tree := (if (_root_.GebMirror.Metalogic.«Prelude.isSome»
-                                               x34).label ≠ 0 then
-                                               _root_.GebMirror.Metalogic.«Authoring.recite»
-                                                 (_root_.GebMirror.Metalogic.«Authoring.entryMap» x5 x35 x32)
-                                                 (_root_.Geb.Kernel.Const.child
-                                                   (_root_.GebMirror.Metalogic.«Prelude.get» x34)
-                                                   (_root_.Geb.Kernel.leaf 7))
+                                               x7;
+                                             let x37 : _root_.Geb.Kernel.Tree := (if (_root_.GebMirror.Metalogic.«Prelude.isSome»
+                                               x35).label ≠ 0 then
+                                               x0
+                                                 (_root_.GebMirror.Metalogic.«Authoring.recite»
+                                                   (_root_.GebMirror.Metalogic.«Authoring.entryMap» x6 x36 x33)
+                                                   (_root_.Geb.Kernel.Const.child
+                                                     (_root_.GebMirror.Metalogic.«Prelude.get» x35)
+                                                     (_root_.Geb.Kernel.leaf 7)))
                                              else
                                                _root_.GebMirror.Metalogic.«Prelude.none»);
                                              if (_root_.GebMirror.Metalogic.«Prelude.and»
-                                               x7
+                                               x8
                                                (_root_.GebMirror.Metalogic.«Prelude.and»
-                                                 (_root_.GebMirror.Metalogic.«Prelude.isSome» x34)
+                                                 (_root_.GebMirror.Metalogic.«Prelude.isSome» x35)
                                                  (_root_.Geb.Kernel.Const.eq
                                                    (_root_.Geb.Kernel.Const.child
-                                                     (_root_.GebMirror.Metalogic.«Prelude.get» x34)
+                                                     (_root_.GebMirror.Metalogic.«Prelude.get» x35)
                                                      (_root_.Geb.Kernel.leaf 10))
                                                    (_root_.Geb.Kernel.leaf 1)))).label ≠ 0 then
                                                _root_.GebMirror.Metalogic.«Authoring.taken»
-                                                 x5
-                                                 x8
-                                                 x26
-                                                 x28
-                                                 x31
-                                                 x16
-                                                 (_root_.GebMirror.Metalogic.«Authoring.recited»
-                                                   x5
-                                                   x35
-                                                   x32
-                                                   x8
-                                                   (_root_.GebMirror.Metalogic.«Prelude.get» x34))
+                                                 x6
+                                                 x9
+                                                 x27
+                                                 x29
+                                                 x32
+                                                 x17
+                                                 (x0
+                                                   (_root_.GebMirror.Metalogic.«Authoring.recited»
+                                                     x6
+                                                     x36
+                                                     x33
+                                                     x9
+                                                     (_root_.GebMirror.Metalogic.«Prelude.get» x35)))
                                                  (_root_.GebMirror.Metalogic.«Authoring.keptAligned»
-                                                   x18
-                                                   x33
-                                                   x8
+                                                   x19
+                                                   x34
+                                                   x9
                                                    (_root_.Geb.Kernel.Const.child
-                                                     (_root_.GebMirror.Metalogic.«Prelude.get» x34)
+                                                     (_root_.GebMirror.Metalogic.«Prelude.get» x35)
                                                      (_root_.Geb.Kernel.leaf 5)))
-                                                 x20
-                                                 x22
+                                                 x21
+                                                 x23
                                              else
-                                               let x37 : _root_.Geb.Kernel.Tree := (if (_root_.GebMirror.Metalogic.«Prelude.isSome»
-                                                 x34).label ≠ 0 then
+                                               let x38 : _root_.Geb.Kernel.Tree := (if (_root_.GebMirror.Metalogic.«Prelude.isSome»
+                                                 x35).label ≠ 0 then
                                                  _root_.GebMirror.Metalogic.«Authoring.admit»
-                                                   x5
-                                                   x0
-                                                   x31
+                                                   x6
+                                                   x1
+                                                   x32
                                                    (_root_.GebMirror.Metalogic.«Derivation.declLang»
-                                                     (_root_.GebMirror.Metalogic.«Authoring.requestThm» x8)
-                                                     x36)
+                                                     (_root_.GebMirror.Metalogic.«Authoring.requestThm» x9)
+                                                     x37)
                                                else
                                                  _root_.GebMirror.Metalogic.Authoring.«$284f7074696f6e2e6e6f7468696e672044657269766174696f6e2e456e7472794c69737429»);
                                                if (_root_.Geb.Kernel.Const.eq
-                                                 (_root_.Geb.Kernel.Const.label x37)
+                                                 (_root_.Geb.Kernel.Const.label x38)
                                                  (_root_.Geb.Kernel.leaf 1)).label ≠ 0 then
-                                                 let x38 : _root_.List
+                                                 let x39 : _root_.List
                                                    _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.children
-                                                   x37;
-                                                 let x39 : _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.lcase
+                                                   x38;
+                                                 let x40 : _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.lcase
                                                    (α := _root_.Geb.Kernel.Tree)
                                                    (β := _root_.Geb.Kernel.Tree)
-                                                   x38
+                                                   x39
                                                    (_root_.Geb.Kernel.leaf 0)
-                                                   (fun (x39 : _root_.Geb.Kernel.Tree)
+                                                   (fun (x40 : _root_.Geb.Kernel.Tree)
                                                       (_ : _root_.List _root_.Geb.Kernel.Tree) =>
-                                                     x39);
+                                                     x40);
                                                  let _ : _root_.List
                                                    _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.lcase
                                                    (α := _root_.Geb.Kernel.Tree)
                                                    (β := _root_.List _root_.Geb.Kernel.Tree)
-                                                   x38
+                                                   x39
                                                    ([] : _root_.List _root_.Geb.Kernel.Tree)
                                                    (fun (_ : _root_.Geb.Kernel.Tree)
-                                                      (x41 : _root_.List _root_.Geb.Kernel.Tree) =>
-                                                     x41);
+                                                      (x42 : _root_.List _root_.Geb.Kernel.Tree) =>
+                                                     x42);
                                                  _root_.GebMirror.Metalogic.«Authoring.accompany»
-                                                   x0
                                                    x1
-                                                   x3
-                                                   x5
-                                                   x8
-                                                   x32
-                                                   x26
-                                                   x28
-                                                   x36
-                                                   x39
-                                                   x16
-                                                   (_root_.Geb.Kernel.leaf 1)
+                                                   x2
+                                                   x4
+                                                   x6
+                                                   x9
                                                    x33
-                                                   x18
-                                                   x20
-                                                   x22
+                                                   x27
+                                                   x29
+                                                   x37
+                                                   x40
+                                                   x17
+                                                   (_root_.Geb.Kernel.leaf 1)
+                                                   x34
+                                                   x19
+                                                   x21
+                                                   x23
                                                else
                                                  let _ : _root_.List
                                                    _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.children
-                                                   x37;
+                                                   x38;
                                                  _root_.GebMirror.Metalogic.«Authoring.search»
-                                                   x0
                                                    x1
                                                    x2
                                                    x3
                                                    x4
                                                    x5
-                                                   x8
-                                                   x32
-                                                   x26
-                                                   x28
-                                                   x31
-                                                   x16
+                                                   x6
+                                                   x9
                                                    x33
-                                                   x18
-                                                   x20
-                                                   x22);
-    x10
+                                                   x27
+                                                   x29
+                                                   x32
+                                                   x17
+                                                   x34
+                                                   x19
+                                                   x21
+                                                   x23);
+    x11
 
 def «Authoring.withReady» :=
   fun (x0 : _root_.Geb.Kernel.Tree) (x1 : _root_.Geb.Kernel.Tree) =>
@@ -23364,468 +23371,23 @@ def «Authoring.readReady» :=
     x2
 
 def «Authoring.resumeWith» :=
-  fun (x0 : _root_.List _root_.Geb.Kernel.Tree)
+  fun (x0 : _root_.Geb.Kernel.Tree → _root_.Geb.Kernel.Tree)
     (x1 : _root_.List _root_.Geb.Kernel.Tree)
     (x2 : _root_.List _root_.Geb.Kernel.Tree)
     (x3 : _root_.List _root_.Geb.Kernel.Tree)
-    (x4 : _root_.Geb.Kernel.Tree)
-    (x5 : _root_.List _root_.Geb.Kernel.Tree)
-    (x6 : _root_.Geb.Kernel.Tree)
-    (x7 : _root_.Geb.Kernel.Tree) =>
-    let x8 : _root_.Geb.Kernel.Tree := (let x8 : _root_.Geb.Kernel.Tree := _root_.GebMirror.Metalogic.«Authoring.readSources»
-                                          x0
+    (x4 : _root_.List _root_.Geb.Kernel.Tree)
+    (x5 : _root_.Geb.Kernel.Tree)
+    (x6 : _root_.List _root_.Geb.Kernel.Tree)
+    (x7 : _root_.Geb.Kernel.Tree)
+    (x8 : _root_.Geb.Kernel.Tree) =>
+    let x9 : _root_.Geb.Kernel.Tree := (let x9 : _root_.Geb.Kernel.Tree := _root_.GebMirror.Metalogic.«Authoring.readSources»
                                           x1
                                           x2
-                                          x3;
+                                          x3
+                                          x4;
                                         if (_root_.Geb.Kernel.Const.eq
-                                          (_root_.Geb.Kernel.Const.label x8)
+                                          (_root_.Geb.Kernel.Const.label x9)
                                           (_root_.Geb.Kernel.leaf 1)).label ≠ 0 then
-                                          let x9 : _root_.List
-                                            _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.children
-                                            x8;
-                                          let x10 : _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.lcase
-                                            (α := _root_.Geb.Kernel.Tree)
-                                            (β := _root_.Geb.Kernel.Tree)
-                                            x9
-                                            (_root_.Geb.Kernel.leaf 0)
-                                            (fun (x10 : _root_.Geb.Kernel.Tree)
-                                               (_ : _root_.List _root_.Geb.Kernel.Tree) =>
-                                              x10);
-                                          let x11 : _root_.List
-                                            _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.lcase
-                                            (α := _root_.Geb.Kernel.Tree)
-                                            (β := _root_.List _root_.Geb.Kernel.Tree)
-                                            x9
-                                            ([] : _root_.List _root_.Geb.Kernel.Tree)
-                                            (fun (_ : _root_.Geb.Kernel.Tree)
-                                               (x12 : _root_.List _root_.Geb.Kernel.Tree) =>
-                                              x12);
-                                          let x12 : _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.lcase
-                                            (α := _root_.Geb.Kernel.Tree)
-                                            (β := _root_.Geb.Kernel.Tree)
-                                            x11
-                                            (_root_.Geb.Kernel.leaf 0)
-                                            (fun (x12 : _root_.Geb.Kernel.Tree)
-                                               (_ : _root_.List _root_.Geb.Kernel.Tree) =>
-                                              x12);
-                                          let _ : _root_.List
-                                            _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.lcase
-                                            (α := _root_.Geb.Kernel.Tree)
-                                            (β := _root_.List _root_.Geb.Kernel.Tree)
-                                            x11
-                                            ([] : _root_.List _root_.Geb.Kernel.Tree)
-                                            (fun (_ : _root_.Geb.Kernel.Tree)
-                                               (x14 : _root_.List _root_.Geb.Kernel.Tree) =>
-                                              x14);
-                                          _root_.Geb.Kernel.Const.node
-                                            (_root_.Geb.Kernel.leaf 0)
-                                            (_root_.GebMirror.Metalogic.«Theory.l3»
-                                              (_root_.GebMirror.Metalogic.«Authoring.failure» x10 x12)
-                                              x4
-                                              _root_.GebMirror.Metalogic.«Authoring.noNode»)
-                                        else
-                                          let x9 : _root_.List
-                                            _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.children
-                                            x8;
-                                          let x10 : _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.lcase
-                                            (α := _root_.Geb.Kernel.Tree)
-                                            (β := _root_.Geb.Kernel.Tree)
-                                            x9
-                                            (_root_.Geb.Kernel.leaf 0)
-                                            (fun (x10 : _root_.Geb.Kernel.Tree)
-                                               (_ : _root_.List _root_.Geb.Kernel.Tree) =>
-                                              x10);
-                                          let _ : _root_.List
-                                            _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.lcase
-                                            (α := _root_.Geb.Kernel.Tree)
-                                            (β := _root_.List _root_.Geb.Kernel.Tree)
-                                            x9
-                                            ([] : _root_.List _root_.Geb.Kernel.Tree)
-                                            (fun (_ : _root_.Geb.Kernel.Tree)
-                                               (x12 : _root_.List _root_.Geb.Kernel.Tree) =>
-                                              x12);
-                                          let x12 : _root_.Geb.Kernel.Tree := x10;
-                                          let x13 : _root_.List
-                                            _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.children
-                                            x12;
-                                          let x14 : _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.lcase
-                                            (α := _root_.Geb.Kernel.Tree)
-                                            (β := _root_.Geb.Kernel.Tree)
-                                            x13
-                                            (_root_.Geb.Kernel.leaf 0)
-                                            (fun (x14 : _root_.Geb.Kernel.Tree)
-                                               (_ : _root_.List _root_.Geb.Kernel.Tree) =>
-                                              x14);
-                                          let x15 : _root_.List
-                                            _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.lcase
-                                            (α := _root_.Geb.Kernel.Tree)
-                                            (β := _root_.List _root_.Geb.Kernel.Tree)
-                                            x13
-                                            ([] : _root_.List _root_.Geb.Kernel.Tree)
-                                            (fun (_ : _root_.Geb.Kernel.Tree)
-                                               (x16 : _root_.List _root_.Geb.Kernel.Tree) =>
-                                              x16);
-                                          let x16 : _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.lcase
-                                            (α := _root_.Geb.Kernel.Tree)
-                                            (β := _root_.Geb.Kernel.Tree)
-                                            x15
-                                            (_root_.Geb.Kernel.leaf 0)
-                                            (fun (x16 : _root_.Geb.Kernel.Tree)
-                                               (_ : _root_.List _root_.Geb.Kernel.Tree) =>
-                                              x16);
-                                          let x17 : _root_.List
-                                            _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.lcase
-                                            (α := _root_.Geb.Kernel.Tree)
-                                            (β := _root_.List _root_.Geb.Kernel.Tree)
-                                            x15
-                                            ([] : _root_.List _root_.Geb.Kernel.Tree)
-                                            (fun (_ : _root_.Geb.Kernel.Tree)
-                                               (x18 : _root_.List _root_.Geb.Kernel.Tree) =>
-                                              x18);
-                                          let x18 : _root_.List _root_.Geb.Kernel.Tree := x17;
-                                          let x19 : _root_.Geb.Kernel.Tree := _root_.GebMirror.Metalogic.«Authoring.declaredGlobals»
-                                            (_root_.GebMirror.Metalogic.«Authoring.globalsFor» x14 x2)
-                                            x16;
-                                          let x20 : _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.add
-                                            (_root_.GebMirror.Metalogic.«$285365712e6c656e677468204c616e67756167652e4c4465666e29»
-                                              _root_.GebMirror.Metalogic.«Translation.lib»)
-                                            (_root_.GebMirror.Metalogic.«$285365712e6c656e677468204c616e67756167652e4c4465666e29»
-                                              x2);
-                                          let x21 : _root_.List
-                                            _root_.Geb.Kernel.Tree := _root_.GebMirror.Metalogic.«Authoring.rulesOf»
-                                            x14
-                                            x20;
-                                          let x22 : _root_.List
-                                            _root_.Geb.Kernel.Tree := _root_.GebMirror.Metalogic.«Authoring.declaredNames»
-                                            x16;
-                                          let x23 : _root_.List
-                                            _root_.Geb.Kernel.Tree := _root_.GebMirror.Metalogic.«Authoring.itemsFor»
-                                            x19
-                                            x14
-                                            x4
-                                            x5
-                                            x1
-                                            x6
-                                            x22;
-                                          let x24 : _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.foldr
-                                            (α := _root_.Geb.Kernel.Tree)
-                                            (β := _root_.Geb.Kernel.Tree → _root_.Geb.Kernel.Tree)
-                                            (fun (x24 : _root_.Geb.Kernel.Tree)
-                                               (x25 : _root_.Geb.Kernel.Tree →
-                                                 _root_.Geb.Kernel.Tree)
-                                               (x26 : _root_.Geb.Kernel.Tree) =>
-                                              x25
-                                                (_root_.GebMirror.Metalogic.«Authoring.advance»
-                                                  x19
-                                                  x21
-                                                  x0
-                                                  x1
-                                                  x22
-                                                  x14
-                                                  x23
-                                                  x7
-                                                  x24
-                                                  x26))
-                                            (fun (x24 : _root_.Geb.Kernel.Tree) => x24)
-                                            x18
-                                            (_root_.GebMirror.Metalogic.«Authoring.begin»
-                                              x19
-                                              x14
-                                              x20
-                                              (_root_.Geb.Kernel.leaf 1));
-                                          if (_root_.Geb.Kernel.Const.eq
-                                            (_root_.Geb.Kernel.Const.label x24)
-                                            (_root_.Geb.Kernel.leaf 1)).label ≠ 0 then
-                                            let x25 : _root_.List
-                                              _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.children
-                                              x24;
-                                            let x26 : _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.lcase
-                                              (α := _root_.Geb.Kernel.Tree)
-                                              (β := _root_.Geb.Kernel.Tree)
-                                              x25
-                                              (_root_.Geb.Kernel.leaf 0)
-                                              (fun (x26 : _root_.Geb.Kernel.Tree)
-                                                 (_ : _root_.List _root_.Geb.Kernel.Tree) =>
-                                                x26);
-                                            let x27 : _root_.List
-                                              _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.lcase
-                                              (α := _root_.Geb.Kernel.Tree)
-                                              (β := _root_.List _root_.Geb.Kernel.Tree)
-                                              x25
-                                              ([] : _root_.List _root_.Geb.Kernel.Tree)
-                                              (fun (_ : _root_.Geb.Kernel.Tree)
-                                                 (x28 : _root_.List _root_.Geb.Kernel.Tree) =>
-                                                x28);
-                                            let x28 : _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.lcase
-                                              (α := _root_.Geb.Kernel.Tree)
-                                              (β := _root_.Geb.Kernel.Tree)
-                                              x27
-                                              (_root_.Geb.Kernel.leaf 0)
-                                              (fun (x28 : _root_.Geb.Kernel.Tree)
-                                                 (_ : _root_.List _root_.Geb.Kernel.Tree) =>
-                                                x28);
-                                            let x29 : _root_.List
-                                              _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.lcase
-                                              (α := _root_.Geb.Kernel.Tree)
-                                              (β := _root_.List _root_.Geb.Kernel.Tree)
-                                              x27
-                                              ([] : _root_.List _root_.Geb.Kernel.Tree)
-                                              (fun (_ : _root_.Geb.Kernel.Tree)
-                                                 (x30 : _root_.List _root_.Geb.Kernel.Tree) =>
-                                                x30);
-                                            let x30 : _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.lcase
-                                              (α := _root_.Geb.Kernel.Tree)
-                                              (β := _root_.Geb.Kernel.Tree)
-                                              x29
-                                              (_root_.Geb.Kernel.leaf 0)
-                                              (fun (x30 : _root_.Geb.Kernel.Tree)
-                                                 (_ : _root_.List _root_.Geb.Kernel.Tree) =>
-                                                x30);
-                                            let x31 : _root_.List
-                                              _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.lcase
-                                              (α := _root_.Geb.Kernel.Tree)
-                                              (β := _root_.List _root_.Geb.Kernel.Tree)
-                                              x29
-                                              ([] : _root_.List _root_.Geb.Kernel.Tree)
-                                              (fun (_ : _root_.Geb.Kernel.Tree)
-                                                 (x32 : _root_.List _root_.Geb.Kernel.Tree) =>
-                                                x32);
-                                            let x32 : _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.lcase
-                                              (α := _root_.Geb.Kernel.Tree)
-                                              (β := _root_.Geb.Kernel.Tree)
-                                              x31
-                                              (_root_.Geb.Kernel.leaf 0)
-                                              (fun (x32 : _root_.Geb.Kernel.Tree)
-                                                 (_ : _root_.List _root_.Geb.Kernel.Tree) =>
-                                                x32);
-                                            let x33 : _root_.List
-                                              _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.lcase
-                                              (α := _root_.Geb.Kernel.Tree)
-                                              (β := _root_.List _root_.Geb.Kernel.Tree)
-                                              x31
-                                              ([] : _root_.List _root_.Geb.Kernel.Tree)
-                                              (fun (_ : _root_.Geb.Kernel.Tree)
-                                                 (x34 : _root_.List _root_.Geb.Kernel.Tree) =>
-                                                x34);
-                                            let x34 : _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.lcase
-                                              (α := _root_.Geb.Kernel.Tree)
-                                              (β := _root_.Geb.Kernel.Tree)
-                                              x33
-                                              (_root_.Geb.Kernel.leaf 0)
-                                              (fun (x34 : _root_.Geb.Kernel.Tree)
-                                                 (_ : _root_.List _root_.Geb.Kernel.Tree) =>
-                                                x34);
-                                            let _ : _root_.List
-                                              _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.lcase
-                                              (α := _root_.Geb.Kernel.Tree)
-                                              (β := _root_.List _root_.Geb.Kernel.Tree)
-                                              x33
-                                              ([] : _root_.List _root_.Geb.Kernel.Tree)
-                                              (fun (_ : _root_.Geb.Kernel.Tree)
-                                                 (x36 : _root_.List _root_.Geb.Kernel.Tree) =>
-                                                x36);
-                                            _root_.Geb.Kernel.Const.node
-                                              (_root_.Geb.Kernel.leaf 0)
-                                              (_root_.GebMirror.Metalogic.«Theory.l3»
-                                                (_root_.Geb.Kernel.Const.node
-                                                  (_root_.Geb.Kernel.leaf 2)
-                                                  (_root_.GebMirror.Metalogic.«Prelude.append»
-                                                    (_root_.Geb.Kernel.Const.children x30)
-                                                    (_root_.GebMirror.Metalogic.«Prelude.single»
-                                                      (_root_.GebMirror.Metalogic.«Authoring.failed»
-                                                        x26
-                                                        x28
-                                                        ([] : _root_.List _root_.Geb.Kernel.Tree)))))
-                                                (_root_.Geb.Kernel.Const.node
-                                                  (_root_.Geb.Kernel.leaf 0)
-                                                  (_root_.GebMirror.Metalogic.«Theory.l4»
-                                                    x14
-                                                    x32
-                                                    x19
-                                                    (_root_.Geb.Kernel.Const.node
-                                                      (_root_.Geb.Kernel.leaf 0)
-                                                      x22)))
-                                                x34)
-                                          else
-                                            let x25 : _root_.List
-                                              _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.children
-                                              x24;
-                                            let x26 : _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.lcase
-                                              (α := _root_.Geb.Kernel.Tree)
-                                              (β := _root_.Geb.Kernel.Tree)
-                                              x25
-                                              (_root_.Geb.Kernel.leaf 0)
-                                              (fun (x26 : _root_.Geb.Kernel.Tree)
-                                                 (_ : _root_.List _root_.Geb.Kernel.Tree) =>
-                                                x26);
-                                            let x27 : _root_.List
-                                              _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.lcase
-                                              (α := _root_.Geb.Kernel.Tree)
-                                              (β := _root_.List _root_.Geb.Kernel.Tree)
-                                              x25
-                                              ([] : _root_.List _root_.Geb.Kernel.Tree)
-                                              (fun (_ : _root_.Geb.Kernel.Tree)
-                                                 (x28 : _root_.List _root_.Geb.Kernel.Tree) =>
-                                                x28);
-                                            let _ : _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.lcase
-                                              (α := _root_.Geb.Kernel.Tree)
-                                              (β := _root_.Geb.Kernel.Tree)
-                                              x27
-                                              (_root_.Geb.Kernel.leaf 0)
-                                              (fun (x28 : _root_.Geb.Kernel.Tree)
-                                                 (_ : _root_.List _root_.Geb.Kernel.Tree) =>
-                                                x28);
-                                            let x29 : _root_.List
-                                              _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.lcase
-                                              (α := _root_.Geb.Kernel.Tree)
-                                              (β := _root_.List _root_.Geb.Kernel.Tree)
-                                              x27
-                                              ([] : _root_.List _root_.Geb.Kernel.Tree)
-                                              (fun (_ : _root_.Geb.Kernel.Tree)
-                                                 (x30 : _root_.List _root_.Geb.Kernel.Tree) =>
-                                                x30);
-                                            let x30 : _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.lcase
-                                              (α := _root_.Geb.Kernel.Tree)
-                                              (β := _root_.Geb.Kernel.Tree)
-                                              x29
-                                              (_root_.Geb.Kernel.leaf 0)
-                                              (fun (x30 : _root_.Geb.Kernel.Tree)
-                                                 (_ : _root_.List _root_.Geb.Kernel.Tree) =>
-                                                x30);
-                                            let x31 : _root_.List
-                                              _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.lcase
-                                              (α := _root_.Geb.Kernel.Tree)
-                                              (β := _root_.List _root_.Geb.Kernel.Tree)
-                                              x29
-                                              ([] : _root_.List _root_.Geb.Kernel.Tree)
-                                              (fun (_ : _root_.Geb.Kernel.Tree)
-                                                 (x32 : _root_.List _root_.Geb.Kernel.Tree) =>
-                                                x32);
-                                            let _ : _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.lcase
-                                              (α := _root_.Geb.Kernel.Tree)
-                                              (β := _root_.Geb.Kernel.Tree)
-                                              x31
-                                              (_root_.Geb.Kernel.leaf 0)
-                                              (fun (x32 : _root_.Geb.Kernel.Tree)
-                                                 (_ : _root_.List _root_.Geb.Kernel.Tree) =>
-                                                x32);
-                                            let x33 : _root_.List
-                                              _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.lcase
-                                              (α := _root_.Geb.Kernel.Tree)
-                                              (β := _root_.List _root_.Geb.Kernel.Tree)
-                                              x31
-                                              ([] : _root_.List _root_.Geb.Kernel.Tree)
-                                              (fun (_ : _root_.Geb.Kernel.Tree)
-                                                 (x34 : _root_.List _root_.Geb.Kernel.Tree) =>
-                                                x34);
-                                            let x34 : _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.lcase
-                                              (α := _root_.Geb.Kernel.Tree)
-                                              (β := _root_.Geb.Kernel.Tree)
-                                              x33
-                                              (_root_.Geb.Kernel.leaf 0)
-                                              (fun (x34 : _root_.Geb.Kernel.Tree)
-                                                 (_ : _root_.List _root_.Geb.Kernel.Tree) =>
-                                                x34);
-                                            let x35 : _root_.List
-                                              _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.lcase
-                                              (α := _root_.Geb.Kernel.Tree)
-                                              (β := _root_.List _root_.Geb.Kernel.Tree)
-                                              x33
-                                              ([] : _root_.List _root_.Geb.Kernel.Tree)
-                                              (fun (_ : _root_.Geb.Kernel.Tree)
-                                                 (x36 : _root_.List _root_.Geb.Kernel.Tree) =>
-                                                x36);
-                                            let x36 : _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.lcase
-                                              (α := _root_.Geb.Kernel.Tree)
-                                              (β := _root_.Geb.Kernel.Tree)
-                                              x35
-                                              (_root_.Geb.Kernel.leaf 0)
-                                              (fun (x36 : _root_.Geb.Kernel.Tree)
-                                                 (_ : _root_.List _root_.Geb.Kernel.Tree) =>
-                                                x36);
-                                            let _ : _root_.List
-                                              _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.lcase
-                                              (α := _root_.Geb.Kernel.Tree)
-                                              (β := _root_.List _root_.Geb.Kernel.Tree)
-                                              x35
-                                              ([] : _root_.List _root_.Geb.Kernel.Tree)
-                                              (fun (_ : _root_.Geb.Kernel.Tree)
-                                                 (x38 : _root_.List _root_.Geb.Kernel.Tree) =>
-                                                x38);
-                                            _root_.Geb.Kernel.Const.node
-                                              (_root_.Geb.Kernel.leaf 0)
-                                              (_root_.GebMirror.Metalogic.«Theory.l3»
-                                                (if (_root_.GebMirror.Metalogic.«Base.isEmpty»
-                                                  (_root_.Geb.Kernel.Const.children
-                                                    x30)).label ≠ 0 then
-                                                  _root_.GebMirror.Metalogic.«Prelude.some»
-                                                    (_root_.GebMirror.Metalogic.«Authoring.withReady»
-                                                      x14
-                                                      (_root_.GebMirror.Metalogic.«Authoring.certified»
-                                                        x14
-                                                        x16
-                                                        x26))
-                                                else
-                                                  _root_.Geb.Kernel.Const.node
-                                                    (_root_.Geb.Kernel.leaf 2)
-                                                    (_root_.Geb.Kernel.Const.children x30))
-                                                (_root_.Geb.Kernel.Const.node
-                                                  (_root_.Geb.Kernel.leaf 0)
-                                                  (_root_.GebMirror.Metalogic.«Theory.l4»
-                                                    x14
-                                                    x34
-                                                    x19
-                                                    (_root_.Geb.Kernel.Const.node
-                                                      (_root_.Geb.Kernel.leaf 0)
-                                                      x22)))
-                                                x36));
-    x8
-
-def «Authoring.resume» :=
-  fun (x0 : _root_.Geb.Kernel.Tree)
-    (x1 : _root_.Geb.Kernel.Tree)
-    (x2 : _root_.Geb.Kernel.Tree)
-    (x3 : _root_.Geb.Kernel.Tree)
-    (x4 : _root_.Geb.Kernel.Tree) =>
-    let x5 : _root_.Geb.Kernel.Tree := (let x5 : _root_.Geb.Kernel.Tree := _root_.GebMirror.Metalogic.«Translation.program»
-                                          (_root_.Geb.Kernel.Const.children
-                                            (_root_.Geb.Kernel.Const.child
-                                              x0
-                                              (_root_.Geb.Kernel.leaf 0)));
-                                        if (_root_.Geb.Kernel.Const.eq
-                                          (_root_.Geb.Kernel.Const.label x5)
-                                          (_root_.Geb.Kernel.leaf 0)).label ≠ 0 then
-                                          let _ : _root_.List
-                                            _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.children
-                                            x5;
-                                          _root_.Geb.Kernel.Const.node
-                                            (_root_.Geb.Kernel.leaf 0)
-                                            (_root_.GebMirror.Metalogic.«Theory.l3»
-                                              _root_.GebMirror.Metalogic.«Prelude.none»
-                                              x2
-                                              _root_.GebMirror.Metalogic.«Authoring.noNode»)
-                                        else
-                                          let x6 : _root_.List
-                                            _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.children
-                                            x5;
-                                          let x7 : _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.lcase
-                                            (α := _root_.Geb.Kernel.Tree)
-                                            (β := _root_.Geb.Kernel.Tree)
-                                            x6
-                                            (_root_.Geb.Kernel.leaf 0)
-                                            (fun (x7 : _root_.Geb.Kernel.Tree)
-                                               (_ : _root_.List _root_.Geb.Kernel.Tree) =>
-                                              x7);
-                                          let _ : _root_.List
-                                            _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.lcase
-                                            (α := _root_.Geb.Kernel.Tree)
-                                            (β := _root_.List _root_.Geb.Kernel.Tree)
-                                            x6
-                                            ([] : _root_.List _root_.Geb.Kernel.Tree)
-                                            (fun (_ : _root_.Geb.Kernel.Tree)
-                                               (x9 : _root_.List _root_.Geb.Kernel.Tree) =>
-                                              x9);
-                                          let x9 : _root_.Geb.Kernel.Tree := x7;
                                           let x10 : _root_.List
                                             _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.children
                                             x9;
@@ -23863,31 +23425,496 @@ def «Authoring.resume» :=
                                             (fun (_ : _root_.Geb.Kernel.Tree)
                                                (x15 : _root_.List _root_.Geb.Kernel.Tree) =>
                                               x15);
-                                          let x15 : _root_.Geb.Kernel.Tree := x11;
+                                          _root_.Geb.Kernel.Const.node
+                                            (_root_.Geb.Kernel.leaf 0)
+                                            (_root_.GebMirror.Metalogic.«Theory.l3»
+                                              (_root_.GebMirror.Metalogic.«Authoring.failure» x11 x13)
+                                              x5
+                                              _root_.GebMirror.Metalogic.«Authoring.noNode»)
+                                        else
+                                          let x10 : _root_.List
+                                            _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.children
+                                            x9;
+                                          let x11 : _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.lcase
+                                            (α := _root_.Geb.Kernel.Tree)
+                                            (β := _root_.Geb.Kernel.Tree)
+                                            x10
+                                            (_root_.Geb.Kernel.leaf 0)
+                                            (fun (x11 : _root_.Geb.Kernel.Tree)
+                                               (_ : _root_.List _root_.Geb.Kernel.Tree) =>
+                                              x11);
+                                          let _ : _root_.List
+                                            _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.lcase
+                                            (α := _root_.Geb.Kernel.Tree)
+                                            (β := _root_.List _root_.Geb.Kernel.Tree)
+                                            x10
+                                            ([] : _root_.List _root_.Geb.Kernel.Tree)
+                                            (fun (_ : _root_.Geb.Kernel.Tree)
+                                               (x13 : _root_.List _root_.Geb.Kernel.Tree) =>
+                                              x13);
+                                          let x13 : _root_.Geb.Kernel.Tree := x11;
+                                          let x14 : _root_.List
+                                            _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.children
+                                            x13;
+                                          let x15 : _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.lcase
+                                            (α := _root_.Geb.Kernel.Tree)
+                                            (β := _root_.Geb.Kernel.Tree)
+                                            x14
+                                            (_root_.Geb.Kernel.leaf 0)
+                                            (fun (x15 : _root_.Geb.Kernel.Tree)
+                                               (_ : _root_.List _root_.Geb.Kernel.Tree) =>
+                                              x15);
                                           let x16 : _root_.List
-                                            _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.children
-                                            x15;
-                                          let x17 : _root_.List _root_.Geb.Kernel.Tree := x16;
-                                          let x18 : _root_.Geb.Kernel.Tree := x13;
-                                          let x19 : _root_.List
-                                            _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.children
-                                            x18;
-                                          let x20 : _root_.List _root_.Geb.Kernel.Tree := x19;
-                                          _root_.GebMirror.Metalogic.«Authoring.resumeWith»
-                                            x17
-                                            (_root_.Geb.Kernel.Const.children
-                                              (_root_.Geb.Kernel.Const.child
-                                                x0
-                                                (_root_.Geb.Kernel.leaf 1)))
+                                            _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.lcase
+                                            (α := _root_.Geb.Kernel.Tree)
+                                            (β := _root_.List _root_.Geb.Kernel.Tree)
+                                            x14
+                                            ([] : _root_.List _root_.Geb.Kernel.Tree)
+                                            (fun (_ : _root_.Geb.Kernel.Tree)
+                                               (x17 : _root_.List _root_.Geb.Kernel.Tree) =>
+                                              x17);
+                                          let x17 : _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.lcase
+                                            (α := _root_.Geb.Kernel.Tree)
+                                            (β := _root_.Geb.Kernel.Tree)
+                                            x16
+                                            (_root_.Geb.Kernel.leaf 0)
+                                            (fun (x17 : _root_.Geb.Kernel.Tree)
+                                               (_ : _root_.List _root_.Geb.Kernel.Tree) =>
+                                              x17);
+                                          let x18 : _root_.List
+                                            _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.lcase
+                                            (α := _root_.Geb.Kernel.Tree)
+                                            (β := _root_.List _root_.Geb.Kernel.Tree)
+                                            x16
+                                            ([] : _root_.List _root_.Geb.Kernel.Tree)
+                                            (fun (_ : _root_.Geb.Kernel.Tree)
+                                               (x19 : _root_.List _root_.Geb.Kernel.Tree) =>
+                                              x19);
+                                          let x19 : _root_.List _root_.Geb.Kernel.Tree := x18;
+                                          let x20 : _root_.Geb.Kernel.Tree := _root_.GebMirror.Metalogic.«Authoring.declaredGlobals»
+                                            (_root_.GebMirror.Metalogic.«Authoring.globalsFor» x15 x3)
+                                            x17;
+                                          let x21 : _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.add
+                                            (_root_.GebMirror.Metalogic.«$285365712e6c656e677468204c616e67756167652e4c4465666e29»
+                                              _root_.GebMirror.Metalogic.«Translation.lib»)
+                                            (_root_.GebMirror.Metalogic.«$285365712e6c656e677468204c616e67756167652e4c4465666e29»
+                                              x3);
+                                          let x22 : _root_.List
+                                            _root_.Geb.Kernel.Tree := _root_.GebMirror.Metalogic.«Authoring.rulesOf»
+                                            x15
+                                            x21;
+                                          let x23 : _root_.List
+                                            _root_.Geb.Kernel.Tree := _root_.GebMirror.Metalogic.«Authoring.declaredNames»
+                                            x17;
+                                          let x24 : _root_.List
+                                            _root_.Geb.Kernel.Tree := _root_.GebMirror.Metalogic.«Authoring.itemsFor»
+                                            x0
                                             x20
-                                            (_root_.Geb.Kernel.Const.children x1)
+                                            x15
+                                            x5
+                                            x6
                                             x2
+                                            x7
+                                            x23;
+                                          let x25 : _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.foldr
+                                            (α := _root_.Geb.Kernel.Tree)
+                                            (β := _root_.Geb.Kernel.Tree → _root_.Geb.Kernel.Tree)
+                                            (fun (x25 : _root_.Geb.Kernel.Tree)
+                                               (x26 : _root_.Geb.Kernel.Tree →
+                                                 _root_.Geb.Kernel.Tree)
+                                               (x27 : _root_.Geb.Kernel.Tree) =>
+                                              x26
+                                                (_root_.GebMirror.Metalogic.«Authoring.advance»
+                                                  x0
+                                                  x20
+                                                  x22
+                                                  x1
+                                                  x2
+                                                  x23
+                                                  x15
+                                                  x24
+                                                  x8
+                                                  x25
+                                                  x27))
+                                            (fun (x25 : _root_.Geb.Kernel.Tree) => x25)
+                                            x19
+                                            (_root_.GebMirror.Metalogic.«Authoring.begin»
+                                              x20
+                                              x15
+                                              x21
+                                              (_root_.Geb.Kernel.leaf 1));
+                                          if (_root_.Geb.Kernel.Const.eq
+                                            (_root_.Geb.Kernel.Const.label x25)
+                                            (_root_.Geb.Kernel.leaf 1)).label ≠ 0 then
+                                            let x26 : _root_.List
+                                              _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.children
+                                              x25;
+                                            let x27 : _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.lcase
+                                              (α := _root_.Geb.Kernel.Tree)
+                                              (β := _root_.Geb.Kernel.Tree)
+                                              x26
+                                              (_root_.Geb.Kernel.leaf 0)
+                                              (fun (x27 : _root_.Geb.Kernel.Tree)
+                                                 (_ : _root_.List _root_.Geb.Kernel.Tree) =>
+                                                x27);
+                                            let x28 : _root_.List
+                                              _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.lcase
+                                              (α := _root_.Geb.Kernel.Tree)
+                                              (β := _root_.List _root_.Geb.Kernel.Tree)
+                                              x26
+                                              ([] : _root_.List _root_.Geb.Kernel.Tree)
+                                              (fun (_ : _root_.Geb.Kernel.Tree)
+                                                 (x29 : _root_.List _root_.Geb.Kernel.Tree) =>
+                                                x29);
+                                            let x29 : _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.lcase
+                                              (α := _root_.Geb.Kernel.Tree)
+                                              (β := _root_.Geb.Kernel.Tree)
+                                              x28
+                                              (_root_.Geb.Kernel.leaf 0)
+                                              (fun (x29 : _root_.Geb.Kernel.Tree)
+                                                 (_ : _root_.List _root_.Geb.Kernel.Tree) =>
+                                                x29);
+                                            let x30 : _root_.List
+                                              _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.lcase
+                                              (α := _root_.Geb.Kernel.Tree)
+                                              (β := _root_.List _root_.Geb.Kernel.Tree)
+                                              x28
+                                              ([] : _root_.List _root_.Geb.Kernel.Tree)
+                                              (fun (_ : _root_.Geb.Kernel.Tree)
+                                                 (x31 : _root_.List _root_.Geb.Kernel.Tree) =>
+                                                x31);
+                                            let x31 : _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.lcase
+                                              (α := _root_.Geb.Kernel.Tree)
+                                              (β := _root_.Geb.Kernel.Tree)
+                                              x30
+                                              (_root_.Geb.Kernel.leaf 0)
+                                              (fun (x31 : _root_.Geb.Kernel.Tree)
+                                                 (_ : _root_.List _root_.Geb.Kernel.Tree) =>
+                                                x31);
+                                            let x32 : _root_.List
+                                              _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.lcase
+                                              (α := _root_.Geb.Kernel.Tree)
+                                              (β := _root_.List _root_.Geb.Kernel.Tree)
+                                              x30
+                                              ([] : _root_.List _root_.Geb.Kernel.Tree)
+                                              (fun (_ : _root_.Geb.Kernel.Tree)
+                                                 (x33 : _root_.List _root_.Geb.Kernel.Tree) =>
+                                                x33);
+                                            let x33 : _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.lcase
+                                              (α := _root_.Geb.Kernel.Tree)
+                                              (β := _root_.Geb.Kernel.Tree)
+                                              x32
+                                              (_root_.Geb.Kernel.leaf 0)
+                                              (fun (x33 : _root_.Geb.Kernel.Tree)
+                                                 (_ : _root_.List _root_.Geb.Kernel.Tree) =>
+                                                x33);
+                                            let x34 : _root_.List
+                                              _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.lcase
+                                              (α := _root_.Geb.Kernel.Tree)
+                                              (β := _root_.List _root_.Geb.Kernel.Tree)
+                                              x32
+                                              ([] : _root_.List _root_.Geb.Kernel.Tree)
+                                              (fun (_ : _root_.Geb.Kernel.Tree)
+                                                 (x35 : _root_.List _root_.Geb.Kernel.Tree) =>
+                                                x35);
+                                            let x35 : _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.lcase
+                                              (α := _root_.Geb.Kernel.Tree)
+                                              (β := _root_.Geb.Kernel.Tree)
+                                              x34
+                                              (_root_.Geb.Kernel.leaf 0)
+                                              (fun (x35 : _root_.Geb.Kernel.Tree)
+                                                 (_ : _root_.List _root_.Geb.Kernel.Tree) =>
+                                                x35);
+                                            let _ : _root_.List
+                                              _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.lcase
+                                              (α := _root_.Geb.Kernel.Tree)
+                                              (β := _root_.List _root_.Geb.Kernel.Tree)
+                                              x34
+                                              ([] : _root_.List _root_.Geb.Kernel.Tree)
+                                              (fun (_ : _root_.Geb.Kernel.Tree)
+                                                 (x37 : _root_.List _root_.Geb.Kernel.Tree) =>
+                                                x37);
+                                            _root_.Geb.Kernel.Const.node
+                                              (_root_.Geb.Kernel.leaf 0)
+                                              (_root_.GebMirror.Metalogic.«Theory.l3»
+                                                (_root_.Geb.Kernel.Const.node
+                                                  (_root_.Geb.Kernel.leaf 2)
+                                                  (_root_.GebMirror.Metalogic.«Prelude.append»
+                                                    (_root_.Geb.Kernel.Const.children x31)
+                                                    (_root_.GebMirror.Metalogic.«Prelude.single»
+                                                      (_root_.GebMirror.Metalogic.«Authoring.failed»
+                                                        x27
+                                                        x29
+                                                        ([] : _root_.List _root_.Geb.Kernel.Tree)))))
+                                                (_root_.Geb.Kernel.Const.node
+                                                  (_root_.Geb.Kernel.leaf 0)
+                                                  (_root_.GebMirror.Metalogic.«Theory.l4»
+                                                    x15
+                                                    x33
+                                                    x20
+                                                    (_root_.Geb.Kernel.Const.node
+                                                      (_root_.Geb.Kernel.leaf 0)
+                                                      x23)))
+                                                x35)
+                                          else
+                                            let x26 : _root_.List
+                                              _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.children
+                                              x25;
+                                            let x27 : _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.lcase
+                                              (α := _root_.Geb.Kernel.Tree)
+                                              (β := _root_.Geb.Kernel.Tree)
+                                              x26
+                                              (_root_.Geb.Kernel.leaf 0)
+                                              (fun (x27 : _root_.Geb.Kernel.Tree)
+                                                 (_ : _root_.List _root_.Geb.Kernel.Tree) =>
+                                                x27);
+                                            let x28 : _root_.List
+                                              _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.lcase
+                                              (α := _root_.Geb.Kernel.Tree)
+                                              (β := _root_.List _root_.Geb.Kernel.Tree)
+                                              x26
+                                              ([] : _root_.List _root_.Geb.Kernel.Tree)
+                                              (fun (_ : _root_.Geb.Kernel.Tree)
+                                                 (x29 : _root_.List _root_.Geb.Kernel.Tree) =>
+                                                x29);
+                                            let _ : _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.lcase
+                                              (α := _root_.Geb.Kernel.Tree)
+                                              (β := _root_.Geb.Kernel.Tree)
+                                              x28
+                                              (_root_.Geb.Kernel.leaf 0)
+                                              (fun (x29 : _root_.Geb.Kernel.Tree)
+                                                 (_ : _root_.List _root_.Geb.Kernel.Tree) =>
+                                                x29);
+                                            let x30 : _root_.List
+                                              _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.lcase
+                                              (α := _root_.Geb.Kernel.Tree)
+                                              (β := _root_.List _root_.Geb.Kernel.Tree)
+                                              x28
+                                              ([] : _root_.List _root_.Geb.Kernel.Tree)
+                                              (fun (_ : _root_.Geb.Kernel.Tree)
+                                                 (x31 : _root_.List _root_.Geb.Kernel.Tree) =>
+                                                x31);
+                                            let x31 : _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.lcase
+                                              (α := _root_.Geb.Kernel.Tree)
+                                              (β := _root_.Geb.Kernel.Tree)
+                                              x30
+                                              (_root_.Geb.Kernel.leaf 0)
+                                              (fun (x31 : _root_.Geb.Kernel.Tree)
+                                                 (_ : _root_.List _root_.Geb.Kernel.Tree) =>
+                                                x31);
+                                            let x32 : _root_.List
+                                              _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.lcase
+                                              (α := _root_.Geb.Kernel.Tree)
+                                              (β := _root_.List _root_.Geb.Kernel.Tree)
+                                              x30
+                                              ([] : _root_.List _root_.Geb.Kernel.Tree)
+                                              (fun (_ : _root_.Geb.Kernel.Tree)
+                                                 (x33 : _root_.List _root_.Geb.Kernel.Tree) =>
+                                                x33);
+                                            let _ : _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.lcase
+                                              (α := _root_.Geb.Kernel.Tree)
+                                              (β := _root_.Geb.Kernel.Tree)
+                                              x32
+                                              (_root_.Geb.Kernel.leaf 0)
+                                              (fun (x33 : _root_.Geb.Kernel.Tree)
+                                                 (_ : _root_.List _root_.Geb.Kernel.Tree) =>
+                                                x33);
+                                            let x34 : _root_.List
+                                              _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.lcase
+                                              (α := _root_.Geb.Kernel.Tree)
+                                              (β := _root_.List _root_.Geb.Kernel.Tree)
+                                              x32
+                                              ([] : _root_.List _root_.Geb.Kernel.Tree)
+                                              (fun (_ : _root_.Geb.Kernel.Tree)
+                                                 (x35 : _root_.List _root_.Geb.Kernel.Tree) =>
+                                                x35);
+                                            let x35 : _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.lcase
+                                              (α := _root_.Geb.Kernel.Tree)
+                                              (β := _root_.Geb.Kernel.Tree)
+                                              x34
+                                              (_root_.Geb.Kernel.leaf 0)
+                                              (fun (x35 : _root_.Geb.Kernel.Tree)
+                                                 (_ : _root_.List _root_.Geb.Kernel.Tree) =>
+                                                x35);
+                                            let x36 : _root_.List
+                                              _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.lcase
+                                              (α := _root_.Geb.Kernel.Tree)
+                                              (β := _root_.List _root_.Geb.Kernel.Tree)
+                                              x34
+                                              ([] : _root_.List _root_.Geb.Kernel.Tree)
+                                              (fun (_ : _root_.Geb.Kernel.Tree)
+                                                 (x37 : _root_.List _root_.Geb.Kernel.Tree) =>
+                                                x37);
+                                            let x37 : _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.lcase
+                                              (α := _root_.Geb.Kernel.Tree)
+                                              (β := _root_.Geb.Kernel.Tree)
+                                              x36
+                                              (_root_.Geb.Kernel.leaf 0)
+                                              (fun (x37 : _root_.Geb.Kernel.Tree)
+                                                 (_ : _root_.List _root_.Geb.Kernel.Tree) =>
+                                                x37);
+                                            let _ : _root_.List
+                                              _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.lcase
+                                              (α := _root_.Geb.Kernel.Tree)
+                                              (β := _root_.List _root_.Geb.Kernel.Tree)
+                                              x36
+                                              ([] : _root_.List _root_.Geb.Kernel.Tree)
+                                              (fun (_ : _root_.Geb.Kernel.Tree)
+                                                 (x39 : _root_.List _root_.Geb.Kernel.Tree) =>
+                                                x39);
+                                            _root_.Geb.Kernel.Const.node
+                                              (_root_.Geb.Kernel.leaf 0)
+                                              (_root_.GebMirror.Metalogic.«Theory.l3»
+                                                (if (_root_.GebMirror.Metalogic.«Base.isEmpty»
+                                                  (_root_.Geb.Kernel.Const.children
+                                                    x31)).label ≠ 0 then
+                                                  _root_.GebMirror.Metalogic.«Prelude.some»
+                                                    (_root_.GebMirror.Metalogic.«Authoring.withReady»
+                                                      x15
+                                                      (_root_.GebMirror.Metalogic.«Authoring.certified»
+                                                        x15
+                                                        x17
+                                                        x27))
+                                                else
+                                                  _root_.Geb.Kernel.Const.node
+                                                    (_root_.Geb.Kernel.leaf 2)
+                                                    (_root_.Geb.Kernel.Const.children x31))
+                                                (_root_.Geb.Kernel.Const.node
+                                                  (_root_.Geb.Kernel.leaf 0)
+                                                  (_root_.GebMirror.Metalogic.«Theory.l4»
+                                                    x15
+                                                    x35
+                                                    x20
+                                                    (_root_.Geb.Kernel.Const.node
+                                                      (_root_.Geb.Kernel.leaf 0)
+                                                      x23)))
+                                                x37));
+    x9
+
+def «Authoring.resumeSharing» :=
+  fun (x0 : _root_.Geb.Kernel.Tree → _root_.Geb.Kernel.Tree)
+    (x1 : _root_.Geb.Kernel.Tree)
+    (x2 : _root_.Geb.Kernel.Tree)
+    (x3 : _root_.Geb.Kernel.Tree)
+    (x4 : _root_.Geb.Kernel.Tree)
+    (x5 : _root_.Geb.Kernel.Tree) =>
+    let x6 : _root_.Geb.Kernel.Tree := (let x6 : _root_.Geb.Kernel.Tree := _root_.GebMirror.Metalogic.«Translation.program»
+                                          (_root_.Geb.Kernel.Const.children
+                                            (_root_.Geb.Kernel.Const.child
+                                              x1
+                                              (_root_.Geb.Kernel.leaf 0)));
+                                        if (_root_.Geb.Kernel.Const.eq
+                                          (_root_.Geb.Kernel.Const.label x6)
+                                          (_root_.Geb.Kernel.leaf 0)).label ≠ 0 then
+                                          let _ : _root_.List
+                                            _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.children
+                                            x6;
+                                          _root_.Geb.Kernel.Const.node
+                                            (_root_.Geb.Kernel.leaf 0)
+                                            (_root_.GebMirror.Metalogic.«Theory.l3»
+                                              _root_.GebMirror.Metalogic.«Prelude.none»
+                                              x3
+                                              _root_.GebMirror.Metalogic.«Authoring.noNode»)
+                                        else
+                                          let x7 : _root_.List
+                                            _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.children
+                                            x6;
+                                          let x8 : _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.lcase
+                                            (α := _root_.Geb.Kernel.Tree)
+                                            (β := _root_.Geb.Kernel.Tree)
+                                            x7
+                                            (_root_.Geb.Kernel.leaf 0)
+                                            (fun (x8 : _root_.Geb.Kernel.Tree)
+                                               (_ : _root_.List _root_.Geb.Kernel.Tree) =>
+                                              x8);
+                                          let _ : _root_.List
+                                            _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.lcase
+                                            (α := _root_.Geb.Kernel.Tree)
+                                            (β := _root_.List _root_.Geb.Kernel.Tree)
+                                            x7
+                                            ([] : _root_.List _root_.Geb.Kernel.Tree)
+                                            (fun (_ : _root_.Geb.Kernel.Tree)
+                                               (x10 : _root_.List _root_.Geb.Kernel.Tree) =>
+                                              x10);
+                                          let x10 : _root_.Geb.Kernel.Tree := x8;
+                                          let x11 : _root_.List
+                                            _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.children
+                                            x10;
+                                          let x12 : _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.lcase
+                                            (α := _root_.Geb.Kernel.Tree)
+                                            (β := _root_.Geb.Kernel.Tree)
+                                            x11
+                                            (_root_.Geb.Kernel.leaf 0)
+                                            (fun (x12 : _root_.Geb.Kernel.Tree)
+                                               (_ : _root_.List _root_.Geb.Kernel.Tree) =>
+                                              x12);
+                                          let x13 : _root_.List
+                                            _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.lcase
+                                            (α := _root_.Geb.Kernel.Tree)
+                                            (β := _root_.List _root_.Geb.Kernel.Tree)
+                                            x11
+                                            ([] : _root_.List _root_.Geb.Kernel.Tree)
+                                            (fun (_ : _root_.Geb.Kernel.Tree)
+                                               (x14 : _root_.List _root_.Geb.Kernel.Tree) =>
+                                              x14);
+                                          let x14 : _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.lcase
+                                            (α := _root_.Geb.Kernel.Tree)
+                                            (β := _root_.Geb.Kernel.Tree)
+                                            x13
+                                            (_root_.Geb.Kernel.leaf 0)
+                                            (fun (x14 : _root_.Geb.Kernel.Tree)
+                                               (_ : _root_.List _root_.Geb.Kernel.Tree) =>
+                                              x14);
+                                          let _ : _root_.List
+                                            _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.lcase
+                                            (α := _root_.Geb.Kernel.Tree)
+                                            (β := _root_.List _root_.Geb.Kernel.Tree)
+                                            x13
+                                            ([] : _root_.List _root_.Geb.Kernel.Tree)
+                                            (fun (_ : _root_.Geb.Kernel.Tree)
+                                               (x16 : _root_.List _root_.Geb.Kernel.Tree) =>
+                                              x16);
+                                          let x16 : _root_.Geb.Kernel.Tree := x12;
+                                          let x17 : _root_.List
+                                            _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.children
+                                            x16;
+                                          let x18 : _root_.List _root_.Geb.Kernel.Tree := x17;
+                                          let x19 : _root_.Geb.Kernel.Tree := x14;
+                                          let x20 : _root_.List
+                                            _root_.Geb.Kernel.Tree := _root_.Geb.Kernel.Const.children
+                                            x19;
+                                          let x21 : _root_.List _root_.Geb.Kernel.Tree := x20;
+                                          _root_.GebMirror.Metalogic.«Authoring.resumeWith»
+                                            x0
+                                            x18
                                             (_root_.Geb.Kernel.Const.children
                                               (_root_.Geb.Kernel.Const.child
-                                                x3
+                                                x1
                                                 (_root_.Geb.Kernel.leaf 1)))
-                                            (_root_.Geb.Kernel.Const.equal x3 x0)
-                                            x4);
+                                            x21
+                                            (_root_.Geb.Kernel.Const.children x2)
+                                            x3
+                                            (_root_.Geb.Kernel.Const.children
+                                              (_root_.Geb.Kernel.Const.child
+                                                x4
+                                                (_root_.Geb.Kernel.leaf 1)))
+                                            (_root_.Geb.Kernel.Const.equal x4 x1)
+                                            x5);
+    x6
+
+def «Authoring.resume» :=
+  fun (x0 : _root_.Geb.Kernel.Tree)
+    (x1 : _root_.Geb.Kernel.Tree)
+    (x2 : _root_.Geb.Kernel.Tree)
+    (x3 : _root_.Geb.Kernel.Tree)
+    (x4 : _root_.Geb.Kernel.Tree) =>
+    let x5 : _root_.Geb.Kernel.Tree := _root_.GebMirror.Metalogic.«Authoring.resumeSharing»
+      (fun (x5 : _root_.Geb.Kernel.Tree) => x5)
+      x0
+      x1
+      x2
+      x3
+      x4;
     x5
 
 def «Authoring.prove» :=
