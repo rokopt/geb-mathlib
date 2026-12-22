@@ -3770,7 +3770,10 @@ import-direction rules above are enforced by
   cache (`Geb.Kernel.readImageShared`), and writes them a node at a time
   from a stack (`Geb.Packed.encodeStreamed`), as the runner writes a cache
   and a certificate (`Geb.Kernel.writeImageStreamed`); each is tested
-  against the decoder or the encoder. The
+  against the decoder or the encoder. `Geb.Packed.sharing` gives a tree
+  as itself with one copy of each distinct subtree
+  (`Geb.Packed.sharing_eq`), and the runner resumes a development through
+  it (`GebHost.Authoring.resumeSharing_sharing`). The
   executable `rosebench` (`RoseBenchMain.lean`) times the operations, and
   `prototypes/rust/rosetree/` is the same serialization and a pointer tree
   in Rust, tested against byte vectors of the Lean encoder, with its own
