@@ -365,6 +365,12 @@ order's `compare` to its order, is proved by a lemma of
 (`Mathlib.Data.Sigma.Basic`) is proved by `grind`, which argues by
 contradiction, so an equivalence whose inverse law it proves, such as
 `Equiv.piEquivSubtypeSigma`, would otherwise depend on `Classical.choice`.
+Lean core's `Std.Legacy.Range.forIn_eq_forIn_range'`
+(`Init.Data.Range.Lemmas`), the one public lemma that turns a loop over a
+range into a loop over its list, is proved through a private lemma of
+`Init.Data.Nat.Lemmas` that decides a proposition classically, so every
+proof about a loop over a range would otherwise depend on
+`Classical.choice`.
 Lean core's `WellFounded.fixF`
 (`Init.WF`), through which `WellFounded.fix` and so every definition by
 well-founded recursion is defined, is the value of
@@ -386,7 +392,7 @@ def upstreamChoiceRoots : NameSet :=
     ``instLinearOrderPackageUInt32, ``instLinearOrderPackageUInt64,
     ``String.instLinearOrderPackage, ``Char.instLinearOrderPackage,
     ``WellFounded.fixF, ``WellFounded.fixGraph_fixF,
-    `instLawfulBCmpCompare_mathlib, `Sigma.eq]
+    `instLawfulBCmpCompare_mathlib, `Sigma.eq, ``Std.Legacy.Range.forIn_eq_forIn_range']
 
 /-- Exact module names whose axioms are permitted in the loading mode
 `native`: the modules that declare the loading of a program whose

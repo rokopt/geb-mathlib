@@ -21,11 +21,13 @@ by its label and the numbers of its children among the distinct subtrees read be
 table of those subtrees (hash-consing), and a node already in the table is the table's copy.
 The tree is the same, and the memory it holds is that of its distinct subtrees. The reader
 keeps a cursor into the buffer and a stack of the nodes open, as {name}`Geb.Packed.run` does;
-it agrees with {name}`Geb.Packed.decode` by test, not by proof. The serialization of a tree held
-so is written from a stack of the trees still to write, a node at a time, rather than through a
-closure for each occurrence of each node, and agrees with {name}`Geb.Packed.encode` by test. A tree
-computed from a tree held so need not itself be held so; {lit}`Packed.sharing` gives it as a copy
-from the same table, compared with the tree, so that it is equal to it by proof.
+it gives the tree {name}`Geb.Packed.decode` gives for every buffer whose count is below
+{lit}`2 ^ 64`, the bound of an image's count, by proof ({lit}`PackedSharedEq.lean`). The
+serialization of a tree held so is written from a stack of the trees still to write, a node at a
+time, rather than through a closure for each occurrence of each node, and agrees with
+{name}`Geb.Packed.encode` by test. A tree computed from a tree held so need not itself be held so;
+{lit}`Packed.sharing` gives it as a copy from the same table, compared with the tree, so that it
+is equal to it by proof.
 
 ## Main definitions
 

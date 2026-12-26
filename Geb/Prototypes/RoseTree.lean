@@ -12,6 +12,7 @@ public import Geb.Prototypes.RoseTree.Packed
 public import Geb.Prototypes.RoseTree.PackedBits
 public import Geb.Prototypes.RoseTree.PackedDecode
 public import Geb.Prototypes.RoseTree.PackedShared
+public import Geb.Prototypes.RoseTree.PackedSharedEq
 public import Geb.Prototypes.RoseTree.PackedWords
 public import Geb.Prototypes.RoseTree.Decorated
 public import Geb.Prototypes.RoseTree.Unify
