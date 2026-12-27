@@ -880,7 +880,7 @@ def execute (mode manifest proofs certificate : String)
     let cert ← s.prove proofs caches (verify := !stage) (unchecked := stage)
     IO.FS.writeBinFile certificate (writeImageStreamed (envelope s.format s.profile s.program cert))
   | "replay" =>
-    let some saved := readImage (← IO.FS.readBinFile certificate)
+    let some saved := readImageShared (← IO.FS.readBinFile certificate)
       | throw <| IO.userError s!"{certificate}: malformed certificate image"
     let cert ← IO.ofExcept (certificateOf s.format s.profile s.program saved)
     unless (GebMirror.Metalogic.«Authoring.replay» s.program s.input cert).label == 1 do
@@ -898,7 +898,7 @@ declare, or defines otherwise than the certificate's derivations unfold it, leav
 that does not replay, and an existing output in place. -/
 def transport (manifest proofs certificate output : String) : IO UInt32 := do
   let s ← Session.read manifest proofs
-  let some saved := readImage (← IO.FS.readBinFile certificate)
+  let some saved := readImageShared (← IO.FS.readBinFile certificate)
     | throw <| IO.userError s!"{certificate}: malformed certificate image"
   let (source, cert) ← IO.ofExcept (savedOf s.format s.profile saved)
   let cert := if decide (source = s.program) then cert

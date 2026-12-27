@@ -70,7 +70,7 @@ def run (manifest proofs saved : String) : IO UInt32 := do
   let doc ← IO.ofExcept (promote document.doc)
   unless decide (session.format = Authoring.formatOf (leaf 1)) do
     throw <| IO.userError "migration requires the version-1 certificate format"
-  let some image := readImage (← IO.FS.readBinFile saved)
+  let some image := readImageShared (← IO.FS.readBinFile saved)
     | throw <| IO.userError "the saved certificate is not a kernel image"
   let certificate ← IO.ofExcept
     (Authoring.certificateOf session.format session.profile session.program image)
