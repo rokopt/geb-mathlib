@@ -14,7 +14,7 @@
 # one instance for each list of type arguments a declaration is used at,
 # named by its use, the optional values of the trees that one module
 # returns and another consumes among them, and no instance of a module with
-# parameters; and that geb-doc resolves the references of the sources'
+# parameters but the library's own, `Monoids/Appending`; and that geb-doc resolves the references of the sources'
 # comments. Asserts of the library's text followed by a further module that a
 # declaration inspecting the trees of its type parameter is rejected at the
 # term that does so though nothing uses it, and that a use at a term where a
@@ -94,6 +94,7 @@ cut -f1 defs | grep -F '(' | sort > instances
 cat > instances.expected <<'EOF'
 (Functions.compose (List Client.Light) T T)
 (Functions.compose T Client.Light T)
+(Lists.append T)
 (Lists.find T)
 (Lists.length Client.Light)
 (Lists.length T)
@@ -107,8 +108,8 @@ cat > instances.expected <<'EOF'
 EOF
 same instances instances instances.expected
 checked=$((checked + 1))
-if cut -f1 defs | grep -qF '/'; then
-  fail_case instances "the image defines an instance of a module with parameters"
+if cut -f1 defs | grep -v '^Monoids/Appending\.' | grep -qF '/'; then
+  fail_case instances "the image defines an instance of a module with parameters beside the library's"
 fi
 
 # The references of the comments resolve.
