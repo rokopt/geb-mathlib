@@ -89,7 +89,7 @@ import-direction rules above are enforced by
   statement of what self-compilation establishes.
 - [After the bootstrap](../manual/GebManual/AfterBootstrap.lean) — a
   Verso manual chapter ordering the work that follows the bootstrap by
-  priority: the slow checks, the further requirements' remainders, the
+  priority: the further requirements' remainders, the
   Geb-native refinement search, the soundness at every source and the
   proofs of the verification boundary's tested steps, the languages and
   mathematics written in Geb, and the hosts and machines other than
