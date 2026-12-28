@@ -140,7 +140,7 @@ The bootstrap is complete. The manual chapter
 bootstrap, its decisions, its survey and its plan, each section with
 its acceptance met. The chapter `manual/GebManual/AfterBootstrap.lean`
 is the list of this workstream's follow-ups, in the order of their
-priority: the slow checks, the remainders of the further requirements,
+priority: the remainders of the further requirements,
 the Geb-native refinement search, the soundness of the datatype language
 at every source and the proofs of the steps the verification boundary
 leaves tested, the languages and the mathematics written in Geb, and the
@@ -326,7 +326,9 @@ graph executions at five nodes are among the tests, so `slow-checks.yml`
 holds the benchmarks and the developments of `bootstrap/proofs/`, one
 runner a root (`scripts/proofs.sh --cache`). Refresh the table of checks in
 `manual/GebManual/CheckingCost.lean` from the next runs of `ci.yml` and
-`slow-checks.yml` on the hosted runners.
+`slow-checks.yml` on the hosted runners. Measure the reuse of a cache
+across versions of a proof document, which checks the theorems it reuses
+(`docs/rules/ci-and-workflow.md`).
 
 The datatype language's completion adds searches and certificates, so
 the searches' time on every push, which the chapter's section The

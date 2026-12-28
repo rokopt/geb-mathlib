@@ -35,61 +35,21 @@ sections below are in the order of priority, and the items within a
 section in the order of their dependencies, an item listed before those
 that wait on it:
 
-1. the slow checks, the last condition of the bootstrap's end point that
-   a run on the hosted runners does not yet meet;
-2. the remainders of the further requirements, which bear on every
+1. the remainders of the further requirements, which bear on every
    program written in Geb from the bootstrap on;
-3. the Geb-native refinement search, which retires the experiments with
+2. the Geb-native refinement search, which retires the experiments with
    Canonical;
-4. the soundness of the datatype language at every source and the proofs
+3. the soundness of the datatype language at every source and the proofs
    of the steps the verification boundary leaves tested;
-5. the languages written in Geb over the metalogic, and the mathematics
+4. the languages written in Geb over the metalogic, and the mathematics
    the repository formalizes in Lean, written again in Geb;
-6. the hosts and machines other than Lean's, the bootstrap's end point
+5. the hosts and machines other than Lean's, the bootstrap's end point
    excluding them by the decision on its scope.
 
-Every item of the sections after the first is written in Geb, and each
+Every item of these sections is written in Geb, and each
 of its proofs is made in the metalogic, a proof about programs being
 about their translations ({ref "logic"}[The logic]), unless the item
 names another host.
-
-# The slow checks
-%%%
-tag := "post-slow-checks"
-%%%
-
-The bootstrap's end point requires the workflow `slow-checks.yml` to
-pass ({ref "bootstrap-end-point"}[The bootstrap's end point]). The
-workflow proves each root of `bootstrap/proofs/` on a hosted runner, a
-job to a root, and resumes a development from the proof caches that its
-earlier runs keep as artifacts (`scripts/proofs.sh --cache`,
-`docs/rules/ci-and-workflow.md`). A job is bounded by the runner's six
-hours and its memory, sixteen gigabytes. The root
-`datatype-program-closed.proofs.geb` imports the other documents of the
-datatype language's soundness, and is proved a document at a time, a
-stage to a document, each stage resuming from the cache of the stages
-before it. In one run of `scripts/proofs.sh` without kept caches, on
-one Linux host, its proof took 990 minutes and the replay of its
-certificate 166, within the 310 minutes of the workflow's step; and,
-on the same host, the stage of
-`datatype-case-sound.proofs.geb` reached a resident memory of 15.0
-gigabytes, beyond what a hosted runner leaves to a job. The memory is
-held by the decoded cache, whose image format shares no subtrees, and by
-what the resumption builds from it.
-
-The item is complete when the workflow passes on a revision of `main`.
-It is met by one of:
-
-* holding less of the cache at once, or a format of the cache that
-  shares the subtrees it repeats, so that every stage fits a hosted
-  runner's memory;
-* a runner of the repository's own, with the memory and the time a stage
-  takes.
-
-The reuse of a cache across versions of a proof document, which checks
-the theorems it reuses, and the time of the workflow's steady state, a
-replay of every root's certificate from its kept cache, are measured
-with it.
 
 # The further requirements' remainders
 %%%
