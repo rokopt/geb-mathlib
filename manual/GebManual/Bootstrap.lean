@@ -47,11 +47,11 @@ seed runs until the compiler written in Geb reproduces itself.
 
 The bootstrap is complete. Each item of its end point
 ({ref "bootstrap-end-point"}[The bootstrap's end point]) holds, and
-each section of the plan has its acceptance met. The workflow
-`slow-checks.yml` passes on the hosted runners at revision `c94c4afc`,
-and `scripts/proofs.sh`, run without kept caches at revision
-`a99d575b`, proved every root of `bootstrap/proofs/` and replayed its
-certificate. The sections below therefore mark no item with a state.
+each section of the plan has its acceptance met. At revision `c94c4afc`
+the workflow `slow-checks.yml` passes on the hosted runners, and
+`scripts/proofs.sh`, run without kept caches, proves every root of
+`bootstrap/proofs/` and replays its certificate. The sections below
+therefore mark no item with a state.
 
 This chapter records the bootstrap: its road map, the decisions that
 fix the seed, a survey of how other languages and proof checkers
@@ -152,14 +152,12 @@ tag := "bootstrap-end-point"
 The end point is reached at a revision at which, besides, the workflow
 `slow-checks.yml` passes and `scripts/proofs.sh`, run without kept
 caches, proves every root of `bootstrap/proofs/` and replays its
-certificate. The first holds at revision `c94c4afc`, where the workflow
-resumed every root's development from kept caches and replayed its
-certificate, that of `datatype-program-closed.proofs.geb` in a step of
-228 minutes of the 310 allowed. The second holds at revision
-`a99d575b`. Between the two revisions no document of
-`bootstrap/proofs/`, and no source of a program they are about,
-changed; the runner of proof documents (`bootstrap/authoring.geb`,
-`GebHost/Authoring.lean`) and the Lean toolchain did.
+certificate. Both hold at revision `c94c4afc`: the workflow resumed
+every root's development from kept caches and replayed its certificate,
+that of `datatype-program-closed.proofs.geb` in a step of 228 minutes of
+the 310 allowed, and the run without kept caches, on one Linux host,
+proved the four roots and replayed their certificates in 14 hours and 48
+minutes.
 
 ## A Geb library and its downstream application
 %%%
