@@ -75,7 +75,7 @@ rev = "v4.38.0-rc2"
 name = "geb-lang"
 scope = "rokopt"
 git = "https://github.com/rokopt/geb-lang"
-rev = "3993a24f05047fc480918ea9d405fc560375b342"
+rev = "cc9486ff47fe115d5e53af7b552e081c0796d6e3"
 
 # The library is compiled into a shared library that Lake loads into every
 # module importing it from another library, so that Lean's evaluator runs
