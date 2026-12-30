@@ -429,8 +429,10 @@ development (`--cache DIRECTORY`), under an unchanged and a changed
 program, and the transport of a certificate to a changed program
 (`geb-author transport`), `scripts/tests/test-proof-typed.sh` the
 statements over the datatype language, on the documents of `library/`,
-and `scripts/tests/test-proof-members.sh` the case analysis of a member
-of a datatype, on `library/Members.proofs.geb`.
+`scripts/tests/test-proof-members.sh` the case analysis of a member
+of a datatype, on `library/Members.proofs.geb`, and
+`scripts/tests/test-proof-formulas.sh` the formula statements and the
+logical scripts, on the example of `examples/authoring/`.
 `scripts/proofs.sh` proves
 and replays every development, each document that no other imports (a
 root) with those it imports, side by side, or the roots it names;

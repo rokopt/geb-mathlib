@@ -112,6 +112,8 @@ jobs:
           bash scripts/tests/test-proof-cache.sh
           bash scripts/tests/test-proof-typed.sh
           bash scripts/tests/test-proof-members.sh
+          bash scripts/tests/test-proof-formulas.sh
+          bash scripts/tests/test-polymorphic.sh
           bash scripts/tests/test-client.sh
           bash scripts/tests/test-client-upgrade.sh
           bash scripts/tests/test-support.sh
